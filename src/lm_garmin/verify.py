@@ -28,8 +28,12 @@ def norm_type(t: str) -> str:
     return hex(int(t, 16))
 
 
-def decode(img: Path) -> Iterator[dict]:
-    """Yield decoded features (GeoJSON dicts) from a tile or multi-tile .img."""
+def decode(img: Path, *, tiles: bool = False) -> Iterator[dict]:
+    """Yield decoded features (GeoJSON dicts) from a tile or multi-tile .img.
+
+    With `tiles`, also yield one {"type": "Tile"} record per routable tile after its
+    features, with `route_centres` and `restrictions` (turn restrictions) from NOD.
+    """
     java = tools.find_java()
     if not java:
         raise VerifyError("java not found")
@@ -43,7 +47,9 @@ def decode(img: Path) -> Iterator[dict]:
     )
     assert p.stdout is not None
     for line in p.stdout:
-        yield json.loads(line)
+        f = json.loads(line)
+        if tiles or f["type"] == "Feature":
+            yield f
     err = p.stderr.read() if p.stderr else ""
     if p.wait() != 0:
         raise VerifyError(f"ImgDump failed on {img}:\n{err[-2000:]}")
@@ -61,6 +67,9 @@ class Summary:
     level_counts: dict[int, collections.Counter[str]] = field(
         default_factory=lambda: collections.defaultdict(collections.Counter)
     )
+    roads: int = 0  # level-0 lines in NET
+    oneway: int = 0  # of those, one-way
+    restrictions: int = 0  # turn restrictions in NOD
 
     def types(self, kind: str | None = None) -> set[str]:
         return {t for (k, t) in self.counts if kind is None or k == kind}
@@ -70,14 +79,20 @@ def summarize(img: Path, dump: Path | None = None) -> Summary:
     s = Summary(img.name)
     out = dump.open("w", encoding="utf-8") if dump else None
     try:
-        for f in decode(img):
+        for f in decode(img, tiles=True):
             p = f["properties"]
             s.tiles.add(p["tile"])
+            if f["type"] == "Tile":
+                s.restrictions += p["restrictions"]
+                continue
             level = p["level"]
             s.levels.add(level)
             s.level_counts[level][p["kind"]] += 1
             if level == 0:
                 s.counts[(p["kind"], norm_type(p["type"]))] += 1
+                if p.get("road"):
+                    s.roads += 1
+                    s.oneway += bool(p.get("oneway"))
             if p["label"]:
                 s.labels.add(p["label"])
             if out:
@@ -91,7 +106,8 @@ def summarize(img: Path, dump: Path | None = None) -> Summary:
 def check(s: Summary, expect: dict) -> list[str]:
     """Compare a summary with expectations; returns a list of problems (empty = OK).
 
-    Also accepts "max_features_by_level", e.g. {"4": {"polygon": 500,
+    Also accepts "min_oneway" and "min_restrictions" (one-way roads and turn restrictions
+    in the routing data, #115) and "max_features_by_level", e.g. {"4": {"polygon": 500,
     "line": 300, "point": 100}}. Each configured level must be present.
     """
     problems = []
@@ -101,6 +117,12 @@ def check(s: Summary, expect: dict) -> list[str]:
         missing = sorted({norm_type(t) for t in types} - s.types(kind))
         if missing:
             problems.append(f"{s.img}: missing {kind} types {missing}")
+    for key, have, what in (
+        ("min_oneway", s.oneway, "one-way roads"),
+        ("min_restrictions", s.restrictions, "turn restrictions"),
+    ):
+        if have < expect.get(key, 0):
+            problems.append(f"{s.img}: {have} {what}, expected ≥ {expect[key]}")
     missing_labels = sorted(set(expect.get("labels", [])) - s.labels)
     if missing_labels:
         problems.append(f"{s.img}: missing labels {missing_labels}")
@@ -144,6 +166,11 @@ def main(
             f"{img.name}: {len(s.tiles)} tiles, levels {sorted(s.levels)}, "
             f"level 0: {dict(kinds)}, {len(s.types())} types, {len(s.labels)} distinct labels"
         )
+        if s.roads:
+            print(
+                f"  routing: {s.roads} roads, {s.oneway} one-way, "
+                f"{s.restrictions} turn restrictions"
+            )
         if level_counts:
             for level, counts in sorted(s.level_counts.items()):
                 row = ", ".join(f"{kind}={counts[kind]}" for kind in FEATURE_KINDS)
