@@ -88,6 +88,13 @@ Data cache: `$LM_GARMIN_CACHE` or `~/.cache/lm-garmin` (unpacked GeoPackages in 
 
 ## Release status
 
+**v0.5.0** (2026-11-28): "Off-road navigation" – routing for walking and cycling (#28:
+junction nodes in `network.py`, routable path types, `--route`), duplicate routable lines
+written once (#106), no junction at grade-separated crossings (#104), roads closed to cars
+(#109 – the device still routes cars when nothing is open). Car routing on Topografi 50 is a
+no-go (#99, ADR-0009). Checked on the Montana with Täby and Storuman dev maps only; **no
+Sweden build or release checklist** – caught up in v0.6.
+
 **v0.4.0** (2026-11-26): "Terrain" – terrain shading from Markhöjdmodell grid 50+ (#90,
 `--dem-dir`), TYP night colours (#92) and street search by street name (#72: NVDB
 municipality as city, named roads in NET, `--index --net`). Sweden 2.29 GB in 23 min.
@@ -112,12 +119,10 @@ geographic POIs (0x65xx/0x66xx) are searchable but unlabelled, label points (0x2
 labelled but not searchable; TYP line bitmaps have two colours; `name` never replaces a
 label already set (use `relabel`). *Where to?* lists *Addresses* only when a loaded map has street data (mkgmap `--net`/`--route`).
 
-Next: [v0.5 "Navigation"](https://github.com/nilande/lm-garmin/milestone/10): routing for
-hiking and cycling (#28: junction nodes in `network.py`, routable path types – mkgmap routes
-only `0x01–0x3f` – and `--route`), false junctions at grade-separated crossings
-(#104), closing the map to cars (#109), the release (#100). Car routing on Topografi 50 is a
-no-go (#99, ADR-0009); NVDB as the road routing network with Topografi 50 off road is a
-spike in M5 Later (#105). Legend colours (#68) and house
+Next: [v0.6 "Road navigation"](https://github.com/nilande/lm-garmin/milestone/13): NVDB as
+the routing network on roads with Topografi 50 off road joined to it (#105), starting with
+device tests (routing across maps, overlapping routable maps, TopoActive side by side), then
+the Sweden build and release check skipped in v0.5. Legend colours (#68) and house
 numbers (#101, no open source known) are in M5 Later; the #81 ADR on device-side configuration
 (#77, #78, #80). [Topografi 50 2027.05](https://github.com/nilande/lm-garmin/milestone/11):
 the real-data check when Lantmäteriet delivers (#56). M5 Later: packaging (#30), the

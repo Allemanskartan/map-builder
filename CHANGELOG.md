@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## v0.5.0 – 2026-11-28
+
+"Off-road navigation": the map is routable for walking and cycling – trails, paths and the
+roads that lead to them – checked on a Garmin Montana 700 with Täby and Storuman–Hemavan dev
+maps. **Not released after a full Sweden build or the Montana release checklist**: both
+are caught up in v0.6. Car routing on Topografi 50 is a no-go (ADR-0009); road navigation
+from NVDB is planned for v0.6. Code, styles and build instructions only; maps are built
+locally from the free deliveries.
 
 ### Added
 
