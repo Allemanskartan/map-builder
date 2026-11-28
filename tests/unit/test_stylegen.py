@@ -293,7 +293,8 @@ def _rule(**kw):
 
 def test_route_rules_make_paths_routable_for_the_allowed_classes_only():
     """Hiking trails are roads for walkers only (#28)."""
-    (line,) = _rule().mkgmap_rule().splitlines()
+    plain, line = _rule().mkgmap_rule().splitlines()
+    assert plain == "lm:l=ovrig_vag & lm:t=1846 & lm:route=no [0x0f resolution 20]"
     assert line.startswith("lm:l=ovrig_vag & lm:t=1846 {")
     assert "set mkgmap:car=no" in line and "set mkgmap:bicycle=no" in line
     assert "mkgmap:foot" not in line
@@ -302,7 +303,7 @@ def test_route_rules_make_paths_routable_for_the_allowed_classes_only():
 
 def test_route_rules_with_road_keep_the_address_on_named_lines():
     """Every street is routable; named ones also carry city and region (#72, #28)."""
-    named, unnamed = (
+    plain, named, unnamed = (
         _rule(
             layer="vaglinje",
             t="1811",
@@ -317,6 +318,11 @@ def test_route_rules_with_road_keep_the_address_on_named_lines():
     assert named.startswith("lm:l=vaglinje & lm:t=1811 & lm:gatunamn_nvdb=* {")
     assert "set mkgmap:city='${lm:kommun}'" in named
     assert unnamed == "lm:l=vaglinje & lm:t=1811 [0x06 road_class=0 road_speed=2 resolution 23]"
+    # Replaced by NVDB (#113): drawn with its label, not a road.
+    assert plain == (
+        "lm:l=vaglinje & lm:t=1811 & lm:route=no { name '${lm:gatunamn_nvdb}' }"
+        " [0x06 resolution 23]"
+    )
 
 
 def test_route_rules_reject_unroutable_types_and_unknown_access():
@@ -343,6 +349,7 @@ def test_no_line_is_open_to_cars():
     assert route
     for r in route:
         for line in r.mkgmap_rule().splitlines():
-            assert "set mkgmap:car=no" in line, (r.layer, r.t)
+            routes = "road_class=" in line  # lm:route=no lines are plain lines (#113)
+            assert not routes or "set mkgmap:car=no" in line, (r.layer, r.t)
     motorway = next(r for r in route if (r.layer, r.t) == ("vaglinje", "1801")).mkgmap_rule()
     assert all(f"set mkgmap:{v}=no" in motorway for v in stylegen.VEHICLES)

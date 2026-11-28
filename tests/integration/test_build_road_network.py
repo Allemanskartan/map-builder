@@ -1,10 +1,12 @@
-"""`nvdb extract` → `build --nvdb-dir` writes the NVDB road network theme (#112)."""
+"""`nvdb extract` → `build --nvdb-dir` writes the NVDB road network theme (#112), joined to
+the Topografi 50 paths (#113)."""
 
 from pathlib import Path
 
 import osmium
 import pytest
 
+from lm_garmin import convert as convert_mod
 from lm_garmin import tools
 from lm_garmin.build import build
 from lm_garmin.nvdb_extract import extract
@@ -41,10 +43,22 @@ def test_build_writes_the_road_network(tmp_path):
     rn = convert["detail"]["road_network"]
     assert rn["km_bil"] > 10 and rn["km_oneway"] > 0 and rn["turnbans_written"] == 1
     assert "nvdb_vagnat.osm.pbf" in convert["detail"]["pbf"]
-    (pbf,) = (cache / "stages").glob("convert/*/nvdb_vagnat.osm.pbf")
-    named = sum(
-        1
-        for w in osmium.FileProcessor(str(pbf)).with_filter(osmium.filter.KeyFilter("name"))
-        if w.is_way()
-    )
+    stage = next((cache / "stages").glob("convert/*/nvdb_vagnat.osm.pbf")).parent
+    named = connectors = joined_ways = 0
+    base = convert_mod.id_base("kommunikation")
+    for o in osmium.FileProcessor(str(stage / "nvdb_vagnat.osm.pbf")):
+        if o.is_way():
+            named += "name" in o.tags
+            connectors += o.tags.get("lm:l") == convert_mod.CONNECTOR_LAYER
+            joined_ways += any(base <= n.ref < base + convert_mod.ID_STRIDE for n in o.nodes)
     assert named > 100
+    # Paths are joined to NVDB (#113): NVDB ways use the kommunikation file's join nodes.
+    assert connectors > 0 and joined_ways > 0
+    joins = convert["detail"]["junctions"]["nvdb"]
+    assert joins["crossings"] > 0 and joins["roads_replaced_km"] > 0
+    replaced = sum(
+        1
+        for o in osmium.FileProcessor(str(stage / "kommunikation.osm.pbf"))
+        if o.is_way() and o.tags.get("lm:route") == "no"
+    )
+    assert replaced > 0

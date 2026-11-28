@@ -116,3 +116,82 @@ def test_sink_writes_shared_nodes_once_and_joins_split_pieces(tmp_path):
     assert ways["4"][0] == ways["4"][-1]
     nodes = [n.id for n in osmium.FileProcessor(str(out)) if n.is_node()]
     assert nodes == sorted(nodes) and len(nodes) == len(set(nodes)) == 7
+
+
+# ---------------------------------------------------------------- NVDB joins (#113)
+
+
+def nvdb(*ways):
+    """A RoadNet of straight NVDB ways: (xy0, xy1, tags)."""
+    from lm_garmin.roadnet import RoadNet, Way
+
+    rn = RoadNet()
+    for a, b, tags in ways:
+        n0, n1 = len(rn.xy) + 1, len(rn.xy) + 2
+        rn.xy[n0], rn.xy[n1] = a, b
+        rn.ways.append(Way([n0, n1], {"lm:l": "nvdb_vag", "lm:net": "bil", **tags}, "s", 0, 1))
+    return rn
+
+
+def test_a_path_crossing_an_nvdb_road_gets_a_join_node():
+    rn = nvdb(((0, 0), (100, 0), {}))
+    path = line((50, -50), (50, 50))
+    j = network.Junctions.of([("ovrig_vag", 2, path, True)], nvdb=rn, types=[1624])
+    assert (50, 0) in list(j.apply("ovrig_vag", 2, path).coords)
+    assert j.nvdb_points[0] == [(50.0, 0.0)]
+    assert j.shared(network.key([(50, 0)]))[0] >= 0
+    assert j.stats()["nvdb"]["crossings"] == 1
+
+
+def test_no_join_under_or_over_an_nvdb_bridge():
+    rn = nvdb(((0, 0), (100, 0), {"lm:bro": "överfart"}))
+    path = line((50, -50), (50, 50))
+    j = network.Junctions.of([("ovrig_vag", 2, path, True)], nvdb=rn, types=[1624])
+    assert not j.nvdb_points and j.stats()["nvdb"]["grade_separated"] == 1
+
+
+def test_a_loose_path_end_near_nvdb_gets_a_connector():
+    rn = nvdb(((0, 0), (100, 0), {}))
+    loose = line((30, 20), (30, 200))  # ends 20 m from the road
+    joined = line((70, 10), (70, 200))
+    other = line((60, 10), (80, 10))  # passes through the end of `joined`: not loose
+    j = network.Junctions.of(
+        [
+            ("ovrig_vag", 1, loose, True),
+            ("ovrig_vag", 2, joined, True),
+            ("ovrig_vag", 3, other, True),
+        ],
+        nvdb=rn,
+        types=[1624, 1624, 1624],
+    )
+    assert ((30.0, 20.0), (30.0, 0.0)) in j.connectors
+    assert not [c for c in j.connectors if c[0] == (70.0, 10.0)]
+    assert np.all(j.shared(network.key([(30, 20), (30, 0)])) >= 0)
+
+
+def test_topografi_50_roads_that_nvdb_covers_are_not_routed():
+    rn = nvdb(((0, 5), (100, 5), {}))
+    covered = line((0, 0), (100, 0))  # 5 m from NVDB
+    alone = line((0, 500), (100, 500))  # no NVDB road: stays as a fallback
+    j = network.Junctions.of(
+        [("vaglinje", 1, covered, True), ("vaglinje", 2, alone, True)],
+        nvdb=rn,
+        types=[1810, 1810],
+    )
+    assert j.excluded("vaglinje", 1) and not j.routes("vaglinje", 1, 1810)
+    assert j.routes("vaglinje", 2, 1810)
+    s = j.stats()["nvdb"]
+    assert s["roads_replaced_km"] == 0.1 and s["roads_fallback_km"] == 0.1
+
+
+def test_cycle_paths_along_the_nvdb_cycle_network_are_not_routed():
+    rn = nvdb(((0, 5), (100, 5), {"lm:net": "cykel"}), ((0, 505), (100, 505), {}))
+    doubled = line((0, 0), (100, 0))
+    beside_a_car_road = line((0, 500), (100, 500))
+    j = network.Junctions.of(
+        [("ovrig_vag", 1, doubled, True), ("ovrig_vag", 2, beside_a_car_road, True)],
+        nvdb=rn,
+        types=[1623, 1623],
+    )
+    assert j.excluded("ovrig_vag", 1)
+    assert not j.excluded("ovrig_vag", 2)

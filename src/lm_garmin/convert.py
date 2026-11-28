@@ -90,7 +90,8 @@ BATCH_SIZE = 20_000
 BUILTUP_TYPES = (2636, 2637, 2638, 2639)
 BUILTUP_TAG = "lm:i_bebyggelse"
 # Tags the converter adds itself; the others come from source columns (tags.py).
-GENERATED_TAGS = frozenset({"lm:ov", BUILTUP_TAG, "lm:gatunamn_nvdb"})
+ROUTE_TAG = "lm:route"  # `no` on lines the NVDB road network replaces (#113)
+GENERATED_TAGS = frozenset({"lm:ov", BUILTUP_TAG, "lm:gatunamn_nvdb", ROUTE_TAG})
 
 
 def id_base(theme: str) -> int:
@@ -113,6 +114,8 @@ class ThemeStats:
     street_names: dict = field(default_factory=dict)
     junctions: dict = field(default_factory=dict)
     road_network: dict = field(default_factory=dict)
+    # Stats of the NVDB road network file written by the kommunikation job (#113).
+    companion: dict = field(default_factory=dict)
 
 
 class OsmSink:
@@ -315,26 +318,28 @@ def _write_batch(
         fids = batch.column(fid_col).to_pylist()
         geoms = np.array(
             [
-                net.apply(layer, f, g) if g is not None and network.routable(layer, t) else g
+                net.apply(layer, f, g) if g is not None and net.routes(layer, f, t) else g
                 for g, f, t in zip(geoms, fids, types, strict=True)
             ],
             dtype=object,
         )
+        off = [net.excluded(layer, f) for f in fids]  # drawn, not routed (#113)
         keep = first_copies(layer, geoms, types, sink.routable_seen)
         if not all(keep):
             mask = np.array(keep)
             sink.duplicates += int((~mask).sum())
             geoms = geoms[mask]
             batch = batch.filter(mask)
+            off = [o for o, k in zip(off, keep, strict=True) if k]
         if names is not None and layer == "vaglinje":
             return _write_named_roads(
-                sink, layer, columns, batch, geoms, tr, names, name_stats, net
+                sink, layer, columns, batch, geoms, tr, names, name_stats, net, off
             )
         shared = [
             [net.shared(network.key(shapely.get_coordinates(p))) for p in shapely.get_parts(g)]
-            if g is not None
-            else []
-            for g in geoms
+            if g is not None and not o
+            else None
+            for g, o in zip(geoms, off, strict=True)
         ]
     elif names is not None and layer == "vaglinje":
         return _write_named_roads(sink, layer, columns, batch, geoms, tr, names, name_stats)
@@ -352,6 +357,8 @@ def _write_batch(
         tags = feature_tags(layer, columns, row)
         if built:
             tags[BUILTUP_TAG] = "yes"
+        if shared and shared[gi] is None:
+            tags[ROUTE_TAG] = "no"
         if fid in forest_fids or (
             lake_ids and tags.get("lm:t") == LAKE_TYPE and tags.get("lm:vattenytaid") in lake_ids
         ):
@@ -363,7 +370,9 @@ def _write_batch(
                 sink.point(part.x, part.y, tags)
             elif t == 1:  # LineString
                 sink.way(
-                    shapely.get_coordinates(part), tags, shared=shared[gi][pi] if shared else None
+                    shapely.get_coordinates(part),
+                    tags,
+                    shared=shared[gi][pi] if shared and shared[gi] is not None else None,
                 )
             elif t == 3:  # Polygon
                 rings = [shapely.get_coordinates(r) for r in shapely.get_rings(part)]
@@ -400,14 +409,22 @@ def _write_named_roads(
     names: street_names.NameIndex,
     stats: street_names.MatchStats,
     net: network.Junctions | None = None,
+    off: list[bool] | None = None,
 ) -> int:
-    """Roads with NVDB street names: match in EPSG:3006, split where the name changes."""
+    """Roads with NVDB street names: match in EPSG:3006, split where the name changes.
+
+    `off`: per line, True if it is drawn but not routed (#113) – no shared nodes, `lm:route=no`.
+    """
     values = [batch.column(c).to_pylist() for c in columns]
     n = 0
-    for g, row in zip(geoms, zip(*values, strict=True), strict=True):
+    rows = zip(*values, strict=True)
+    for g, row, o in zip(geoms, rows, off or [False] * len(geoms), strict=True):
         if g is None or g.is_empty:
             continue
         tags = feature_tags(layer, columns, row)
+        if o:
+            tags[ROUTE_TAG] = "no"
+        line_net = None if o else net
         n += 1
         for part in shapely.get_parts(g):
             m = names.match(part)
@@ -421,14 +438,14 @@ def _write_named_roads(
                     t = {**t, street_names.CITY_TAG: place[0], street_names.REGION_TAG: place[1]}
                 c = shapely.get_coordinates(piece)
                 wgs = shapely.get_coordinates(_to_wgs84(piece, tr))
-                if net is None:
+                if line_net is None:
                     sink.way(wgs, t)
                     continue
                 # Pieces of one line join where the name changes: reuse the last node.
                 first = (
                     sink.last_node if prev_end is not None and np.allclose(c[0], prev_end) else None
                 )
-                sink.way(wgs, t, shared=net.shared(network.key(c)), first=first)
+                sink.way(wgs, t, shared=line_net.shared(network.key(c)), first=first)
                 prev_end = c[-1]
     return n
 
@@ -458,8 +475,14 @@ def convert_theme(
     out_dir: Path,
     nvdb: list[Path] | None = None,
     mark: list[Path] | None = None,
+    road_network: list[Path] | None = None,
 ) -> ThemeStats:
-    """Convert the given (gpkg, layer) pairs of one theme into <out_dir>/<theme>.osm.pbf."""
+    """Convert the given (gpkg, layer) pairs of one theme into <out_dir>/<theme>.osm.pbf.
+
+    With `road_network` (NVDB extracts with the routing network) the theme with the routable
+    layers also writes the NVDB road network (`convert_roadnet`), joined to its paths (#113);
+    its stats are in `companion`.
+    """
     t0 = time.monotonic()
     out = out_dir / f"{theme}.osm.pbf"
     tr = Transformer.from_crs(3006, 4326, always_xy=True)
@@ -471,9 +494,11 @@ def convert_theme(
     if nvdb and any(layer == "vaglinje" for _, layer in sources):
         names = street_names.NameIndex.read(nvdb, region.bbox)
         name_stats = street_names.MatchStats()
-    junctions = None
+    junctions = rn = None
     if any(layer in network.LAYERS for _, layer in sources):
-        junctions = network.Junctions.find(sources, region.bbox)
+        if road_network:
+            rn = roadnet.build(nvdb_network.read(road_network, region.bbox))
+        junctions = network.Junctions.find(sources, region.bbox, nvdb=rn)
         stats.junctions = junctions.stats()
     builtup = None
     if mark and any(layer == "textpunkt" for _, layer in sources):
@@ -567,6 +592,11 @@ def convert_theme(
             sink.close()
     if stats.junctions:
         stats.junctions["duplicates"] = sink.duplicates
+    if rn is not None:
+        companion = convert_roadnet(
+            region, out_dir, rn=rn, junctions=junctions, shared_base=id_base(theme)
+        )
+        stats.companion = asdict(companion)
     if name_stats is not None:
         stats.street_names = {"nvdb_lines": len(names), **name_stats.as_dict()}
     stats.nodes, stats.ways, stats.relations = sink.nodes, sink.ways, sink.relations
@@ -575,39 +605,81 @@ def convert_theme(
     return stats
 
 
-def convert_roadnet(region: Region, out_dir: Path, nvdb: list[Path]) -> ThemeStats:
+CONNECTOR_LAYER = "nvdb_anslutning"  # lm:l of a connector from a path end to NVDB (#113)
+
+
+def convert_roadnet(
+    region: Region,
+    out_dir: Path,
+    nvdb: list[Path] | None = None,
+    rn: roadnet.RoadNet | None = None,
+    junctions: network.Junctions | None = None,
+    shared_base: int = 0,
+) -> ThemeStats:
     """The NVDB road routing network of the region into <out_dir>/nvdb_vagnat.osm.pbf (#112).
 
     For a named region the ways that touch it are kept whole; a turn restriction is kept when
-    both its ways are.
+    both its ways are. With the `junctions` of the kommunikation theme (#113) the ways get the
+    join nodes – written there, at `shared_base` + their index in `junctions.nodes` – and the
+    connectors from loose path ends are written as `lm:l=nvdb_anslutning` ways. splitter
+    reads all theme files as one: a way may use a node of a file given before it.
     """
     t0 = time.monotonic()
     out = out_dir / f"{NVDB_THEME}.osm.pbf"
     stats = ThemeStats(NVDB_THEME, out.name)
     tr = Transformer.from_crs(3006, 4326, always_xy=True)
     lon, lat = tr.transform([region.bbox[0], region.bbox[2]], [region.bbox[1], region.bbox[3]])
-    rn = roadnet.build(nvdb_network.read(nvdb, region.bbox))
+    if rn is None:
+        rn = roadnet.build(nvdb_network.read(nvdb or [], region.bbox))
     keep = np.ones(len(rn.ways), dtype=bool)
     if region.geometry is not None and rn.ways:
         shapely.prepare(region.geometry)
         lines = np.array([rn.line(w) for w in rn.ways], dtype=object)
         keep = shapely.intersects(region.geometry, lines)
+    joins = junctions is not None and len(junctions.nvdb_keys) > 0
+
+    def join_node(xy) -> int:
+        """The kommunikation file's node at a join coordinate, -1 if there is none."""
+        idx = junctions.shared(network.key(np.asarray(xy)))[0] if junctions is not None else -1
+        return shared_base + int(idx) if idx >= 0 else -1
+
     used = sorted({n for w, k in zip(rn.ways, keep, strict=True) if k for n in w.nodes})
-    xy = np.array([rn.xy[n] for n in used], dtype=float).reshape(-1, 2)
+    own = used
+    joined: dict[int, int] = {}  # NVDB node at a join coordinate → kommunikation node
+    if joins:
+        nk = network.key(np.array([rn.xy[n] for n in used]).reshape(-1, 2))
+        hit = np.isin(nk, junctions.nvdb_keys)
+        for n, h in zip(used, hit, strict=True):
+            if h and (j := join_node(rn.xy[n])) >= 0:
+                joined[n] = j
+        own = [n for n in used if n not in joined]
+    xy = np.array([rn.xy[n] for n in own], dtype=float).reshape(-1, 2)
     wgs = np.column_stack(tr.transform(xy[:, 0], xy[:, 1])) if len(xy) else xy
     sink = OsmSink(out, id_base(NVDB_THEME), (lon[0], lat[0], lon[1], lat[1]))
+    inserted = connectors = 0
     try:
-        osm_node = dict(zip(used, sink.node_ids(wgs), strict=True))
+        osm_node = {**dict(zip(own, sink.node_ids(wgs), strict=True)), **joined}
         osm_way: dict[int, int] = {}
         for i, (w, k) in enumerate(zip(rn.ways, keep, strict=True)):
-            if k:
-                osm_way[i] = sink.way_of([osm_node[n] for n in w.nodes], w.tags)
+            if not k:
+                continue
+            nodes = [osm_node[n] for n in w.nodes]
+            pts = junctions.nvdb_points.get(i) if joins else None
+            if pts:
+                nodes, added = _insert_nodes(rn, w, nodes, pts, join_node)
+                inserted += added
+            osm_way[i] = sink.way_of(nodes, w.tags)
         written = 0
         for fw, via, tw, tags in rn.restrictions:
             if fw in osm_way and tw in osm_way:
                 members = [("w", osm_way[fw], "from"), ("n", osm_node[via], "via")]
                 sink.relation([*members, ("w", osm_way[tw], "to")], tags)
                 written += 1
+        for a, b in junctions.connectors if junctions is not None else ():
+            na, nb = join_node([a]), join_node([b])
+            if na >= 0 and nb >= 0 and na != nb:
+                sink.way_of([na, nb], {"lm:l": CONNECTOR_LAYER})
+                connectors += 1
     finally:
         sink.close()
     km: dict[str, float] = {f"km_{n}": 0.0 for n in (*roadnet.NETS.values(), "oneway")}
@@ -623,6 +695,7 @@ def convert_roadnet(region: Region, out_dir: Path, nvdb: list[Path]) -> ThemeSta
         "turnbans": rn.stats["turnbans"],  # in the region's bbox
         "turnbans_written": written,
         "turnbans_unmatched": rn.stats["turnbans_unmatched"],
+        **({"join_nodes": len(joined) + inserted, "connectors": connectors} if joins else {}),
     }
     stats.features = len(osm_way)
     stats.layers[roadnet.LAYER] = len(osm_way)
@@ -630,6 +703,30 @@ def convert_roadnet(region: Region, out_dir: Path, nvdb: list[Path]) -> ThemeSta
     stats.seconds = round(time.monotonic() - t0, 2)
     stats.max_rss_mb = _max_rss_mb()
     return stats
+
+
+def _insert_nodes(rn, way, nodes: list[int], pts, join_node) -> tuple[list[int], int]:
+    """Put the join nodes at `pts` into a way's node list (in order along it)."""
+    line = rn.line(way)
+    pos = [float(v) for v in shapely.line_locate_point(line, shapely.points(line.coords))]
+    out = list(zip(pos, nodes, strict=True))
+    added = 0
+    for p in pts:
+        j = join_node([p])
+        if j < 0:
+            continue
+        s = float(line.project(shapely.Point(p)))
+        near = [abs(s - q) for q, _ in out]
+        k = int(np.argmin(near))
+        if near[k] < network.ON_LINE and (out[k][1] == j or 0 < k < len(nodes) - 1):
+            out[k] = (out[k][0], j)  # an inner vertex of the way becomes the join node
+            continue
+        # Elsewhere, and next to an end (whose NVDB node other ways share): a node of its own.
+        out.append((s, j))
+        added += 1
+    out.sort(key=lambda x: x[0])
+    ids = [n for _, n in out]
+    return [n for i, n in enumerate(ids) if i == 0 or n != ids[i - 1]], added
 
 
 def plan_sources(gpkg_dir: Path) -> dict[str, list[tuple[Path, str]]]:
@@ -696,26 +793,49 @@ def convert(
         return -sum(p.stat().st_size for p, _ in plan[theme]) * len(plan[theme])
 
     network_files = [p for p in nvdb or [] if nvdb_network.has_network(p)]
+    # The theme with the routable layers joins its paths to the NVDB network in one job (#113).
+    joined = next((t for t in plan if any(lr in network.LAYERS for _, lr in plan[t])), None)
     with ProcessPoolExecutor(max_workers=jobs or os.cpu_count()) as ex:
         futures = {
-            t: ex.submit(convert_theme, t, plan[t], region, out_dir, nvdb, mark)
+            t: ex.submit(
+                convert_theme,
+                t,
+                plan[t],
+                region,
+                out_dir,
+                nvdb,
+                mark,
+                network_files if t == joined else None,
+            )
             for t in sorted(plan, key=weight)
         }
-        if network_files:
+        if network_files and joined is None:
             futures[NVDB_THEME] = ex.submit(convert_roadnet, region, out_dir, network_files)
+        results: dict[str, ThemeStats] = {}
         for t in futures:
-            s = futures[t].result()
-            log(f"{s.theme}: {s.features} features, {s.nodes} nodes in {s.seconds}s")
-            if s.street_names:
-                sn = s.street_names
-                log(f"  street names: {sn['named_share']:.1%} of {sn['km']} km road named")
-            if s.road_network:
-                rn = s.road_network
-                log(
-                    f"  road network: {rn['km_bil']} km car, {rn['km_cykel']} km cycle, "
-                    f"{rn['km_gang']} km foot, {rn['turnbans_written']} turn bans"
-                )
-    stats = [futures[t].result() for t in THEMES if t in futures]
+            done = [futures[t].result()]
+            if done[0].companion:
+                done.append(ThemeStats(**done[0].companion))
+                done[0].companion = {}
+            for s in done:
+                results[s.theme] = s
+                log(f"{s.theme}: {s.features} features, {s.nodes} nodes in {s.seconds}s")
+                if s.street_names:
+                    sn = s.street_names
+                    log(f"  street names: {sn['named_share']:.1%} of {sn['km']} km road named")
+                if s.road_network:
+                    rn = s.road_network
+                    log(
+                        f"  road network: {rn['km_bil']} km car, {rn['km_cykel']} km cycle, "
+                        f"{rn['km_gang']} km foot, {rn['turnbans_written']} turn bans"
+                    )
+                if s.junctions.get("nvdb"):
+                    j = s.junctions["nvdb"]
+                    log(
+                        f"  joined to NVDB: {j['crossings']} crossings, {j['connectors']} "
+                        f"connectors, {j.get('roads_fallback_km', 0)} km fallback roads"
+                    )
+    stats = [results[t] for t in THEMES if t in results]
     report = {
         "lm_garmin": __version__,
         "tag_schema": SCHEMA_VERSION,

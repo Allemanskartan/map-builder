@@ -21,6 +21,7 @@ search needs (#72); lines without it stay plain lines;
 `route`: write every line of the rule as a routable road (#28) – road class and speed from
 the Garmin type (`ROADS`, paths and trails the lowest), with `road` also city and region on
 named lines; mkgmap routes only types 0x01–0x3f;
+lines tagged `lm:route=no` (replaced by the NVDB road network, #113) stay plain lines;
 `access=foot,bicycle,…`: with `route`, who may use the line (mkgmap access classes
 `VEHICLES`); the others are set to no. `access=none` closes the line to all of them (#109:
 no car routing on Topografi 50, ADR-0009);
@@ -128,7 +129,11 @@ class Rule:
         road = f"road_class={road_class} road_speed={road_speed}"
         tail = f" [{self.type} {road} resolution {self.resolution}{cont}]"
         names = re.findall(r"\$\{([^}|]+)", self.name) if "road" in self.options.split() else []
-        rules = []
+        # A line the NVDB road network replaces (`lm:route=no`, #113) is drawn, not routed.
+        rules = [
+            f"{self.expression()} & lm:route=no{action}"
+            f" [{self.type} resolution {self.resolution}{cont}]"
+        ]
         if names:
             named = " & ".join([self.expression(), *(f"{n}=*" for n in names)])
             address = "set mkgmap:city='${lm:kommun}'; set mkgmap:region='${lm:lan}'"

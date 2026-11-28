@@ -19,6 +19,18 @@ per 50 km grid cell:
   the other-level lines are moved `LIFT` metres so they get a node of their own and connect
   only to each other. An arm is a line end, or two for a line passing through.
 
+With the NVDB road network (#113, ADR-0009 target) the Topografi 50 paths are joined to it
+instead of to the Topografi 50 roads:
+
+- Topografi 50 roads that NVDB covers (`COVERED` of the line within `NEAR` metres of an
+  NVDB line) and cycle and park paths along NVDB's cycle and foot networks (`DOUBLED`) are
+  not routable (`exclude`, tag `lm:route=no`): they are drawn, NVDB routes. Roads NVDB does
+  not cover stay routable as a fallback;
+- where a routable line crosses an NVDB way, both get a shared node (`nvdb_points`), except
+  where the NVDB way is a bridge, underpass or tunnel or the line is off ground level;
+- a loose line end (not on another routable line) within `REACH` metres of an NVDB way gets
+  a connector to the nearest point on it (`connectors`).
+
 Coordinates are keyed on a 1 cm grid in SWEREF 99 TM (`key`).
 """
 
@@ -26,10 +38,14 @@ from __future__ import annotations
 
 from collections import defaultdict
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pyogrio
 import shapely
+
+if TYPE_CHECKING:
+    from .roadnet import RoadNet
 
 # Layers whose lines are part of the routable network.
 LAYERS = ("vaglinje", "ovrig_vag", "cykelvaglinje", "farjeled")
@@ -40,6 +56,14 @@ SNAP = 1.0  # metres
 ON_LINE = 0.01  # metres: a point closer than this to a line is on it
 CELL = 50_000  # metres
 LIFT = 0.05  # metres: offset of the other-level node at a grade-separated crossing
+# NVDB joins (#113).
+NEAR = 15.0  # metres: a point of a Topografi 50 line this close to NVDB is covered
+COVERED = 0.5  # share of a line that must be covered for NVDB to replace it
+SAMPLE = 10.0  # metres between the points that measure the cover
+REACH = 25.0  # metres: a loose path end this close to an NVDB way gets a connector
+# Cycle and park paths (ovrig_vag/cykelvaglinje 1623, 1842) that NVDB's cycle and foot
+# networks double: 95 % of 1623 and 96 % of 1842 lie along them in Täby (#116).
+DOUBLED = {"ovrig_vag": {1623, 1842}, "cykelvaglinje": {1623}}
 
 
 def routable(layer: str, t: int | None) -> bool:
@@ -70,19 +94,50 @@ class Junctions:
         self.inserted = 0
         self.snapped = 0
         self.separated = 0
+        # NVDB joins (#113).
+        self.exclude: set[int] = set()  # line keys drawn but not routed
+        self.nvdb_points: dict[int, list[tuple[float, float]]] = defaultdict(list)  # way index
+        self.connectors: list[tuple[tuple[float, float], tuple[float, float]]] = []
+        self.nvdb_keys = np.empty(0, dtype=np.int64)  # sorted keys of the NVDB join nodes
+        self.decided: dict[int, tuple[str, float]] = {}  # line key → (decision, length m)
+        self._measured: set[tuple[int, int]] = set()  # (line key, part start) counted
+        self.nvdb_crossings = 0
+        self.nvdb_grade_separated = 0
 
-    def stats(self) -> dict[str, int]:
-        return {
+    def stats(self) -> dict:
+        out = {
             "inserted": self.inserted,
             "snapped": self.snapped,
             "separated": self.separated,
             "nodes": len(self.nodes),
         }
+        if self.decided or self.nvdb_crossings or self.nvdb_grade_separated or self.connectors:
+            km: dict[str, float] = defaultdict(float)
+            n: dict[str, int] = defaultdict(int)
+            for what, length in self.decided.values():
+                km[what] += length / 1000
+                n[what] += 1
+            out["nvdb"] = {
+                "crossings": self.nvdb_crossings,
+                "grade_separated": self.nvdb_grade_separated,
+                "connectors": len(self.connectors),
+                **{f"{k}_lines": n[k] for k in sorted(n)},
+                **{f"{k}_km": round(km[k], 1) for k in sorted(km)},
+            }
+        return out
+
+    def routes(self, layer: str, fid: int, t: int | None) -> bool:
+        """True if the line is part of the routable network."""
+        return routable(layer, t) and _line_key(layer, fid) not in self.exclude
+
+    def excluded(self, layer: str, fid: int) -> bool:
+        return _line_key(layer, fid) in self.exclude
 
     @classmethod
-    def find(cls, sources: list[tuple[Path, str]], bbox) -> Junctions:
+    def find(cls, sources: list[tuple[Path, str]], bbox, nvdb: RoadNet | None = None) -> Junctions:
         self = cls()
         sources = [(g, layer) for g, layer in sources if layer in LAYERS]
+        joins = _Nvdb(nvdb) if nvdb is not None and nvdb.ways else None
         chunks = []
         x0, y0, x1, y1 = bbox
         for cx in np.arange(np.floor(x0 / CELL) * CELL, x1, CELL):
@@ -93,23 +148,137 @@ class Junctions:
                     float(min(cx + CELL, x1)),
                     float(min(cy + CELL, y1)),
                 )
-                keys, geoms, level = _read(sources, cell)
+                keys, geoms, level, types = _read(sources, cell)
+                if joins is not None and geoms:
+                    keys, geoms, level = self._decide(joins, keys, geoms, level, types)
                 if geoms:
                     chunks.append(self._cell(keys, geoms, level, cell))
+                    if joins is not None:
+                        chunks.append(self._join(joins, keys, geoms, level, cell))
         if chunks:
             self.nodes = np.unique(np.concatenate(chunks))
+        self._finish_joins()
         return self
 
+    def _finish_joins(self) -> None:
+        pts = [p for ps in self.nvdb_points.values() for p in ps]
+        if pts:
+            self.nvdb_keys = np.unique(key(np.array(pts)))
+
     @classmethod
-    def of(cls, lines: list[tuple[str, int, object, bool]]) -> Junctions:
+    def of(
+        cls,
+        lines: list[tuple[str, int, object, bool]],
+        nvdb: RoadNet | None = None,
+        types: list[int | None] | None = None,
+    ) -> Junctions:
         """Junctions of in-memory lines (layer, fid, geometry, at ground level); for tests."""
         self = cls()
         keys = [_line_key(layer, fid) for layer, fid, _, _ in lines]
         geoms = [g for _, _, g, _ in lines]
         level = [lv for *_, lv in lines]
         b = shapely.total_bounds(geoms)
-        self.nodes = np.unique(self._cell(keys, geoms, level, (b[0], b[1], b[2] + 1, b[3] + 1)))
+        cell = (b[0] - REACH, b[1] - REACH, b[2] + REACH + 1, b[3] + REACH + 1)
+        chunks = []
+        joins = _Nvdb(nvdb) if nvdb is not None and nvdb.ways else None
+        if joins is not None:
+            keys, geoms, level = self._decide(
+                joins, keys, geoms, level, types or [None] * len(keys)
+            )
+        if geoms:
+            chunks.append(self._cell(keys, geoms, level, cell))
+            if joins is not None:
+                chunks.append(self._join(joins, keys, geoms, level, cell))
+        self.nodes = np.unique(np.concatenate(chunks)) if chunks else self.nodes
+        self._finish_joins()
         return self
+
+    def _decide(self, joins: _Nvdb, keys, geoms, level, types):
+        """Leave out the lines NVDB replaces (`exclude`); returns the routable rest."""
+        keep = []
+        for i, (k, g, t) in enumerate(zip(keys, geoms, types, strict=True)):
+            layer = LAYERS[k >> 40]
+            if k not in self.decided:
+                if layer == "vaglinje":
+                    cover = joins.cover(g, joins.all)
+                    what = "roads_replaced" if cover >= COVERED else "roads_fallback"
+                elif t in DOUBLED.get(layer, ()):
+                    cover = joins.cover(g, joins.walk)
+                    what = "paths_doubled" if cover >= COVERED else ""
+                else:
+                    what = ""
+                if what:
+                    self.decided[k] = (what, 0.0)
+                    if what in ("roads_replaced", "paths_doubled"):
+                        self.exclude.add(k)
+            part = (k, int(key(shapely.get_coordinates(g)[0])[0]))
+            if k in self.decided and part not in self._measured:  # each part once
+                self._measured.add(part)
+                what, length = self.decided[k]
+                self.decided[k] = (what, length + g.length)
+            if k not in self.exclude:
+                keep.append(i)
+        return [keys[i] for i in keep], [geoms[i] for i in keep], [level[i] for i in keep]
+
+    def _join(self, joins: _Nvdb, keys, geoms, level, cell) -> np.ndarray:
+        """Shared nodes where routable lines cross NVDB ways, and connectors from loose ends."""
+        x0, y0, x1, y1 = cell
+
+        def inside(p) -> bool:
+            return x0 <= p[0] < x1 and y0 <= p[1] < y1
+
+        arr = np.array(geoms, dtype=object)
+        coords = [shapely.get_coordinates(g) for g in arr]
+        added: list[tuple[float, float]] = []
+        on_nvdb: set[int] = set()  # keys of line ends joined by a crossing
+        a, b = joins.tree.query(arr, predicate="intersects")
+        for i, w in zip(a, b, strict=True):
+            parts = shapely.get_parts(shapely.intersection(arr[i], joins.lines[w]))
+            for p in shapely.get_coordinates(parts[shapely.get_type_id(parts) == 0]):
+                if not inside(p):
+                    continue
+                if joins.bridge[w] or not level[i]:
+                    self.nvdb_grade_separated += 1
+                    continue
+                q = joins.vertex(w, p)
+                if not np.any(np.all(np.abs(coords[i] - q) < ON_LINE, axis=1)):
+                    self.points[keys[i]].append(q)
+                self.nvdb_points[int(w)].append(q)
+                added.append(q)
+                on_nvdb.add(int(key(np.array([q]))[0]))
+                self.nvdb_crossings += 1
+        # A line end is loose when no other routable line of the cell passes through it.
+        per_line = [np.unique(key(c)) for c in coords]
+        u, n = np.unique(np.concatenate(per_line), return_counts=True)
+        shared = set(u[n > 1].tolist())
+        lm_tree = shapely.STRtree(arr)
+        for i, c in enumerate(coords):
+            for end in (c[0], c[-1]):
+                k = int(key(end)[0])
+                if not inside(end) or k in shared or k in on_nvdb:
+                    continue
+                p = shapely.Point(end)
+                if any(j != i for j in lm_tree.query(p, predicate="dwithin", distance=SNAP)):
+                    continue  # joined to another line (snapped in _cell)
+                near = [
+                    w
+                    for w in joins.tree.query(p, predicate="dwithin", distance=REACH)
+                    if not joins.bridge[w]
+                ]
+                if not near:
+                    continue
+                w = min(near, key=lambda w: shapely.distance(p, joins.lines[w]))
+                q = joins.vertex(
+                    w, shapely.get_coordinates(shapely.shortest_line(p, joins.lines[w]))[1]
+                )
+                self.nvdb_points[int(w)].append(q)
+                added.append(q)
+                if shapely.distance(p, joins.lines[w]) >= ON_LINE:
+                    self.connectors.append(((float(end[0]), float(end[1])), q))
+                    added.append((float(end[0]), float(end[1])))
+                else:  # on the way already: the end is the shared node
+                    self.nvdb_crossings += 1
+        return key(np.array(added)) if added else np.empty(0, dtype=np.int64)
 
     def _cell(self, keys, geoms, level, cell) -> np.ndarray:
         """Find the junctions inside one cell; returns the keys of its shared coordinates."""
@@ -232,6 +401,7 @@ def _read(sources, bbox):
     keys: list[int] = []
     geoms: list = []
     level: list[bool] = []
+    types: list[int] = []
     for gpkg, layer in sources:
         info = pyogrio.read_info(gpkg, layer=layer)
         cols = ["objekttypnr"] + (["bro_och_tunnel"] if "bro_och_tunnel" in info["fields"] else [])
@@ -246,7 +416,36 @@ def _read(sources, bbox):
                 keys.append(_line_key(layer, int(fid)))
                 geoms.append(part)
                 level.append(b in LEVEL)
-    return keys, geoms, level
+                types.append(int(t))
+    return keys, geoms, level, types
+
+
+class _Nvdb:
+    """NVDB ways as lines for the joins: a tree over all, one over the cycle/foot network."""
+
+    def __init__(self, rn: RoadNet):
+        self.lines = np.array([rn.line(w) for w in rn.ways], dtype=object)
+        self.bridge = np.array(["lm:bro" in w.tags for w in rn.ways])
+        walk = np.array([w.tags["lm:net"] in ("cykel", "gang") for w in rn.ways])
+        self.tree = shapely.STRtree(self.lines)
+        self.all = self.tree
+        self.walk = shapely.STRtree(self.lines[walk])
+
+    def vertex(self, w: int, p) -> tuple[float, float]:
+        """p, or the vertex of way w it is on (so a join at an NVDB node uses that node)."""
+        c = shapely.get_coordinates(self.lines[w])
+        d = np.hypot(c[:, 0] - p[0], c[:, 1] - p[1])
+        k = int(np.argmin(d))
+        q = c[k] if d[k] < ON_LINE / 2 else p  # stays within ON_LINE of the crossing line
+        return (float(q[0]), float(q[1]))
+
+    @staticmethod
+    def cover(g, tree: shapely.STRtree) -> float:
+        """Share of the line within NEAR metres of a line in `tree`."""
+        n = max(2, int(g.length // SAMPLE) + 1)
+        pts = shapely.line_interpolate_point(g, np.linspace(0, 1, n), normalized=True)
+        hit = np.unique(tree.query(pts, predicate="dwithin", distance=NEAR)[0])
+        return len(hit) / n
 
 
 def _lift(line, pts: list[tuple[float, float]]):
