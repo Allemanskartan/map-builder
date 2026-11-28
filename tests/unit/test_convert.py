@@ -8,8 +8,18 @@ import numpy as np
 import osmium
 import pyogrio
 import pytest
+import shapely
 
-from lm_garmin.convert import ID_STRIDE, LAYER_THEME, LAYERS_2027, THEMES, convert, id_base
+from lm_garmin import network
+from lm_garmin.convert import (
+    ID_STRIDE,
+    LAYER_THEME,
+    LAYERS_2027,
+    THEMES,
+    convert,
+    first_copies,
+    id_base,
+)
 from lm_garmin.region import Region
 
 BBOX = (510000, 7300000, 520000, 7310000)
@@ -52,11 +62,32 @@ def test_every_layer_has_a_theme(data_dir):
 
 
 def test_feature_counts_match_source(converted):
+    """Every source feature is written, except exact duplicates of routable lines."""
     gpkg, _, stats = converted
     with sqlite3.connect(gpkg) as c:
         for theme in stats.values():
+            missing = 0
             for layer, n in theme.layers.items():
-                assert n == c.execute(f'SELECT count(*) FROM "{layer}"').fetchone()[0], layer
+                src = c.execute(f'SELECT count(*) FROM "{layer}"').fetchone()[0]
+                if layer not in network.LAYERS:
+                    assert n == src, layer
+                missing += src - n
+            assert missing == theme.junctions.get("duplicates", 0)
+
+
+def test_first_copies_drops_exact_routable_duplicates():
+    road = shapely.LineString([(0, 0), (10, 0), (20, 5)])
+    seen: set[int] = set()
+    keep = first_copies(
+        "vaglinje",
+        [road, road.reverse(), shapely.LineString([(0, 0), (10, 0)]), road],
+        [1804, 1804, 1804, 1805],
+        seen,
+    )
+    assert keep == [True, False, True, True]  # reversed copy dropped; other type kept
+    assert first_copies("vaglinje", [road], [1804], seen) == [False]  # across batches
+    assert first_copies("ovrig_vag", [road, road], [1848, 1848], set()) == [True, True]
+    assert first_copies("byggnad", [road, road], [1, 1], set()) == [True, True]
 
 
 def test_ids_ascending_in_theme_range_and_ordered(converted):

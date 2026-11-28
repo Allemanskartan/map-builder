@@ -138,6 +138,8 @@ class OsmSink:
         self.next_node = self.next_way = self.next_rel = base
         self.nodes = self.ways = self.relations = 0
         self.last_node = 0
+        self.routable_seen: set[int] = set()  # hashes of the routable lines written
+        self.duplicates = 0
         # Shared junction nodes of the routable network (#28): ids base … base + n - 1, in the
         # order of network.Junctions.nodes, written first so node ids stay ascending.
         self.shared_base = base
@@ -295,6 +297,12 @@ def _write_batch(
             ],
             dtype=object,
         )
+        keep = first_copies(layer, geoms, types, sink.routable_seen)
+        if not all(keep):
+            mask = np.array(keep)
+            sink.duplicates += int((~mask).sum())
+            geoms = geoms[mask]
+            batch = batch.filter(mask)
         if names is not None and layer == "vaglinje":
             return _write_named_roads(
                 sink, layer, columns, batch, geoms, tr, names, name_stats, net
@@ -338,6 +346,25 @@ def _write_batch(
                 rings = [shapely.get_coordinates(r) for r in shapely.get_rings(part)]
                 sink.polygon(rings, tags)
     return n
+
+
+def first_copies(layer: str, geoms, types, seen: set[int]) -> list[bool]:
+    """False for a routable line that was already written with the same type and geometry.
+
+    Topografi 50 has exact duplicates of routable lines (13 436 roads, 5 798 km, and 385
+    paths nationwide, e.g. E12 at Tärnaby). With shared nodes they become parallel arcs and
+    duplicate tile-boundary nodes, which broke routing across tiles on the device (#99).
+    `seen` holds the hashes of the lines written so far.
+    """
+    keep = []
+    for g, t in zip(geoms, types, strict=True):
+        if g is None or not network.routable(layer, t):
+            keep.append(True)
+            continue
+        h = hash((layer, t, shapely.normalize(g).wkb))
+        keep.append(h not in seen)
+        seen.add(h)
+    return keep
 
 
 def _write_named_roads(
@@ -515,6 +542,8 @@ def convert_theme(
                     )
         finally:
             sink.close()
+    if stats.junctions:
+        stats.junctions["duplicates"] = sink.duplicates
     if name_stats is not None:
         stats.street_names = {"nvdb_lines": len(names), **name_stats.as_dict()}
     stats.nodes, stats.ways, stats.relations = sink.nodes, sink.ways, sink.relations
