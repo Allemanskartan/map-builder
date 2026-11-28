@@ -4,6 +4,9 @@ Build a Garmin map (`.img`) from Lantmäteriet's open topographic data
 **Topografi 50 Nedladdning, vektor**, styled to resemble Lantmäteriet's printed
 **Karta 1:50 000**. Primary target device: **Garmin Montana 700**.
 
+> **v0.5.0** – routing for walking and cycling off road (trails, paths and the roads that
+> lead to them), checked on a Garmin Montana 700 with municipality dev maps only: no full
+> Sweden build or release check was made for this version. Not for car navigation.
 > **v0.4.0** – the nationwide base map with NVDB street names, street search, terrain shading
 > and night colours, and the separate Lantmäteriet snowmobile overlay, are built, verified and
 > accepted on a Garmin Montana 700; the converter is ready for Lantmäteriet's 2027 structure
@@ -344,7 +347,9 @@ byggs på cirka 23 minuter till en karta på 2,3 GB. Med `--dem-dir` och Markhö
 får kartan terrängskuggning, och gator går att söka fram under *Vart? › Adresser*. Kartan har
 också nattfärger. Kartan går att navigera i till fots och på cykel, men är **inte** gjord för
 bilnavigering: Topografi 50 saknar enkelriktning och svängförbud, och enhetens bilprofil kan
-ändå beräkna rutter på vägarna, även mot färdriktningen. Version 0.4.0 är provad och godkänd på en Montana 700. Gatunamn, höjdkurvornas siffror och
+ändå beräkna rutter på vägarna, även mot färdriktningen. Version 0.4.0 är provad och godkänd på en Montana 700. Version 0.5.0 lägger till
+terrängnavigering till fots och på cykel; den är provad med kommunkartor (Täby,
+Storuman–Hemavan), men inte byggd för hela Sverige eller slutprovad på enheten. Gatunamn, höjdkurvornas siffror och
 POI-symboler kan slås av och på per aktivitetsprofil i enheten. Repot innehåller ingen kartdata utöver små
 testutsnitt. Planen finns i [docs/PLAN.md](docs/PLAN.md), läget och nästa steg i
 [AGENTS.md](AGENTS.md), och arbetet följs i GitHub Issues. Koden är MIT-licensierad;

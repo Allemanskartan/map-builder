@@ -452,7 +452,12 @@ ships what is ready before the larger navigation work:
    *nh* variant of grid 50+, test iterations on Täby and Storuman, one Sweden build through
    the release checklist.
 
-### v0.5 Navigation
+### v0.5 Off-road navigation
+
+**Status: done – v0.5.0 released 2026-11-28** ([CHANGELOG](../CHANGELOG.md)), checked on the
+Montana 700 with Täby and Storuman dev maps only. Rescoped after the car-routing spike from
+"Navigation" to off-road navigation; the full Sweden build and the release checklist were
+skipped on purpose and are caught up in v0.6.
 
 The [v0.5 milestone](https://github.com/nilande/lm-garmin/milestone/10) (replanned
 2026-11-26, after street search shipped in v0.4):
@@ -462,11 +467,20 @@ The [v0.5 milestone](https://github.com/nilande/lm-garmin/milestone/10) (replann
    network with `--route`; device check with a hiking and a cycling route.
 2. **Car routing spike** ([#99](https://github.com/nilande/lm-garmin/issues/99)): no-go,
    [ADR-0009](adr/0009-no-car-routing-on-topografi-50.md); the NVDB road map is
-   [#105](https://github.com/nilande/lm-garmin/issues/105) in M5 Later. Follow-up for the
+   [#105](https://github.com/nilande/lm-garmin/issues/105) in v0.6. Follow-up for the
    release: false junctions at grade-separated crossings
    ([#104](https://github.com/nilande/lm-garmin/issues/104)) and closing the map to cars
    ([#109](https://github.com/nilande/lm-garmin/issues/109)).
 3. **Release** ([#100](https://github.com/nilande/lm-garmin/issues/100)).
+
+### v0.6 Road navigation
+
+The [v0.6 milestone](https://github.com/nilande/lm-garmin/milestone/13) (planned
+2026-11-28): NVDB as the routing network on roads – car, and walking and cycling in towns –
+with Topografi 50 off road joined to it ([#105](https://github.com/nilande/lm-garmin/issues/105),
+ADR-0009). It starts with device tests (routing across maps, overlapping routable maps,
+TopoActive side by side) and ends with the full Sweden build and Montana release check that
+v0.5 skipped.
 
 Moved to M5 Later: legend colours and mm → px widths
 ([#68](https://github.com/nilande/lm-garmin/issues/68)) and house numbers
