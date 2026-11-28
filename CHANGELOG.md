@@ -10,6 +10,9 @@
   tunnels) and joins line ends that stop within 1 m of another line. Paths and trails get
   routable Garmin types with their old look, closed to motor vehicles; winter trails are not
   routable. `build-report.json` records the junctions and mkgmap's routing islands.
+  Routing is for walking and cycling only: roads are closed to cars and motorways to
+  everyone, because Topografi 50 has no one-way streets or turn restrictions (#109,
+  ADR-0009 – car routing is a no-go on this map).
 
 ### Fixed
 
