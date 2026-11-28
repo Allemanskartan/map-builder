@@ -137,7 +137,7 @@ def test_coordinates_are_wgs84_in_region(converted):
 def test_theme_order_is_frozen():
     # Changing the order changes all OSM ids – append new themes at the end instead.
     assert THEMES[:3] == ["administrativindelning", "anlaggningsomrade", "byggnadsverk"]
-    assert THEMES[-1] == "text"
+    assert THEMES[-2:] == ["text", "nvdb_vagnat"]
 
 
 def test_texts_in_built_up_areas_are_tagged(tmp_path, request):

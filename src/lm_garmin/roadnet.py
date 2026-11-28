@@ -3,10 +3,10 @@
 Input is the network from `nvdb_network.read`; output is plain data the converter writes:
 nodes (EPSG:3006), ways with `lm:*` tags and turn restrictions.
 
-- Every link becomes one or more ways in link-sequence direction, split where an attribute
-  changes along it (net type, forbidden direction, speed, class, motorway, name, ferry,
-  bridge). Links share a node exactly where NVDB has a node, so grade-separated crossings
-  have no junction.
+- Every link becomes one or more ways in link-sequence direction, split where the tags
+  change along it (net type, forbidden direction, speed, class, motorway, name, ferry,
+  bridge, municipality). Links share a node exactly where NVDB has a node, so
+  grade-separated crossings have no junction.
 - Forbidden direction `Med` (along the sequence) → `oneway=-1`, `Mot` → `oneway=yes`.
 - Speed: the lowest limit over both directions.
 - A turn ban becomes a restriction from the way of the `from` sequence ending at the via
@@ -16,7 +16,8 @@ nodes (EPSG:3006), ways with `lm:*` tags and turn restrictions.
 
 Tags (`docs/tag-schema.md`): `lm:l=nvdb_vag`, `lm:net=bil|cykel|gang`, `oneway`,
 `maxspeed`, `lm:klass` (functional road class 0–9), `lm:motorvag=motorvag|motortrafikled`,
-`name`, `lm:farja=yes`, `lm:bro=<Konstruktion>`.
+`name`, `lm:farja=yes`, `lm:bro=<Konstruktion>`, `lm:kommun`, `lm:lan` (municipality and
+county, for the device's address search).
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ import numpy as np
 import shapely
 
 from .nvdb_network import Network
+from .street_names import CITY_TAG, REGION_TAG
 
 LAYER = "nvdb_vag"
 NETS = {"bilnät": "bil", "cykelnät": "cykel", "gångnät": "gang"}
@@ -98,6 +100,10 @@ def _tags(net: Network, seq: str, m: float) -> dict[str, str] | None:
     bridge = sorted(v for _, v in net.at(seq, m, "bridge"))
     if bridge:
         t["lm:bro"] = bridge[0]
+    for kind, tag in (("kommun", CITY_TAG), ("lan", REGION_TAG)):
+        place = sorted(v for _, v in net.at(seq, m, kind) if v)
+        if place:
+            t[tag] = place[0]
     return t
 
 
@@ -138,14 +144,20 @@ def build(net: Network) -> RoadNet:
         for m0, m1, *_ in net.extents.get(link.seq, ()):
             cuts.update(m for m in (m0, m1) if link.m0 + EPS < m < link.m1 - EPS)
         cuts = sorted(cuts)
-        first = nvdb_node(link.n0, coords[0])
-        last = nvdb_node(link.n1, coords[-1])
-        prev = first
-        span = link.m1 - link.m0
+        pieces: list[list] = []  # [p0, p1, tags]; neighbours with the same tags are joined
         for p0, p1 in zip(cuts, cuts[1:], strict=False):
             if p1 - p0 < EPS:
                 continue
             tags = _tags(net, link.seq, (p0 + p1) / 2)
+            if pieces and pieces[-1][2] == tags and pieces[-1][1] >= p0 - EPS:
+                pieces[-1][1] = p1
+            else:
+                pieces.append([p0, p1, tags])
+        first = nvdb_node(link.n0, coords[0])
+        last = nvdb_node(link.n1, coords[-1])
+        prev = first
+        span = link.m1 - link.m0
+        for p0, p1, tags in pieces:
             end_of_link = p1 >= link.m1 - EPS
             if tags is None:
                 out.stats["no_net_pieces"] += 1

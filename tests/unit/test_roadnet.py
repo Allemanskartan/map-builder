@@ -89,3 +89,51 @@ def test_fixture_extract_and_build(tmp_path):
     assert r.stats["turnbans_written"] == 1
     lines = [r.line(w) for w in r.ways]
     assert all(g.length > 0 for g in lines)
+
+
+def test_pieces_with_the_same_tags_are_joined():
+    # KommunLanReg rows are cut where other attributes change; same tags give one way.
+    r = roadnet.build(
+        net(
+            [link("s", "a", "b", (0, 0), (100, 0))],
+            [
+                ("s", 0, 1, "net", "", "bilnät"),
+                ("s", 0, 0.3, "kommun", "", "Täby"),
+                ("s", 0.3, 1, "kommun", "", "Täby"),
+                ("s", 0, 1, "lan", "", "Stockholms län"),
+            ],
+        )
+    )
+    (way,) = r.ways
+    assert way.tags["lm:kommun"] == "Täby" and way.tags["lm:lan"] == "Stockholms län"
+    assert len(way.nodes) == 2
+
+
+def test_fixture_network_has_names_and_places(tmp_path):
+    out = tmp_path / "net.gpkg"
+    nvdb_network.copy_network(FIXTURE, out)
+    r = roadnet.build(nvdb_network.read([out], (670000, 6590000, 675000, 6595000)))
+    car = [w for w in r.ways if w.tags["lm:net"] == "bil"]
+    assert sum("name" in w.tags for w in car) > len(car) / 2
+    assert {w.tags.get("lm:kommun") for w in car} == {"Danderyd", "Täby"}  # on the border
+
+
+def test_convert_writes_the_road_network(tmp_path):
+    import osmium
+
+    from lm_garmin import convert
+    from lm_garmin.region import Region
+
+    net_file = tmp_path / "net.gpkg"
+    nvdb_network.copy_network(FIXTURE, net_file)
+    region = Region("test", (670000, 6590000, 675000, 6595000), None)
+    stats = convert.convert_roadnet(region, tmp_path, [net_file])
+    assert stats.road_network["turnbans_written"] == 1 and stats.road_network["km_bil"] > 10
+    base = convert.id_base(convert.NVDB_THEME)
+    kinds = {"n": 0, "w": 0, "r": 0}
+    for obj in osmium.FileProcessor(str(tmp_path / "nvdb_vagnat.osm.pbf")):
+        kinds[obj.type_str()] += 1
+        assert base <= obj.id < base + convert.ID_STRIDE
+        if obj.type_str() == "r":
+            assert [m.role for m in obj.members] == ["from", "via", "to"]
+    assert kinds == {"n": stats.nodes, "w": stats.ways, "r": 1}

@@ -1,4 +1,4 @@
-# Tag schema (version 6)
+# Tag schema (version 7)
 
 The converter (stage S1, `lm_garmin.convert`) writes Topografi 50 as OSM PBF. The OSM tags
 only re-encode Lantmäteriet's own data ([ADR-0003](adr/0003-style-independent-intermediate-and-cache.md));
@@ -7,7 +7,8 @@ the PBF header as `lm:tag-schema`.
 
 ## Files and ids
 
-- One file per theme: `<theme>.osm.pbf` (13 themes, see `THEME_LAYERS` in `convert.py`).
+- One file per theme: `<theme>.osm.pbf` (13 Topografi 50 themes, see `THEME_LAYERS` in
+  `convert.py`, and `nvdb_vagnat` for the [NVDB road network](#nvdb-road-network-nvdb_vagnat)).
 - Ids are positive and ascending per object type. Theme number *i* (0-based, fixed order)
   uses ids in `[(i + 1)·10¹⁰, (i + 2)·10¹⁰)`, so all theme files can be given to splitter
   together without collisions.
@@ -63,7 +64,41 @@ It works in aligned 50 km blocks, with joins confined to each block. The union
 preserves clearings, water and other holes in the source forest. The default
 style uses it at resolution 20.
 
-Schema history: 6 adds `lm:kommun` and `lm:lan` (#72); 5 adds `lm:i_bebyggelse` (#16); 4 adds `lm:gatunamn_nvdb` (issue #60); 3 adds `lm:ov`.
+Schema history: 7 adds the NVDB road network theme `nvdb_vagnat` (#112); 6 adds `lm:kommun` and `lm:lan` (#72); 5 adds `lm:i_bebyggelse` (#16); 4 adds `lm:gatunamn_nvdb` (issue #60); 3 adds `lm:ov`.
+
+## NVDB road network (`nvdb_vagnat`)
+
+With `--nvdb-dir` and an `nvdb extract` that holds the routing network
+(`lm_garmin.nvdb_network`), the converter writes Trafikverket's NVDB road network as its own
+theme (`lm_garmin.roadnet`, #112). It is the road routing network of the target picture in
+[ADR-0009](adr/0009-no-car-routing-on-topografi-50.md); Topografi 50 roads stay the drawn
+roads. Unlike the Topografi 50 themes it has topology:
+
+- One way per NVDB link piece, in link-sequence direction, split where the tags change.
+  Ways share a node exactly where NVDB has a network node, so bridges, underpasses and
+  tunnels have no junction.
+- A link outside the NVDB road traffic networks (no `Vagtrafiknat`) is left out.
+- For a named region the ways that touch it are kept whole.
+- Turn bans for all vehicles at all times become `type=restriction` relations
+  (`from` way, `via` node, `to` way). The type (`no_left_turn`, `no_right_turn`,
+  `no_straight_on`, `no_u_turn`) comes from the turn angle (≤ 45° straight on, ≥ 150°
+  U-turn), because mkgmap drops a restriction whose type does not match the angle.
+  Vehicles the ban does not apply to go in `except` (`bus`, `bicycle`, `moped`, `psv`, `taxi`,
+  `delivery`). Time-limited and vehicle-specific bans are left out.
+- Time-limited one-way rules are left out.
+
+| Tag | Source | Notes |
+|---|---|---|
+| `lm:l` | `nvdb_vag` | always present |
+| `lm:net` | `Vagtrafiknat.Nattyp` | `bil` (bilnät), `cykel` (cykelnät) or `gang` (gångnät); bilnät wins where a piece is in several |
+| `oneway` | `ForbjudenFardriktning.DIRECTION` | `-1` when travel along the link sequence is forbidden (`Med`), `yes` when against it (`Mot`) |
+| `maxspeed` | `Hastighetsgrans.Hogsta_tillatna_hastighet` | km/h, the lower limit of the two directions |
+| `lm:klass` | `FunkVagklass.Klass` | functional road class 0 (most important) – 9 |
+| `lm:motorvag` | `Motorvag`, `Motortrafikled` | `motorvag` or `motortrafikled` |
+| `name` | `Gatunamn.Namn` | street name |
+| `lm:farja` | `Farjeled` | `yes` on ferry routes |
+| `lm:bro` | `Bro_och_tunnel.Konstruktion` | `tunnel`, `underfart`, `överfart` or `överfart och underfart` |
+| `lm:kommun`, `lm:lan` | `KommunLanReg.Kommunnamn`, `.Lansnamn` | municipality and county, for the address search |
 
 ## Example
 

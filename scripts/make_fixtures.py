@@ -82,7 +82,8 @@ FIXTURES = [
 ]
 
 NVDB_LAYERS = {
-    "NVDB_DK_O_20_Gatunamn": ["ELEMENT_ID", "Namn"],
+    # Measures and VALID_TO too: the routing network reads names per link sequence (#112).
+    "NVDB_DK_O_20_Gatunamn": ["ELEMENT_ID", "START_MEASURE", "END_MEASURE", "VALID_TO", "Namn"],
     "NVDB_DK_O_21_Ovrigt_vagnamn": ["ELEMENT_ID", "Namn", "Namnsattande_organisation"],
 }
 NVDB_PAD = 100  # m around the fixture bbox, so roads at the edge have their name lines
@@ -99,6 +100,8 @@ NVDB_NETWORK = {
     "NVDB_DK_O_38_FunkVagklass": "ELEMENT_ID,START_MEASURE,END_MEASURE,VALID_TO,Klass",
     "NVDB_DK_O_19_Motorvag": "ELEMENT_ID,START_MEASURE,END_MEASURE,VALID_TO",
     "NVDB_DK_O_25_Bro_och_tunnel": "ELEMENT_ID,START_MEASURE,END_MEASURE,VALID_TO,Konstruktion",
+    "AGGREGAT_O_5_KommunLanReg": "ELEMENT_ID,START_MEASURE,END_MEASURE,VALID_TO,Kommunnamn,"
+    "Lansnamn",
     "NVDB_DK_O_76_ForbjudenSvang": "VALID_TO,FROM_LINKSEQUENCE_OID,FROM_FROM_MEASURE,"
     "FROM_TO_MEASURE,TO_LINKSEQUENCE_OID,TO_FROM_MEASURE,TO_TO_MEASURE,Galler_fordon1,"
     "Galler_inte_fordon_trafikant1,Tidsintervall__Startdag1",
@@ -323,9 +326,9 @@ def main() -> int:
         "replaces the themes it has (`hojd`, `kommunikation`) in the `_2027` fixture.",
         "- Raster: `gdal_translate -projwin <bbox>` from the 1:50 000 GeoTIFF (5 m/px), DEFLATE.",
         "- Street names: Trafikverket, *NVDB* from Lastkajen (CC0 1.0), betraktelsedatum "
-        f"{a.nvdb_date}; layers {', '.join(f'`{k}`' for k in NVDB_LAYERS)}, name columns only, "
-        f"whole lines within the bbox plus {NVDB_PAD} m, 2D; routing network layers "
-        f"{', '.join(f'`{k}`' for k in NVDB_NETWORK)} as delivered (links with Z/M, "
+        f"{a.nvdb_date}; layers {', '.join(f'`{k}`' for k in NVDB_LAYERS)}, name columns and "
+        f"measures only, whole lines within the bbox plus {NVDB_PAD} m, 2D; routing network "
+        f"layers {', '.join(f'`{k}`' for k in NVDB_NETWORK)} as delivered (links with Z/M, "
         f"attribute layers without geometry), needed columns, within a "
         f"{2 * NETWORK_HALF} m square in the fixture centre.",
         "",

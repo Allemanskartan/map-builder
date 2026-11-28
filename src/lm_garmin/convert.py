@@ -27,12 +27,13 @@ import pyogrio
 import shapely
 from pyproj import Transformer
 
-from . import __version__, network, street_names
+from . import __version__, network, nvdb_network, roadnet, street_names
 from .forest_overview import FOREST_TYPE, merged_forests
 from .region import Region
 from .tags import ALIASES, SCHEMA_VERSION, feature_tags, read_columns, tag_key
 from .water_overview import LAKE_TYPE, merged_lakes
 
+NVDB_THEME = "nvdb_vagnat"
 # Theme → layers, as delivered by Lantmäteriet (product version 2026.05).
 # Fixed order → fixed id ranges. Never reorder; append new themes at the end.
 THEME_LAYERS: dict[str, tuple[str, ...]] = {
@@ -76,6 +77,8 @@ THEME_LAYERS: dict[str, tuple[str, ...]] = {
     "naturvard": ("skyddadnatur", "naturvardspunkt", "naturvardslinje", "restriktionsomrade"),
     "norrapolcirkeln": ("polcirkeln",),
     "text": ("textpunkt", "textlinje"),
+    # Not Topografi 50: the NVDB road routing network (#112), written by convert_roadnet.
+    NVDB_THEME: (),
 }
 # Layers of Topografi 50 2027.05 (from 2027-05-04) that the current delivery lacks (#56).
 LAYERS_2027 = frozenset({"cykelvaglinje"})
@@ -109,6 +112,7 @@ class ThemeStats:
     merged_forests: int = 0
     street_names: dict = field(default_factory=dict)
     junctions: dict = field(default_factory=dict)
+    road_network: dict = field(default_factory=dict)
 
 
 class OsmSink:
@@ -208,6 +212,25 @@ class OsmSink:
         self.next_way += 1
         self.ways += 1
         return wid
+
+    def node_ids(self, coords: np.ndarray) -> list[int]:
+        """Write untagged nodes; their ids in order."""
+        return self._nodes(coords, closed=False)
+
+    def way_of(self, nodes: list[int], tags: dict[str, str]) -> int:
+        """Write a way over nodes already written."""
+        wid = self.next_way
+        self.ww.add_way(osmium.osm.mutable.Way(id=wid, nodes=nodes, tags=tags))
+        self.next_way += 1
+        self.ways += 1
+        return wid
+
+    def relation(self, members: list[tuple[str, int, str]], tags: dict[str, str]) -> None:
+        self.wr.add_relation(
+            osmium.osm.mutable.Relation(id=self.next_rel, members=members, tags=tags)
+        )
+        self.next_rel += 1
+        self.relations += 1
 
     def polygon(self, rings: list[np.ndarray], tags: dict[str, str]) -> None:
         if len(rings) == 1:
@@ -552,6 +575,63 @@ def convert_theme(
     return stats
 
 
+def convert_roadnet(region: Region, out_dir: Path, nvdb: list[Path]) -> ThemeStats:
+    """The NVDB road routing network of the region into <out_dir>/nvdb_vagnat.osm.pbf (#112).
+
+    For a named region the ways that touch it are kept whole; a turn restriction is kept when
+    both its ways are.
+    """
+    t0 = time.monotonic()
+    out = out_dir / f"{NVDB_THEME}.osm.pbf"
+    stats = ThemeStats(NVDB_THEME, out.name)
+    tr = Transformer.from_crs(3006, 4326, always_xy=True)
+    lon, lat = tr.transform([region.bbox[0], region.bbox[2]], [region.bbox[1], region.bbox[3]])
+    rn = roadnet.build(nvdb_network.read(nvdb, region.bbox))
+    keep = np.ones(len(rn.ways), dtype=bool)
+    if region.geometry is not None and rn.ways:
+        shapely.prepare(region.geometry)
+        lines = np.array([rn.line(w) for w in rn.ways], dtype=object)
+        keep = shapely.intersects(region.geometry, lines)
+    used = sorted({n for w, k in zip(rn.ways, keep, strict=True) if k for n in w.nodes})
+    xy = np.array([rn.xy[n] for n in used], dtype=float).reshape(-1, 2)
+    wgs = np.column_stack(tr.transform(xy[:, 0], xy[:, 1])) if len(xy) else xy
+    sink = OsmSink(out, id_base(NVDB_THEME), (lon[0], lat[0], lon[1], lat[1]))
+    try:
+        osm_node = dict(zip(used, sink.node_ids(wgs), strict=True))
+        osm_way: dict[int, int] = {}
+        for i, (w, k) in enumerate(zip(rn.ways, keep, strict=True)):
+            if k:
+                osm_way[i] = sink.way_of([osm_node[n] for n in w.nodes], w.tags)
+        written = 0
+        for fw, via, tw, tags in rn.restrictions:
+            if fw in osm_way and tw in osm_way:
+                members = [("w", osm_way[fw], "from"), ("n", osm_node[via], "via")]
+                sink.relation([*members, ("w", osm_way[tw], "to")], tags)
+                written += 1
+    finally:
+        sink.close()
+    km: dict[str, float] = {f"km_{n}": 0.0 for n in (*roadnet.NETS.values(), "oneway")}
+    for i in osm_way:
+        w = rn.ways[i]
+        length = rn.line(w).length / 1000
+        km[f"km_{w.tags['lm:net']}"] += length
+        if "oneway" in w.tags:
+            km["km_oneway"] += length
+    stats.road_network = {
+        "ways": len(osm_way),
+        **{k: round(v, 1) for k, v in km.items()},
+        "turnbans": rn.stats["turnbans"],  # in the region's bbox
+        "turnbans_written": written,
+        "turnbans_unmatched": rn.stats["turnbans_unmatched"],
+    }
+    stats.features = len(osm_way)
+    stats.layers[roadnet.LAYER] = len(osm_way)
+    stats.nodes, stats.ways, stats.relations = sink.nodes, sink.ways, sink.relations
+    stats.seconds = round(time.monotonic() - t0, 2)
+    stats.max_rss_mb = _max_rss_mb()
+    return stats
+
+
 def plan_sources(gpkg_dir: Path) -> dict[str, list[tuple[Path, str]]]:
     """Group the layers of all GeoPackages in a folder by theme.
 
@@ -615,18 +695,27 @@ def convert(
     def weight(theme: str) -> int:  # biggest first, so hojd/mark start immediately
         return -sum(p.stat().st_size for p, _ in plan[theme]) * len(plan[theme])
 
+    network_files = [p for p in nvdb or [] if nvdb_network.has_network(p)]
     with ProcessPoolExecutor(max_workers=jobs or os.cpu_count()) as ex:
         futures = {
             t: ex.submit(convert_theme, t, plan[t], region, out_dir, nvdb, mark)
             for t in sorted(plan, key=weight)
         }
-        for t in sorted(plan, key=weight):
+        if network_files:
+            futures[NVDB_THEME] = ex.submit(convert_roadnet, region, out_dir, network_files)
+        for t in futures:
             s = futures[t].result()
             log(f"{s.theme}: {s.features} features, {s.nodes} nodes in {s.seconds}s")
             if s.street_names:
                 sn = s.street_names
                 log(f"  street names: {sn['named_share']:.1%} of {sn['km']} km road named")
-    stats = [futures[t].result() for t in plan]
+            if s.road_network:
+                rn = s.road_network
+                log(
+                    f"  road network: {rn['km_bil']} km car, {rn['km_cykel']} km cycle, "
+                    f"{rn['km_gang']} km foot, {rn['turnbans_written']} turn bans"
+                )
+    stats = [futures[t].result() for t in THEMES if t in futures]
     report = {
         "lm_garmin": __version__,
         "tag_schema": SCHEMA_VERSION,

@@ -145,7 +145,7 @@ def test_extract_joins_municipality_and_county(tmp_path):
         driver="GPKG",
         geometry_type="LineString",
         crs="EPSG:3006",
-        append=True,
+        layer_options={"OVERWRITE": "YES"},  # the fixture's own layer covers the network only
     )
     out = tmp_path / "out" / "nvdb-names.gpkg"
     (s,) = extract([county], out, log=lambda *_: None)

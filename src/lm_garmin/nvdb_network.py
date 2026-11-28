@@ -2,9 +2,10 @@
 
 NVDB's routing network is a set of links (`Net_VAG_Link`) between nodes, grouped in link
 sequences. Attributes – net type, forbidden direction, speed limit, functional road class,
-street name, bridges … – are stored per link sequence (`ELEMENT_ID` = `LINKSEQUENCE_OID`)
-as extents along it, with measures 0–1. `nvdb extract` keeps that model, without the
-attribute geometries, in three plain SQLite tables next to the name layers of the extract:
+street name, bridges, municipality … – are stored per link sequence
+(`ELEMENT_ID` = `LINKSEQUENCE_OID`) as extents along it, with measures 0–1. `nvdb extract`
+keeps that model, without the attribute geometries, in three plain SQLite tables next to the
+name layers of the extract:
 
 - `net_link` – one row per current link: sequence, measure range, start and end node and
   its 2D geometry (WKB) with a bounding box for bbox queries;
@@ -42,6 +43,8 @@ KINDS: dict[str, tuple[str, str | None, str | None]] = {
     "name": ("NVDB_DK_O_20_Gatunamn", "Namn", None),
     "ferry": ("NVDB_DK_O_23_Farjeled", None, None),
     "bridge": ("NVDB_DK_O_25_Bro_och_tunnel", "Konstruktion", None),
+    "kommun": ("AGGREGAT_O_5_KommunLanReg", "Kommunnamn", None),
+    "lan": ("AGGREGAT_O_5_KommunLanReg", "Lansnamn", None),
 }
 TURNBAN_LAYER = "NVDB_DK_O_76_ForbjudenSvang"
 TIMED_PREFIX = "Tidsintervall__"

@@ -175,6 +175,16 @@ streets then get no city and the search cannot resolve them, so `build` warns
 `nvdb_without_places` in `build-report.json`. Re-run `nvdb extract` on the same zips
 (2 min 48 s for all 21 counties).
 
+Since #112 the extract also keeps the NVDB road routing network of GeoPackage county files,
+in three SQLite tables (`net_link`, `net_extent`, `net_turnban`; `lm_garmin.nvdb_network`):
+the current links with 2D geometry, the attribute extents along each link sequence (net
+type, forbidden direction, speed limit, functional class, motorway, street name, ferry,
+bridge/tunnel, municipality and county) and the permanent turn bans. Stockholms län: 494 563
+links, extract 404 MB (names and network), 10 s. `build` turns it into the theme
+`nvdb_vagnat` ([tag schema](tag-schema.md#nvdb-road-network-nvdb_vagnat)) and warns when
+an extract has no network (`WARNING: the NVDB extract has no road routing network`).
+Dalarna's FileGDB uses another network schema and is not read yet.
+
 ### Test data
 
 `tests/data/nvdb/tatort_659_67_00.nvdb.gpkg` is a CC0 cut-out of both name layers (2 040
