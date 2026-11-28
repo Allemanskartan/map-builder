@@ -258,7 +258,9 @@ fixtures — they are CC0 and ~1–3 MB each.)
   v0.5): roads, paths, trails and cycle paths are one connected network. `network.py` finds
   per 50 km cell the level crossings and T-junctions that have no vertex yet (Topografi 50
   lacks one at about half of the path crossings) and moves loose ends within 1 m onto the
-  line; bridges and tunnels (`bro_och_tunnel`) are not joined. The converter writes one
+  line; bridges and tunnels (`bro_och_tunnel`) are not joined, and where Topografi 50 itself
+  ends both roads of a grade-separated crossing in one point the lower road gets a node of
+  its own ([#104](https://github.com/nilande/lm-garmin/issues/104)). The converter writes one
   shared OSM node per junction coordinate. With shared nodes mkgmap merges road pieces
   itself, so the line budgets hold (the earlier jump from 1 397 to 2 194 lines came from
   unshared nodes). Paths and trails use routable standard types (`0x0a`, `0x0d`–`0x11`,
