@@ -25,3 +25,9 @@ reproduces the brief's 46 % baseline.
 - Completeness is checked by **length per type and point counts**, because mkgmap merges
   adjacent line segments.
 - Coupled to mkgmap internals; pinned version + integration test catches API changes.
+- **Routing data (#115).** mkgmap's reader decodes no routing flags and has no NOD reader.
+  `ImgDump` reads the one-way flag from the road's NET1 record, and walks NOD1 the way
+  mkgmap's `RouteCenter` writes it to count the turn restrictions per tile. The walk must
+  end exactly at the end of NOD1, or the decode fails. On the Täby tile it gives the 7
+  restrictions mkgmap reports adding; mkgmap drops the other 5 turn bans because they
+  forbid entering a one-way street against its direction, which is already closed.

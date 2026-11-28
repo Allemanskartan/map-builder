@@ -23,6 +23,10 @@
   the address search. Car network open to everyone (motorways not for walking and
   cycling), cycle network for walking and cycling, footways for walking. Style options
   `class=`, `speed=` and `maxspeed` for `route` rules.
+- `verify` checks the routing data of the built map (#115): `ImgDump` decodes the one-way
+  flag of each road (NET1) and counts the turn restrictions in NOD. `verify` prints roads,
+  one-way roads and turn restrictions, and expectation files accept `min_oneway` and
+  `min_restrictions`.
 
 ## v0.5.0 – 2026-11-28
 

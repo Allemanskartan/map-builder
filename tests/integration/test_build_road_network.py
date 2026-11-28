@@ -1,5 +1,6 @@
 """`nvdb extract` → `build --nvdb-dir` writes the NVDB road network theme (#112), joined to
-the Topografi 50 paths (#113)."""
+the Topografi 50 paths (#113), and the built map keeps its one-way roads and turn
+restrictions (#115)."""
 
 from pathlib import Path
 
@@ -12,7 +13,7 @@ from lm_garmin.build import build
 from lm_garmin.nvdb_extract import extract
 from lm_garmin.products import PRODUCTS
 from lm_garmin.region import sweden
-from lm_garmin.verify import decode
+from lm_garmin.verify import decode, summarize
 
 pytestmark = pytest.mark.integration
 
@@ -72,3 +73,6 @@ def test_build_writes_the_road_network(tmp_path):
         if q["kind"] == "line" and q.get("road") and q["type"] in ("0x13", "0x12"):
             roads[q["type"]] = roads.get(q["type"], 0) + 1
     assert roads.get("0x13", 0) > 100 and roads.get("0x12", 0) > 10
+    # The routing data keeps NVDB's direction of travel and its turn ban (#115).
+    s = summarize(out / PRODUCTS["topo50"].filename)
+    assert s.oneway > 0 and s.restrictions == rn["turnbans_written"]
