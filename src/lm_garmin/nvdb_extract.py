@@ -14,6 +14,10 @@ that county needs the FileGDB.)
 
 The nationwide *Sverigefiler utvalda NVDB-data* have no name layers; the 21 county
 packages together cover Sweden.
+
+From GeoPackage county files the extract also keeps the routing network (#112,
+`nvdb_network`): links, attribute extents and turn bans in plain SQLite tables. The FileGDB
+form uses another network schema and is not read for the network yet.
 """
 
 from __future__ import annotations
@@ -31,6 +35,7 @@ import numpy as np
 import pyogrio
 import shapely
 
+from . import nvdb_network
 from .street_names import (
     CITY_FIELD,
     GATUNAMN,
@@ -56,6 +61,8 @@ class Source:
     lines: dict[str, int] = field(default_factory=dict)
     betraktelsedatum: str | None = None
     placed: dict[str, int] = field(default_factory=dict)  # lines with municipality and county
+    # Routing network (#112): links, attribute extents and turn bans copied; GeoPackage only.
+    network: dict[str, int] = field(default_factory=dict)
 
 
 _DATE = re.compile(r"Betraktelsedatum:\s*(\d{4}-\d{2}-\d{2})")
@@ -207,6 +214,12 @@ def _copy_layers(src: str, out: Path, source: Source) -> None:
         )
 
 
+def _copy_network(src: Path, out: Path, source: Source) -> None:
+    counts = nvdb_network.copy_network(src, out)
+    if counts.links:
+        source.network = asdict(counts)
+
+
 def _copy_zip(f: Path, out: Path, source: Source) -> None:
     """A county zip with one GeoPackage (unpacked to a temp file) or one FileGDB (read in place)."""
     with zipfile.ZipFile(f) as zf:
@@ -219,6 +232,7 @@ def _copy_zip(f: Path, out: Path, source: Source) -> None:
             with zf.open(members[0]) as src, target.open("wb") as dst:
                 shutil.copyfileobj(src, dst, 16 * 1024 * 1024)
             _copy_layers(str(target), out, source)
+            _copy_network(target, out, source)
     elif not members and len(gdbs) == 1:
         _copy_layers(f"/vsizip/{f.resolve()}/{gdbs[0]}", out, source)
     else:
@@ -243,12 +257,22 @@ def extract(paths: list[Path], out: Path, log=print) -> list[Source]:
             elif f.suffix.lower() == ".gpkg":
                 source = Source(f.name, sha256_file(f))
                 _copy_layers(str(f), tmp_out, source)
+                _copy_network(f, tmp_out, source)
             else:
                 source = Source(f.name, sha256_file(f))
                 _copy_zip(f, tmp_out, source)
             sources.append(source)
             date = source.betraktelsedatum or "no Betraktelsedatum"
-            log(f"{f.name} ({date}): " + ", ".join(f"{k} {v}" for k, v in source.lines.items()))
+            net = (
+                f"; network {source.network['links']} links"
+                if source.network
+                else "; no routing network"
+            )
+            log(
+                f"{f.name} ({date}): "
+                + ", ".join(f"{k} {v}" for k, v in source.lines.items())
+                + net
+            )
         tmp_out.replace(out)
     finally:
         tmp_out.unlink(missing_ok=True)
