@@ -1,0 +1,21 @@
+# SPIKE #105: NVDB road network for a routable test map. Tags from nvdb_osm.py.
+# Speed class from the speed limit (mkgmap classes: 1≈20, 2≈40, 3≈56, 4≈72, 5≈93, 6≈108, 7≈128 km/h).
+maxspeed=* & maxspeed<=10 { set mkgmap:road-speed-class=0 }
+maxspeed=* & maxspeed>10 & maxspeed<=25 { set mkgmap:road-speed-class=1 }
+maxspeed=* & maxspeed>25 & maxspeed<=45 { set mkgmap:road-speed-class=2 }
+maxspeed=* & maxspeed>45 & maxspeed<=60 { set mkgmap:road-speed-class=3 }
+maxspeed=* & maxspeed>60 & maxspeed<=80 { set mkgmap:road-speed-class=4 }
+maxspeed=* & maxspeed>80 & maxspeed<=90 { set mkgmap:road-speed-class=5 }
+maxspeed=* & maxspeed>90 & maxspeed<=110 { set mkgmap:road-speed-class=6 }
+maxspeed=* & maxspeed>110 { set mkgmap:road-speed-class=7 }
+# Car network: road type and class from motorway status and functional road class.
+nvdb:net=bil & nvdb:motorway=motorväg { name '${name}'; set mkgmap:foot=no; set mkgmap:bicycle=no } [0x01 road_class=4 road_speed=6 resolution 20]
+nvdb:net=bil & nvdb:motorway=motortrafikled { name '${name}'; set mkgmap:foot=no; set mkgmap:bicycle=no } [0x02 road_class=4 road_speed=6 resolution 20]
+nvdb:net=bil & nvdb:class<=1 { name '${name}' } [0x02 road_class=4 road_speed=5 resolution 20]
+nvdb:net=bil & nvdb:class=2 { name '${name}' } [0x03 road_class=3 road_speed=5 resolution 21]
+nvdb:net=bil & nvdb:class>=3 & nvdb:class<=4 { name '${name}' } [0x04 road_class=2 road_speed=4 resolution 22]
+nvdb:net=bil & nvdb:class>=5 & nvdb:class<=6 { name '${name}' } [0x05 road_class=1 road_speed=3 resolution 22]
+nvdb:net=bil { name '${name}' } [0x06 road_class=0 road_speed=2 resolution 24]
+# Cycle and footway networks: closed to motor vehicles.
+nvdb:net=cykel { name '${name}'; set mkgmap:car=no; set mkgmap:truck=no; set mkgmap:bus=no; set mkgmap:taxi=no; set mkgmap:emergency=no; set mkgmap:delivery=no } [0x11 road_class=0 road_speed=1 resolution 24]
+nvdb:net=gang { name '${name}'; set mkgmap:bicycle=no; set mkgmap:car=no; set mkgmap:truck=no; set mkgmap:bus=no; set mkgmap:taxi=no; set mkgmap:emergency=no; set mkgmap:delivery=no } [0x16 road_class=0 road_speed=0 resolution 24]
