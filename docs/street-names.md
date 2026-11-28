@@ -183,7 +183,10 @@ bridge/tunnel, municipality and county) and the permanent turn bans. Stockholms 
 links, extract 404 MB (names and network), 10 s. `build` turns it into the theme
 `nvdb_vagnat` ([tag schema](tag-schema.md#nvdb-road-network-nvdb_vagnat)) and warns when
 an extract has no network (`WARNING: the NVDB extract has no road routing network`).
-Dalarna's FileGDB uses another network schema and is not read yet.
+Dalarna's FileGDB has the same model under other names – links in `TNE_RefLinkPart`,
+attribute layers `TNE_FT_*` with numbered columns (`Vagtr_474`) and coded values (field
+domains) – and is decoded to the same tables: 151 956 links, 13 s read in place from the
+zip on a network share; Falun gets 4 196 km car network and 7 turn bans.
 
 ### Test data
 

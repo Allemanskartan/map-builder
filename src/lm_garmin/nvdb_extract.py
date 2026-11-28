@@ -15,9 +15,8 @@ that county needs the FileGDB.)
 The nationwide *Sverigefiler utvalda NVDB-data* have no name layers; the 21 county
 packages together cover Sweden.
 
-From GeoPackage county files the extract also keeps the routing network (#112,
-`nvdb_network`): links, attribute extents and turn bans in plain SQLite tables. The FileGDB
-form uses another network schema and is not read for the network yet.
+The extract also keeps the routing network (#112, `nvdb_network`): links, attribute extents
+and turn bans in plain SQLite tables, from GeoPackage and FileGDB county files alike.
 """
 
 from __future__ import annotations
@@ -214,8 +213,12 @@ def _copy_layers(src: str, out: Path, source: Source) -> None:
         )
 
 
-def _copy_network(src: Path, out: Path, source: Source) -> None:
-    counts = nvdb_network.copy_network(src, out)
+def _copy_network(src: Path | str, out: Path, source: Source) -> None:
+    """The routing network of a GeoPackage (a Path) or a FileGDB (a path string)."""
+    if isinstance(src, Path) and src.suffix.lower() == ".gpkg":
+        counts = nvdb_network.copy_network(src, out)
+    else:
+        counts = nvdb_network.copy_network_filegdb(str(src), out)
     if counts.links:
         source.network = asdict(counts)
 
@@ -234,7 +237,9 @@ def _copy_zip(f: Path, out: Path, source: Source) -> None:
             _copy_layers(str(target), out, source)
             _copy_network(target, out, source)
     elif not members and len(gdbs) == 1:
-        _copy_layers(f"/vsizip/{f.resolve()}/{gdbs[0]}", out, source)
+        gdb = f"/vsizip/{f.resolve()}/{gdbs[0]}"
+        _copy_layers(gdb, out, source)
+        _copy_network(gdb, out, source)
     else:
         raise ValueError(
             f"{f.name}: expected one .gpkg or one .gdb, found {len(members)} .gpkg "
@@ -254,6 +259,7 @@ def extract(paths: list[Path], out: Path, log=print) -> list[Source]:
             if f.suffix.lower() == ".gdb":
                 source = Source(f.name, "")  # a folder: no single checksum
                 _copy_layers(str(f), tmp_out, source)
+                _copy_network(str(f), tmp_out, source)
             elif f.suffix.lower() == ".gpkg":
                 source = Source(f.name, sha256_file(f))
                 _copy_layers(str(f), tmp_out, source)

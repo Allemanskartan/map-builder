@@ -137,3 +137,121 @@ def test_convert_writes_the_road_network(tmp_path):
         if obj.type_str() == "r":
             assert [m.role for m in obj.members] == ["from", "via", "to"]
     assert kinds == {"n": stats.nodes, "w": stats.ways, "r": 1}
+
+
+def _filegdb_from(net_db: Path, gdb: Path) -> None:
+    """Write an extract's network as Dalarna's FileGDB delivers it: TNE_RefLinkPart,
+    TNE_FT_* layers with numbered columns and coded values (#112)."""
+    import sqlite3
+
+    import numpy as np
+    import pyogrio
+
+    def code(table: dict) -> dict:
+        return {v: k for k, v in table.items()}
+
+    def write(layer, columns: dict, wkb=None):
+        pyogrio.raw.write(
+            gdb,
+            geometry=wkb,
+            field_data=list(columns.values()),
+            fields=list(columns),
+            layer=layer,
+            driver="OpenFileGDB",
+            geometry_type="MultiLineString" if wkb is not None else None,
+            crs="EPSG:3006" if wkb is not None else None,
+            append=gdb.exists(),
+        )
+
+    with sqlite3.connect(net_db) as c:
+        links = c.execute("SELECT seq, m0, m1, n0, n1, wkb FROM net_link").fetchall()
+        extents = c.execute("SELECT seq, m0, m1, kind, dir, value FROM net_extent").fetchall()
+        bans = c.execute("SELECT * FROM net_turnban").fetchall()
+    seq, m0, m1, n0, n1, wkb = zip(*links, strict=True)
+    multi = shapely.multilinestrings([[g] for g in shapely.from_wkb(list(wkb))])
+    write(
+        "TNE_RefLinkPart",
+        {
+            "REFLINK_OID": np.array(seq, dtype=object),
+            "FROM_MEASURE": np.array(m0),
+            "TO_MEASURE": np.array(m1),
+            "FROM_REFNODE_OID": np.array(n0, dtype=object),
+            "TO_REFNODE_OID": np.array(n1, dtype=object),
+            "TO_DATE": np.full(len(seq), 99991231, dtype=np.int32),
+        },
+        shapely.to_wkb(multi),
+    )
+    columns = {  # kind → value column, decoding
+        "net": ("Vagtr_474", nvdb_network.GDB_NET),
+        "speed": ("Hogst_225", None),
+        "class": ("Klass_181", None),
+        "name": ("Namn_130", None),
+        "bridge": ("Konst_190", nvdb_network.GDB_BRIDGE),
+    }
+    by_layer: dict[str, list] = {}
+    for row in extents:
+        if row[3] != "lan":  # written with kommun: KommunLanReg holds both
+            by_layer.setdefault(nvdb_network.GDB_KINDS[row[3]][0], []).append(row)
+    for layer, rows in by_layer.items():
+        kind = rows[0][3]
+        cols = {
+            "ROUTE_ID": np.array([r[0] for r in rows], dtype=object),
+            "FROM_MEASURE": np.array([r[1] for r in rows]),
+            "TO_MEASURE": np.array([r[2] for r in rows]),
+            "TO_DATE": np.full(len(rows), 99991231, dtype=np.int32),
+        }
+        if kind == "kommun":
+            lan = {r[:3]: r[5] for r in extents if r[3] == "lan"}
+            cols["Kommu_140"] = np.array([r[5] for r in rows], dtype=object)
+            cols["Kommu_141"] = np.array(["0160"] * len(rows), dtype=object)
+            cols["Lansn_142"] = np.array([lan[r[:3]] for r in rows], dtype=object)
+        elif kind in columns:
+            name, table = columns[kind]
+            values = [code(table)[r[5]] if table else r[5] for r in rows]
+            if kind == "name":
+                cols[name] = np.array(values, dtype=object)
+            else:
+                cols[name] = np.array([int(v) for v in values], dtype=np.int32)
+            if kind == "speed":
+                cols["Hogst_432_795"] = np.full(len(rows), np.nan)  # conditional limit, unset
+        if kind in nvdb_network.GDB_DIRECTED:
+            cols["DIRECTION"] = np.array(
+                [code(nvdb_network.GDB_DIRECTION)[r[4]] for r in rows], dtype=np.int16
+            )
+        if kind == "forbidden":
+            cols["Timme_430_804_801_779"] = np.full(len(rows), np.nan)
+        write(layer, cols)
+    if bans:
+        f, f0, f1, t, t0, t1, ex = zip(*bans, strict=True)
+        write(
+            nvdb_network.GDB_TURNBAN_LAYER,
+            {
+                "TO_DATE": np.full(len(f), 99991231, dtype=np.int32),
+                "Galle_426": np.full(len(f), np.nan),
+                "Galle_428": np.array(
+                    [code(nvdb_network.GDB_EXCEPT).get(e, np.nan) for e in ex], dtype=float
+                ),
+                "TURN_ROUTE_ID_FROM": np.array(f, dtype=object),
+                "TURN_FROM_FROM_MEASURE": np.array(f0),
+                "TURN_FROM_TO_MEASURE": np.array(f1),
+                "TURN_ROUTE_ID_TO": np.array(t, dtype=object),
+                "TURN_TO_FROM_MEASURE": np.array(t0),
+                "TURN_TO_TO_MEASURE": np.array(t1),
+            },
+        )
+
+
+def test_filegdb_network_reads_like_the_geopackage(tmp_path):
+    from_gpkg = tmp_path / "gpkg.gpkg"
+    nvdb_network.copy_network(FIXTURE, from_gpkg)
+    gdb = tmp_path / "county.gdb"
+    _filegdb_from(from_gpkg, gdb)
+    from_gdb = tmp_path / "gdb.gpkg"
+    counts = nvdb_network.copy_network_filegdb(str(gdb), from_gdb)
+    bbox = (670000, 6590000, 675000, 6595000)
+    a = roadnet.build(nvdb_network.read([from_gpkg], bbox))
+    b = roadnet.build(nvdb_network.read([from_gdb], bbox))
+    assert counts.links > 500 and counts.turnbans == 1
+    assert [w.tags for w in a.ways] == [w.tags for w in b.ways]
+    assert a.restrictions[0][3] == b.restrictions[0][3]
+    assert b.stats["km_bil"] == pytest.approx(a.stats["km_bil"], rel=1e-4)  # FileGDB grid

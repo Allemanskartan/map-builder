@@ -15,18 +15,24 @@ name layers of the extract:
   all the time (bans for some vehicles only or at some times are left out), with the
   vehicles the ban does not apply to.
 
-Counties overlap at their borders; the tables keep each row once. Only GeoPackage county
-files are supported: the FileGDB form (Dalarna) uses another network schema (#112).
+Counties overlap at their borders; the tables keep each row once. GeoPackage county files
+and the FileGDB form (Dalarna, `copy_network_filegdb`) are read; the FileGDB has the same
+model in other words – `TNE_RefLinkPart` for the links (`REFLINK_OID` = link sequence =
+`ROUTE_ID` of the attribute layers), `TNE_FT_*` attribute layers with numbered columns
+(`Vagtr_474`) and coded values, decoded here to the GeoPackage words.
 """
 
 from __future__ import annotations
 
+import math
 import sqlite3
+import warnings
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+import pyogrio
 import shapely
 
 LINK_LAYER = "Net_VAG_Link"
@@ -117,15 +123,9 @@ def copy_network(src: Path, out: Path) -> Counts:
     for seq, ms, me, n0, n1, valid_to, blob in links:
         if not _current(valid_to) or blob is None:
             continue
-        g = shapely.force_2d(shapely.from_wkb(_gpkg_wkb(blob)))
-        if g.geom_type == "MultiLineString":
-            g = shapely.line_merge(g)
-        if g.is_empty or g.geom_type != "LineString":
-            continue
-        if float(ms) > float(me):  # store links in sequence direction
-            g, ms, me, n0, n1 = g.reverse(), me, ms, n1, n0
-        x0, y0, x1, y1 = g.bounds
-        rows.append((seq, float(ms), float(me), n0, n1, x0, y0, x1, y1, shapely.to_wkb(g)))
+        row = _link_row(seq, ms, me, n0, n1, shapely.from_wkb(_gpkg_wkb(blob)))
+        if row:
+            rows.append(row)
     extents = []
     bans = []
     with sqlite3.connect(src) as c:
@@ -164,6 +164,10 @@ def copy_network(src: Path, out: Path) -> Counts:
                 bans.append(
                     (d["FROM_LINKSEQUENCE_OID"], f0, f1, d["TO_LINKSEQUENCE_OID"], t0, t1, ex)
                 )
+    return _write(out, rows, extents, bans, counts)
+
+
+def _write(out: Path, rows: list, extents: list, bans: list, counts: Counts) -> Counts:
     with sqlite3.connect(out) as c:
         c.executescript(SCHEMA)
         c.executemany("INSERT OR IGNORE INTO net_link VALUES (?,?,?,?,?,?,?,?,?,?)", rows)
@@ -171,6 +175,186 @@ def copy_network(src: Path, out: Path) -> Counts:
         c.executemany("INSERT OR IGNORE INTO net_turnban VALUES (?,?,?,?,?,?,?)", bans)
     counts.links, counts.extents, counts.turnbans = len(rows), len(extents), len(bans)
     return counts
+
+
+def _link_row(seq, ms, me, n0, n1, g) -> tuple | None:
+    """A `net_link` row in sequence direction, or None for an unusable geometry."""
+    if g is None:
+        return None
+    g = shapely.force_2d(g)
+    if g.geom_type == "MultiLineString":
+        g = shapely.line_merge(g)
+    if g.is_empty or g.geom_type != "LineString":
+        return None
+    if float(ms) > float(me):
+        g, ms, me, n0, n1 = g.reverse(), me, ms, n1, n0
+    x0, y0, x1, y1 = g.bounds
+    return (seq, float(ms), float(me), n0, n1, x0, y0, x1, y1, shapely.to_wkb(g))
+
+
+# ---------------------------------------------------------------- FileGDB (Dalarna)
+
+GDB_LINK_LAYER = "TNE_RefLinkPart"
+GDB_LINK_COLUMNS = (
+    "REFLINK_OID",
+    "FROM_MEASURE",
+    "TO_MEASURE",
+    "FROM_REFNODE_OID",
+    "TO_REFNODE_OID",
+    "TO_DATE",
+)
+# Coded values (FileGDB field domains tne_d_415_1, tne_d_direction, tne_d_194_1, tne_d_240_1).
+GDB_NET = {1: "bilnät", 2: "cykelnät", 3: "färjenät", 4: "gångnät"}
+GDB_DIRECTION = {1: "Med", 2: "Mot", 3: "Med och mot"}
+GDB_BRIDGE = {1: "överfart", 2: "underfart", 3: "tunnel", 4: "överfart och underfart"}
+GDB_EXCEPT = {
+    20: "buss",
+    30: "cykel",
+    50: "fordon i linjetrafik",
+    120: "moped",
+    140: "moped klass II",
+    220: "taxi",
+    272: "transporter",
+}
+# kind → (layer, value column prefix or None for presence, decoding or None); the value column
+# is the shortest name with the prefix (Hogst_225, not the conditional Hogst_432_795).
+GDB_KINDS: dict[str, tuple[str, str | None, dict | None]] = {
+    "net": ("TNE_FT_Vagtrafiknat_1", "Vagtr_", GDB_NET),
+    "forbidden": ("TNE_FT_ForbjudenFardriktning_1", None, None),
+    "speed": ("TNE_FT_Hastighetsgrans_1", "Hogst_", None),
+    "class": ("TNE_FT_FunkVagklass_1", "Klass_", None),
+    "motorway": ("TNE_FT_Motorvag_1", None, None),
+    "motortrafikled": ("TNE_FT_Motortrafikled_1", None, None),
+    "name": ("TNE_FT_Gatunamn_1", "Namn_", None),
+    "ferry": ("TNE_FT_Farjeled_1", None, None),
+    "bridge": ("TNE_FT_Bro_och_tunnel_1", "Konst_", GDB_BRIDGE),
+    "kommun": ("TNE_FT_KOMMUNLANREG_5_100106", "Kommu_", None),  # Kommu_140 name, _141 code
+    "lan": ("TNE_FT_KOMMUNLANREG_5_100106", "Lansn_", None),
+}
+GDB_DIRECTED = frozenset({"forbidden", "speed"})
+GDB_TURNBAN_LAYER = "TNE_FT_ForbjudenSvang_1"
+# Time rules: start/end date, day type, start/end day, hour, minute.
+GDB_TIMED = ("Start_", "Slutd_", "Dagsl_", "Timme_", "Minut_")
+
+
+def _field(fields, prefix: str) -> str | None:
+    found = sorted((f for f in fields if f.startswith(prefix)), key=lambda f: (len(f), f))
+    return found[0] if found else None
+
+
+def _set(v) -> bool:
+    """False for missing values as pyogrio returns them (None, NaN, NaT, '')."""
+    if v is None or (isinstance(v, str) and not v.strip()):
+        return False
+    if isinstance(v, np.datetime64):
+        return not np.isnat(v)
+    return not (isinstance(v, float | np.floating) and math.isnan(v))
+
+
+def _text(v) -> str:
+    if isinstance(v, float | np.floating) and float(v).is_integer():
+        return str(int(v))
+    return str(v).strip()
+
+
+def _gdb_read(src: str, layer: str, columns: list[str], geometry: bool = False):
+    """Columns of a FileGDB layer as a dict of arrays (and the geometries)."""
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", "Measured", UserWarning)
+        meta, _, wkb, data = pyogrio.raw.read(
+            src, layer=layer, columns=columns, read_geometry=geometry, force_2d=geometry
+        )
+    return dict(zip(list(meta["fields"]), data, strict=True)), wkb
+
+
+def copy_network_filegdb(src: str, out: Path) -> Counts:
+    """Copy the network of one FileGDB county delivery (a path or /vsizip/ path) into `out`."""
+    counts = Counts()
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", "Measured", UserWarning)
+        layers = set(pyogrio.list_layers(src)[:, 0])
+        if GDB_LINK_LAYER not in layers:
+            return counts
+        fields = {
+            name: list(pyogrio.read_info(src, layer=name)["fields"])
+            for name in {lyr for lyr, *_ in GDB_KINDS.values()} | {GDB_TURNBAN_LAYER}
+            if name in layers
+        }
+    cols, wkb = _gdb_read(src, GDB_LINK_LAYER, list(GDB_LINK_COLUMNS), geometry=True)
+    rows = []
+    geoms = shapely.from_wkb(wkb)
+    for i, g in enumerate(geoms):
+        if not _current(cols["TO_DATE"][i]):
+            continue
+        row = _link_row(
+            cols["REFLINK_OID"][i],
+            cols["FROM_MEASURE"][i],
+            cols["TO_MEASURE"][i],
+            cols["FROM_REFNODE_OID"][i],
+            cols["TO_REFNODE_OID"][i],
+            g,
+        )
+        if row:
+            rows.append(row)
+    extents = []
+    for kind, (layer, prefix, codes) in GDB_KINDS.items():
+        have = fields.get(layer)
+        if not have:
+            continue
+        value_col = _field(have, prefix) if prefix else None
+        if prefix and not value_col:
+            continue
+        need = ["ROUTE_ID", "FROM_MEASURE", "TO_MEASURE", "TO_DATE"]
+        need += [value_col] if value_col else []
+        need += ["DIRECTION"] if kind in GDB_DIRECTED else []
+        timed = [f for f in have if f.startswith(GDB_TIMED)] if kind == "forbidden" else []
+        if not set(need) <= set(have):
+            continue
+        d, _ = _gdb_read(src, layer, need + timed)
+        for i in range(len(d["ROUTE_ID"])):
+            if not _current(d["TO_DATE"][i]) or any(_set(d[t][i]) for t in timed):
+                continue
+            value = d[value_col][i] if value_col else ""
+            if value_col and not _set(value):
+                continue
+            if codes is not None:
+                value = codes.get(int(value))
+                if value is None:
+                    continue
+            direction = GDB_DIRECTION.get(int(d["DIRECTION"][i]), "") if "DIRECTION" in d else ""
+            m0, m1 = _measures(d["FROM_MEASURE"][i], d["TO_MEASURE"][i])
+            extents.append((d["ROUTE_ID"][i], m0, m1, kind, direction, _text(value)))
+    bans = []
+    have = fields.get(GDB_TURNBAN_LAYER)
+    if have:
+        # Galle_<n>: the lower number is "Gäller fordon", the higher "Gäller inte fordon".
+        galler = sorted((f for f in have if f.startswith("Galle_")), key=lambda f: (len(f), f))
+        timed = [f for f in have if f.startswith(GDB_TIMED)]
+        turn = [
+            "TO_DATE",
+            "TURN_ROUTE_ID_FROM",
+            "TURN_FROM_FROM_MEASURE",
+            "TURN_FROM_TO_MEASURE",
+            "TURN_ROUTE_ID_TO",
+            "TURN_TO_FROM_MEASURE",
+            "TURN_TO_TO_MEASURE",
+        ]
+        if len(galler) == 2 and set(turn) <= set(have):
+            applies, not_for = galler
+            d, _ = _gdb_read(src, GDB_TURNBAN_LAYER, turn + galler + timed)
+            for i in range(len(d["TO_DATE"])):
+                if not _current(d["TO_DATE"][i]):
+                    continue
+                if _set(d[applies][i]) or any(_set(d[t][i]) for t in timed):
+                    counts.turnbans_skipped += 1
+                    continue
+                f0, f1 = _measures(d["TURN_FROM_FROM_MEASURE"][i], d["TURN_FROM_TO_MEASURE"][i])
+                t0, t1 = _measures(d["TURN_TO_FROM_MEASURE"][i], d["TURN_TO_TO_MEASURE"][i])
+                ex = d[not_for][i]
+                ex = GDB_EXCEPT.get(int(ex), "") if _set(ex) else ""
+                seqs = (d["TURN_ROUTE_ID_FROM"][i], d["TURN_ROUTE_ID_TO"][i])
+                bans.append((seqs[0], f0, f1, seqs[1], t0, t1, ex))
+    return _write(out, rows, extents, bans, counts)
 
 
 # ---------------------------------------------------------------- reading
