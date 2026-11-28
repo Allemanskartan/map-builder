@@ -21,6 +21,11 @@ search needs (#72); lines without it stay plain lines;
 `route`: write every line of the rule as a routable road (#28) – road class and speed from
 the Garmin type (`ROADS`, paths and trails the lowest), with `road` also city and region on
 named lines; mkgmap routes only types 0x01–0x3f;
+lines tagged `lm:route=no` (replaced by the NVDB road network, #113) stay plain lines;
+`class=0–4`, `speed=0–7`: with `route`, the road class and speed class instead of the
+ones of the Garmin type (the NVDB ways share one nearly invisible type, #114);
+`maxspeed`: with `route`, the speed class comes from the `maxspeed` tag where it is set
+(`SPEED_CLASSES`; rules setting `mkgmap:road-speed-class` before the layer's rules);
 `access=foot,bicycle,…`: with `route`, who may use the line (mkgmap access classes
 `VEHICLES`); the others are set to no. `access=none` closes the line to all of them (#109:
 no car routing on Topografi 50, ADR-0009);
@@ -39,6 +44,8 @@ import csv
 import re
 from dataclasses import dataclass, replace
 from pathlib import Path
+
+from . import network
 
 HEADER = "# GENERATED from mapping.csv by `lm-garmin style generate` – do not edit.\n"
 KINDS = ("point", "line", "polygon")
@@ -112,6 +119,13 @@ class Rule:
         if not 0x01 <= int(self.type, 16) <= 0x3F:
             raise ValueError(f"route rule {self.layer}/{self.t}: mkgmap routes only 0x01–0x3f")
         road_class, road_speed = ROADS.get(self.type, PATH)
+        for o in self.options.split():  # explicit classes (NVDB ways share one type, #114)
+            if o.startswith("class="):
+                road_class = int(o.split("=", 1)[1])
+            elif o.startswith("speed="):
+                road_speed = int(o.split("=", 1)[1])
+        if not (0 <= road_class <= 4 and 0 <= road_speed <= 7):
+            raise ValueError(f"route rule {self.layer}/{self.t}: class 0–4, speed 0–7")
         allowed = next(
             (
                 [v for v in o.split("=", 1)[1].split(",") if v != "none"]
@@ -128,7 +142,15 @@ class Rule:
         road = f"road_class={road_class} road_speed={road_speed}"
         tail = f" [{self.type} {road} resolution {self.resolution}{cont}]"
         names = re.findall(r"\$\{([^}|]+)", self.name) if "road" in self.options.split() else []
-        rules = []
+        # A line the NVDB road network replaces (`lm:route=no`, #113) is drawn, not routed.
+        rules = (
+            [
+                f"{self.expression()} & lm:route=no{action}"
+                f" [{self.type} resolution {self.resolution}{cont}]"
+            ]
+            if self.layer in network.LAYERS
+            else []
+        )
         if names:
             named = " & ".join([self.expression(), *(f"{n}=*" for n in names)])
             address = "set mkgmap:city='${lm:kommun}'; set mkgmap:region='${lm:lan}'"
@@ -174,12 +196,34 @@ def load(mapping: Path) -> list[Rule]:
     return rules
 
 
+# Speed class (mkgmap 0–7) from the speed limit, for `maxspeed` rules (#114):
+# (upper limit km/h, class); classes are about 5, 20, 40, 56, 72, 93, 108, 128 km/h.
+SPEED_CLASSES = ((10, 0), (25, 1), (45, 2), (60, 3), (80, 4), (90, 5), (110, 6), (999, 7))
+
+
+def _speed_rules(layer: str) -> str:
+    """Set mkgmap:road-speed-class from `maxspeed` before the rules of a layer."""
+    out, low = [], 0
+    for high, cls in SPEED_CLASSES:
+        cond = f"maxspeed>{low} & " if low else ""
+        out.append(
+            f"lm:l={layer} & maxspeed=* & {cond}maxspeed<={high}"
+            f" {{ set mkgmap:road-speed-class={cls} }}\n"
+        )
+        low = high
+    return "".join(out)
+
+
 def render_rules(rules: list[Rule], kind: str) -> str:
     out = [HEADER]
     if kind in ("point", "line"):
         out.append("name=* { name '${name}' }\n")
+    speed_layers: set[str] = set()
     for r in rules:
         if r.kind == kind:
+            if "maxspeed" in r.options.split() and r.layer not in speed_layers:
+                speed_layers.add(r.layer)
+                out.append(_speed_rules(r.layer))
             out.append(r.mkgmap_rule() + "\n")
     return "".join(out)
 

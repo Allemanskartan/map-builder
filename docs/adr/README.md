@@ -13,4 +13,5 @@ All accepted 2026-11-18 (0005 after the device test in issue #1).
 | [0006](0006-verify-by-decoding-img.md) | Verify the built `.img` by decoding it with mkgmap's reader | Accepted |
 | [0007](0007-street-names-from-nvdb.md) | Street names from Trafikverket NVDB | Accepted |
 | [0008](0008-topografi-50-2027-structure.md) | Current and 2027.05 Topografi 50 structure side by side | Accepted |
-| [0009](0009-no-car-routing-on-topografi-50.md) | No car routing on the Topografi 50 map; NVDB as the road routing network later | Accepted |
+| [0009](0009-no-car-routing-on-topografi-50.md) | No car routing on the Topografi 50 map; NVDB as the road routing network later | Accepted, partly superseded by 0010 |
+| [0010](0010-nvdb-road-routing-network.md) | NVDB as the road routing network in the Topografi 50 map | Accepted |

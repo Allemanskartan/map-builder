@@ -293,7 +293,8 @@ def _rule(**kw):
 
 def test_route_rules_make_paths_routable_for_the_allowed_classes_only():
     """Hiking trails are roads for walkers only (#28)."""
-    (line,) = _rule().mkgmap_rule().splitlines()
+    plain, line = _rule().mkgmap_rule().splitlines()
+    assert plain == "lm:l=ovrig_vag & lm:t=1846 & lm:route=no [0x0f resolution 20]"
     assert line.startswith("lm:l=ovrig_vag & lm:t=1846 {")
     assert "set mkgmap:car=no" in line and "set mkgmap:bicycle=no" in line
     assert "mkgmap:foot" not in line
@@ -302,7 +303,7 @@ def test_route_rules_make_paths_routable_for_the_allowed_classes_only():
 
 def test_route_rules_with_road_keep_the_address_on_named_lines():
     """Every street is routable; named ones also carry city and region (#72, #28)."""
-    named, unnamed = (
+    plain, named, unnamed = (
         _rule(
             layer="vaglinje",
             t="1811",
@@ -317,6 +318,11 @@ def test_route_rules_with_road_keep_the_address_on_named_lines():
     assert named.startswith("lm:l=vaglinje & lm:t=1811 & lm:gatunamn_nvdb=* {")
     assert "set mkgmap:city='${lm:kommun}'" in named
     assert unnamed == "lm:l=vaglinje & lm:t=1811 [0x06 road_class=0 road_speed=2 resolution 23]"
+    # Replaced by NVDB (#113): drawn with its label, not a road.
+    assert plain == (
+        "lm:l=vaglinje & lm:t=1811 & lm:route=no { name '${lm:gatunamn_nvdb}' }"
+        " [0x06 resolution 23]"
+    )
 
 
 def test_route_rules_reject_unroutable_types_and_unknown_access():
@@ -336,13 +342,41 @@ def test_walkers_and_cyclists_can_route_on_paths_but_not_on_motorways():
     assert "set mkgmap:foot=no" in motorway and "set mkgmap:bicycle=no" in motorway
 
 
-def test_no_line_is_open_to_cars():
-    """No car routing on Topografi 50 (#109, ADR-0009): every routable line is closed to cars."""
+def test_no_topografi_50_line_is_open_to_cars():
+    """No car routing on Topografi 50 (#109, ADR-0009): every routable line is closed to cars;
+    cars route on NVDB (#114, ADR-0010)."""
     rules = stylegen.load(ROOT / "styles" / "topo50" / "mapping.csv")
-    route = [r for r in rules if "route" in r.options.split()]
+    route = [r for r in rules if "route" in r.options.split() and not r.layer.startswith("nvdb")]
     assert route
     for r in route:
         for line in r.mkgmap_rule().splitlines():
-            assert "set mkgmap:car=no" in line, (r.layer, r.t)
+            routes = "road_class=" in line  # lm:route=no lines are plain lines (#113)
+            assert not routes or "set mkgmap:car=no" in line, (r.layer, r.t)
     motorway = next(r for r in route if (r.layer, r.t) == ("vaglinje", "1801")).mkgmap_rule()
     assert all(f"set mkgmap:{v}=no" in motorway for v in stylegen.VEHICLES)
+
+
+def test_nvdb_ways_route_by_net_type_and_are_nearly_invisible():
+    """The NVDB road network routes (#114): cars on the car network (not walkers and cyclists
+    on motorways), walking and cycling on the cycle network, walking on footways."""
+    rules = stylegen.load(ROOT / "styles" / "topo50" / "mapping.csv")
+    nvdb = [r for r in rules if r.layer in ("nvdb_vag", "nvdb_anslutning")]
+    assert {r.pattern for r in nvdb} == {"label"} and {r.resolution for r in nvdb} == {"24"}
+    by = {r.condition: r.mkgmap_rule() for r in nvdb if r.layer == "nvdb_vag"}
+    motorway, street = by["lm:net=bil & lm:motorvag=*"], by["lm:net=bil"]
+    assert "set mkgmap:foot=no" in motorway and "set mkgmap:car=no" not in motorway
+    assert "mkgmap:car=no" not in street and "road_class=0 road_speed=2" in street
+    assert "set mkgmap:city='${lm:kommun}'" in street  # address search on NVDB streets
+    assert "set mkgmap:car=no" in by["lm:net=cykel"] and "bicycle=no" not in by["lm:net=cykel"]
+    assert "set mkgmap:bicycle=no" in by["lm:net=gang"]
+    lines = stylegen.render_rules(rules, "line")
+    speed = lines.index("lm:l=nvdb_vag & maxspeed=* & maxspeed<=10")
+    assert speed < lines.index("lm:l=nvdb_vag & (lm:net=bil & lm:motorvag=*)")
+    assert "lm:l=nvdb_vag & (lm:net=bil) & lm:route=no" not in lines
+
+
+def test_route_class_and_speed_can_be_given():
+    rule = _rule(type="0x13", options="route class=3 speed=6").mkgmap_rule()
+    assert rule.endswith("[0x13 road_class=3 road_speed=6 resolution 20]")
+    with pytest.raises(ValueError, match="class 0–4"):
+        _rule(type="0x13", options="route class=5").mkgmap_rule()

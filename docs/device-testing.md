@@ -85,6 +85,43 @@ build, device firmware, scale and result here when a check is complete.
   Check the physical display at normal riding brightness, especially the grey
   dashed routes against snow or open terrain.
 
+## 2026-11-28 – NVDB road routing in the Topografi 50 map (#113, #114, #115)
+
+The dev map is built from branch `feat/113-join-paths` with the nationwide NVDB extract:
+
+- Round 1: Täby + Storuman, 32.9 MB.
+- Round 2: Täby + Danderyd + Storuman, 33.3 MB.
+
+The Driving and Hike profiles had only `lm-dev-topo50` enabled. The test routes were in
+`lm-v06-tests.gpx`. Screenshots (local): `dist/montana-release/v0.6-115-r1`, `v0.6-115-r2`.
+
+| Test | Profile | Result |
+|---|---|---|
+| C1/C2 two-way road between roundabouts | Driving | ✅ direct, the right lap round the roundabouts (694/698 m) |
+| C3 against a one-way street | Driving | ✅ detour via Södervägen–Värtavägen (407 m) |
+| C4 Täby C → Arninge | Driving | ✅ E18 with the right on-ramp and the Arninge exit (6.6 km) |
+| C5 Arninge → Täby C | Driving | ✅ the other carriageway (5.7 km) |
+| C6 Storuman → Hemavan | Driving | ✅ E12, 146 km, 1:27 (real ≈ 1:30) |
+| C7 Tärnaby → Joesjö | Driving | ✅ road 1116 to its end (22.6 km) |
+| T1–T3 turn bans (Danderyd) | Driving | ✅ (round 2) every banned turn avoided with a detour: 286 m, 1.38 km, 694 m |
+| W1 Täby C → forest paths | Hike | ✅ streets onto the paths in one route (2.8 km) |
+| C4 on foot | Hike | ✅ streets, cycle paths and trails, not E18 (5.5 km) |
+| H1 Fredriks väg, Hemavan → hiking trail | Hike | ✅ street onto the trail north of the village (4.3 km) |
+| Map picture | – | ✅ Topografi 50 as before |
+| Address search | – | ✅ *Where to? › Addresses* finds streets and navigates to them |
+
+Notes:
+
+- **Round 1 could not test T1–T3.** The turn bans are in Danderyd, outside the Täby map, so
+  start and goal lay outside the map and the routes became straight lines. Round 2 added
+  Danderyd to the map.
+- **NVDB ways show faintly close in.** At resolution 24 (15 m scale) they appear as sparse
+  dots, one faint pixel in 32. Topografi 50 cycle paths along roads are drawn as before,
+  dashed, even where NVDB now routes instead. Both look acceptable.
+- **No routing across municipality borders in a multi-municipality dev map.** Every
+  municipality is its own region, so its network is not joined to the next one. A Sweden
+  build has no such border.
+
 ## 2026-11-28 – car routing spike and access restrictions (#99, #104, #109)
 
 Täby + Storuman dev maps, test routes C1–C7 and A1 as GPX routes (`spikes/14-car-routing/routes.py`

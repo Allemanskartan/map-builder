@@ -1,6 +1,7 @@
 # 0009 – No car routing on the Topografi 50 map
 
-Status: **Accepted** · 2026-11-28 (spike #99; follow-ups #104, #105, #109)
+Status: **Accepted** · 2026-11-28 (spike #99; follow-ups #104, #105, #109) · partly superseded by
+[0010](0010-nvdb-road-routing-network.md): cars route on NVDB's network inside this map
 
 ## Context
 v0.5 makes the map routable for walking and cycling (#28). Spike #99 asked whether car

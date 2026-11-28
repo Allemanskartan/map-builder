@@ -41,6 +41,7 @@ selected by the GeoPackage R-tree; geometries are **not** clipped to the region.
 | `lm:kommun`, `lm:lan` | Municipality and county of the street (only with `--nvdb-dir` and an `nvdb extract` with KommunLanReg) | on named `vaglinje` pieces, from the nearest NVDB name line of that name. The style sets `mkgmap:city`/`mkgmap:region` from them for the address search (#72). |
 | `lm:gatunamn_nvdb` | Trafikverket NVDB street name (only with `--nvdb-dir`) | on `vaglinje` ways matched to an NVDB name line ([street names](street-names.md#implementation-issue-60)). Not a Lantmäteriet attribute. A road segment where the name changes is split into one way per name; the pieces keep all other tags. |
 | `lm:i_bebyggelse` | derived: the point lies in built-up land cover (`mark` 2636–2639) | `yes` on `textpunkt` inside sluten, hög, låg or industri- och handelsbebyggelse in the same region. Lets styles thin place names in towns harder than in the countryside (#16). |
+| `lm:route` | derived: replaced by the NVDB road network (#113, only with `--nvdb-dir` and the network) | `no` on Topografi 50 roads that NVDB covers and on cycle and park paths along NVDB's cycle and foot networks: drawn as before, not routable. See [joins](#joins-to-the-topografi-50-paths). |
 | `lm:ov` | derived overview geometry | `yes` on the merged shape and `detail` on the source fragments it replaces at overview resolution. Untagged features use their source geometry at every supported level. |
 
 Not carried: `fid`, `geom`, `objektidentitet`, `skapad`, `objekttyp` (redundant with `lm:t`).
@@ -64,7 +65,7 @@ It works in aligned 50 km blocks, with joins confined to each block. The union
 preserves clearings, water and other holes in the source forest. The default
 style uses it at resolution 20.
 
-Schema history: 7 adds the NVDB road network theme `nvdb_vagnat` (#112); 6 adds `lm:kommun` and `lm:lan` (#72); 5 adds `lm:i_bebyggelse` (#16); 4 adds `lm:gatunamn_nvdb` (issue #60); 3 adds `lm:ov`.
+Schema history: 7 adds the NVDB road network theme `nvdb_vagnat` (#112), `lm:route` and `nvdb_anslutning` (#113); 6 adds `lm:kommun` and `lm:lan` (#72); 5 adds `lm:i_bebyggelse` (#16); 4 adds `lm:gatunamn_nvdb` (issue #60); 3 adds `lm:ov`.
 
 ## NVDB road network (`nvdb_vagnat`)
 
@@ -99,6 +100,31 @@ roads. Unlike the Topografi 50 themes it has topology:
 | `lm:farja` | `Farjeled` | `yes` on ferry routes |
 | `lm:bro` | `Bro_och_tunnel.Konstruktion` | `tunnel`, `underfart`, `överfart` or `överfart och underfart` |
 | `lm:kommun`, `lm:lan` | `KommunLanReg.Kommunnamn`, `.Lansnamn` | municipality and county, for the address search |
+
+### Joins to the Topografi 50 paths
+
+The kommunikation theme and the NVDB road network are converted in one job (`network.py`,
+#113), so the paths and trails of Topografi 50 route on to the NVDB roads:
+
+- A Topografi 50 road is replaced by NVDB (`lm:route=no`) when at least half of it lies
+  within 15 m of an NVDB way (points every 10 m). The rest stay routable for walking and
+  cycling as a fallback – roads NVDB does not have (Täby 3 km, Storuman 14 km in its bbox),
+  or roads in a county that the extract does not include.
+- A cycle or park path (`ovrig_vag`/`cykelvaglinje` 1623, `ovrig_vag` 1842) along NVDB's
+  cycle and foot networks is replaced the same way: NVDB has the same path.
+- Where a routable line crosses an NVDB way at ground level, both get one shared node; not
+  where the NVDB way is a bridge, underpass or tunnel (`lm:bro`) or the line is off ground
+  level. A join at an NVDB vertex uses that NVDB node.
+- A loose line end – not on another routable line – within 25 m of an NVDB way (not a
+  bridge or tunnel) gets a connector to the nearest point on it: a way
+  `lm:l=nvdb_anslutning` with no other tags.
+
+The join nodes are written in `kommunikation.osm.pbf` (its shared junction nodes); the NVDB
+ways and connectors in `nvdb_vagnat.osm.pbf` refer to them. splitter reads all theme files
+as one data set, so a way may use a node of a file given before it (themes are given in
+`THEME_LAYERS` order). `build-report.json` records the joins under
+`junctions.nvdb` (crossings, grade-separated crossings, connectors, lines and km replaced,
+fallback and doubled – counted in the region's bbox) and `road_network.join_nodes`.
 
 ## Example
 
