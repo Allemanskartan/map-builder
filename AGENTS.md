@@ -79,6 +79,10 @@ Data cache: `$LM_GARMIN_CACHE` or `~/.cache/lm-garmin` (unpacked GeoPackages in 
   test a route that does not start at the current position use the *Route Planner*
   (setting a position by hand in demo mode is hard to find). Only standard line types
   `0x01–0x3f` can be routable (mkgmap), and lines connect only at shared OSM nodes.
+- Access restrictions (`mkgmap:car=no` etc.) are honoured while a legal route exists (E18
+  closed: car and foot routes go round it), but a map with *every* road closed to cars still
+  gives car routes on them, with no warning (2026-11-28, #109). Car routing on our map is
+  unsupported (ADR-0009).
 - Extended types: subtype ≤ `0x1f` (mkgmap rejects more); a fully transparent TYP line is
   rejected (use pattern `label`).
 

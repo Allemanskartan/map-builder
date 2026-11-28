@@ -24,6 +24,10 @@ cut-outs in [`tests/data`](tests/data/PROVENANCE.md).
   Ja / Påbjuden / Nej / Ingen information, mandatory snowmobile routes) as a **separate,
   transparent overlay** that can be switched on and off on the device.
 - Make place names searchable on the device.
+- Routable for walking and cycling on roads, paths and trails. **Not for car navigation**:
+  Topografi 50 has no one-way streets or turn restrictions, and although the roads are closed
+  to cars the device's driving profile can still compute routes on them, including against
+  the traffic ([ADR-0009](docs/adr/0009-no-car-routing-on-topografi-50.md)).
 - Verify the built map by decoding it again (snowmobile completeness, coverage metrics,
   rendering for visual comparison with Karta 1:50 000).
 
@@ -338,7 +342,9 @@ Topografi 250. Gatunamn kan läggas till från Trafikverkets NVDB (Lastkajen, CC
 `--nvdb-dir`, efter `lm-garmin nvdb extract` på länsfilerna. Hela Sverige med gatunamn
 byggs på cirka 23 minuter till en karta på 2,3 GB. Med `--dem-dir` och Markhöjdmodell grid 50+
 får kartan terrängskuggning, och gator går att söka fram under *Vart? › Adresser*. Kartan har
-också nattfärger. Version 0.4.0 är provad och godkänd på en Montana 700. Gatunamn, höjdkurvornas siffror och
+också nattfärger. Kartan går att navigera i till fots och på cykel, men är **inte** gjord för
+bilnavigering: Topografi 50 saknar enkelriktning och svängförbud, och enhetens bilprofil kan
+ändå beräkna rutter på vägarna, även mot färdriktningen. Version 0.4.0 är provad och godkänd på en Montana 700. Gatunamn, höjdkurvornas siffror och
 POI-symboler kan slås av och på per aktivitetsprofil i enheten. Repot innehåller ingen kartdata utöver små
 testutsnitt. Planen finns i [docs/PLAN.md](docs/PLAN.md), läget och nästa steg i
 [AGENTS.md](AGENTS.md), och arbetet följs i GitHub Issues. Koden är MIT-licensierad;

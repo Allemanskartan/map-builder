@@ -85,7 +85,28 @@ build, device firmware, scale and result here when a check is complete.
   Check the physical display at normal riding brightness, especially the grey
   dashed routes against snow or open terrain.
 
-## 2026-11-26 – routing for hiking and cycling, spike (#28)
+## 2026-11-28 – car routing spike and access restrictions (#99, #104, #109)
+
+Täby + Storuman dev maps, test routes C1–C7 and A1 as GPX routes (`spikes/14-car-routing/routes.py`
+on branch `spike/99-car-routing`). Only `lm-dev-topo50` and the time-zone map enabled in the
+*Driving* and *Hike* profiles (`ImgSelectName` lists TopoActive, the basemap and the release
+maps as switched off). Screenshots in `dist/montana-release/v0.5-car-spike/`.
+
+- **NVDB direction and speed matched onto Topografi 50** (builds B–B3): one-way streets and
+  ramps right after three geometric rules, but C4 Täby C → Arninge still made impossible
+  turns at grade-separated crossings and avoided E18. Outcome: no-go, ADR-0009.
+- **Duplicate lines** broke E12 at a tile boundary near Tärnaby (straight line to Hemavan);
+  written once since #106, C6 follows E12 all the way.
+- **Grade-separated crossings** (#104): with the lower road on its own node C4 no longer turns
+  from Flygsvängen onto E18 or onto the bridge road at 264; walking routes make no bridge turns.
+- **Access restrictions are honoured – while a legal route exists.** Map with only the
+  motorways closed to everyone: route A1 between two points on E18 avoids E18 by car
+  (11.3 km round Rönningesjön via 264) and on foot (7.4 km on streets and paths). Map with
+  *every* road closed to cars (#109): the *Driving* profile still routes on the roads, along
+  E18 and against the traffic, with no warning – the device falls back to closed roads when
+  nothing is open. Closing the map to cars therefore does not stop car routing on it; it can
+  only make the device prefer another map that is open to cars (to check in #105).
+
 
 Täby + Storuman dev map from branch `spike/28-routing` (`dist/route2`, shared nodes, junctions
 at level crossings, `--route`), only LM Dev Topo50 on. Captures in
