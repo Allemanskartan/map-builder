@@ -13,10 +13,10 @@ import pyogrio
 import pytest
 from numpy import ndarray
 from pyproj import Transformer
-from shapely import STRtree, from_wkb, get_parts, transform
+from shapely import STRtree, from_wkb, get_parts, normalize, transform
 from shapely.geometry import Point, Polygon, box, shape
 
-from lm_garmin import stylegen, tools
+from lm_garmin import network, stylegen, tools
 from lm_garmin.build import build
 from lm_garmin.coverage import measure
 from lm_garmin.products import PRODUCTS
@@ -155,9 +155,16 @@ def test_snowmobile_completeness(built, fx, data_dir_module):
         where="objekttypnr IN (1847, 1848)",
     )
     source_lengths: Counter[tuple[int, str]] = Counter()
+    seen = set()  # routable trails: exact duplicates are written once (#99)
     for row in trails.to_pylist():
         key = row["objekttypnr"], row["skoterkorning_tillaten"] or "Ingen information"
-        source_lengths[key] += from_wkb(row[meta["geometry_name"]]).length
+        geometry = from_wkb(row[meta["geometry_name"]])
+        if network.routable("ovrig_vag", key[0]):
+            copy = key[0], normalize(geometry).wkb
+            if copy in seen:
+                continue
+            seen.add(copy)
+        source_lengths[key] += geometry.length
     assert source_lengths
     if fx == "skoter_730_51":
         assert source_lengths.keys() == SKOTER_TYPES.keys()

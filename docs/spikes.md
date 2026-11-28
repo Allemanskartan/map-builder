@@ -203,6 +203,15 @@ Montana a hiking route Hemavan → Syterstugan follows the trail and a cycling r
 uses streets and cycle paths ([device-testing.md](device-testing.md)). Nationwide junction
 finding: 138 s and 0.55 GB in 50 km cells (3.75 GB in one piece).
 
+## S14 – Car routing (branch `spike/99-car-routing`, issue #99, 2026-11-28)
+
+Not merged: `src/lm_garmin/traffic.py` matches NVDB `ForbjudenFardriktning` and
+`Hastighetsgrans` onto Topografi 50 roads (`LM_TRAFFIC=<dir of NVDB county files>`), and
+`spikes/14-car-routing/routes.py` writes the C1–C7 test routes as GPX routes for the device.
+Outcome: no-go, see [ADR-0009](adr/0009-no-car-routing-on-topografi-50.md) for the numbers
+and device results. Kept: duplicate routable lines written once (#28) and the
+grade-separated crossing finding (#104).
+
 ## S10 – Label size kit (`spikes/10-label-sizes`, 2026-11-22)
 
 `make_kit.py` builds one small map near Täby with every city point type, label points and
