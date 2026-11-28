@@ -16,6 +16,17 @@
 
 ### Fixed
 
+- Exact duplicate routable lines in Topografi 50 (same type and geometry: 13 436 roads,
+  5 798 km, and 385 paths nationwide) are written once. With shared nodes they became
+  parallel arcs and duplicate tile-boundary nodes, so the device could not route along E12
+  across a tile boundary near Tärnaby (found in the car-routing spike, #99).
+  `build-report.json` counts them under `junctions.duplicates`.
+- No junction where one road passes under another (#104). Topografi 50 splits both roads at
+  a grade-separated crossing so all pieces end in one coordinate, and the shared node let
+  routes turn from a road onto the bridge above it (found in the car-routing spike, #99,
+  e.g. from Flygsvängen straight onto E18 at Arninge). Lines marked Underfart, Tunnel or
+  Överfart now get a node of their own there, 5 cm away, and connect only to each other.
+  `build-report.json` counts them under `junctions.separated`.
 - `verify` decoded only one piece of a merged street with its name: the other road pieces
   now get their label from their NET record.
 

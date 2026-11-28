@@ -114,8 +114,10 @@ label already set (use `relabel`). *Where to?* lists *Addresses* only when a loa
 
 Next: [v0.5 "Navigation"](https://github.com/nilande/lm-garmin/milestone/10): routing for
 hiking and cycling (#28: junction nodes in `network.py`, routable path types – mkgmap routes
-only `0x01–0x3f` – and `--route`), a go/no-go spike on car routing (#99, not a
-commitment, does not block the release), the release (#100). Legend colours (#68) and house
+only `0x01–0x3f` – and `--route`), false junctions at grade-separated crossings
+(#104), closing the map to cars (#109), the release (#100). Car routing on Topografi 50 is a
+no-go (#99, ADR-0009); NVDB as the road routing network with Topografi 50 off road is a
+spike in M5 Later (#105). Legend colours (#68) and house
 numbers (#101, no open source known) are in M5 Later; the #81 ADR on device-side configuration
 (#77, #78, #80). [Topografi 50 2027.05](https://github.com/nilande/lm-garmin/milestone/11):
 the real-data check when Lantmäteriet delivers (#56). M5 Later: packaging (#30), the

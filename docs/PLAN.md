@@ -258,7 +258,9 @@ fixtures — they are CC0 and ~1–3 MB each.)
   v0.5): roads, paths, trails and cycle paths are one connected network. `network.py` finds
   per 50 km cell the level crossings and T-junctions that have no vertex yet (Topografi 50
   lacks one at about half of the path crossings) and moves loose ends within 1 m onto the
-  line; bridges and tunnels (`bro_och_tunnel`) are not joined. The converter writes one
+  line; bridges and tunnels (`bro_och_tunnel`) are not joined, and where Topografi 50 itself
+  ends both roads of a grade-separated crossing in one point the lower road gets a node of
+  its own ([#104](https://github.com/nilande/lm-garmin/issues/104)). The converter writes one
   shared OSM node per junction coordinate. With shared nodes mkgmap merges road pieces
   itself, so the line budgets hold (the earlier jump from 1 397 to 2 194 lines came from
   unshared nodes). Paths and trails use routable standard types (`0x0a`, `0x0d`–`0x11`,
@@ -266,12 +268,17 @@ fixtures — they are CC0 and ~1–3 MB each.)
   to walkers and cyclists; winter trails (1848) are not routable. Build with `--route`
   (`--report-routing-islands` goes to the build report). Spike S13 in
   [spikes.md](spikes.md), device result in [device-testing.md](device-testing.md).
-- **Car routing** ([#99](https://github.com/nilande/lm-garmin/issues/99)): a go/no-go
-  spike, not a commitment. Topografi 50 has no one-way streets, turn restrictions or speed
-  limits; the spike compares Topografi 50 alone with NVDB direction and speed matched to the
-  roads on fixed test routes in Täby and Storuman–Hemavan, and records the decision in an
-  ADR. On no-go, a separate road map is noted for later. Snowmobile routing is out of scope
-  (the overlay is a separate map).
+- **Car routing** ([#99](https://github.com/nilande/lm-garmin/issues/99)): **no-go**
+  ([ADR-0009](adr/0009-no-car-routing-on-topografi-50.md), 2026-11-28). NVDB direction and
+  speed matched onto Topografi 50 roads needed a new geometric rule for every failing test
+  route, and grade-separated crossings, turn restrictions and route choice cannot be fixed
+  on Topografi 50 geometry. The map is closed to cars
+  ([#109](https://github.com/nilande/lm-garmin/issues/109)). Target picture: NVDB as the
+  routing network on roads, Topografi 50 off road – a spike in M5 Later
+  ([#105](https://github.com/nilande/lm-garmin/issues/105)). Kept for #28:
+  exact duplicate routable lines are written once, and false junctions at grade-separated
+  crossings ([#104](https://github.com/nilande/lm-garmin/issues/104)). Snowmobile routing is
+  out of scope (the overlay is a separate map).
 
 ## 8. Performance
 
@@ -453,9 +460,12 @@ The [v0.5 milestone](https://github.com/nilande/lm-garmin/milestone/10) (replann
 1. **Routing for hiking and cycling** ([#28](https://github.com/nilande/lm-garmin/issues/28)):
    a Täby/Storuman `--dev` spike on line budgets and routable path types, then a connected
    network with `--route`; device check with a hiking and a cycling route.
-2. **Car routing spike** ([#99](https://github.com/nilande/lm-garmin/issues/99)): go/no-go
-   on fixed test routes, Topografi 50 alone vs. with NVDB direction and speed; decision in
-   an ADR. Does not block the release.
+2. **Car routing spike** ([#99](https://github.com/nilande/lm-garmin/issues/99)): no-go,
+   [ADR-0009](adr/0009-no-car-routing-on-topografi-50.md); the NVDB road map is
+   [#105](https://github.com/nilande/lm-garmin/issues/105) in M5 Later. Follow-up for the
+   release: false junctions at grade-separated crossings
+   ([#104](https://github.com/nilande/lm-garmin/issues/104)) and closing the map to cars
+   ([#109](https://github.com/nilande/lm-garmin/issues/109)).
 3. **Release** ([#100](https://github.com/nilande/lm-garmin/issues/100)).
 
 Moved to M5 Later: legend colours and mm → px widths

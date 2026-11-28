@@ -38,6 +38,34 @@ def test_a_path_ending_on_a_road_joins_it_even_at_a_bridge():
     assert j.shared(network.key([(40, 0)]))[0] >= 0
 
 
+def test_grade_separated_crossing_gets_two_nodes():
+    # Topografi 50 splits both roads at the crossing: two pieces below, two at ground level.
+    under = [line((50, 20), (50, 50)), line((50, 50), (50, 80))]
+    over = [line((20, 50), (50, 50)), line((50, 50), (80, 50))]
+    lines = [("vaglinje", i + 1, g, False) for i, g in enumerate(under)]
+    lines += [("vaglinje", i + 3, g, True) for i, g in enumerate(over)]
+    j = network.Junctions.of(lines)
+    low = [j.apply("vaglinje", i + 1, g) for i, g in enumerate(under)]
+    high = [j.apply("vaglinje", i + 3, g) for i, g in enumerate(over)]
+    assert low[0].coords[-1] == low[1].coords[0] == (50, 50 + network.LIFT)
+    assert high[0].coords[-1] == high[1].coords[0] == (50, 50)
+    assert np.all(j.shared(network.key([(50, 50), (50, 50 + network.LIFT)])) >= 0)
+    assert low[0].coords[0] == (50, 20)  # far end unchanged
+    assert j.stats()["separated"] == 1
+
+
+def test_road_continuing_into_an_underpass_stays_joined():
+    road = line((50, 0), (50, 30))
+    under = line((50, 30), (50, 60))
+    side = line((20, 30), (50, 30))  # a side road at the end of the underpass
+    j = network.Junctions.of(
+        [("vaglinje", 1, road, True), ("vaglinje", 2, under, False), ("vaglinje", 3, side, True)]
+    )
+    assert j.apply("vaglinje", 2, under) is under
+    assert j.shared(network.key([(50, 30)]))[0] >= 0
+    assert j.stats()["separated"] == 0
+
+
 def test_a_loose_end_within_a_metre_is_moved_onto_the_line():
     road = line((0, 0), (100, 0))
     near = line((20, 30), (20, 0.6))
