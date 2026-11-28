@@ -81,8 +81,11 @@ Data cache: `$LM_GARMIN_CACHE` or `~/.cache/lm-garmin` (unpacked GeoPackages in 
   `0x01–0x3f` can be routable (mkgmap), and lines connect only at shared OSM nodes.
 - Access restrictions (`mkgmap:car=no` etc.) are honoured while a legal route exists (E18
   closed: car and foot routes go round it), but a map with *every* road closed to cars still
-  gives car routes on them, with no warning (2026-11-28, #109). Car routing on our map is
-  unsupported (ADR-0009).
+  gives car routes on them, with no warning (2026-11-28, #109). Car routing on Topografi 50
+  geometry is unsupported (ADR-0009); cars route on the NVDB network in the same map
+  (ADR-0010).
+- The device routes on one map per area: a separate NVDB road map next to the Topografi 50
+  map was ignored where both exist (#105). Roads and paths must be in one routable map.
 - Extended types: subtype ≤ `0x1f` (mkgmap rejects more); a fully transparent TYP line is
   rejected (use pattern `label`).
 
@@ -120,9 +123,11 @@ labelled but not searchable; TYP line bitmaps have two colours; `name` never rep
 label already set (use `relabel`). *Where to?* lists *Addresses* only when a loaded map has street data (mkgmap `--net`/`--route`).
 
 Next: [v0.6 "Road navigation"](https://github.com/nilande/lm-garmin/milestone/13): NVDB as
-the routing network on roads with Topografi 50 off road joined to it (#105), starting with
-device tests (routing across maps, overlapping routable maps, TopoActive side by side), then
-the Sweden build and release check skipped in v0.5. Legend colours (#68) and house
+the routing network on roads with Topografi 50 off road joined to it (#105, ADR-0010). Done:
+device tests (one merged map), measurements (#116), the NVDB network in the pipeline (#112:
+`nvdb_network.py`, `roadnet.py`, theme `nvdb_vagnat`), the joins (#113, `network.py`) and the
+style (#114: types 0x12/0x13, nearly invisible). Left: tests and the Montana check (#115),
+then the Sweden build and release check skipped in v0.5. Legend colours (#68) and house
 numbers (#101, no open source known) are in M5 Later; the #81 ADR on device-side configuration
 (#77, #78, #80). [Topografi 50 2027.05](https://github.com/nilande/lm-garmin/milestone/11):
 the real-data check when Lantmäteriet delivers (#56). M5 Later: packaging (#30), the

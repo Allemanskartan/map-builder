@@ -482,6 +482,14 @@ ADR-0009). It starts with device tests (routing across maps, overlapping routabl
 TopoActive side by side) and ends with the full Sweden build and Montana release check that
 v0.5 skipped.
 
+Decided by the device tests: one merged map
+([ADR-0010](adr/0010-nvdb-road-routing-network.md)). Steps: measurements
+([#116](https://github.com/nilande/lm-garmin/issues/116), done), the NVDB network in the
+pipeline ([#112](https://github.com/nilande/lm-garmin/issues/112), done), joining the paths
+([#113](https://github.com/nilande/lm-garmin/issues/113)), style and product
+([#114](https://github.com/nilande/lm-garmin/issues/114)), tests and Montana check
+([#115](https://github.com/nilande/lm-garmin/issues/115)).
+
 Moved to M5 Later: legend colours and mm → px widths
 ([#68](https://github.com/nilande/lm-garmin/issues/68)) and house numbers
 ([#101](https://github.com/nilande/lm-garmin/issues/101)).

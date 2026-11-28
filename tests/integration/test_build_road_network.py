@@ -10,7 +10,9 @@ from lm_garmin import convert as convert_mod
 from lm_garmin import tools
 from lm_garmin.build import build
 from lm_garmin.nvdb_extract import extract
+from lm_garmin.products import PRODUCTS
 from lm_garmin.region import sweden
+from lm_garmin.verify import decode
 
 pytestmark = pytest.mark.integration
 
@@ -28,10 +30,11 @@ def test_build_writes_the_road_network(tmp_path):
     (s,) = extract([DATA / "nvdb" / f"{FX}.nvdb.gpkg"], nvdb, log=lambda *_: None)
     assert s.network["links"] > 500
     cache = tmp_path / "cache"
+    out = tmp_path / "out"
     report = build(
         src,
         sweden(src),
-        tmp_path / "out",
+        out,
         cache,
         products=["topo50"],
         jobs=2,
@@ -62,3 +65,10 @@ def test_build_writes_the_road_network(tmp_path):
         if o.is_way() and o.tags.get("lm:route") == "no"
     )
     assert replaced > 0
+    # The style makes the NVDB ways routable roads (#114): 0x13 car, 0x12 cycle/foot/connector.
+    roads: dict[str, int] = {}
+    for f in decode(out / PRODUCTS["topo50"].filename):
+        q = f["properties"]
+        if q["kind"] == "line" and q.get("road") and q["type"] in ("0x13", "0x12"):
+            roads[q["type"]] = roads.get(q["type"], 0) + 1
+    assert roads.get("0x13", 0) > 100 and roads.get("0x12", 0) > 10

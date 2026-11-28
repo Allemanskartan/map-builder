@@ -16,6 +16,13 @@
   roads that NVDB covers, and cycle and park paths along NVDB's cycle and foot networks, are
   drawn but no longer routable (`lm:route=no`); roads NVDB lacks stay routable for walking
   and cycling. Without the NVDB network the map is routed as before.
+- Road routing on NVDB, cars included (#114, ADR-0010): the NVDB ways are routable, nearly
+  invisible lines (types 0x13 car network, 0x12 cycle and footway network, resolution 24)
+  with road class from motorway status and functional class, speed class from the speed
+  limit (`maxspeed`), one-way streets, turn restrictions, and names with municipality for
+  the address search. Car network open to everyone (motorways not for walking and
+  cycling), cycle network for walking and cycling, footways for walking. Style options
+  `class=`, `speed=` and `maxspeed` for `route` rules.
 
 ## v0.5.0 – 2026-11-28
 

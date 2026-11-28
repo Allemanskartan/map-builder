@@ -1,0 +1,102 @@
+# 0010 – NVDB as the road routing network in the Topografi 50 map
+
+Status: **Accepted** · 2026-11-28 (#105; #112, #113, #114) · partly supersedes
+[0009](0009-no-car-routing-on-topografi-50.md)
+
+## Context
+ADR-0009 closed the Topografi 50 map to cars. Car routing on Topografi 50 geometry was a
+no-go because that geometry has no one-way streets or turn restrictions, and it has false
+junctions at grade-separated crossings. The target picture was set instead: NVDB as the
+routing network on roads for every mode, and Topografi 50 off road, joined to NVDB where the
+two meet. It was open whether that meant one map or two.
+
+## Options
+1. **A separate routable NVDB road map** loaded next to the Topografi 50 map.
+2. **One map:** Topografi 50 as the picture, with NVDB's own network as the road routing
+   network inside it. Topografi 50 paths and trails are joined to that network, and
+   Topografi 50 roads are drawn but not routed.
+
+## Decision
+**Option 2.** The `topo50` map holds the NVDB road network, theme `nvdb_vagnat`
+(`nvdb_network.py`, `roadnet.py`). Its ways are routable, nearly invisible lines, at
+resolution 24 only:
+
+| Garmin type | Network | Access |
+|---|---|---|
+| 0x13 | car network | everyone; motorways and motortrafikleder not for walking or cycling |
+| 0x12 | cycle network | walking and cycling |
+| 0x12 | footway network | walking only |
+
+The ways keep NVDB's direction of travel, turn restrictions, speed class (from the speed
+limit) and road class (from motorway status and functional road class). They also carry
+names with municipality and county, so the address search works on them.
+
+Topografi 50 paths and trails are joined to the network (`network.py`):
+
+- a crossing gets a shared node, except at an NVDB bridge, underpass or tunnel;
+- a loose path end within 25 m of an NVDB way gets a connector.
+
+A Topografi 50 road that NVDB covers is drawn as before but not routed (`lm:route=no`). The
+same goes for a cycle or park path that runs along NVDB's cycle and foot networks. Roads
+NVDB does not have stay routable for walking and cycling.
+
+What still holds from ADR-0009: no car routing on Topografi 50 geometry. Without NVDB, or
+where NVDB does not reach, Topografi 50 roads stay closed to cars.
+
+## Evidence
+Device tests on the Montana 700, Täby, 2026-11-28 (#105):
+
+- **Option 1 fails.** With a separate NVDB map next to the Topografi 50 map, the device
+  routed only on the Topografi 50 map wherever both existed, even in the car profile. NVDB
+  was used only where it was alone. A route from a street onto a path stayed in one map.
+  TopoActive would compete the same way.
+- **NVDB alone routes correctly:**
+  - the right roundabout laps and on-ramps;
+  - a detour round a one-way street;
+  - all banned turns avoided.
+
+  mkgmap drops a turn restriction whose type does not match the turn angle, so the type
+  comes from the geometry.
+- **The merged map (option 2) passes:**
+  - car routes C1–C5 are legal and take E18 with the right ramps;
+  - test routes T1–T3 avoid every banned turn;
+  - W1 walks from Täby C along streets onto the forest paths in one route;
+  - the NVDB lines are not visible, and street names are not doubled.
+
+Measurements (#116, #112, #113):
+
+- **NVDB covers almost every Topografi 50 road.** Täby has 0 km without an NVDB road within
+  15 m, Storuman 2.8 of 4 477 km. The rule leaves 3 km of fallback roads in Täby and 14 km
+  in Storuman's bbox.
+- **NVDB doubles the cycle and park paths.** 95 % of Topografi 50 cycle paths in Täby lie
+  along NVDB's cycle and foot networks, and 96 % of park paths. Other path types lie along
+  them at most 9 %.
+- **Bridges matter for joins.** 5 % of path × NVDB crossings in Täby lie on a bridge, an
+  underpass or in a tunnel.
+- **Sweden:**
+
+  | | |
+  |---|---|
+  | Extract | 2.3 GB, 3 min 53 s |
+  | Road network | 3.65 M ways, 650 619 km car network |
+  | Conversion | 4.7 min, 6.1 GB peak memory |
+
+  Stockholms län read from its FileGDB and from its GeoPackage gives identical ways.
+
+## Consequences
+- **Car routing returns, on NVDB's network only.** Walking and cycling in towns route on
+  NVDB's cycle paths and sidewalks; off road they route on Topografi 50.
+- **The kommunikation theme and the NVDB network are converted in one job.** The join nodes
+  are in `kommunikation.osm.pbf`, and the NVDB ways in `nvdb_vagnat.osm.pbf` refer to them.
+  splitter reads the theme files as one data set.
+- **The address search moves to the NVDB streets.** Topografi 50 streets that NVDB replaces
+  are no longer roads in the NET data.
+- **A build without `--nvdb-dir`** or with an extract made before #112 gives the v0.5 map:
+  routing for walking and cycling, no cars. `build` warns when the extract has no network.
+- **Memory is a risk for the Sweden build.** The kommunikation theme with the NVDB network
+  is the biggest conversion job, at about 6 GB for the network alone. If that is too much on
+  a 16 GB machine, the network can be read in tiles that share NVDB node ids.
+- **Open questions for the device check (#115):**
+  - route choice with speed classes from speed limits;
+  - the "varierande" and "gångfart" limits, which give no speed class;
+  - the size of the Sweden map.

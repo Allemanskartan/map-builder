@@ -61,6 +61,31 @@ lm:l=vaglinje & lm:t=1811 [0x06 resolution 22-22 continue]
 lm:l=vaglinje & lm:t=1811 & lm:route=no { name '${lm:gatunamn_nvdb}' } [0x06 resolution 23]
 lm:l=vaglinje & lm:t=1811 & lm:gatunamn_nvdb=* { name '${lm:gatunamn_nvdb}'; set mkgmap:car=no; set mkgmap:truck=no; set mkgmap:bus=no; set mkgmap:taxi=no; set mkgmap:emergency=no; set mkgmap:delivery=no; set mkgmap:city='${lm:kommun}'; set mkgmap:region='${lm:lan}' } [0x06 road_class=0 road_speed=2 resolution 23]
 lm:l=vaglinje & lm:t=1811 { set mkgmap:car=no; set mkgmap:truck=no; set mkgmap:bus=no; set mkgmap:taxi=no; set mkgmap:emergency=no; set mkgmap:delivery=no } [0x06 road_class=0 road_speed=2 resolution 23]
+lm:l=nvdb_vag & maxspeed=* & maxspeed<=10 { set mkgmap:road-speed-class=0 }
+lm:l=nvdb_vag & maxspeed=* & maxspeed>10 & maxspeed<=25 { set mkgmap:road-speed-class=1 }
+lm:l=nvdb_vag & maxspeed=* & maxspeed>25 & maxspeed<=45 { set mkgmap:road-speed-class=2 }
+lm:l=nvdb_vag & maxspeed=* & maxspeed>45 & maxspeed<=60 { set mkgmap:road-speed-class=3 }
+lm:l=nvdb_vag & maxspeed=* & maxspeed>60 & maxspeed<=80 { set mkgmap:road-speed-class=4 }
+lm:l=nvdb_vag & maxspeed=* & maxspeed>80 & maxspeed<=90 { set mkgmap:road-speed-class=5 }
+lm:l=nvdb_vag & maxspeed=* & maxspeed>90 & maxspeed<=110 { set mkgmap:road-speed-class=6 }
+lm:l=nvdb_vag & maxspeed=* & maxspeed>110 & maxspeed<=999 { set mkgmap:road-speed-class=7 }
+lm:l=nvdb_vag & (lm:net=bil & lm:motorvag=*) & name=* { name '${name}'; set mkgmap:foot=no; set mkgmap:bicycle=no; set mkgmap:city='${lm:kommun}'; set mkgmap:region='${lm:lan}' } [0x13 road_class=4 road_speed=7 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil & lm:motorvag=*) { set mkgmap:foot=no; set mkgmap:bicycle=no } [0x13 road_class=4 road_speed=7 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil & lm:klass<=1) & name=* { name '${name}'; set mkgmap:city='${lm:kommun}'; set mkgmap:region='${lm:lan}' } [0x13 road_class=4 road_speed=5 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil & lm:klass<=1) [0x13 road_class=4 road_speed=5 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil & lm:klass=2) & name=* { name '${name}'; set mkgmap:city='${lm:kommun}'; set mkgmap:region='${lm:lan}' } [0x13 road_class=3 road_speed=5 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil & lm:klass=2) [0x13 road_class=3 road_speed=5 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil & lm:klass>=3 & lm:klass<=4) & name=* { name '${name}'; set mkgmap:city='${lm:kommun}'; set mkgmap:region='${lm:lan}' } [0x13 road_class=2 road_speed=4 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil & lm:klass>=3 & lm:klass<=4) [0x13 road_class=2 road_speed=4 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil & lm:klass>=5 & lm:klass<=6) & name=* { name '${name}'; set mkgmap:city='${lm:kommun}'; set mkgmap:region='${lm:lan}' } [0x13 road_class=1 road_speed=3 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil & lm:klass>=5 & lm:klass<=6) [0x13 road_class=1 road_speed=3 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil) & name=* { name '${name}'; set mkgmap:city='${lm:kommun}'; set mkgmap:region='${lm:lan}' } [0x13 road_class=0 road_speed=2 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil) [0x13 road_class=0 road_speed=2 resolution 24]
+lm:l=nvdb_vag & (lm:net=cykel) & name=* { name '${name}'; set mkgmap:car=no; set mkgmap:truck=no; set mkgmap:bus=no; set mkgmap:taxi=no; set mkgmap:emergency=no; set mkgmap:delivery=no; set mkgmap:city='${lm:kommun}'; set mkgmap:region='${lm:lan}' } [0x12 road_class=0 road_speed=1 resolution 24]
+lm:l=nvdb_vag & (lm:net=cykel) { set mkgmap:car=no; set mkgmap:truck=no; set mkgmap:bus=no; set mkgmap:taxi=no; set mkgmap:emergency=no; set mkgmap:delivery=no } [0x12 road_class=0 road_speed=1 resolution 24]
+lm:l=nvdb_vag & (lm:net=gang) & name=* { name '${name}'; set mkgmap:bicycle=no; set mkgmap:car=no; set mkgmap:truck=no; set mkgmap:bus=no; set mkgmap:taxi=no; set mkgmap:emergency=no; set mkgmap:delivery=no; set mkgmap:city='${lm:kommun}'; set mkgmap:region='${lm:lan}' } [0x12 road_class=0 road_speed=0 resolution 24]
+lm:l=nvdb_vag & (lm:net=gang) { set mkgmap:bicycle=no; set mkgmap:car=no; set mkgmap:truck=no; set mkgmap:bus=no; set mkgmap:taxi=no; set mkgmap:emergency=no; set mkgmap:delivery=no } [0x12 road_class=0 road_speed=0 resolution 24]
+lm:l=nvdb_anslutning { set mkgmap:car=no; set mkgmap:truck=no; set mkgmap:bus=no; set mkgmap:taxi=no; set mkgmap:emergency=no; set mkgmap:delivery=no } [0x12 road_class=0 road_speed=0 resolution 24]
 lm:l=farjeled & lm:t=1891 [0x1b resolution 18]
 lm:l=ralstrafik & lm:t=1861 [0x14 resolution 18]
 lm:l=ralstrafik & lm:t=1862 [0x10e0e resolution 20]
