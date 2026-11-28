@@ -143,6 +143,17 @@ public class ImgDump {
             return lbl.fetchLabel(v & 0x7fffff);
         }
 
+        /** NET1 flags byte of a road (after its labels); 0x02 = one-way (SPIKE #99). */
+        int roadFlags(int net1Offset) {
+            if (net == null) return 0;
+            int pos = ((net[0x15] & 0xff) | (net[0x16] & 0xff) << 8 | (net[0x17] & 0xff) << 16
+                    | (net[0x18] & 0xff) << 24) + net1Offset;
+            for (int i = 0; i < 4 && pos + 3 <= net.length; i++, pos += 3) {
+                if ((net[pos + 2] & 0x80) != 0) return pos + 3 < net.length ? net[pos + 3] & 0xff : 0;
+            }
+            return 0;
+        }
+
         private <T extends Closeable> T keep(T c) {
             toClose.push(c);
             return c;
@@ -177,6 +188,8 @@ public class ImgDump {
                         Label label = l.getLabel();
                         if (l.isRoad() && text(label).isEmpty()) label = t.roadLabel(l.getOffsetNet1());
                         head(tile, "line", l.getType(), text(label), lv, l.isRoad());
+                        if (l.isRoad() && (t.roadFlags(l.getOffsetNet1()) & 2) != 0)
+                            OUT.insert(OUT.lastIndexOf("},\"geometry\":"), ",\"oneway\":true");
                         OUT.append("{\"type\":\"LineString\",\"coordinates\":");
                         coords(l.getPoints());
                         OUT.append("}}\n");

@@ -27,7 +27,7 @@ import pyogrio
 import shapely
 from pyproj import Transformer
 
-from . import __version__, network, street_names
+from . import __version__, network, street_names, traffic
 from .forest_overview import FOREST_TYPE, merged_forests
 from .region import Region
 from .tags import ALIASES, SCHEMA_VERSION, feature_tags, read_columns, tag_key
@@ -138,6 +138,8 @@ class OsmSink:
         self.next_node = self.next_way = self.next_rel = base
         self.nodes = self.ways = self.relations = 0
         self.last_node = 0
+        self.routable_seen: set[int] = set()  # hashes of routable lines written (#99)
+        self.duplicates = 0
         # Shared junction nodes of the routable network (#28): ids base … base + n - 1, in the
         # order of network.Junctions.nodes, written first so node ids stay ascending.
         self.shared_base = base
@@ -295,6 +297,23 @@ def _write_batch(
             ],
             dtype=object,
         )
+        # Topografi 50 has exact duplicates of routable lines (13 396 nationwide, e.g. E12 at
+        # Tärnaby); with shared nodes they become parallel arcs and duplicate tile-boundary
+        # nodes, which broke routing across tiles on the device (#99). Keep the first copy.
+        seen = sink.routable_seen
+        keep = []
+        for g, t in zip(geoms, types, strict=True):
+            if g is None or not network.routable(layer, t):
+                keep.append(True)
+                continue
+            h = hash((layer, shapely.normalize(g).wkb))
+            keep.append(h not in seen)
+            seen.add(h)
+        if not all(keep):
+            mask = np.array(keep)
+            sink.duplicates += int((~mask).sum())
+            geoms = geoms[mask]
+            batch = batch.filter(mask)
         if names is not None and layer == "vaglinje":
             return _write_named_roads(
                 sink, layer, columns, batch, geoms, tr, names, name_stats, net
@@ -340,6 +359,10 @@ def _write_batch(
     return n
 
 
+_TRAFFIC: traffic.Traffic | None = None  # SPIKE #99
+_CAR = {str(t) for t in range(1801, 1812)}
+
+
 def _write_named_roads(
     sink: OsmSink,
     layer: str,
@@ -366,6 +389,8 @@ def _write_named_roads(
             prev_end = None
             for piece, name in m.pieces:
                 t = {**tags, street_names.TAG: name} if name else tags
+                if _TRAFFIC is not None and tags.get("lm:t") in _CAR:
+                    t = {**t, **_TRAFFIC.tags(piece)}
                 place = names.place(piece, name) if name else None
                 if place:
                     t = {**t, street_names.CITY_TAG: place[0], street_names.REGION_TAG: place[1]}
@@ -421,6 +446,8 @@ def convert_theme(
     if nvdb and any(layer == "vaglinje" for _, layer in sources):
         names = street_names.NameIndex.read(nvdb, region.bbox)
         name_stats = street_names.MatchStats()
+        global _TRAFFIC
+        _TRAFFIC = traffic.Traffic(traffic.sources(), region.bbox) if traffic.sources() else None
     junctions = None
     if any(layer in network.LAYERS for _, layer in sources):
         junctions = network.Junctions.find(sources, region.bbox)
@@ -515,8 +542,12 @@ def convert_theme(
                     )
         finally:
             sink.close()
+    if stats.junctions:
+        stats.junctions["duplicates"] = sink.duplicates
     if name_stats is not None:
         stats.street_names = {"nvdb_lines": len(names), **name_stats.as_dict()}
+        if _TRAFFIC is not None:
+            stats.street_names["traffic"] = _TRAFFIC.stats.as_dict()
     stats.nodes, stats.ways, stats.relations = sink.nodes, sink.ways, sink.relations
     stats.seconds = round(time.monotonic() - t0, 2)
     stats.max_rss_mb = _max_rss_mb()

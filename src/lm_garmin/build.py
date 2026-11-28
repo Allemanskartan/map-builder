@@ -331,10 +331,16 @@ def build(
                 "water_overview",
                 "street_names",
                 "network",
+                "traffic",  # SPIKE #99
             ),
         ]
         # NVDB is part of the conversion key: names are cached per region and NVDB checksum.
         nvdb_inputs = [(p.name, stage_cache.fingerprint(p)) for p in nvdb]
+        from . import traffic  # SPIKE #99
+
+        nvdb_inputs += [
+            ("traffic:" + p.name, stage_cache.fingerprint(p)) for p in traffic.sources()
+        ]
         orchestrator = implementation("build")
         dependencies = {
             pkg: version(pkg)

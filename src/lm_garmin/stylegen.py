@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import colorsys
 import csv
+import os
 import re
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -177,6 +178,10 @@ def render_rules(rules: list[Rule], kind: str) -> str:
     out = [HEADER]
     if kind in ("point", "line"):
         out.append("name=* { name '${name}' }\n")
+    if kind == "line" and os.environ.get("LM_TRAFFIC"):  # SPIKE #99
+        from .traffic import style_rules
+
+        out.append(style_rules())
     for r in rules:
         if r.kind == kind:
             out.append(r.mkgmap_rule() + "\n")
