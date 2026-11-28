@@ -1,6 +1,6 @@
 # 0009 – No car routing on the Topografi 50 map
 
-Status: **Accepted** · 2026-11-28 (spike #99; follow-ups #104, #105)
+Status: **Accepted** · 2026-11-28 (spike #99; follow-ups #104, #105, #109)
 
 ## Context
 v0.5 makes the map routable for walking and cycling (#28). Spike #99 asked whether car
@@ -18,9 +18,17 @@ CC0) has them. The spike code is on branch `spike/99-car-routing` and is not mer
    Topografi 50 map.
 
 ## Decision
-**No-go for car routing in the Topografi 50 map (options 1 and 2).** Car routing, if it
-comes, is built on NVDB's network as a separate map (option 3), starting with a spike
-(#105) whose first step is the device test of two overlapping routable maps.
+**No-go for car routing in the Topografi 50 map (options 1 and 2).** The map is closed to
+cars (#109). Car routing, if it comes, is built on NVDB's own network (option 3), starting
+with a spike (#105) whose first step is a set of device tests.
+
+**Target picture:** NVDB is the routing network on roads for every mode – car, and walking
+and cycling in towns (cycle paths, sidewalks) – and Topografi 50 is the network off road
+(paths, trails, tractor roads for hiking and MTB), joined to the NVDB roads where they meet.
+Joining a path end to an NVDB link is a T-junction like those `network.py` already makes,
+not attribute matching along whole roads. Snowmobile (and later ATV) stays a separate
+overlay. Whether this is one routable map or two depends on the device: a walk from a street
+onto a trail must route across, and Garmin may route only within one map's network.
 
 ## Evidence
 Täby (urban) and Storuman–Tärnaby–Hemavan (E12, rural), seven test routes (C1–C7) as GPX
@@ -71,9 +79,9 @@ part, with more rules still needed. Different `oneway` and speed values stop mkg
 merging road pieces (Täby + Storuman level-0 roads 11 366 → 14 592).
 
 ## Consequences
-- The Topografi 50 map stays routable for walking and cycling only. Car routing on it is
-  unsupported; whether its roads should be closed to cars (`mkgmap:car=no`) is decided in
-  #105, because a separate road map needs the device to pick it for the car profile.
+- The Topografi 50 map is routable for walking and cycling only: roads are closed to cars
+  and motorways to everyone (#109). On the device the open roads had given a car route the
+  wrong way through a roundabout and up a ramp against the traffic.
 - Kept from the spike: duplicate removal (#28) and the grade-separation finding (#104).
   The matching code, the NET1 one-way flag in `ImgDump` and the test-route generator stay on
   `spike/99-car-routing` as material for #105.

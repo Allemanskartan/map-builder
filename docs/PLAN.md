@@ -270,8 +270,10 @@ fixtures — they are CC0 and ~1–3 MB each.)
   ([ADR-0009](adr/0009-no-car-routing-on-topografi-50.md), 2026-11-28). NVDB direction and
   speed matched onto Topografi 50 roads needed a new geometric rule for every failing test
   route, and grade-separated crossings, turn restrictions and route choice cannot be fixed
-  on Topografi 50 geometry. A separate routable road map from NVDB's own network is a spike
-  in M5 Later ([#105](https://github.com/nilande/lm-garmin/issues/105)). Kept for #28:
+  on Topografi 50 geometry. The map is closed to cars
+  ([#109](https://github.com/nilande/lm-garmin/issues/109)). Target picture: NVDB as the
+  routing network on roads, Topografi 50 off road – a spike in M5 Later
+  ([#105](https://github.com/nilande/lm-garmin/issues/105)). Kept for #28:
   exact duplicate routable lines are written once, and false junctions at grade-separated
   crossings ([#104](https://github.com/nilande/lm-garmin/issues/104)). Snowmobile routing is
   out of scope (the overlay is a separate map).
@@ -460,7 +462,8 @@ The [v0.5 milestone](https://github.com/nilande/lm-garmin/milestone/10) (replann
    [ADR-0009](adr/0009-no-car-routing-on-topografi-50.md); the NVDB road map is
    [#105](https://github.com/nilande/lm-garmin/issues/105) in M5 Later. Follow-up for the
    release: false junctions at grade-separated crossings
-   ([#104](https://github.com/nilande/lm-garmin/issues/104)).
+   ([#104](https://github.com/nilande/lm-garmin/issues/104)) and closing the map to cars
+   ([#109](https://github.com/nilande/lm-garmin/issues/109)).
 3. **Release** ([#100](https://github.com/nilande/lm-garmin/issues/100)).
 
 Moved to M5 Later: legend colours and mm → px widths
