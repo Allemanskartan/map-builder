@@ -269,11 +269,11 @@ def extract(paths: list[Path], out: Path, log=print) -> list[Source]:
                 _copy_zip(f, tmp_out, source)
             sources.append(source)
             date = source.betraktelsedatum or "no Betraktelsedatum"
-            net = (
-                f"; network {source.network['links']} links"
-                if source.network
-                else "; no routing network"
-            )
+            net = "; no routing network"
+            if source.network:
+                net = f"; network {source.network['links']} links"
+                if source.network["incomplete"]:
+                    net += f" ({source.network['incomplete']} rows without measures left out)"
             log(
                 f"{f.name} ({date}): "
                 + ", ".join(f"{k} {v}" for k, v in source.lines.items())

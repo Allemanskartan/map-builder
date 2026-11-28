@@ -175,18 +175,26 @@ streets then get no city and the search cannot resolve them, so `build` warns
 `nvdb_without_places` in `build-report.json`. Re-run `nvdb extract` on the same zips
 (2 min 48 s for all 21 counties).
 
-Since #112 the extract also keeps the NVDB road routing network of GeoPackage county files,
+Since #112 the extract also keeps the NVDB road routing network of the county files,
 in three SQLite tables (`net_link`, `net_extent`, `net_turnban`; `lm_garmin.nvdb_network`):
 the current links with 2D geometry, the attribute extents along each link sequence (net
 type, forbidden direction, speed limit, functional class, motorway, street name, ferry,
-bridge/tunnel, municipality and county) and the permanent turn bans. Stockholms län: 494 563
-links, extract 404 MB (names and network), 10 s. `build` turns it into the theme
+bridge/tunnel, municipality and county) and the permanent turn bans. All 21 counties (20 GeoPackage
+zips and Dalarna's FileGDB, read from a network share): 3 409 861 links, 17.1 million
+attribute extents, 2 126 turn bans; extract 2.3 GB (names and network), 3 min 53 s. Rows
+without measures (4 nationwide) and time-limited or vehicle-specific turn bans (89) are
+left out and counted in the sidecar. The whole of Sweden as `nvdb_vagnat`: 3.65 million
+ways (650 619 km car, 28 745 km cycle, 8 799 km foot network, 17 396 km one-way), 2 034
+turn restrictions (65 unmatched), PBF 192 MB, 4.7 min and 6.1 GB peak memory in one
+process. `build` turns it into the theme
 `nvdb_vagnat` ([tag schema](tag-schema.md#nvdb-road-network-nvdb_vagnat)) and warns when
 an extract has no network (`WARNING: the NVDB extract has no road routing network`).
 Dalarna's FileGDB has the same model under other names – links in `TNE_RefLinkPart`,
 attribute layers `TNE_FT_*` with numbered columns (`Vagtr_474`) and coded values (field
 domains) – and is decoded to the same tables: 151 956 links, 13 s read in place from the
-zip on a network share; Falun gets 4 196 km car network and 7 turn bans.
+zip on a network share; Falun gets 4 196 km car network and 7 turn bans. Stockholms län,
+which Lastkajen offers in both forms, gives the same 46 979 ways with the same tags and turn
+restrictions around Täby from either.
 
 ### Test data
 

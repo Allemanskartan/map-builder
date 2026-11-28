@@ -62,10 +62,10 @@ CREATE TABLE IF NOT EXISTS net_link (
   minx REAL, miny REAL, maxx REAL, maxy REAL, wkb BLOB,
   PRIMARY KEY (seq, m0, m1));
 CREATE INDEX IF NOT EXISTS net_link_box ON net_link (minx, maxx, miny, maxy);
+-- The key is the table (no rowid): one copy of each row, found by sequence.
 CREATE TABLE IF NOT EXISTS net_extent (
   seq TEXT, m0 REAL, m1 REAL, kind TEXT, dir TEXT, value TEXT,
-  UNIQUE (seq, m0, m1, kind, dir, value));
-CREATE INDEX IF NOT EXISTS net_extent_seq ON net_extent (seq);
+  PRIMARY KEY (seq, m0, m1, kind, dir, value)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS net_turnban (
   from_seq TEXT, from_m0 REAL, from_m1 REAL, to_seq TEXT, to_m0 REAL, to_m1 REAL,
   except_ TEXT,
@@ -91,7 +91,10 @@ def _timed_row(d: dict) -> bool:
     return any(v not in (None, "", 0) for k, v in d.items() if k.startswith(TIMED_PREFIX))
 
 
-def _measures(a, b) -> tuple[float, float]:
+def _measures(a, b) -> tuple[float, float] | None:
+    """The measure range in increasing order; None if a measure is missing."""
+    if not (_set(a) and _set(b)):
+        return None
     a, b = float(a), float(b)
     return (a, b) if a <= b else (b, a)
 
@@ -105,7 +108,8 @@ class Counts:
     links: int = 0
     extents: int = 0
     turnbans: int = 0
-    turnbans_skipped: int = 0
+    turnbans_skipped: int = 0  # time-limited or for some vehicles only
+    incomplete: int = 0  # extents and turn bans without measures, left out
 
 
 def copy_network(src: Path, out: Path) -> Counts:
@@ -146,7 +150,11 @@ def copy_network(src: Path, out: Path) -> Counts:
                 value = d[value_col] if value_col else ""
                 if value is None:
                     continue
-                m0, m1 = _measures(d["START_MEASURE"], d["END_MEASURE"])
+                span = _measures(d["START_MEASURE"], d["END_MEASURE"])
+                if span is None:
+                    counts.incomplete += 1
+                    continue
+                m0, m1 = span
                 direction = (d[dir_col] if dir_col else "") or ""
                 extents.append((d["ELEMENT_ID"], m0, m1, kind, direction, str(value).strip()))
         if TURNBAN_LAYER in tables:
@@ -158,8 +166,12 @@ def copy_network(src: Path, out: Path) -> Counts:
                 if _timed_row(d) or d.get("Galler_fordon1"):
                     counts.turnbans_skipped += 1
                     continue
-                f0, f1 = _measures(d["FROM_FROM_MEASURE"], d["FROM_TO_MEASURE"])
-                t0, t1 = _measures(d["TO_FROM_MEASURE"], d["TO_TO_MEASURE"])
+                fm = _measures(d["FROM_FROM_MEASURE"], d["FROM_TO_MEASURE"])
+                tm = _measures(d["TO_FROM_MEASURE"], d["TO_TO_MEASURE"])
+                if fm is None or tm is None:
+                    counts.incomplete += 1
+                    continue
+                (f0, f1), (t0, t1) = fm, tm
                 ex = ";".join(sorted({str(d[k]) for k in EXCEPT_COLUMNS if d.get(k)}))
                 bans.append(
                     (d["FROM_LINKSEQUENCE_OID"], f0, f1, d["TO_LINKSEQUENCE_OID"], t0, t1, ex)
@@ -203,9 +215,16 @@ GDB_LINK_COLUMNS = (
     "TO_REFNODE_OID",
     "TO_DATE",
 )
-# Coded values (FileGDB field domains tne_d_415_1, tne_d_direction, tne_d_194_1, tne_d_240_1).
+# Coded values (FileGDB field domains tne_d_415_1, tne_d_direction, tne_d_27_1, tne_d_194_1,
+# tne_d_240_1).
 GDB_NET = {1: "bilnät", 2: "cykelnät", 3: "färjenät", 4: "gångnät"}
 GDB_DIRECTION = {1: "Med", 2: "Mot", 3: "Med och mot"}
+# tne_d_27_1: km/h, with "gångfart" (walking pace) and "varierande" (variable) as codes.
+GDB_SPEED = {
+    5: "gångfart",
+    **{v: str(v) for v in range(20, 130, 10)},
+    1000: "varierande",
+}
 GDB_BRIDGE = {1: "överfart", 2: "underfart", 3: "tunnel", 4: "överfart och underfart"}
 GDB_EXCEPT = {
     20: "buss",
@@ -221,7 +240,7 @@ GDB_EXCEPT = {
 GDB_KINDS: dict[str, tuple[str, str | None, dict | None]] = {
     "net": ("TNE_FT_Vagtrafiknat_1", "Vagtr_", GDB_NET),
     "forbidden": ("TNE_FT_ForbjudenFardriktning_1", None, None),
-    "speed": ("TNE_FT_Hastighetsgrans_1", "Hogst_", None),
+    "speed": ("TNE_FT_Hastighetsgrans_1", "Hogst_", GDB_SPEED),
     "class": ("TNE_FT_FunkVagklass_1", "Klass_", None),
     "motorway": ("TNE_FT_Motorvag_1", None, None),
     "motortrafikled": ("TNE_FT_Motortrafikled_1", None, None),
@@ -322,7 +341,11 @@ def copy_network_filegdb(src: str, out: Path) -> Counts:
                 if value is None:
                     continue
             direction = GDB_DIRECTION.get(int(d["DIRECTION"][i]), "") if "DIRECTION" in d else ""
-            m0, m1 = _measures(d["FROM_MEASURE"][i], d["TO_MEASURE"][i])
+            span = _measures(d["FROM_MEASURE"][i], d["TO_MEASURE"][i])
+            if span is None:
+                counts.incomplete += 1
+                continue
+            m0, m1 = span
             extents.append((d["ROUTE_ID"][i], m0, m1, kind, direction, _text(value)))
     bans = []
     have = fields.get(GDB_TURNBAN_LAYER)
@@ -348,8 +371,12 @@ def copy_network_filegdb(src: str, out: Path) -> Counts:
                 if _set(d[applies][i]) or any(_set(d[t][i]) for t in timed):
                     counts.turnbans_skipped += 1
                     continue
-                f0, f1 = _measures(d["TURN_FROM_FROM_MEASURE"][i], d["TURN_FROM_TO_MEASURE"][i])
-                t0, t1 = _measures(d["TURN_TO_FROM_MEASURE"][i], d["TURN_TO_TO_MEASURE"][i])
+                fm = _measures(d["TURN_FROM_FROM_MEASURE"][i], d["TURN_FROM_TO_MEASURE"][i])
+                tm = _measures(d["TURN_TO_FROM_MEASURE"][i], d["TURN_TO_TO_MEASURE"][i])
+                if fm is None or tm is None:
+                    counts.incomplete += 1
+                    continue
+                (f0, f1), (t0, t1) = fm, tm
                 ex = d[not_for][i]
                 ex = GDB_EXCEPT.get(int(ex), "") if _set(ex) else ""
                 seqs = (d["TURN_ROUTE_ID_FROM"][i], d["TURN_ROUTE_ID_TO"][i])

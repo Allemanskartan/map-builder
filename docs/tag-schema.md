@@ -92,7 +92,7 @@ roads. Unlike the Topografi 50 themes it has topology:
 | `lm:l` | `nvdb_vag` | always present |
 | `lm:net` | `Vagtrafiknat.Nattyp` | `bil` (bilnät), `cykel` (cykelnät) or `gang` (gångnät); bilnät wins where a piece is in several |
 | `oneway` | `ForbjudenFardriktning.DIRECTION` | `-1` when travel along the link sequence is forbidden (`Med`), `yes` when against it (`Mot`) |
-| `maxspeed` | `Hastighetsgrans.Hogsta_tillatna_hastighet` | km/h, the lower limit of the two directions |
+| `maxspeed` | `Hastighetsgrans.Hogsta_tillatna_hastighet` | km/h, the lower limit of the two directions; absent for `gångfart` (walking pace) and `varierande` |
 | `lm:klass` | `FunkVagklass.Klass` | functional road class 0 (most important) – 9 |
 | `lm:motorvag` | `Motorvag`, `Motortrafikled` | `motorvag` or `motortrafikled` |
 | `name` | `Gatunamn.Namn` | street name |

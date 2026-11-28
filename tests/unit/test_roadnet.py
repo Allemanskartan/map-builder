@@ -183,7 +183,7 @@ def _filegdb_from(net_db: Path, gdb: Path) -> None:
     )
     columns = {  # kind → value column, decoding
         "net": ("Vagtr_474", nvdb_network.GDB_NET),
-        "speed": ("Hogst_225", None),
+        "speed": ("Hogst_225", nvdb_network.GDB_SPEED),
         "class": ("Klass_181", None),
         "name": ("Namn_130", None),
         "bridge": ("Konst_190", nvdb_network.GDB_BRIDGE),
@@ -242,8 +242,19 @@ def _filegdb_from(net_db: Path, gdb: Path) -> None:
 
 
 def test_filegdb_network_reads_like_the_geopackage(tmp_path):
+    import shutil
+    import sqlite3
+
+    county = tmp_path / "county.gpkg"
+    shutil.copy(FIXTURE, county)
+    with sqlite3.connect(county) as c:  # the GeoPackage writes it out, the FileGDB codes it
+        c.execute(
+            'UPDATE "NVDB_DK_O_48_Hastighetsgrans" SET Hogsta_tillatna_hastighet = '
+            "'gångfart' WHERE rowid IN (SELECT rowid FROM \"NVDB_DK_O_48_Hastighetsgrans\" "
+            "LIMIT 5)"
+        )
     from_gpkg = tmp_path / "gpkg.gpkg"
-    nvdb_network.copy_network(FIXTURE, from_gpkg)
+    nvdb_network.copy_network(county, from_gpkg)
     gdb = tmp_path / "county.gdb"
     _filegdb_from(from_gpkg, gdb)
     from_gdb = tmp_path / "gdb.gpkg"
@@ -255,3 +266,15 @@ def test_filegdb_network_reads_like_the_geopackage(tmp_path):
     assert [w.tags for w in a.ways] == [w.tags for w in b.ways]
     assert a.restrictions[0][3] == b.restrictions[0][3]
     assert b.stats["km_bil"] == pytest.approx(a.stats["km_bil"], rel=1e-4)  # FileGDB grid
+
+
+def test_rows_without_measures_are_left_out(tmp_path):
+    import shutil
+    import sqlite3
+
+    county = tmp_path / "county.gpkg"
+    shutil.copy(FIXTURE, county)
+    with sqlite3.connect(county) as c:
+        c.execute('UPDATE "NVDB_DK_O_76_ForbjudenSvang" SET FROM_FROM_MEASURE = NULL')
+    counts = nvdb_network.copy_network(county, tmp_path / "net.gpkg")
+    assert counts.turnbans == 0 and counts.incomplete == 1
