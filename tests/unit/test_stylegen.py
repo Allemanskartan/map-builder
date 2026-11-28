@@ -334,3 +334,15 @@ def test_walkers_and_cyclists_can_route_on_paths_but_not_on_motorways():
     assert ("ovrig_vag", "1848") not in route  # winter trails cross lakes and bogs
     motorway = route[("vaglinje", "1801")].mkgmap_rule()
     assert "set mkgmap:foot=no" in motorway and "set mkgmap:bicycle=no" in motorway
+
+
+def test_no_line_is_open_to_cars():
+    """No car routing on Topografi 50 (#109, ADR-0009): every routable line is closed to cars."""
+    rules = stylegen.load(ROOT / "styles" / "topo50" / "mapping.csv")
+    route = [r for r in rules if "route" in r.options.split()]
+    assert route
+    for r in route:
+        for line in r.mkgmap_rule().splitlines():
+            assert "set mkgmap:car=no" in line, (r.layer, r.t)
+    motorway = next(r for r in route if (r.layer, r.t) == ("vaglinje", "1801")).mkgmap_rule()
+    assert all(f"set mkgmap:{v}=no" in motorway for v in stylegen.VEHICLES)

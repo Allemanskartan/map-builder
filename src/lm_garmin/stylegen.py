@@ -22,7 +22,8 @@ search needs (#72); lines without it stay plain lines;
 the Garmin type (`ROADS`, paths and trails the lowest), with `road` also city and region on
 named lines; mkgmap routes only types 0x01–0x3f;
 `access=foot,bicycle,…`: with `route`, who may use the line (mkgmap access classes
-`VEHICLES`); the others are set to no;
+`VEHICLES`); the others are set to no. `access=none` closes the line to all of them (#109:
+no car routing on Topografi 50, ADR-0009);
 `font=small|normal|large`: label size of a line type – a TYP setting, so it applies to every
 rule of the type. The Montana 700 ignores TYP font size and label colour on points and label
 colour on lines, so only line font sizes are supported; see docs/device-testing.md).
@@ -113,7 +114,7 @@ class Rule:
         road_class, road_speed = ROADS.get(self.type, PATH)
         allowed = next(
             (
-                o.split("=", 1)[1].split(",")
+                [v for v in o.split("=", 1)[1].split(",") if v != "none"]
                 for o in self.options.split()
                 if o.startswith("access=")
             ),
