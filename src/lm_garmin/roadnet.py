@@ -1,0 +1,225 @@
+"""NVDB links → routable OSM ways for the road routing network (issue #112, ADR-0009 target).
+
+Input is the network from `nvdb_network.read`; output is plain data the converter writes:
+nodes (EPSG:3006), ways with `lm:*` tags and turn restrictions.
+
+- Every link becomes one or more ways in link-sequence direction, split where the tags
+  change along it (net type, forbidden direction, speed, class, motorway, name, ferry,
+  bridge, municipality). Links share a node exactly where NVDB has a node, so
+  grade-separated crossings have no junction.
+- Forbidden direction `Med` (along the sequence) → `oneway=-1`, `Mot` → `oneway=yes`.
+- Speed: the lowest limit over both directions.
+- A turn ban becomes a restriction from the way of the `from` sequence ending at the via
+  node to the way of the `to` sequence starting there; its type (`no_left_turn`,
+  `no_right_turn`, `no_straight_on`, `no_u_turn`) comes from the turn angle, because mkgmap
+  drops a restriction whose type does not match the angle (#105).
+
+Tags (`docs/tag-schema.md`): `lm:l=nvdb_vag`, `lm:net=bil|cykel|gang`, `oneway`,
+`maxspeed`, `lm:klass` (functional road class 0–9), `lm:motorvag=motorvag|motortrafikled`,
+`name`, `lm:farja=yes`, `lm:bro=<Konstruktion>`, `lm:kommun`, `lm:lan` (municipality and
+county, for the device's address search).
+"""
+
+from __future__ import annotations
+
+import math
+from collections import Counter
+from dataclasses import dataclass, field
+
+import numpy as np
+import shapely
+
+from .nvdb_network import Network
+from .street_names import CITY_TAG, REGION_TAG
+
+LAYER = "nvdb_vag"
+NETS = {"bilnät": "bil", "cykelnät": "cykel", "gångnät": "gang"}
+EXCEPT = {
+    "buss": "bus",
+    "cykel": "bicycle",
+    "moped": "moped",
+    "moped klass II": "moped",
+    "fordon i linjetrafik": "psv",
+    "taxi": "taxi",
+    "transporter": "delivery",
+}
+TURN_STRAIGHT, TURN_U = 45.0, 150.0  # degrees
+EPS = 1e-9
+
+
+@dataclass
+class Way:
+    nodes: list[int]
+    tags: dict[str, str]
+    seq: str
+    m0: float
+    m1: float
+
+
+@dataclass
+class RoadNet:
+    xy: dict[int, tuple[float, float]] = field(default_factory=dict)  # node → EPSG:3006
+    ways: list[Way] = field(default_factory=list)
+    restrictions: list[tuple[int, int, int, dict[str, str]]] = field(default_factory=list)
+    stats: Counter = field(default_factory=Counter)
+
+    def line(self, way: Way) -> shapely.LineString:
+        return shapely.LineString([self.xy[n] for n in way.nodes])
+
+
+def _speed(values) -> int | None:
+    kmh = [int(v) for _, v in values if str(v).isdigit()]
+    return min(kmh) if kmh else None
+
+
+def _tags(net: Network, seq: str, m: float) -> dict[str, str] | None:
+    nets = {v for _, v in net.at(seq, m, "net")}
+    if not nets:
+        return None
+    t = {"lm:l": LAYER, "lm:net": next(NETS[n] for n in NETS if n in nets)}
+    dirs = {d for d, _ in net.at(seq, m, "forbidden")}
+    if dirs == {"Med"}:
+        t["oneway"] = "-1"
+    elif dirs == {"Mot"}:
+        t["oneway"] = "yes"
+    speed = _speed(net.at(seq, m, "speed"))
+    if speed:
+        t["maxspeed"] = str(speed)
+    classes = [int(v) for _, v in net.at(seq, m, "class") if v.isdigit()]
+    if classes:
+        t["lm:klass"] = str(min(classes))
+    if net.at(seq, m, "motorway"):
+        t["lm:motorvag"] = "motorvag"
+    elif net.at(seq, m, "motortrafikled"):
+        t["lm:motorvag"] = "motortrafikled"
+    names = sorted(v for _, v in net.at(seq, m, "name") if v)
+    if names:
+        t["name"] = names[0]
+    if net.at(seq, m, "ferry"):
+        t["lm:farja"] = "yes"
+    bridge = sorted(v for _, v in net.at(seq, m, "bridge"))
+    if bridge:
+        t["lm:bro"] = bridge[0]
+    for kind, tag in (("kommun", CITY_TAG), ("lan", REGION_TAG)):
+        place = sorted(v for _, v in net.at(seq, m, kind) if v)
+        if place:
+            t[tag] = place[0]
+    return t
+
+
+def _piece(coords: np.ndarray, f0: float, f1: float) -> np.ndarray:
+    """Coordinates of a line between normalised positions f0 < f1."""
+    d = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(coords, axis=0).T))])
+    a, b = f0 * d[-1], f1 * d[-1]
+
+    def at(s):
+        i = min(int(np.searchsorted(d, s, side="right")) - 1, len(d) - 2)
+        t = (s - d[i]) / (d[i + 1] - d[i]) if d[i + 1] > d[i] else 0.0
+        return coords[i] + t * (coords[i + 1] - coords[i])
+
+    inner = coords[(d > a + EPS) & (d < b - EPS)]
+    return np.vstack([at(a), inner, at(b)])
+
+
+def build(net: Network) -> RoadNet:
+    out = RoadNet()
+    node_of: dict[str, int] = {}
+    by_seq: dict[str, list[int]] = {}  # seq → way indices
+
+    def new_node(xy) -> int:
+        n = len(out.xy) + 1
+        out.xy[n] = (float(xy[0]), float(xy[1]))
+        return n
+
+    def nvdb_node(oid: str, xy) -> int:
+        if oid not in node_of:
+            node_of[oid] = new_node(xy)
+        return node_of[oid]
+
+    for link in net.links:
+        coords = shapely.get_coordinates(link.line)
+        if len(coords) < 2 or link.m1 - link.m0 < EPS:
+            continue
+        cuts = {link.m0, link.m1}
+        for m0, m1, *_ in net.extents.get(link.seq, ()):
+            cuts.update(m for m in (m0, m1) if link.m0 + EPS < m < link.m1 - EPS)
+        cuts = sorted(cuts)
+        pieces: list[list] = []  # [p0, p1, tags]; neighbours with the same tags are joined
+        for p0, p1 in zip(cuts, cuts[1:], strict=False):
+            if p1 - p0 < EPS:
+                continue
+            tags = _tags(net, link.seq, (p0 + p1) / 2)
+            if pieces and pieces[-1][2] == tags and pieces[-1][1] >= p0 - EPS:
+                pieces[-1][1] = p1
+            else:
+                pieces.append([p0, p1, tags])
+        first = nvdb_node(link.n0, coords[0])
+        last = nvdb_node(link.n1, coords[-1])
+        prev = first
+        span = link.m1 - link.m0
+        for p0, p1, tags in pieces:
+            end_of_link = p1 >= link.m1 - EPS
+            if tags is None:
+                out.stats["no_net_pieces"] += 1
+                prev = None
+                continue
+            pc = _piece(coords, (p0 - link.m0) / span, (p1 - link.m0) / span)
+            start = prev if prev is not None else new_node(pc[0])
+            end = last if end_of_link else new_node(pc[-1])
+            ids = [start, *(new_node(c) for c in pc[1:-1]), end]
+            out.ways.append(Way(ids, tags, link.seq, p0, p1))
+            by_seq.setdefault(link.seq, []).append(len(out.ways) - 1)
+            length = float(np.hypot(*np.diff(pc, axis=0).T).sum()) / 1000
+            out.stats[f"km_{tags['lm:net']}"] += length
+            if "oneway" in tags:
+                out.stats["km_oneway"] += length
+            prev = end
+
+    for fseq, f0, f1, tseq, t0, t1, ex in net.turnbans:
+        out.stats["turnbans"] += 1
+        fw = [
+            i
+            for i in by_seq.get(fseq, ())
+            if out.ways[i].m0 < f1 + EPS and out.ways[i].m1 > f0 - EPS
+        ]
+        tw = [
+            i
+            for i in by_seq.get(tseq, ())
+            if out.ways[i].m0 < t1 + EPS and out.ways[i].m1 > t0 - EPS
+        ]
+        found = None
+        for i in fw:
+            a = out.ways[i].nodes
+            for j in tw:
+                b = out.ways[j].nodes
+                via = {a[0], a[-1]} & {b[0], b[-1]}
+                if via and i != j:
+                    found = (i, via.pop(), j)
+        if found is None:
+            out.stats["turnbans_unmatched"] += 1
+            continue
+        i, via, j = found
+        tags = {"type": "restriction", "restriction": turn_kind(out, i, via, j)}
+        exc = sorted({EXCEPT[e] for e in ex.split(";") if e in EXCEPT})
+        if exc:
+            tags["except"] = ";".join(exc)
+        out.restrictions.append((i, via, j, tags))
+        out.stats["turnbans_written"] += 1
+    out.stats["ways"] = len(out.ways)
+    return out
+
+
+def turn_kind(net: RoadNet, fw: int, via: int, tw: int) -> str:
+    """OSM restriction type for the turn from way fw over node via onto way tw."""
+    f, t = net.ways[fw].nodes, net.ways[tw].nodes
+    a = net.xy[f[-2]] if f[-1] == via else net.xy[f[1]]
+    b = net.xy[t[1]] if t[0] == via else net.xy[t[-2]]
+    v = net.xy[via]
+    h_in = math.atan2(v[1] - a[1], v[0] - a[0])
+    h_out = math.atan2(b[1] - v[1], b[0] - v[0])
+    turn = math.degrees((h_out - h_in + math.pi) % (2 * math.pi) - math.pi)  # + = left
+    if abs(turn) <= TURN_STRAIGHT:
+        return "no_straight_on"
+    if abs(turn) >= TURN_U:
+        return "no_u_turn"
+    return "no_left_turn" if turn > 0 else "no_right_turn"

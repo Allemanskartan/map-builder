@@ -20,7 +20,7 @@ from pathlib import Path
 
 import osmium
 
-from . import __version__, overview, street_names, stylegen, tools
+from . import __version__, nvdb_network, overview, street_names, stylegen, tools
 from . import convert as convert_mod
 from . import dem as dem_mod
 from .convert import convert
@@ -256,6 +256,11 @@ def build(
                 f"{street_names.REGION_FIELD} columns – streets get no city and the device's "
                 "address search cannot resolve them; re-run `lm-garmin nvdb extract` (#72)"
             )
+        if not any(nvdb_network.has_network(p) for p in nvdb):
+            log(
+                "WARNING: the NVDB extract has no road routing network – the map gets street "
+                "names but no NVDB roads to route on; re-run `lm-garmin nvdb extract` (#112)"
+            )
     dem_squares: dict = {}
     if dem_dir is not None:
         if "topo50" not in keys:
@@ -331,6 +336,8 @@ def build(
                 "water_overview",
                 "street_names",
                 "network",
+                "nvdb_network",
+                "roadnet",
             ),
         ]
         # NVDB is part of the conversion key: names are cached per region and NVDB checksum.
@@ -357,6 +364,7 @@ def build(
             stats = convert(gpkg_dir, reg, dest, jobs, log=log, nvdb=nvdb or None)
             names = next((s.street_names for s in stats if s.street_names), None)
             junctions = next((s.junctions for s in stats if s.junctions), None)
+            road_network = next((s.road_network for s in stats if s.road_network), None)
             return Step(
                 "convert",
                 round(time.monotonic() - t0, 2),
@@ -366,6 +374,7 @@ def build(
                     "pbf": [s.pbf for s in stats if s.nodes],
                     **({"street_names": names} if names else {}),
                     **({"junctions": junctions} if junctions else {}),
+                    **({"road_network": road_network} if road_network else {}),
                 },
             )
 

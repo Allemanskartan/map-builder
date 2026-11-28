@@ -82,10 +82,30 @@ FIXTURES = [
 ]
 
 NVDB_LAYERS = {
-    "NVDB_DK_O_20_Gatunamn": ["ELEMENT_ID", "Namn"],
+    # Measures and VALID_TO too: the routing network reads names per link sequence (#112).
+    "NVDB_DK_O_20_Gatunamn": ["ELEMENT_ID", "START_MEASURE", "END_MEASURE", "VALID_TO", "Namn"],
     "NVDB_DK_O_21_Ovrigt_vagnamn": ["ELEMENT_ID", "Namn", "Namnsattande_organisation"],
 }
 NVDB_PAD = 100  # m around the fixture bbox, so roads at the edge have their name lines
+# NVDB routing network (#112): source layers kept as they are (Z/M geometry), needed columns.
+NETWORK_HALF = 750  # m: half side of the network square in the fixture centre
+NVDB_NETWORK = {
+    "Net_VAG_Link": "LINKSEQUENCE_OID,START_MEASURE,END_MEASURE,START_NODE_OID,END_NODE_OID,"
+    "VALID_TO",
+    "NVDB_DK_O_88_Vagtrafiknat": "ELEMENT_ID,START_MEASURE,END_MEASURE,VALID_TO,Nattyp",
+    "NVDB_DK_O_77_ForbjudenFardriktning": "ELEMENT_ID,START_MEASURE,END_MEASURE,VALID_TO,"
+    "DIRECTION,Tidsintervall__Startdag1,Tidsintervall__Klockslag__Starttid__Timme11",
+    "NVDB_DK_O_48_Hastighetsgrans": "ELEMENT_ID,START_MEASURE,END_MEASURE,VALID_TO,DIRECTION,"
+    "Hogsta_tillatna_hastighet",
+    "NVDB_DK_O_38_FunkVagklass": "ELEMENT_ID,START_MEASURE,END_MEASURE,VALID_TO,Klass",
+    "NVDB_DK_O_19_Motorvag": "ELEMENT_ID,START_MEASURE,END_MEASURE,VALID_TO",
+    "NVDB_DK_O_25_Bro_och_tunnel": "ELEMENT_ID,START_MEASURE,END_MEASURE,VALID_TO,Konstruktion",
+    "AGGREGAT_O_5_KommunLanReg": "ELEMENT_ID,START_MEASURE,END_MEASURE,VALID_TO,Kommunnamn,"
+    "Lansnamn",
+    "NVDB_DK_O_76_ForbjudenSvang": "VALID_TO,FROM_LINKSEQUENCE_OID,FROM_FROM_MEASURE,"
+    "FROM_TO_MEASURE,TO_LINKSEQUENCE_OID,TO_FROM_MEASURE,TO_TO_MEASURE,Galler_fordon1,"
+    "Galler_inte_fordon_trafikant1,Tidsintervall__Startdag1",
+}
 
 DIMENSION = {"POINT": 0, "LINESTRING": 1, "POLYGON": 2}
 OGR_MULTI = {0: "MultiPoint", 1: "MultiLineString", 2: "MultiPolygon"}
@@ -196,6 +216,36 @@ def clip_nvdb(fx: Fixture, nvdb_dir: Path) -> Path | None:
     return out
 
 
+def clip_nvdb_network(fx: Fixture, nvdb_dir: Path, out: Path) -> None:
+    """Add the NVDB routing network layers to the fixture's NVDB GeoPackage (ogr2ogr)."""
+    (src,) = sorted(p for p in nvdb_dir.glob("*.gpkg") if not p.name.startswith("._"))
+    # A 1.5 km square in the middle of the fixture keeps the file small (links carry Z/M).
+    x0, y0, x1, y1 = fx.bbox
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    spat = [
+        str(v) for v in (cx - NETWORK_HALF, cy - NETWORK_HALF, cx + NETWORK_HALF, cy + NETWORK_HALF)
+    ]
+    for layer, columns in NVDB_NETWORK.items():
+        # Attribute layers without geometry: the network extract reads only their columns.
+        shape = [] if layer == "Net_VAG_Link" else ["-nlt", "NONE"]
+        subprocess.run(
+            [
+                "ogr2ogr",
+                "-update",
+                "-spat",
+                *spat,
+                "-select",
+                columns,
+                *shape,
+                str(out),
+                str(src),
+                layer,
+            ],
+            check=True,
+        )
+    subprocess.run(["sqlite3", str(out), "VACUUM"], check=True)
+
+
 def clip_raster(fx: Fixture, raster_dir: Path) -> Path | None:
     if not fx.raster:
         return None
@@ -253,6 +303,8 @@ def main() -> int:
         v = clip_vector(fx, files)
         r = clip_raster(fx, a.raster_dir) if a.raster_dir else None
         n = clip_nvdb(fx, a.nvdb_dir) if a.nvdb_dir else None
+        if n:
+            clip_nvdb_network(fx, a.nvdb_dir, n)
         for p in (v, r, n):
             if p:
                 rows.append((p.relative_to(OUT).as_posix(), fx, p.stat().st_size, sha256(p)))
@@ -274,8 +326,11 @@ def main() -> int:
         "replaces the themes it has (`hojd`, `kommunikation`) in the `_2027` fixture.",
         "- Raster: `gdal_translate -projwin <bbox>` from the 1:50 000 GeoTIFF (5 m/px), DEFLATE.",
         "- Street names: Trafikverket, *NVDB* from Lastkajen (CC0 1.0), betraktelsedatum "
-        f"{a.nvdb_date}; layers {', '.join(f'`{k}`' for k in NVDB_LAYERS)}, name columns only, "
-        f"whole lines within the bbox plus {NVDB_PAD} m, 2D.",
+        f"{a.nvdb_date}; layers {', '.join(f'`{k}`' for k in NVDB_LAYERS)}, name columns and "
+        f"measures only, whole lines within the bbox plus {NVDB_PAD} m, 2D; routing network "
+        f"layers {', '.join(f'`{k}`' for k in NVDB_NETWORK)} as delivered (links with Z/M, "
+        f"attribute layers without geometry), needed columns, within a "
+        f"{2 * NETWORK_HALF} m square in the fixture centre.",
         "",
         "| File | Bbox (EPSG:3006) | Purpose | Bytes | SHA-256 |",
         "|---|---|---|---:|---|",

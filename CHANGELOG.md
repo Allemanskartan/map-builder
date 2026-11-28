@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- NVDB road network in the pipeline (#112): `nvdb extract` also keeps Trafikverket's road
+  routing network (links, attribute extents, permanent turn bans) from GeoPackage county
+  files and Dalarna's FileGDB, and `build --nvdb-dir` writes it as the theme `nvdb_vagnat`:
+  ways with NVDB topology (no junctions at bridges and tunnels), one-way streets, speed
+  limits, functional class, motorway status, names, municipality and turn restrictions.
+  Tag schema 7. `build-report.json` records km per net type, one-way km and turn bans. Not
+  routed or drawn yet: the style follows in #114.
+
 ## v0.5.0 – 2026-11-28
 
 "Off-road navigation": the map is routable for walking and cycling – trails, paths and the

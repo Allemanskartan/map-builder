@@ -14,6 +14,9 @@ that county needs the FileGDB.)
 
 The nationwide *Sverigefiler utvalda NVDB-data* have no name layers; the 21 county
 packages together cover Sweden.
+
+The extract also keeps the routing network (#112, `nvdb_network`): links, attribute extents
+and turn bans in plain SQLite tables, from GeoPackage and FileGDB county files alike.
 """
 
 from __future__ import annotations
@@ -31,6 +34,7 @@ import numpy as np
 import pyogrio
 import shapely
 
+from . import nvdb_network
 from .street_names import (
     CITY_FIELD,
     GATUNAMN,
@@ -56,6 +60,8 @@ class Source:
     lines: dict[str, int] = field(default_factory=dict)
     betraktelsedatum: str | None = None
     placed: dict[str, int] = field(default_factory=dict)  # lines with municipality and county
+    # Routing network (#112): links, attribute extents and turn bans copied; GeoPackage only.
+    network: dict[str, int] = field(default_factory=dict)
 
 
 _DATE = re.compile(r"Betraktelsedatum:\s*(\d{4}-\d{2}-\d{2})")
@@ -207,6 +213,16 @@ def _copy_layers(src: str, out: Path, source: Source) -> None:
         )
 
 
+def _copy_network(src: Path | str, out: Path, source: Source) -> None:
+    """The routing network of a GeoPackage (a Path) or a FileGDB (a path string)."""
+    if isinstance(src, Path) and src.suffix.lower() == ".gpkg":
+        counts = nvdb_network.copy_network(src, out)
+    else:
+        counts = nvdb_network.copy_network_filegdb(str(src), out)
+    if counts.links:
+        source.network = asdict(counts)
+
+
 def _copy_zip(f: Path, out: Path, source: Source) -> None:
     """A county zip with one GeoPackage (unpacked to a temp file) or one FileGDB (read in place)."""
     with zipfile.ZipFile(f) as zf:
@@ -219,8 +235,11 @@ def _copy_zip(f: Path, out: Path, source: Source) -> None:
             with zf.open(members[0]) as src, target.open("wb") as dst:
                 shutil.copyfileobj(src, dst, 16 * 1024 * 1024)
             _copy_layers(str(target), out, source)
+            _copy_network(target, out, source)
     elif not members and len(gdbs) == 1:
-        _copy_layers(f"/vsizip/{f.resolve()}/{gdbs[0]}", out, source)
+        gdb = f"/vsizip/{f.resolve()}/{gdbs[0]}"
+        _copy_layers(gdb, out, source)
+        _copy_network(gdb, out, source)
     else:
         raise ValueError(
             f"{f.name}: expected one .gpkg or one .gdb, found {len(members)} .gpkg "
@@ -240,15 +259,26 @@ def extract(paths: list[Path], out: Path, log=print) -> list[Source]:
             if f.suffix.lower() == ".gdb":
                 source = Source(f.name, "")  # a folder: no single checksum
                 _copy_layers(str(f), tmp_out, source)
+                _copy_network(str(f), tmp_out, source)
             elif f.suffix.lower() == ".gpkg":
                 source = Source(f.name, sha256_file(f))
                 _copy_layers(str(f), tmp_out, source)
+                _copy_network(f, tmp_out, source)
             else:
                 source = Source(f.name, sha256_file(f))
                 _copy_zip(f, tmp_out, source)
             sources.append(source)
             date = source.betraktelsedatum or "no Betraktelsedatum"
-            log(f"{f.name} ({date}): " + ", ".join(f"{k} {v}" for k, v in source.lines.items()))
+            net = "; no routing network"
+            if source.network:
+                net = f"; network {source.network['links']} links"
+                if source.network["incomplete"]:
+                    net += f" ({source.network['incomplete']} rows without measures left out)"
+            log(
+                f"{f.name} ({date}): "
+                + ", ".join(f"{k} {v}" for k, v in source.lines.items())
+                + net
+            )
         tmp_out.replace(out)
     finally:
         tmp_out.unlink(missing_ok=True)
