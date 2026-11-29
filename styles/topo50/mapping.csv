@@ -97,13 +97,13 @@ line,vaglinje,1811,,0x06,23,${lm:gatunamn_nvdb},Lokalgata liten (namn),#8C8C8C,,
 # streets and turn restrictions from NVDB, names and municipality for the address search.
 # Access per net type: car network everyone (motorways and motortrafikleder no walking or
 # cycling), cycle network walking and cycling, footway network walking.
-line,nvdb_vag,,lm:net=bil & lm:motorvag=*,0x13,24,${name},NVDB väg (routing),#C8C8C8,,1,label,,"road route class=4 speed=7 maxspeed access=car,truck,bus,taxi,emergency,delivery"
+line,nvdb_vag,,lm:net=bil & lm:motorvag=*,0x13,24,${name},Väg,#C8C8C8,,1,label,,"road route class=4 speed=7 maxspeed access=car,truck,bus,taxi,emergency,delivery"
 line,nvdb_vag,,lm:net=bil & lm:klass<=1,0x13,24,${name},NVDB väg klass 0–1,#C8C8C8,,1,label,,road route class=4 speed=5 maxspeed
 line,nvdb_vag,,lm:net=bil & lm:klass=2,0x13,24,${name},NVDB väg klass 2,#C8C8C8,,1,label,,road route class=3 speed=5 maxspeed
 line,nvdb_vag,,lm:net=bil & lm:klass>=3 & lm:klass<=4,0x13,24,${name},NVDB väg klass 3–4,#C8C8C8,,1,label,,road route class=2 speed=4 maxspeed
 line,nvdb_vag,,lm:net=bil & lm:klass>=5 & lm:klass<=6,0x13,24,${name},NVDB väg klass 5–6,#C8C8C8,,1,label,,road route class=1 speed=3 maxspeed
 line,nvdb_vag,,lm:net=bil,0x13,24,${name},NVDB väg klass 7–9,#C8C8C8,,1,label,,road route class=0 speed=2 maxspeed
-line,nvdb_vag,,lm:net=cykel,0x12,24,${name},NVDB gång och cykel (routing),#C8C8C8,,1,label,,"road route class=0 speed=1 access=foot,bicycle"
+line,nvdb_vag,,lm:net=cykel,0x12,24,${name},Gång- och cykelväg,#C8C8C8,,1,label,,"road route class=0 speed=1 access=foot,bicycle"
 line,nvdb_vag,,lm:net=gang,0x12,24,${name},NVDB gångväg,#C8C8C8,,1,label,,road route class=0 speed=0 access=foot
 line,nvdb_anslutning,,,0x12,24,,Anslutning stig–väg,#C8C8C8,,1,label,,"route class=0 speed=0 access=foot,bicycle"
 line,farjeled,1891,,0x1b,18,,Färjeled,#C0392B,,2,dash,

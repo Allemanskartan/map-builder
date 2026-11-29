@@ -867,7 +867,7 @@ Xpm="0 0 2 0"
 
 [_line]
 Type=0x13
-String1=0x04,NVDB väg (routing)
+String1=0x04,Väg
 UseOrientation=Y
 Xpm="32 1 4 1"
 "a c #C8C8C8"
@@ -879,7 +879,7 @@ Xpm="32 1 4 1"
 
 [_line]
 Type=0x12
-String1=0x04,NVDB gång och cykel (routing)
+String1=0x04,Gång- och cykelväg
 UseOrientation=Y
 Xpm="32 1 4 1"
 "a c #C8C8C8"

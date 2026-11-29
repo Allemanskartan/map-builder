@@ -28,6 +28,12 @@
   one-way roads and turn restrictions, and expectation files accept `min_oneway` and
   `min_restrictions`.
 
+### Fixed
+
+- The device named unnamed NVDB ways after their TYP string, "NVDB väg (routing)", in the
+  navigation bar ("Driving on …"). The TYP strings for types 0x13 and 0x12 are now "Väg" and
+  "Gång- och cykelväg" (#115).
+
 ## v0.5.0 – 2026-11-28
 
 "Off-road navigation": the map is routable for walking and cycling – trails, paths and the
