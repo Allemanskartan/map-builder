@@ -755,8 +755,9 @@ def plan_sources(gpkg_dir: Path) -> dict[str, list[tuple[Path, str]]]:
 def missing_columns(gpkg_dir: Path, needed: dict[str, set[str]]) -> dict[str, list[str]]:
     """Tags a style reads that no source column of the layer provides (#56).
 
-    Lantmäteriet's 2027 test data dropped `vardvagnummer` from `vaglinje`: every road number
-    would vanish without an error. Layers absent from the delivery are not reported.
+    Lantmäteriet's first 2027 test data dropped `vardvagnummer` from `vaglinje` by mistake:
+    every road number would have vanished without an error. Layers absent from the delivery
+    are not reported.
     """
     found: dict[str, set[str]] = {}
     for files in plan_sources(gpkg_dir).values():

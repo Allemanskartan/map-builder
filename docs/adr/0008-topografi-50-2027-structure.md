@@ -10,7 +10,9 @@ data ([data-inventory.md](../data-inventory.md#structure-change-202705-from-2027
 - a new layer `cykelvaglinje` (theme `kommunikation`) takes over cycle paths (1623) from
   `ovrig_vag`;
 - `hojdpunkt` 2412 is renamed *Planpunkt* (number unchanged);
-- the test data's `vaglinje` has no `vardvagnummer`, although the description keeps it.
+- the first test data's `vaglinje` had no `vardvagnummer`, although the description keeps it.
+  Lantmäteriet confirmed on 2026-11-27 that this was an error in the test data and published
+  corrected test data; the description is right (#56).
 
 Until the switch, and for anyone who keeps an older delivery, both structures must build.
 
@@ -31,14 +33,14 @@ tag has no source column (#75). No version detection is needed, and the build re
 records the source files.
 
 CI builds `tatort_659_67_00_2027`, the Täby fixture with `hojd` and `kommunikation` from the
-2027.05 test data, next to the current fixture; it must build, pass the type and label checks,
-and report exactly `{"vaglinje": ["ref"]}` as missing.
+corrected 2027.05 test data (2026-11-27), next to the current fixture; it must build, pass the
+type and label checks, and report no missing columns.
 
 ## Consequences
 - An old and a new delivery build with the same code; nothing to choose on the command line.
 - A structure change that is *not* additive (a renamed layer or column, a changed object type
   meaning) still fails loudly: unknown layers and unmapped object types are errors.
-- **Road numbers.** If real 2027 data has no `vardvagnummer`, road-number shields disappear.
-  Lantmäteriet should be asked first (geodatasupport@lm.se); the fallback is NVDB's road-number
-  layer (`TNE_FT_Vagnummer_1` / `NVDB_DK_O_*_Vagnummer`), matched like the street names
-  (ADR-0007). Real data is expected before May; check it in a v0.3.x.
+- **Road numbers stay.** Geodatasupport answered on 2026-11-27 that `vaglinje` keeps
+  `vardvagnummer` and the other attributes in 2027.05; the corrected test data has the same
+  `vaglinje` columns as today's delivery. The missing-column report stays as a guard. Real
+  2027.05 data is still to be checked when Lantmäteriet delivers it.

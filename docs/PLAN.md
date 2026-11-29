@@ -420,7 +420,8 @@ priority order:
    missing-column warning are done (#75); both structures build side by side
    ([ADR-0008](adr/0008-topografi-50-2027-structure.md)) and CI builds a 2027.05 fixture.
    The check against real data follows when Lantmäteriet delivers it, as a v0.3.x before
-   May if needed; road numbers from NVDB are the fallback if `vardvagnummer` stays missing.
+   May if needed. Lantmäteriet confirmed (2026-11-27) that `vardvagnummer` stays; the fixture
+   uses the corrected test data.
 3. **Device-side configuration** ([#81](https://github.com/nilande/lm-garmin/issues/81)):
    the Map Points / Land Cover label-kit test runs in the same device session as #71. It
    decides whether a separate street-name overlay (#77) is needed at all.
