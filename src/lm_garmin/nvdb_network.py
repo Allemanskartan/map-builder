@@ -36,7 +36,6 @@ import pyogrio
 import shapely
 
 LINK_LAYER = "Net_VAG_Link"
-CURRENT = 99991231
 
 # kind → (layer, value column or None for presence, direction column or None)
 KINDS: dict[str, tuple[str, str | None, str | None]] = {
@@ -99,8 +98,15 @@ def _measures(a, b) -> tuple[float, float] | None:
     return (a, b) if a <= b else (b, a)
 
 
-def _current(v) -> bool:
-    return v is None or int(v) >= CURRENT
+def _current(v, view: int | None) -> bool:
+    """Valid on the delivery's view date (Betraktelsedatum, YYYYMMDD).
+
+    A Lastkajen delivery holds the rows valid on that date; VALID_TO/TO_DATE is when a row
+    ends, often a planned date for road works. Rows ending after the view date are current
+    (#120: E4 at Häggvik ended 2026-12-06 and was left out). Without a view date every row
+    of the delivery is kept.
+    """
+    return v is None or view is None or int(v) > view
 
 
 @dataclass
@@ -112,8 +118,11 @@ class Counts:
     incomplete: int = 0  # extents and turn bans without measures, left out
 
 
-def copy_network(src: Path, out: Path) -> Counts:
-    """Copy the network of one GeoPackage county file into `out` (tables created if needed)."""
+def copy_network(src: Path, out: Path, view: int | None = None) -> Counts:
+    """Copy the network of one GeoPackage county file into `out` (tables created if needed).
+
+    `view` is the delivery's Betraktelsedatum as YYYYMMDD, if known.
+    """
     counts = Counts()
     with sqlite3.connect(src) as c:
         tables = {r[0] for r in c.execute("SELECT table_name FROM gpkg_contents")}
@@ -125,7 +134,7 @@ def copy_network(src: Path, out: Path) -> Counts:
         ).fetchall()
     rows = []
     for seq, ms, me, n0, n1, valid_to, blob in links:
-        if not _current(valid_to) or blob is None:
+        if not _current(valid_to, view) or blob is None:
             continue
         row = _link_row(seq, ms, me, n0, n1, shapely.from_wkb(_gpkg_wkb(blob)))
         if row:
@@ -145,7 +154,7 @@ def copy_network(src: Path, out: Path) -> Counts:
                 continue  # not a full NVDB layer (e.g. the names-only fixture)
             for r in c.execute(f'SELECT {", ".join(f'"{k}"' for k in cols)} FROM "{layer}"'):
                 d = dict(zip(cols, r, strict=True))
-                if not _current(d["VALID_TO"]) or (kind == "forbidden" and _timed_row(d)):
+                if not _current(d["VALID_TO"], view) or (kind == "forbidden" and _timed_row(d)):
                     continue
                 value = d[value_col] if value_col else ""
                 if value is None:
@@ -161,7 +170,7 @@ def copy_network(src: Path, out: Path) -> Counts:
             fields = [r[1] for r in c.execute(f'PRAGMA table_info("{TURNBAN_LAYER}")')]
             for r in c.execute(f'SELECT * FROM "{TURNBAN_LAYER}"'):
                 d = dict(zip(fields, r, strict=True))
-                if not _current(d.get("VALID_TO")):
+                if not _current(d.get("VALID_TO"), view):
                     continue
                 if _timed_row(d) or d.get("Galler_fordon1"):
                     counts.turnbans_skipped += 1
@@ -286,7 +295,7 @@ def _gdb_read(src: str, layer: str, columns: list[str], geometry: bool = False):
     return dict(zip(list(meta["fields"]), data, strict=True)), wkb
 
 
-def copy_network_filegdb(src: str, out: Path) -> Counts:
+def copy_network_filegdb(src: str, out: Path, view: int | None = None) -> Counts:
     """Copy the network of one FileGDB county delivery (a path or /vsizip/ path) into `out`."""
     counts = Counts()
     with warnings.catch_warnings():
@@ -303,7 +312,7 @@ def copy_network_filegdb(src: str, out: Path) -> Counts:
     rows = []
     geoms = shapely.from_wkb(wkb)
     for i, g in enumerate(geoms):
-        if not _current(cols["TO_DATE"][i]):
+        if not _current(cols["TO_DATE"][i], view):
             continue
         row = _link_row(
             cols["REFLINK_OID"][i],
@@ -331,7 +340,7 @@ def copy_network_filegdb(src: str, out: Path) -> Counts:
             continue
         d, _ = _gdb_read(src, layer, need + timed)
         for i in range(len(d["ROUTE_ID"])):
-            if not _current(d["TO_DATE"][i]) or any(_set(d[t][i]) for t in timed):
+            if not _current(d["TO_DATE"][i], view) or any(_set(d[t][i]) for t in timed):
                 continue
             value = d[value_col][i] if value_col else ""
             if value_col and not _set(value):
@@ -366,7 +375,7 @@ def copy_network_filegdb(src: str, out: Path) -> Counts:
             applies, not_for = galler
             d, _ = _gdb_read(src, GDB_TURNBAN_LAYER, turn + galler + timed)
             for i in range(len(d["TO_DATE"])):
-                if not _current(d["TO_DATE"][i]):
+                if not _current(d["TO_DATE"][i], view):
                     continue
                 if _set(d[applies][i]) or any(_set(d[t][i]) for t in timed):
                     counts.turnbans_skipped += 1

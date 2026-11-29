@@ -33,6 +33,13 @@
 - The device named unnamed NVDB ways after their TYP string, "NVDB väg (routing)", in the
   navigation bar ("Driving on …"). The TYP strings for types 0x13 and 0x12 are now "Väg" and
   "Gång- och cykelväg" (#115).
+- NVDB rows with a planned end date (`VALID_TO`, often road works) were left out of the road
+  network, which cut E4 at Häggvik and sent Stockholm–Uppsala round via Enköping (#120). A row
+  now counts when it ends after the delivery's Betraktelsedatum; without that date every row
+  of the delivery is kept.
+- NVDB links were split at attribute changes a hair apart, which gave thousands of
+  zero-length ways that mkgmap drops, breaking the network (the Norra länken exit at Värtan,
+  #120). Pieces shorter than 2 m are no longer cut off.
 
 ## v0.5.0 – 2026-11-28
 

@@ -278,3 +278,49 @@ def test_rows_without_measures_are_left_out(tmp_path):
         c.execute('UPDATE "NVDB_DK_O_76_ForbjudenSvang" SET FROM_FROM_MEASURE = NULL')
     counts = nvdb_network.copy_network(county, tmp_path / "net.gpkg")
     assert counts.turnbans == 0 and counts.incomplete == 1
+
+
+def test_rows_ending_after_the_view_date_are_current(tmp_path):
+    """A planned VALID_TO (road works) keeps the row until that date (#120: E4 at Häggvik)."""
+    import shutil
+    import sqlite3
+
+    county = tmp_path / "county.gpkg"
+    shutil.copy(FIXTURE, county)
+    with sqlite3.connect(county) as c:
+        total = c.execute('SELECT count(*) FROM "Net_VAG_Link"').fetchone()[0]
+        for (trigger,) in c.execute(  # the R-tree triggers need SpatiaLite functions
+            "SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'Net_VAG_Link'"
+        ).fetchall():
+            c.execute(f'DROP TRIGGER "{trigger}"')
+        c.execute('UPDATE "Net_VAG_Link" SET VALID_TO = 20261206 WHERE rowid % 2 = 0')
+        planned = c.execute(
+            'SELECT count(*) FROM "Net_VAG_Link" WHERE VALID_TO = 20261206'
+        ).fetchone()[0]
+    assert planned > 0
+
+    def links(**kw):
+        out = tmp_path / f"net-{len(kw)}-{kw.get('view')}.gpkg"
+        return nvdb_network.copy_network(county, out, **kw).links
+
+    assert links() == total
+    assert links(view=20261117) == total
+    assert links(view=20261206) == total - planned
+
+
+def test_no_piece_shorter_than_two_metres():
+    """An extent ending 0.1 m from another gives no zero-length way (#120: Värtan exit)."""
+    n = net(
+        [link("s", "a", "b", (0, 0), (100, 0))],
+        [
+            ("s", 0, 1, "net", "", "bilnät"),
+            ("s", 0, 0.5, "class", "", "1"),
+            ("s", 0.501, 1, "class", "", "4"),  # 0.1 m without a class
+            ("s", 0, 0.999, "speed", "Med och mot", "50"),  # ends 0.1 m from the link end
+        ],
+    )
+    r = roadnet.build(n)
+    lengths = [r.line(w).length for w in r.ways]
+    assert min(lengths) >= roadnet.MIN_PIECE_M
+    assert sum(lengths) == pytest.approx(100)
+    assert r.ways[0].nodes[0] != r.ways[-1].nodes[-1] and len(r.ways) == 2
