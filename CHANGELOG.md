@@ -27,6 +27,9 @@
   flag of each road (NET1) and counts the turn restrictions in NOD. `verify` prints roads,
   one-way roads and turn restrictions, and expectation files accept `min_oneway` and
   `min_restrictions`.
+- The Topografi 50 2027.05 fixture uses Lantmäteriet's corrected test data (2026-11-27, #56):
+  `vaglinje` keeps its road numbers and street names, as the 2027.05 description says, so the
+  2027 build reports no missing columns.
 
 ### Fixed
 

@@ -106,12 +106,12 @@ def test_base_map_has_expected_types_and_labels(built, fx, data_dir_module):
     assert missing == []
 
 
-def test_2027_structure_builds_with_a_report_of_what_it_lacks(built):
-    """Topografi 50 2027.05 (#56): the test data builds; road numbers are reported missing."""
-    _, report = built["tatort_659_67_00_2027"]
-    assert report["missing_columns"] == {"vaglinje": ["ref"]}
-    _, current = built["tatort_659_67_00"]
-    assert not current.get("missing_columns")
+def test_2027_structure_builds_without_missing_columns(built):
+    """Topografi 50 2027.05 (#56): the corrected test data of 2026-11-27 keeps the `vaglinje`
+    attributes (road numbers, street names), so nothing the style reads is missing."""
+    for fx in ("tatort_659_67_00_2027", "tatort_659_67_00"):
+        _, report = built[fx]
+        assert not report.get("missing_columns"), fx
 
 
 def assert_points_match(source: ndarray, decoded: list[Point]) -> None:

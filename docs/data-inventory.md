@@ -199,19 +199,25 @@ Lantmäteriet's *Produktförändringar våren 2027* changes Topografi 50 and 100
   Topografi 100 `hojd_ln01.zip`; Stockholms län), archived locally in
   `/Volumes/scratch/lm-kartdata/Vektorrelease 2027 - testdata/` with `SHA256SUMS.txt`.
   Lantmäteriet: the test data shows the structure, but no data reflects the changes yet.
+- Corrected `kommunikation_ln01.zip`, dated **2026-11-27**, after our question to
+  Geodatasupport: the first file lacked the `vaglinje` attributes by mistake, and the
+  description is right. Archived in `/Volumes/scratch/lm-kartdata/Vektorrelease 2027 - testdata
+  2026-11-27/` with `SHA256SUMS.txt`. Its `vaglinje` has the same columns as today's delivery
+  (14 468 of 107 988 lines with `vardvagnummer` in Stockholms län).
 
 | Change (2027.05 description) | Test data (`ln01`) | lm-garmin |
 |---|---|---|
 | New layer `cykelvaglinje` (theme `kommunikation`): object type 1623 *Cykelväg*, attributes `objektidentitet`, `skapad`, `objekttypnr`, `objekttyp`, `bro_och_tunnel`; cycle paths come directly from Trafikverket | layer present, **0 features** | `THEME_LAYERS` (appended, ids unchanged), style row as for `ovrig_vag` 1623; `LAYERS_2027` in `convert.py` |
 | `ovrig_vag` no longer holds 1623 *Cykelväg* | no 1623 | the old row stays for current deliveries |
 | `hojdpunkt` 2412 *Triangelpunkt* renamed *Planpunkt* (GNSS point in the national reference network; number unchanged) | 79 *Planpunkt* | rule on 2412 unchanged, description "Triangelpunkt/Planpunkt" |
-| `vaglinje` attributes: **unchanged** in the description (`vardvagnummer`, `gatunamn`, `cirkulationsplats` …) | **only** `objekttypnr`, `objekttyp`, `bro_och_tunnel` – the road numbers are missing | `build` warns and records `missing_columns` when the style reads a tag that no source column provides |
+| `vaglinje` attributes: **unchanged** in the description (`vardvagnummer`, `gatunamn`, `cirkulationsplats` …) | first file: **only** `objekttypnr`, `objekttyp`, `bro_och_tunnel`; corrected file (2026-11-27): all attributes as today | `build` warns and records `missing_columns` when the style reads a tag that no source column provides; nothing is missing with the corrected file |
 | Lake attribute in `mark` (news page) | – (no `mark` in the test data) | not in the 2027.05 change list for Topografi 50 |
 
-Täby built from the test data (`hojd` and `kommunikation` replaced, other themes current):
-all road-number labels (`0x01`–`0x0b`, 390 lines) and all 1 012 cycle-path lines are gone;
-other features differ by under 1 % (the test data snapshot is from 2026-06). The road-number
-gap contradicts the description; ask Lantmäteriet (geodatasupport@lm.se) before May 2027.
+Täby built from the first test data (`hojd` and `kommunikation` replaced, other themes
+current): all road-number labels (`0x01`–`0x0b`, 390 lines) and all 1 012 cycle-path lines were
+gone; other features differed by under 1 % (the test data snapshot is from 2026-06). We asked
+Geodatasupport about the road numbers; on 2026-11-27 they answered that the test data was wrong
+and published a corrected file. With it the `_2027` fixture builds with no missing columns.
 Topografi 100 `hojd` test data: same 2412 rename.
 
 ## Full table inventory
