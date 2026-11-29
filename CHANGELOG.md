@@ -11,6 +11,12 @@
   "Kartdata: Lantmäteriet (CC0)", with Trafikverket (NVDB) when NVDB is used.
   Environment variables are `ALLEMANSKARTAN_*` and the default cache is
   `~/.cache/allemanskartan`. To keep an old cache, move `~/.cache/lm-garmin` there.
+- **Turn restrictions** (#127): the turn is placed where NVDB's direction of travel says,
+  not at any end the two links share, which put a few bans at the wrong junction. Re-run
+  `allemanskartan nvdb extract` to get the directions; an older extract builds as before.
+  The build report lists the restrictions mkgmap drops and why (`restrictions_ignored`).
+  In a Stockholm sample all of them were turns that one-way streets already forbid, so
+  the 58 % kept in v0.6 is not a routing gap.
 
 ## v0.6.0 – 2026-11-29
 

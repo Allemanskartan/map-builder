@@ -695,6 +695,7 @@ def convert_roadnet(
         "turnbans": rn.stats["turnbans"],  # in the region's bbox
         "turnbans_written": written,
         "turnbans_unmatched": rn.stats["turnbans_unmatched"],
+        "turnbans_wrong_end": rn.stats["turnbans_wrong_end"],  # ways do not meet there (#127)
         **({"join_nodes": len(joined) + inserted, "connectors": connectors} if joins else {}),
     }
     stats.features = len(osm_way)

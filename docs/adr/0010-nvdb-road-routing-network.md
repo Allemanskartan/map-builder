@@ -102,3 +102,12 @@ Measurements (#116, #112, #113):
   classes). `gångfart` gives no speed class and keeps the road-class default, with sensible
   routes; NVDB has no `varierande` value. The Sweden map is 2.49 GB and takes 18.5 min to
   copy to the Montana.
+- **Turn restrictions that mkgmap drops are redundant (#127).** In a Stockholm–Täby sample
+  (20 × 30 km, 239 NVDB turn bans), every one of the 58 bans that mkgmap leaves out is a
+  turn the one-way streets already forbid: in 47 the street turned into is one-way towards
+  the junction, in 11 the street turned from is one-way away from it. NVDB records both the
+  sign and the one-way street. So the 58 % kept nationwide in v0.6 is not a routing gap.
+  The sample did find two bans put at the wrong end of their links, where the two links
+  meet at both ends. The via node now follows NVDB's direction of travel
+  (`FROM_DIRECTION`/`TO_DIRECTION`, kept in the extract since #127). The build report lists
+  the dropped restrictions by mkgmap's reason (`restrictions_ignored`).

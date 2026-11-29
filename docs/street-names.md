@@ -179,7 +179,9 @@ Since #112 the extract also keeps the NVDB road routing network of the county fi
 in three SQLite tables (`net_link`, `net_extent`, `net_turnban`; `allemanskartan.nvdb_network`):
 the current links with 2D geometry, the attribute extents along each link sequence (net
 type, forbidden direction, speed limit, functional class, motorway, street name, ferry,
-bridge/tunnel, municipality and county) and the permanent turn bans. All 21 counties (20 GeoPackage
+bridge/tunnel, municipality and county) and the permanent turn bans with their direction
+of travel on both links (since #127; an older extract still builds, with the via node
+guessed from the shared link end). All 21 counties (20 GeoPackage
 zips and Dalarna's FileGDB, read from a network share): 3 409 861 links, 17.1 million
 attribute extents, 2 126 turn bans; extract 2.3 GB (names and network), 3 min 53 s. Rows
 without measures (4 nationwide) and time-limited or vehicle-specific turn bans (89) are

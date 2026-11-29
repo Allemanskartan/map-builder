@@ -26,7 +26,9 @@ and `--jobs 10`. The conversion ran cold, the DEM was cached. The
 
 The build fits on the 16 GB machine without swapping; reading the network in tiles
 (ADR-0010) is not needed. mkgmap keeps 58 % of the written turn bans (73 % in the Täby and
-Danderyd dev map); the rest are dropped without a message at the default log level.
+Danderyd dev map); the rest are dropped without a message at the default log level. #127
+found them redundant: each is a turn that a one-way street already forbids (ADR-0010).
+From #127 the build report lists them by reason (`restrictions_ignored`).
 
 A first build the same day, before #123, had 11,314 routing islands and two wrong car
 routes on the device: rows with a planned NVDB end date were left out (a gap in E4 at
