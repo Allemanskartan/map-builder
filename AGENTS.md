@@ -91,6 +91,13 @@ Data cache: `$LM_GARMIN_CACHE` or `~/.cache/lm-garmin` (unpacked GeoPackages in 
 
 ## Release status
 
+**v0.6.0** (2026-11-29): "Road navigation" – NVDB's road network routes cars, walking and
+cycling on roads inside the Topografi 50 map, with Topografi 50 paths joined to it
+(ADR-0010; #112 `nvdb_network.py`/`roadnet.py`, #113 joins in `network.py`, #114 style 0x12/
+0x13). `verify` decodes one-way roads and turn restrictions (#119). Fixed before release: NVDB
+rows with a planned end date kept, no zero-length ways (#123). Sweden 2.49 GB in 31 min,
+6.9 GB peak; accepted on the Montana with the Sweden map (#115, #120).
+
 **v0.5.0** (2026-11-28): "Off-road navigation" – routing for walking and cycling (#28:
 junction nodes in `network.py`, routable path types, `--route`), duplicate routable lines
 written once (#106), no junction at grade-separated crossings (#104), roads closed to cars
@@ -122,12 +129,7 @@ geographic POIs (0x65xx/0x66xx) are searchable but unlabelled, label points (0x2
 labelled but not searchable; TYP line bitmaps have two colours; `name` never replaces a
 label already set (use `relabel`). *Where to?* lists *Addresses* only when a loaded map has street data (mkgmap `--net`/`--route`).
 
-Next: [v0.6 "Road navigation"](https://github.com/nilande/lm-garmin/milestone/13): NVDB as
-the routing network on roads with Topografi 50 off road joined to it (#105, ADR-0010). Done:
-device tests (one merged map), measurements (#116), the NVDB network in the pipeline (#112:
-`nvdb_network.py`, `roadnet.py`, theme `nvdb_vagnat`), the joins (#113, `network.py`) and the
-style (#114: types 0x12/0x13, nearly invisible). Left: tests and the Montana check (#115),
-then the Sweden build and release check skipped in v0.5. Legend colours (#68) and house
+Next: legend colours (#68) and house
 numbers (#101, no open source known) are in M5 Later; the #81 ADR on device-side configuration
 (#77, #78, #80). [Topografi 50 2027.05](https://github.com/nilande/lm-garmin/milestone/11):
 the real-data check when Lantmäteriet delivers (#56). M5 Later: packaging (#30), the

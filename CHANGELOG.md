@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## v0.6.0 – 2026-11-29
+
+"Road navigation": Trafikverket's NVDB road network is the routing network on roads inside
+the Topografi 50 map – for cars, and for walking and cycling in towns – with Topografi 50
+paths and trails joined to it (ADR-0010). Built for all of Sweden (2.49 GB, 31 min, 6.9 GB
+peak memory) and checked on a Garmin Montana 700 with the Sweden map: car routes across
+municipality borders and on E4 and E12, hiking and cycling routes, address search, street
+names, the snowmobile overlay and the release checklist (#120). This also catches up the
+Sweden build and release check that v0.5.0 skipped. Code, styles and build instructions only;
+maps are built locally from the free deliveries.
 
 ### Added
 
