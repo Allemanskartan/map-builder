@@ -3,6 +3,35 @@
 Reference machine: Apple M5 (10 cores), 16 GB RAM, internal SSD; data on an SMB share (NAS).
 Delivery `LM2026:173692` (data 2026-10-16).
 
+## 2026-11-29 – Sweden with NVDB road routing (issue #120)
+
+Built `f6ed2bc` (the NVDB fixes of #123) like the 2026-11-26 build, with the nationwide NVDB
+extract that includes the road network (county files of 2026-11-17, re-extracted with #123)
+and `--jobs 10`. The conversion ran cold, the DEM was cached. The
+[build report](2026-11-29-build-sweden-v0.6.json) has the stage timings.
+
+| Measurement | Result |
+|---|---:|
+| Build time, cold conversion, DEM cached | 1,882 s (31 min 22 s; 2026-11-26: 1,331 s) |
+| Convert / split / compile (base map) | 1,028 s / 283 s / 527 s |
+| `kommunikation` theme with the NVDB joins | 1,017 s (was 512 s); `nvdb_vagnat` 157 s |
+| Highest process RSS | 5,985 MB (convert, +4.1 GB); mkgmap 5,058 MB; `time -l` 6,901 MB |
+| NVDB road network | 3,602,267 ways: 650,633 km car, 28,747 km cycle, 8,799 km foot, 17,405 km one-way |
+| Joins | 456,838 crossings (2,249 grade-separated), 179,740 connectors, 248 km fallback roads |
+| Turn bans | 2,108 in NVDB, 2,043 written (65 unmatched), 1,178 in the map (58 %) |
+| Base map bytes | 2,491,285,504, 434 tiles (+3.2 % over 2026-11-26) |
+| Routing islands (`--report-routing-islands`) | 10,424 pieces, 8,865 km; largest 91 km (was 433 km) |
+| `verify`, base map | passed (7 levels, 141 types); 1,834,917 roads, 36,804 one-way, 1,178 turn restrictions |
+| Copy to the Montana 700 (`install`, verified) | 1,108 s (18 min 28 s) |
+
+The build fits on the 16 GB machine without swapping; reading the network in tiles
+(ADR-0010) is not needed. mkgmap keeps 58 % of the written turn bans (73 % in the Täby and
+Danderyd dev map); the rest are dropped without a message at the default log level.
+
+A first build the same day, before #123, had 11,314 routing islands and two wrong car
+routes on the device: rows with a planned NVDB end date were left out (a gap in E4 at
+Häggvik) and zero-length ways broke the network (the Norra länken exit at Värtan).
+
 ## 2026-11-26 – Sweden with routing for hiking and cycling (issue #28)
 
 Built from branch `feat/28-routing` like the v0.4.0 release build (Topografi 250, NVDB with

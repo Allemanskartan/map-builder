@@ -85,6 +85,33 @@ build, device firmware, scale and result here when a check is complete.
   Check the physical display at normal riding brightness, especially the grey
   dashed routes against snow or open terrain.
 
+## 2026-11-29 – v0.6 Sweden map with NVDB road routing (#120)
+
+Sweden build of `f6ed2bc` (#123), 2.49 GB ([benchmark](benchmarks/README.md)), on the
+Montana 700 with LM Topo50 and LM Skoter v0.4 enabled, TopoActive and the base map off. Test
+routes in `lm-v06-sweden.gpx`. Screenshots (local): `dist/montana-release/v0.6-120-r1`
+(first build) and `v0.6-120-r2` (rebuild).
+
+| Test | Profile | Result |
+|---|---|---|
+| S1 Täby → Stockholm C, across municipality borders | Driving | ✅ (rebuild) E18 – E20 – Klarastrandsleden, 17.7 km, 16 min. First build: a loop round Värtahamnen, 20.1 km |
+| S2 Stockholm → Uppsala | Driving | ✅ (rebuild) E4 all the way, 69.8 km, 46 min. First build: via E18 and Enköping, 111.7 km, 1:17 |
+| S3 Umeå → Storuman | Driving | ✅ E12, 228.9 km, 2:21 |
+| S4 Åre torg → Åreskutan | Hike | ✅ streets onto the trails to Toppstugan in one route, 7.1 km |
+| S5 Uppsala C → Ultuna | Cycling | ✅ cycle paths along Ulleråkersvägen and Fyrisån, 5.7 km, no motorway |
+| Map info | – | ✅ "©Lantmäteriet, Trafikverket (NVDB)" |
+| Copy to the device | – | 18.5 min (`install`, verified) |
+
+Notes:
+
+- **The first build had two network breaks**, both fixed in #123: NVDB rows with a planned end
+  date were left out (E4 at Häggvik), and zero-length ways that mkgmap drops broke the Norra
+  länken exit at Värtan.
+- S3 is faster than real driving (about 2:45); the speed classes come from the speed limits.
+- S4 first ran with the wrong map enabled and gave a straight line; with LM Topo50 it routed.
+- Not recorded in this session: start-up and redraw times, the Vallentuna search, street
+  names in Falun and the snowmobile overlay at Syter.
+
 ## 2026-11-28 – NVDB road routing in the Topografi 50 map (#113, #114, #115)
 
 The dev map is built from branch `feat/113-join-paths` with the nationwide NVDB extract:
