@@ -129,13 +129,16 @@ geographic POIs (0x65xx/0x66xx) are searchable but unlabelled, label points (0x2
 labelled but not searchable; TYP line bitmaps have two colours; `name` never replaces a
 label already set (use `relabel`). *Where to?* lists *Addresses* only when a loaded map has street data (mkgmap `--net`/`--route`).
 
-Next: legend colours (#68) and house
-numbers (#101, no open source known) are in M5 Later; the #81 ADR on device-side configuration
-(#77, #78, #80). [Topografi 50 2027.05](https://github.com/nilande/lm-garmin/milestone/11):
-the real-data check when Lantmäteriet delivers (#56). M5 Later: packaging (#30), the
-single-file bundle (#51), cp1252 (#17), CI performance trends (#26), the style-only rebuild
-target (#27). Test iterations on single municipalities (Täby, Storuman) with
-`--municipality … --dev`; one Sweden build is the final check before a release.
+Next: check the turn restrictions that mkgmap drops (#127 – 1 178 of 2 043 reach the map;
+may lead to a v0.6.1), then a small style comparison against Karta 1:50 000 (#68). The device
+configuration is decided in ADR-0011: one base map, settings per activity profile; no
+street-name overlay (#77 closed). House numbers: no open source (#101 closed, see
+docs/street-names.md). [Topografi 50 2027.05](https://github.com/nilande/lm-garmin/milestone/11):
+the real-data check when Lantmäteriet delivers (#56) and a data-refresh runbook (#128). M5
+Later: packaging (#30, when others build the map), device profiles for other models (#78,
+cp1252 #17), discreet small-place names (#80), the single-file bundle (#51), CI performance
+trends (#26), build tuning (#27). Test iterations on single municipalities (Täby, Storuman)
+with `--municipality … --dev`; one Sweden build is the final check before a release.
 
 ## Where things are
 

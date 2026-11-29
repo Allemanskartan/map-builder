@@ -301,6 +301,14 @@ percentage point below the 45.9% baseline. Keep the reference tracks local.
 3. Eject, restart the device, then use *Map Manager* to enable or disable the base
    map and the snowmobile overlay. Disable other maps covering the same area if
    they hide this one. See the [Montana release checklist](docs/device-testing.md#release-checklist).
+4. Choose what the map shows per activity profile in *Map Setup* (decision:
+   [ADR-0011](docs/adr/0011-configure-on-the-device.md)). There is one build for town and
+   mountain use:
+   - *Map Manager*: switch the base map and the snowmobile overlay on or off per profile.
+   - *Advanced Setup › Zoom Levels › Street Label = Off*: hides the street names. Road numbers
+     and place names stay.
+   - *Text Size › Land Cover = None*: hides the contour numbers and land-cover labels.
+   - *Zoom Levels › Map Points = Off*: hides the POI symbols.
 
 ## Licence and attribution
 
