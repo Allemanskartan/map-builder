@@ -1,6 +1,6 @@
 # lm-garmin
 
-Build a Garmin map (`.img`) from Lantmäteriet's open topographic data
+Build a map in Garmin's `.img` format from Lantmäteriet's open topographic data
 **Topografi 50 Nedladdning, vektor**, styled to resemble Lantmäteriet's printed
 **Karta 1:50 000**. Primary target device: **Garmin Montana 700**.
 
@@ -19,6 +19,11 @@ Build a Garmin map (`.img`) from Lantmäteriet's open topographic data
 Map data © Lantmäteriet (CC0). This repository contains **no map data** except small test
 cut-outs in [`tests/data`](tests/data/PROVENANCE.md).
 
+*An unofficial, independent project. It is not affiliated with, sponsored or endorsed by
+Garmin, Lantmäteriet or Trafikverket; their names only say where the data comes from and
+which device the maps are tested on. Garmin and Montana are trademarks of Garmin Ltd. or its
+subsidiaries.*
+
 ## What it does
 
 - Convert all 13 themes of Topografi 50 (GeoPackage, SWEREF 99 TM) to a routable-ready
@@ -33,8 +38,8 @@ cut-outs in [`tests/data`](tests/data/PROVENANCE.md).
   NVDB extract that holds the road network, roads route on Trafikverket's NVDB network,
   for cars too: one-way streets, turn restrictions, speed limits and road classes, with the
   Topografi 50 paths and trails joined to it
-  ([ADR-0010](docs/adr/0010-nvdb-road-routing-network.md); not yet checked on the device
-  or built for all of Sweden). **Without NVDB the map is not for car navigation**:
+  ([ADR-0010](docs/adr/0010-nvdb-road-routing-network.md); built for all of Sweden and
+  checked on the Montana 700 in v0.6). **Without NVDB the map is not for car navigation**:
   Topografi 50 has no one-way streets or turn restrictions, and although the roads are
   closed to cars the device's driving profile can still compute routes on them, including
   against the traffic ([ADR-0009](docs/adr/0009-no-car-routing-on-topografi-50.md)).
@@ -349,11 +354,16 @@ legal advice.
 
 ## Sammanfattning på svenska
 
-`lm-garmin` gör om Lantmäteriets öppna **Topografi 50** till en Garmin-karta (`.img`) för
-i första hand **Garmin Montana 700**, med ett utseende som liknar **Karta 1:50 000**.
+`lm-garmin` gör om Lantmäteriets öppna **Topografi 50** till en karta i Garmins `.img`-format
+för i första hand **Garmin Montana 700**, med ett utseende som liknar **Karta 1:50 000**.
 Skoterlederna i Lantmäteriets data (vinterleder med uppgift om skoterkörning är tillåten,
 påbjuden eller förbjuden) byggs som ett eget genomskinligt lager som kan slås av och på
 i enheten. Ortnamn, sjöar och fjäll blir sökbara.
+
+*Ett inofficiellt, fristående projekt utan koppling till Garmin, Lantmäteriet eller
+Trafikverket, som varken står bakom eller har godkänt det. Namnen anger bara var datan kommer
+ifrån och vilken enhet kartorna provas på. Garmin och Montana är varumärken som tillhör Garmin
+Ltd. eller dess dotterbolag.*
 
 Data hämtas gratis från Geotorget (se ovan): Topografi 50 och, för översiktsnivåerna,
 Topografi 250. Gatunamn kan läggas till från Trafikverkets NVDB (Lastkajen, CC0) med

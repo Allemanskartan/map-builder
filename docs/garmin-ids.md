@@ -21,8 +21,10 @@ coexist with their production equivalents.
 
 The Sweden build from `1140add` has 403 base tiles (57500001–57500403) and one
 snowmobile overlay tile (57510001). The two files have distinct families and
-tile IDs. Their IDs were checked against the installed TopoActive image (family
-13545), the geo-POI test map (5772), and the Garmin basemap and time-zone map.
+tile IDs. Their IDs were compared with the maps already on the device: the TopoActive map
+(family 13545), the geo-POI test map (5772), and the Garmin basemap and time-zone map. Only
+the family and tile IDs in the file headers were read; no map content of other maps was
+decoded.
 No tile or reported family IDs overlapped. The basemap and time-zone map had
 readable tile directories and did not expose family IDs in MPS metadata.
 
