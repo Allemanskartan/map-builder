@@ -2,7 +2,7 @@ import zipfile
 
 import numpy as np
 
-from lm_garmin import dem
+from allemanskartan import dem
 
 # A 2 x 2 km patch near Storuman, inside grid 50+ square 72_5 (N 7 200–7 300 km, E 500–600 km).
 E0, N0 = 540_000, 7_250_000

@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from lm_garmin import style_docs, stylegen
-from lm_garmin.convert import LAYER_THEME, LAYERS_2027
-from lm_garmin.products import PRODUCTS
+from allemanskartan import style_docs, stylegen
+from allemanskartan.convert import LAYER_THEME, LAYERS_2027
+from allemanskartan.products import PRODUCTS
 
 ROOT = Path(__file__).parents[2]
 LAYERS_WITHOUT_TYPES = {"textpunkt", "textlinje", "hojdkurvstext"}
@@ -62,13 +62,14 @@ def test_generated_files_are_up_to_date(key):
     p = PRODUCTS[key]
     for rel, text in stylegen.generated_files(p.style_dir, p.family_id, p.levels).items():
         on_disk = (p.style_dir / rel).read_text(encoding="utf-8")
-        assert on_disk == text, f"{p.style_dir / rel} is stale – run `lm-garmin style generate`"
+        stale = f"{p.style_dir / rel} is stale – run `allemanskartan style generate`"
+        assert on_disk == text, stale
 
 
 def test_translation_table_is_up_to_date():
     table = style_docs.TRANSLATION_TABLE.read_text(encoding="utf-8")
     assert table == style_docs.render_translation_table(), (
-        "docs/translation-table.md is stale – run `lm-garmin style generate`"
+        "docs/translation-table.md is stale – run `allemanskartan style generate`"
     )
 
 
@@ -112,7 +113,7 @@ def test_roads_use_standard_garmin_road_types():
 
 
 def test_relabel_overrides_the_generic_name():
-    from lm_garmin.stylegen import Rule
+    from allemanskartan.stylegen import Rule
 
     base = dict(
         kind="point",
@@ -137,7 +138,7 @@ def test_road_rules_make_only_named_lines_roads():
     """mkgmap does not merge road segments: unnamed lines stay plain lines (#72)."""
     from dataclasses import replace
 
-    from lm_garmin.stylegen import Rule
+    from allemanskartan.stylegen import Rule
 
     rule = Rule(
         kind="line",
@@ -270,7 +271,7 @@ def test_night_pattern_marks_sit_between_fill_and_ink():
 
 
 def _rule(**kw):
-    from lm_garmin.stylegen import Rule
+    from allemanskartan.stylegen import Rule
 
     base = dict(
         kind="line",

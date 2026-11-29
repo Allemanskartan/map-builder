@@ -1,16 +1,16 @@
 # Styles
 
 A style is one folder with a **`mapping.csv`** – the single source of truth – from which
-`lm-garmin style generate` writes the mkgmap rule files (`points`, `lines`, `polygons`,
+`allemanskartan style generate` writes the mkgmap rule files (`points`, `lines`, `polygons`,
 `options`, `info`, `version`, `relations`) and the TYP source `typ/<name>.txt`. Generated
 files start with a "GENERATED" header; never edit them by hand. A test fails if they are
 out of date, and another if any Lantmäteriet object type has no row.
 
 | Style | Product | Family id |
 |---|---|---|
-| `topo50/` | base map `lm-topo50.img` | 5750 |
-| `skoter/` | snowmobile overlay `lm-skoter.img` | 5751 |
-| `skoter-osm/` | optional OpenStreetMap supplement `osm-skoter.img` | 5754 |
+| `topo50/` | base map `allemanskartan.img` | 5750 |
+| `skoter/` | snowmobile overlay `allemanskartan-skoter.img` | 5751 |
+| `skoter-osm/` | optional OpenStreetMap supplement `allemanskartan-osm-skoter.img` | 5754 |
 
 `mapping.csv` columns:
 

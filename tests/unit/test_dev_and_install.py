@@ -1,15 +1,15 @@
 import pytest
 
-from lm_garmin import region
-from lm_garmin.install import install
-from lm_garmin.products import PRODUCTS, dev_variant
+from allemanskartan import region
+from allemanskartan.install import install
+from allemanskartan.products import PRODUCTS, dev_variant
 
 
 def test_dev_variant_has_own_ids_and_file():
     dev_filenames = {
-        "topo50": "lm-dev-topo50.img",
-        "skoter": "lm-dev-skoter.img",
-        "skoter-osm": "osm-dev-skoter.img",
+        "topo50": "allemanskartan-dev.img",
+        "skoter": "allemanskartan-skoter-dev.img",
+        "skoter-osm": "allemanskartan-osm-skoter-dev.img",
     }
     for p in PRODUCTS.values():
         d = dev_variant(p)
@@ -23,6 +23,15 @@ def test_dev_variant_has_own_ids_and_file():
     assert len(fams) == 2 * len(PRODUCTS)
 
 
+def test_product_names_and_copyright():
+    topo, skoter, osm = PRODUCTS["topo50"], PRODUCTS["skoter"], PRODUCTS["skoter-osm"]
+    assert (topo.filename, skoter.filename) == ("allemanskartan.img", "allemanskartan-skoter.img")
+    assert topo.name == "Allemanskartan" and skoter.name == "Allemanskartan Skoter"
+    assert topo.copyright == "Kartdata: Lantmäteriet (CC0)"
+    assert osm.copyright.startswith("Kartdata: OpenStreetMap contributors (ODbL)")
+    assert all(not p.name.startswith("LM ") for p in PRODUCTS.values())
+
+
 def test_named_areas():
     r = region.from_area("taby")
     assert r.id == "taby" and r.bbox[0] < 670000 < r.bbox[2]
@@ -33,13 +42,13 @@ def test_named_areas():
 def test_install_copies_verifies_and_removes_appledouble(tmp_path):
     dev = tmp_path / "GARMIN"
     (dev / "Garmin").mkdir(parents=True)
-    (dev / "Garmin" / "._lm-dev-topo50.img").write_bytes(b"junk")
-    (dev / "Garmin" / "lm-dev-topo50.img").write_bytes(b"old")
-    src = tmp_path / "lm-dev-topo50.img"
+    (dev / "Garmin" / "._allemanskartan-dev.img").write_bytes(b"junk")
+    (dev / "Garmin" / "allemanskartan-dev.img").write_bytes(b"old")
+    src = tmp_path / "allemanskartan-dev.img"
     src.write_bytes(b"new map" * 1000)
     out = install([src], dev, log=lambda *_: None)
     assert out[0].read_bytes() == src.read_bytes()
-    assert sorted(p.name for p in (dev / "Garmin").iterdir()) == ["lm-dev-topo50.img"]
+    assert sorted(p.name for p in (dev / "Garmin").iterdir()) == ["allemanskartan-dev.img"]
 
 
 def test_install_requires_mounted_device(tmp_path):

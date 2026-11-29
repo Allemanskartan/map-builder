@@ -130,7 +130,7 @@ class OsmSink:
     ):
         self.path = path
         hdr = osmium.io.Header()
-        hdr.set("generator", f"lm-garmin {__version__}")
+        hdr.set("generator", f"allemanskartan {__version__}")
         hdr.set("lm:tag-schema", str(SCHEMA_VERSION))
         hdr.add_box(
             osmium.osm.Box(
@@ -838,7 +838,7 @@ def convert(
                     )
     stats = [results[t] for t in THEMES if t in results]
     report = {
-        "lm_garmin": __version__,
+        "allemanskartan": __version__,
         "tag_schema": SCHEMA_VERSION,
         "region": {"id": region.id, "bbox_3006": region.bbox},
         "nvdb": [p.name for p in nvdb or []],

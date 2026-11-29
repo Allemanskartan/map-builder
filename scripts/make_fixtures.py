@@ -4,11 +4,11 @@ Run with the project environment (needs pyogrio/shapely) and the GDAL command li
 gdal_translate for the raster cut-outs:
 
     uv run python scripts/make_fixtures.py \
-        --gpkg-dir ~/.cache/lm-garmin/gpkg \
+        --gpkg-dir ~/.cache/allemanskartan/gpkg \
         --raster-dir "/Volumes/scratch/lm-kartdata/raster 1-50k" \
         --delivery-id "LM2026:173692" \
-        --nvdb-dir ~/.cache/lm-garmin/nvdb/stockholm --nvdb-date 2026-11-17 \
-        --testdata-2027-dir ~/.cache/lm-garmin/testdata-2027/t50
+        --nvdb-dir ~/.cache/allemanskartan/nvdb/stockholm --nvdb-date 2026-11-17 \
+        --testdata-2027-dir ~/.cache/allemanskartan/testdata-2027/t50
 
 Every fixture is a clip of all layers of all themes into one GeoPackage. Features are
 selected with the R-tree index and cut to the bbox with shapely.clip_by_rect; only parts

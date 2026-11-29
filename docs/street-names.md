@@ -1,6 +1,6 @@
 # Street names – source evaluation (issue #55)
 
-Status: **implemented** (issue #60, 2026-11-21) as `lm-garmin build --nvdb-dir`. Decision:
+Status: **implemented** (issue #60, 2026-11-21) as `allemanskartan build --nvdb-dir`. Decision:
 [ADR-0007](adr/0007-street-names-from-nvdb.md) (NVDB, accepted). The evaluation (#55) is
 kept below; the [implementation section](#implementation-issue-60) has the final method and
 results and the device check.
@@ -95,7 +95,7 @@ Known spike bug: overlapping pieces of the same name could be counted twice (one
 
 ## Implementation (issue #60)
 
-Code: `src/lm_garmin/street_names.py`, called by the converter for `vaglinje` when
+Code: `src/allemanskartan/street_names.py`, called by the converter for `vaglinje` when
 `--nvdb-dir` is given. It differs from the spike in three ways:
 
 - **Local direction.** The spike compared the bearing of the whole Topografi 50 segment with
@@ -124,7 +124,7 @@ name. At most 2 disagreements are allowed.
 
 ```bash
 uv run python scripts/street_name_check.py \
-  ~/.cache/lm-garmin/gpkg/kommunikation_sverige.gpkg /path/to/nvdb --area taby
+  ~/.cache/allemanskartan/gpkg/kommunikation_sverige.gpkg /path/to/nvdb --area taby
 ```
 
 Täby dev area, NVDB 2026-11-17 (2026-11-21):
@@ -154,7 +154,7 @@ the other themes. The result is part of the convert stage, cached per region and
 Lastkajen offers street names only in the county packages (*Länsfiler NVDB-data*, one
 GeoPackage and one FileGDB zip per county with the same content); the nationwide
 *Sverigefiler utvalda NVDB-data* have only functional class, speed limit, surface, width,
-road authority and the road network. `lm-garmin nvdb extract` reads the county zips one at
+road authority and the road network. `allemanskartan nvdb extract` reads the county zips one at
 a time – GeoPackage zips are unpacked to a temp file, FileGDB zips are read in place
 (layers `TNE_FT_Gatunamn_1` and `TNE_FT_Ovrigt_vagnamn_1`, name column `Namn_<n>`,
 MultiLineStrings with M values) – and keeps the two name layers (name column, 2D) in one GeoPackage with a JSON
@@ -176,7 +176,7 @@ streets then get no city and the search cannot resolve them, so `build` warns
 (2 min 48 s for all 21 counties).
 
 Since #112 the extract also keeps the NVDB road routing network of the county files,
-in three SQLite tables (`net_link`, `net_extent`, `net_turnban`; `lm_garmin.nvdb_network`):
+in three SQLite tables (`net_link`, `net_extent`, `net_turnban`; `allemanskartan.nvdb_network`):
 the current links with 2D geometry, the attribute extents along each link sequence (net
 type, forbidden direction, speed limit, functional class, motorway, street name, ferry,
 bridge/tunnel, municipality and county) and the permanent turn bans. All 21 counties (20 GeoPackage

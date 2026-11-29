@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **Renamed to Allemanskartan** (#131): the project, package and command are now
+  `allemanskartan` (was `lm-garmin`). The maps are called *Allemanskartan*,
+  *Allemanskartan Skoter* and *Allemanskartan OSM-skoter* on the device, in the files
+  `allemanskartan.img`, `allemanskartan-skoter.img` and `allemanskartan-osm-skoter.img`
+  (dev builds: `-dev` before `.img`). Family ids and tile numbers are unchanged, so remove
+  the old `lm-*.img` files from the device. The copyright message is a source notice:
+  "Kartdata: Lantmäteriet (CC0)", with Trafikverket (NVDB) when NVDB is used.
+  Environment variables are `ALLEMANSKARTAN_*` and the default cache is
+  `~/.cache/allemanskartan`. To keep an old cache, move `~/.cache/lm-garmin` there.
+
 ## v0.6.0 – 2026-11-29
 
 "Road navigation": Trafikverket's NVDB road network is the routing network on roads inside

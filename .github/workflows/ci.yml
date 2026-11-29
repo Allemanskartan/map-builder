@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [lint, test]
     env:
-      LM_GARMIN_CACHE: ${{ github.workspace }}/.cache/lm-garmin
+      ALLEMANSKARTAN_CACHE: ${{ github.workspace }}/.cache/allemanskartan
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -51,10 +51,10 @@ jobs:
           java-version: "21"
       - uses: actions/cache@v4
         with:
-          path: .cache/lm-garmin/tools
-          key: tools-${{ hashFiles('src/lm_garmin/tools.py') }}
+          path: .cache/allemanskartan/tools
+          key: tools-${{ hashFiles('src/allemanskartan/tools.py') }}
       - run: uv sync --locked
-      - run: uv run lm-garmin tools fetch
+      - run: uv run allemanskartan tools fetch
       - name: Integration tests (with timings)
         run: uv run pytest -q -m integration --capture=tee-sys --durations=0 --junitxml=reports/integration.xml
       - uses: actions/upload-artifact@v4

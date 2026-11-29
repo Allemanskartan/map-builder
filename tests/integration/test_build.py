@@ -16,13 +16,13 @@ from pyproj import Transformer
 from shapely import STRtree, from_wkb, get_parts, normalize, transform
 from shapely.geometry import Point, Polygon, box, shape
 
-from lm_garmin import network, stylegen, tools
-from lm_garmin.build import build
-from lm_garmin.coverage import measure
-from lm_garmin.products import PRODUCTS
-from lm_garmin.region import Region, sweden
-from lm_garmin.render import run as render
-from lm_garmin.verify import check, decode, norm_type, summarize
+from allemanskartan import network, stylegen, tools
+from allemanskartan.build import build
+from allemanskartan.coverage import measure
+from allemanskartan.products import PRODUCTS
+from allemanskartan.region import Region, sweden
+from allemanskartan.render import run as render
+from allemanskartan.verify import check, decode, norm_type, summarize
 
 pytestmark = pytest.mark.integration
 
@@ -295,7 +295,7 @@ def test_large_information_text_requires_detailed_zoom(built):
 
 def test_dev_build_of_two_regions_in_one_map(tmp_path, data_dir_module):
     """Two areas → one map with distinct tile numbers per area and dev family ids."""
-    from lm_garmin.products import dev_variant
+    from allemanskartan.products import dev_variant
 
     src = tmp_path / "src"
     src.mkdir()
@@ -310,12 +310,12 @@ def test_dev_build_of_two_regions_in_one_map(tmp_path, data_dir_module):
         src, regions, out, tmp_path / "cache", jobs=2, java_mem="1g", dev=True, log=lambda *_: None
     )
     topo = dev_variant(PRODUCTS["topo50"])
-    assert rep["outputs"]["topo50"]["file"] == "lm-dev-topo50.img"
+    assert rep["outputs"]["topo50"]["file"] == "allemanskartan-dev.img"
     assert rep["outputs"]["topo50"]["family_id"] == topo.family_id
-    s = summarize(out / "lm-dev-topo50.img")
+    s = summarize(out / "allemanskartan-dev.img")
     assert s.tiles == {str(topo.mapid_base), str(topo.mapid_base + 1000)}
     assert {"Lövlund", "Syterstugan"} <= s.labels
-    assert (out / "lm-dev-skoter.img").exists()
+    assert (out / "allemanskartan-skoter-dev.img").exists()
 
 
 def test_dem_from_grid50_is_added_to_the_base_map(tmp_path, data_dir_module):
@@ -350,7 +350,7 @@ def test_dem_from_grid50_is_added_to_the_base_map(tmp_path, data_dir_module):
     )
     assert rep["dem_source"] == str(grid)
     assert [s["detail"] for s in rep["steps"] if s["name"] == "dem"] == [{"tiles": 1}]
-    img = (out / "lm-dev-topo50.img").read_bytes()
+    img = (out / "allemanskartan-dev.img").read_bytes()
     assert re.search(rb"\d{8}DEM", img[:200_000]), "no DEM subfile in the map"
 
 

@@ -1,6 +1,6 @@
 # Tag schema (version 7)
 
-The converter (stage S1, `lm_garmin.convert`) writes Topografi 50 as OSM PBF. The OSM tags
+The converter (stage S1, `allemanskartan.convert`) writes Topografi 50 as OSM PBF. The OSM tags
 only re-encode Lantmäteriet's own data ([ADR-0003](adr/0003-style-independent-intermediate-and-cache.md));
 every presentation decision is made in the mkgmap style. The schema version is written to
 the PBF header as `lm:tag-schema`.
@@ -70,8 +70,8 @@ Schema history: 7 adds the NVDB road network theme `nvdb_vagnat` (#112), `lm:rou
 ## NVDB road network (`nvdb_vagnat`)
 
 With `--nvdb-dir` and an `nvdb extract` that holds the routing network
-(`lm_garmin.nvdb_network`), the converter writes Trafikverket's NVDB road network as its own
-theme (`lm_garmin.roadnet`, #112). It is the road routing network of the target picture in
+(`allemanskartan.nvdb_network`), the converter writes Trafikverket's NVDB road network as its own
+theme (`allemanskartan.roadnet`, #112). It is the road routing network of the target picture in
 [ADR-0009](adr/0009-no-car-routing-on-topografi-50.md); Topografi 50 roads stay the drawn
 roads. Unlike the Topografi 50 themes it has topology:
 

@@ -1,4 +1,4 @@
-"""Map products built by lm-garmin, with fixed Garmin ids (issue #3).
+"""Map products built by allemanskartan, with fixed Garmin ids (issue #3).
 
 Every map file on a device needs its own family id and its own tile (map) numbers – a
 device silently skips a map whose tile numbers are already loaded (docs/device-testing.md).
@@ -27,8 +27,18 @@ class Product:
     transparent: bool = False
     draw_priority: int = 25
     output: str = ""
-    # The device prints "©" before the copyright message itself.
-    copyright: str = "Lantmäteriet"
+    # Data sources and licence for the copyright message; `copyright_note` is appended.
+    sources: str = "Lantmäteriet"
+    licence: str = "CC0"
+    copyright_note: str = ""
+
+    @property
+    def copyright(self) -> str:
+        """Copyright message; the device prints "©" before it itself.
+
+        A source notice, not an owner: "Kartdata: Lantmäteriet (CC0)" (#131).
+        """
+        return f"Kartdata: {self.sources} ({self.licence}){self.copyright_note}"
 
     @property
     def style_dir(self) -> Path:
@@ -40,7 +50,7 @@ class Product:
 
     @property
     def filename(self) -> str:
-        return self.output or f"lm-{self.key}.img"
+        return self.output or f"allemanskartan-{self.key}.img"
 
 
 PRODUCTS: dict[str, Product] = {
@@ -49,15 +59,16 @@ PRODUCTS: dict[str, Product] = {
         style="topo50",
         family_id=5750,
         mapid_base=57500001,
-        name="LM Topo50",
+        name="Allemanskartan",
         levels="0:24, 1:23, 2:22, 3:21, 4:20, 5:18, 6:16",
+        output="allemanskartan.img",
     ),
     "skoter": Product(
         key="skoter",
         style="skoter",
         family_id=5751,
         mapid_base=57510001,
-        name="LM Skoterleder",
+        name="Allemanskartan Skoter",
         levels="0:24, 1:22, 2:20, 3:18, 4:16",
         transparent=True,
         draw_priority=30,
@@ -67,12 +78,14 @@ PRODUCTS: dict[str, Product] = {
         style="skoter-osm",
         family_id=5754,
         mapid_base=57540001,
-        name="OSM Skoterkomplement",
+        name="Allemanskartan OSM-skoter",
         levels="0:24, 1:22, 2:20, 3:18, 4:16",
         transparent=True,
         draw_priority=29,
-        output="osm-skoter.img",
-        copyright="OpenStreetMap contributors (ODbL) | openstreetmap.org/copyright",
+        output="allemanskartan-osm-skoter.img",
+        sources="OpenStreetMap contributors",
+        licence="ODbL",
+        copyright_note=" | openstreetmap.org/copyright",
     ),
 }
 
@@ -81,13 +94,12 @@ DEV_OFFSET = 2
 
 
 def dev_variant(p: Product) -> Product:
-    """Same product with dev ids and names, e.g. lm-dev-topo50.img or osm-dev-skoter.img."""
+    """Same product with dev ids and names, e.g. allemanskartan-dev.img."""
     fid = p.family_id + DEV_OFFSET
-    prefix, _, suffix = p.filename.partition("-")
     return replace(
         p,
         family_id=fid,
         mapid_base=fid * 10_000 + 1,
         name=f"{p.name} (dev)",
-        output=f"{prefix}-dev-{suffix}",
+        output=p.filename.removesuffix(".img") + "-dev.img",
     )

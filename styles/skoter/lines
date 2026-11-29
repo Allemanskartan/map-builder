@@ -1,4 +1,4 @@
-# GENERATED from mapping.csv by `lm-garmin style generate` – do not edit.
+# GENERATED from mapping.csv by `allemanskartan style generate` – do not edit.
 name=* { name '${name}' }
 lm:l=ovrig_vag & lm:t=1847 & (lm:skoterkorning_tillaten=Påbjuden) [0x10e11 resolution 16]
 lm:l=ovrig_vag & lm:t=1848 & (lm:skoterkorning_tillaten=Påbjuden) [0x10e15 resolution 16]

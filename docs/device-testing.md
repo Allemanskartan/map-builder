@@ -1,23 +1,23 @@
 # Device testing – Garmin Montana 700
 
 Pending Montana checks and results from past device tests. The release checklist is tracked
-in [issue #20](https://github.com/nilande/lm-garmin/issues/20).
+in [issue #20](https://github.com/nilande/allemanskartan/issues/20).
 
 ## Release checklist
 
-Use the same verified `lm-topo50.img` and `lm-skoter.img` for both
-[#12](https://github.com/nilande/lm-garmin/issues/12) and
-[#24](https://github.com/nilande/lm-garmin/issues/24).
+Use the same verified `allemanskartan.img` and `allemanskartan-skoter.img` for both
+[#12](https://github.com/nilande/allemanskartan/issues/12) and
+[#24](https://github.com/nilande/allemanskartan/issues/24).
 
-- [ ] In **Map Manager**, enable **LM Topo50** and disable other detailed maps for
+- [ ] In **Map Manager**, enable **Allemanskartan** and disable other detailed maps for
   the same area. Start with the snowmobile overlay off. Restart the device,
-  record the time until the map is usable, and check that both LM products are listed.
+  record the time until the map is usable, and check that both Allemanskartan products are listed.
 - [ ] In **Täby / Ensta** (59.45393, 18.06203) and **Hemavan / Syterstugan**
   (65.89296, 15.39556), pan and zoom at **250 m**, **2 km**, and **8 km** or the
   closest scale shown. Record approximate redraw times. Check that roads and
   contours are legible close in, that major roads, lakes and relevant names
   remain identifiable in the overview, and that labels with diacritics render.
-- [ ] Near Täby, open **Where To? → Cities** and choose **Select Map → LM Topo50**
+- [ ] Near Täby, open **Where To? → Cities** and choose **Select Map → Allemanskartan**
   from the search menu. Find **Vallentuna** in the list or with **Spell Search**.
   The search-map setting is independent of **Map Manager**. Record which method
   worked and roughly how long it took.
@@ -26,7 +26,7 @@ Use the same verified `lm-topo50.img` and `lm-skoter.img` for both
   the FileGDB) and that names follow the street where it changes name. At **250 m**, only
   the larger named roads should be labelled
   ([earlier result](#2026-11-21--street-names-from-nvdb-issue-60)). In **Map Manager →
-  LM Topo50 → map info**, check that the copyright lists **Trafikverket (NVDB)** next to
+  Allemanskartan → map info**, check that the copyright lists **Trafikverket (NVDB)** next to
   Lantmäteriet.
 - [ ] In daylight at normal brightness, enable the snowmobile overlay in
   **Map Manager**. At the [Syter example locations](#2026-11-19--snowmobile-overlay-issue-24),
@@ -46,7 +46,7 @@ Copy this record for each candidate.
 | Enabled maps and startup time | |
 | Täby redraw and legibility at 250 m, 2 km, 8 km | |
 | Hemavan/Syter redraw and legibility at 250 m, 2 km, 8 km | |
-| Vallentuna search using LM Topo50 | |
+| Vallentuna search using Allemanskartan | |
 | NVDB street names in Täby and Falun; Trafikverket in map info | |
 | Overlay toggle and 1836 marker | |
 | Four statuses, brightness and lighting | |
@@ -60,28 +60,28 @@ capture the screens and keep the BMPs from `Garmin/scrn/` locally. Record the ma
 build, device firmware, scale and result here when a check is complete.
 
 - [ ] **Retest overview label priority after the next label build**
-  ([issue #16](https://github.com/nilande/lm-garmin/issues/16)). Recheck
+  ([issue #16](https://github.com/nilande/allemanskartan/issues/16)). Recheck
   Stor-Laisan at **8 km** and Vallentunasjön at **2 km** and **8 km**.
   Compare Swedish and Sámi name selection around Tärnaby. Use the centres in
   the [recorded comparison](#2026-11-20--combined-overview-polygons-and-labels).
   Time redraw separately if evaluating a performance change.
-- [ ] **Topografi 50 fallback around Tärnaby** ([PR #42](https://github.com/nilande/lm-garmin/pull/42)).
+- [ ] **Topografi 50 fallback around Tärnaby** ([PR #42](https://github.com/nilande/allemanskartan/pull/42)).
   At northern Stormyrtjärnen (**65.69294, 15.22104**) and **2 km**, compare the
   locally archived **Tarnaby myr fore** and **Tarnaby myr efter** after reloading
   them onto the device. Check that the larger
   firm wetlands are still easy to recognize. This covers builds without
   Topografi 100.
-- [x] **Lake search** ([issue #16](https://github.com/nilande/lm-garmin/issues/16)).
+- [x] **Lake search** ([issue #16](https://github.com/nilande/allemanskartan/issues/16)).
   Use **LM Test geo-POI**. In the category results, open the menu and choose
   **Select Map → LM Test geo-POI** before choosing **Spell Search**. Check this
   selection again after switching the displayed map in **Map Manager**. On the
   Montana, both the **Water Features** list and **Spell Search** returned one
   Vallentunasjön and two distinct Stormyrtjärnen locations.
-- [x] **Mountain and town search** ([issue #16](https://github.com/nilande/lm-garmin/issues/16)).
+- [x] **Mountain and town search** ([issue #16](https://github.com/nilande/allemanskartan/issues/16)).
   Select **LM Test geo-POI** as the search map. From Täby, use **Search Near**
   with a waypoint at **65.89220, 15.27149** before looking for Norra Sytertoppen
   under **Land Features**. Vallentuna appears under **Cities** near Täby.
-- [ ] **Snowmobile overlay contrast in direct sunlight** ([issue #24](https://github.com/nilande/lm-garmin/issues/24)).
+- [ ] **Snowmobile overlay contrast in direct sunlight** ([issue #24](https://github.com/nilande/allemanskartan/issues/24)).
   Check the physical display at normal riding brightness, especially the grey
   dashed routes against snow or open terrain.
 
@@ -625,7 +625,7 @@ not offered by the device's *Where to?* menu, so no search index is built for st
 |---|---|---|
 | 80 m, 120 m | `72.bmp`, `65.bmp` | All streets named and legible. |
 | 250–300 m | `122.bmp` | The device already uses resolution 23 here (index contour labels show). It labels only the larger named roads (Turebergsvägen, Stockholmsvägen, Påtåkersvägen, Postvägen); small streets stay unlabelled. Accepted: a hierarchy like the raster maps. |
-| 300 m and out | `122.bmp` | Road numbers (265, 873) follow the line, and which numbered roads are labelled varies. Upright shields and `--merge-lines` are tracked in [#62](https://github.com/nilande/lm-garmin/issues/62). |
+| 300 m and out | `122.bmp` | Road numbers (265, 873) follow the line, and which numbered roads are labelled varies. Upright shields and `--merge-lines` are tracked in [#62](https://github.com/nilande/allemanskartan/issues/62). |
 
 ## 2026-11-20 – v0.1 Sweden candidate
 
@@ -642,7 +642,7 @@ was found in the town search, and `313.bmp` shows the result selected.
 | Tärnaby area, 8 km | `212.bmp` | E12, Tärnaby, and the larger lakes are easy to follow. Dark exterior areas border the coverage, and smaller dark patches occur within it. |
 | Syterstugan, 150, 200 and 600 m | `431.bmp`, `436.bmp`, `439.bmp` | The solid red required route is clear at all three scales. A small red square is visible southwest of the hut at 150 m. The 600 m view shows a short orange segment at the bottom-right edge. |
 
-**Overview follow-up ([#15](https://github.com/nilande/lm-garmin/issues/15)).**
+**Overview follow-up ([#15](https://github.com/nilande/allemanskartan/issues/15)).**
 The navy inside the map matches the background colour outside coverage. A
 decoded sample across Täby (17.99–18.18°E, 59.40–59.53°N) had Topografi 50 land
 and water polygons over about 99% of the window at resolution 21 and 49% at
@@ -672,7 +672,7 @@ resolution-18 polygons cover 95.6% of the sample window above. The
 uses the same sources and overview level. It was installed and checksum
 verified as **LM Topo50**. The tester accepted the result.
 
-### Overlay retest ([#24](https://github.com/nilande/lm-garmin/issues/24))
+### Overlay retest ([#24](https://github.com/nilande/allemanskartan/issues/24))
 
 The matched Syterstugan views at **180 m** (`212.bmp` off, `223.bmp` on) show
 the winter trail in the base map with the overlay off. Switching on

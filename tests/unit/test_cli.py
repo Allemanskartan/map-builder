@@ -1,6 +1,6 @@
 import pytest
 
-from lm_garmin import cli
+from allemanskartan import cli
 
 
 def test_build_requires_a_region():
@@ -12,7 +12,7 @@ def test_build_requires_a_region():
 def test_version(capsys):
     with pytest.raises(SystemExit):
         cli.main(["--version"])
-    assert "lm-garmin" in capsys.readouterr().out
+    assert "allemanskartan" in capsys.readouterr().out
 
 
 def test_coverage_requires_gpx_files(tmp_path, capsys):

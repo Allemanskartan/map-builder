@@ -9,8 +9,8 @@ The output is one GeoPackage that is added next to the real Topografi 50 files, 
 
     uv run python scripts/make_overlay_testgrid.py --center 673560,6594600 \
         --out /tmp/grid/overlay_testgrid.gpkg
-    mkdir -p /tmp/gpkg && ln -sf ~/.cache/lm-garmin/gpkg/*.gpkg /tmp/grid/*.gpkg /tmp/gpkg/
-    uv run lm-garmin build --gpkg-dir /tmp/gpkg --area taby --dev --out dist/dev
+    mkdir -p /tmp/gpkg && ln -sf ~/.cache/allemanskartan/gpkg/*.gpkg /tmp/grid/*.gpkg /tmp/gpkg/
+    uv run allemanskartan build --gpkg-dir /tmp/gpkg --area taby --dev --out dist/dev
 
 Test data only: never ship a map built with it.
 """

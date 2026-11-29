@@ -58,7 +58,7 @@ Ignore `._*` (AppleDouble) and `.DS_Store` everywhere. Paths contain `:` , `,` a
 | Step | Result |
 |---|---|
 | Sequential read from `/Volumes/scratch` (SMB) | **89 MB/s** (hojd zip, 1.97 GB in 22 s) – i.e. ~1 GbE |
-| Unzip all 13 themes to local SSD (`~/.cache/lm-garmin/gpkg`) | ~99 s total (hojd 38 s, mark 44 s), 14 GB on disk |
+| Unzip all 13 themes to local SSD (`~/.cache/allemanskartan/gpkg`) | ~99 s total (hojd 38 s, mark 44 s), 14 GB on disk |
 | Full-table scans of all layers (count + group-bys), local SSD | ~65 s total; `hojdlinje` 33 s, everything else < 10 s |
 | Clip 5×5 km of all 44 layers with `ogr2ogr -spat -clipsrc` | 5.7 s, 52 MB RSS → 1.5–3 MB GeoPackage |
 | Select (no clip) 50×50 km of all 44 layers via R-tree | 17 s (fjäll) – dominated by 44 × `ogr2ogr` start-up |
@@ -205,7 +205,7 @@ Lantmäteriet's *Produktförändringar våren 2027* changes Topografi 50 and 100
   2026-11-27/` with `SHA256SUMS.txt`. Its `vaglinje` has the same columns as today's delivery
   (14 468 of 107 988 lines with `vardvagnummer` in Stockholms län).
 
-| Change (2027.05 description) | Test data (`ln01`) | lm-garmin |
+| Change (2027.05 description) | Test data (`ln01`) | allemanskartan |
 |---|---|---|
 | New layer `cykelvaglinje` (theme `kommunikation`): object type 1623 *Cykelväg*, attributes `objektidentitet`, `skapad`, `objekttypnr`, `objekttyp`, `bro_och_tunnel`; cycle paths come directly from Trafikverket | layer present, **0 features** | `THEME_LAYERS` (appended, ids unchanged), style row as for `ovrig_vag` 1623; `LAYERS_2027` in `convert.py` |
 | `ovrig_vag` no longer holds 1623 *Cykelväg* | no 1623 | the old row stays for current deliveries |

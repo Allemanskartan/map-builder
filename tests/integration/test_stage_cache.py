@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from lm_garmin import products, tools
-from lm_garmin.build import build
-from lm_garmin.region import Region
-from lm_garmin.stage_cache import StageCache
+from allemanskartan import products, tools
+from allemanskartan.build import build
+from allemanskartan.region import Region
+from allemanskartan.stage_cache import StageCache
 
 pytestmark = pytest.mark.integration
 
@@ -33,11 +33,11 @@ def test_style_only_rebuild_reuses_conversion_and_tiles(data_dir, tmp_path, monk
 
     assert run() == [False, False, False]
     assert run() == [True, True, True]
-    cold = (out / "lm-topo50.img").read_bytes()
+    cold = (out / "allemanskartan.img").read_bytes()
     mapping = styles / "topo50" / "mapping.csv"
     mapping.write_text(mapping.read_text().replace("#CBEAFF", "#80B4E0"))
     assert run() == [True, True, False]
-    assert (out / "lm-topo50.img").read_bytes() != cold
+    assert (out / "allemanskartan.img").read_bytes() != cold
     assert run(Region(region.name, (515000, 7270000, 519000, 7275000))) == [False, False, False]
     assert run() == [True, True, True]
 
@@ -51,7 +51,7 @@ def test_style_only_rebuild_reuses_conversion_and_tiles(data_dir, tmp_path, monk
     assert run() == [False, False, False]
     StageCache(cache).clean()
     assert StageCache(cache).info() == {}
-    assert (out / "lm-topo50.img").is_file()
+    assert (out / "allemanskartan.img").is_file()
 
 
 def test_failed_or_incomplete_stage_is_never_a_cache_hit(tmp_path):

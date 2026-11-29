@@ -3,7 +3,7 @@
   Made by: offsetting the longest ovrig_vag 1848 'Påbjuden' line in skoter_730_51.gpkg by 10 m,
   sampled every 20 m (4.233 km), followed by a straight 1.000 km leg due east away from it.
   Expected coverage: about 80.9% within 25/50 m (the eastward leg may still touch other trails). -->
-<gpx version="1.1" creator="lm-garmin tests" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="allemanskartan tests" xmlns="http://www.topografix.com/GPX/1/1">
 <trk><name>ci_handmade</name><trkseg>
 <trkpt lat="65.8591911" lon="15.4317876"/>
 <trkpt lat="65.8592685" lon="15.4313908"/>

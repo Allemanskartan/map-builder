@@ -1,4 +1,4 @@
-from lm_garmin.tags import feature_tags, read_columns, tag_key
+from allemanskartan.tags import feature_tags, read_columns, tag_key
 
 
 def test_tag_key_folds_to_ascii():

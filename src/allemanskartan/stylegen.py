@@ -47,7 +47,7 @@ from pathlib import Path
 
 from . import network
 
-HEADER = "# GENERATED from mapping.csv by `lm-garmin style generate` – do not edit.\n"
+HEADER = "# GENERATED from mapping.csv by `allemanskartan style generate` – do not edit.\n"
 KINDS = ("point", "line", "polygon")
 DEFAULT_LEVELS = "0:24, 1:23, 2:22, 3:21, 4:20, 5:18, 6:16"
 
@@ -519,7 +519,7 @@ def generated_files(
     name = style_dir.name
     return {
         "version": "0\n",
-        "info": f"{HEADER}version 1\nsummary: lm-garmin style '{name}'\n",
+        "info": f"{HEADER}version 1\nsummary: allemanskartan style '{name}'\n",
         "options": f"{HEADER}levels = {levels}\n",
         "points": render_rules(rules, "point"),
         "lines": render_rules(rules, "line"),

@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 import shapely
 
-from lm_garmin import nvdb_network, roadnet
-from lm_garmin.nvdb_network import Link, Network
+from allemanskartan import nvdb_network, roadnet
+from allemanskartan.nvdb_network import Link, Network
 
 FIXTURE = Path(__file__).parents[1] / "data" / "nvdb" / "tatort_659_67_00.nvdb.gpkg"
 
@@ -121,8 +121,8 @@ def test_fixture_network_has_names_and_places(tmp_path):
 def test_convert_writes_the_road_network(tmp_path):
     import osmium
 
-    from lm_garmin import convert
-    from lm_garmin.region import Region
+    from allemanskartan import convert
+    from allemanskartan.region import Region
 
     net_file = tmp_path / "net.gpkg"
     nvdb_network.copy_network(FIXTURE, net_file)

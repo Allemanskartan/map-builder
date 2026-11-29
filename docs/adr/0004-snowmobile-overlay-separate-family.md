@@ -17,7 +17,7 @@ the overlay adds the snowmobile status styling on top.
 
 Default delivery uses `lm-topo50.img` and `lm-skoter.img`, which can be toggled
 independently on the Montana. An optional single-file bundle is tracked in
-[#51](https://github.com/nilande/lm-garmin/issues/51).
+[#51](https://github.com/nilande/allemanskartan/issues/51).
 
 ## Evidence
 Spike S3/S6: overlay compiles with its own TYP, combines with the base map in one gmapsupp,

@@ -1,4 +1,4 @@
-# GENERATED from mapping.csv by `lm-garmin style generate` – do not edit.
+# GENERATED from mapping.csv by `allemanskartan style generate` – do not edit.
 name=* { name '${name}' }
 lm:l=textpunkt & (lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Hydrografi) { name '${name}' } [0x6500 resolution 24 continue]
 lm:l=textpunkt & (lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Terrängnamn) { name '${name}' } [0x6600 resolution 24 continue]
