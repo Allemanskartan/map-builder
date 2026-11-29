@@ -91,9 +91,12 @@ The dev map is built from branch `feat/113-join-paths` with the nationwide NVDB 
 
 - Round 1: Täby + Storuman, 32.9 MB.
 - Round 2: Täby + Danderyd + Storuman, 33.3 MB.
+- Round 3 (2026-11-29): the same map as round 2.
+- Round 4 (2026-11-29): the same map outdoors in Täby, then a rebuild with the TYP names
+  from #121.
 
 The Driving and Hike profiles had only `lm-dev-topo50` enabled. The test routes were in
-`lm-v06-tests.gpx`. Screenshots (local): `dist/montana-release/v0.6-115-r1`, `v0.6-115-r2`.
+`lm-v06-tests.gpx`. Screenshots (local): `dist/montana-release/v0.6-115-r1` to `v0.6-115-r4`.
 
 | Test | Profile | Result |
 |---|---|---|
@@ -109,6 +112,10 @@ The Driving and Hike profiles had only `lm-dev-topo50` enabled. The test routes 
 | H1 Fredriks väg, Hemavan → hiking trail | Hike | ✅ street onto the trail north of the village (4.3 km) |
 | Map picture | – | ✅ Topografi 50 as before |
 | Address search | – | ✅ *Where to? › Addresses* finds streets and navigates to them |
+| H2 Hemavan → Syterstugan | Hike | ✅ (round 3) on the summer trails, not the winter trail (23.6 km) |
+| B1 Täby C → Näsby park | Cycling / Hike | ✅ (round 4) 3.15 km by bike and 2.93 km on foot, via Grindtorp |
+| Driving to a waypoint, outdoors | Driving | ✅ (round 4) legal route, quick off-route recalculations |
+| Unnamed roads in the navigation bar | Driving | ✅ (round 4, after #121) "Driving on Väg" on E18, simulated GPS |
 
 Notes:
 
@@ -120,7 +127,15 @@ Notes:
   dashed, even where NVDB now routes instead. Both look acceptable.
 - **No routing across municipality borders in a multi-municipality dev map.** Every
   municipality is its own region, so its network is not joined to the next one. A Sweden
-  build has no such border.
+  build has no such border. On the device a route across the border either hangs at
+  "Calculating 80 %" (round 3, the first B1 from Täby C to Enebyberg in Danderyd) or ends in
+  *Route calculation error* (round 4, probably a start in Danderyd).
+- **Unnamed NVDB ways were named after the TYP string.** Before #121 the navigation bar
+  read "Driving on NVDB väg (routing)" on E18. The TYP strings are now "Väg" and
+  "Gång- och cykelväg".
+- **The device suggests U-turns after a missed turn even with *Avoid › U-Turns*.** The map
+  has no U-turn data; the device treats the setting as a cost, not a ban. Recheck in the
+  release test (#120).
 
 ## 2026-11-28 – car routing spike and access restrictions (#99, #104, #109)
 
