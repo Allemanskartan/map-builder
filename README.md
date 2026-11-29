@@ -4,9 +4,11 @@ Build a Garmin map (`.img`) from Lantmäteriet's open topographic data
 **Topografi 50 Nedladdning, vektor**, styled to resemble Lantmäteriet's printed
 **Karta 1:50 000**. Primary target device: **Garmin Montana 700**.
 
-> **v0.5.0** – routing for walking and cycling off road (trails, paths and the roads that
-> lead to them), checked on a Garmin Montana 700 with municipality dev maps only: no full
-> Sweden build or release check was made for this version. Not for car navigation.
+> **v0.6.0** – road navigation for cars, walking and cycling on Trafikverket's NVDB road
+> network inside the map, with Lantmäteriet's paths and trails joined to it (one-way streets,
+> turn restrictions, speed limits). Built for all of Sweden and accepted on a Garmin Montana
+> 700. **v0.5.0** – routing for walking and cycling off road (trails, paths and the roads that
+> lead to them).
 > **v0.4.0** – the nationwide base map with NVDB street names, street search, terrain shading
 > and night colours, and the separate Lantmäteriet snowmobile overlay, are built, verified and
 > accepted on a Garmin Montana 700; the converter is ready for Lantmäteriet's 2027 structure
@@ -116,7 +118,7 @@ Keep the delivery anywhere; paths may contain spaces and colons
 # S0: unpack the delivery once into the cache (~/.cache/lm-garmin/gpkg); re-runs are no-ops
 uv run lm-garmin unpack "/path/to/LM2026:173692 - Topografi 50 Nedladdning, vektor"
 
-# S1–S3: build the maps for a region. The release map (≈ 23 min, about 2.3 GB):
+# S1–S3: build the maps for a region. The release map (≈ 31 min, about 2.5 GB, 7 GB RAM):
 uv run lm-garmin build --region sweden --topo250-dir "/path/to/topografi250/gpkg" \
   --nvdb-dir "/path/to/nvdb" --dem-dir "/path/to/grid50+" --out dist/
 # smaller regions
@@ -348,17 +350,16 @@ i enheten. Ortnamn, sjöar och fjäll blir sökbara.
 Data hämtas gratis från Geotorget (se ovan): Topografi 50 och, för översiktsnivåerna,
 Topografi 250. Gatunamn kan läggas till från Trafikverkets NVDB (Lastkajen, CC0) med
 `--nvdb-dir`, efter `lm-garmin nvdb extract` på länsfilerna. Hela Sverige med gatunamn
-byggs på cirka 23 minuter till en karta på 2,3 GB. Med `--dem-dir` och Markhöjdmodell grid 50+
+byggs på cirka 31 minuter till en karta på 2,5 GB. Med `--dem-dir` och Markhöjdmodell grid 50+
 får kartan terrängskuggning, och gator går att söka fram under *Vart? › Adresser*. Kartan har
 också nattfärger. Kartan går att navigera i till fots och på cykel. Med `--nvdb-dir` och ett NVDB-extrakt
 med vägnätet routas vägarna på Trafikverkets NVDB-nät, även för bil: enkelriktning,
 svängförbud, hastighetsgränser och vägklasser, med Topografi 50:s stigar och leder
-kopplade till nätet (ADR-0010; ännu inte provat på enheten eller byggt för hela Sverige).
+kopplade till nätet (ADR-0010).
 Utan NVDB är kartan **inte** gjord för bilnavigering: Topografi 50 saknar enkelriktning och
 svängförbud, och enhetens bilprofil kan ändå beräkna rutter på vägarna, även mot
-färdriktningen. Version 0.4.0 är provad och godkänd på en Montana 700. Version 0.5.0 lägger till
-terrängnavigering till fots och på cykel; den är provad med kommunkartor (Täby,
-Storuman–Hemavan), men inte byggd för hela Sverige eller slutprovad på enheten. Gatunamn, höjdkurvornas siffror och
+färdriktningen. Version 0.6.0 med NVDB-routing för bil, gång och cykel är byggd för hela
+Sverige och provad och godkänd på en Montana 700. Gatunamn, höjdkurvornas siffror och
 POI-symboler kan slås av och på per aktivitetsprofil i enheten. Repot innehåller ingen kartdata utöver små
 testutsnitt. Planen finns i [docs/PLAN.md](docs/PLAN.md), läget och nästa steg i
 [AGENTS.md](AGENTS.md), och arbetet följs i GitHub Issues. Koden är MIT-licensierad;

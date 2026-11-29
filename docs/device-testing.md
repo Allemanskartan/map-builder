@@ -109,8 +109,32 @@ Notes:
   länken exit at Värtan.
 - S3 is faster than real driving (about 2:45); the speed classes come from the speed limits.
 - S4 first ran with the wrong map enabled and gave a straight line; with LM Topo50 it routed.
-- Not recorded in this session: start-up and redraw times, the Vallentuna search, street
-  names in Falun and the snowmobile overlay at Syter.
+
+### Round 2 – release checklist and route choice
+
+Same map and device; routes in `lm-v06-sweden-r2.gpx`. Screenshots (local):
+`dist/montana-release/v0.6-120-r3`.
+
+| Check | Result |
+|---|---|
+| Start-up and redraw at 250 m, 2 km, 8 km (Täby, Nedre Björknäs, Tärnaby) | ✅ satisfactory; names, road numbers and contours legible |
+| Vallentuna in *Cities* with LM Topo50 | ✅ found |
+| Address search outside Täby | ✅ streets in Täby, Falun and elsewhere resolve and can be navigated to |
+| NVDB street names in Falun at 120 m (Dalarna from the FileGDB) | ✅ (Engelbrektsgatan, Holmgatan, Trotzgatan …) |
+| Snowmobile overlay at Tärnaby | ✅ trails and markers drawn over the base map |
+| G1 Kornhamnstorg → Slottsbacken, `gångfart` streets | ✅ through the lanes of Gamla stan, 709 m, 2 min |
+| G2 Täby C → Tränsgatan, `gångfart` streets | ✅ round them on Reprovägen and Södervägen |
+| U1 Täby C → Ensta | ✅ 1.6 km, direct |
+| Long route Täby → Nedre Björknäs (Storuman) | ✅ E4 to the north and E12 inland; a turn off E4 near Timrå could be slightly shorter |
+
+Notes:
+
+- **`gångfart`** gives no speed class, so the way keeps the default of its road class. Route
+  choice stays sensible: the lanes of Gamla stan are used for a short hop at a plausible
+  time, the Täby Park streets are avoided when larger streets go round.
+- NVDB has no `varierande` speed value in the 2026-11-17 extract.
+- The long route keeps to E4 (road class 4, speed class 6 for 100 km/h) rather than a
+  shorter cut on lower-class roads; Garmin routes long distances on the highest classes.
 
 ## 2026-11-28 – NVDB road routing in the Topografi 50 map (#113, #114, #115)
 

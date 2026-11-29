@@ -93,10 +93,12 @@ Measurements (#116, #112, #113):
   are no longer roads in the NET data.
 - **A build without `--nvdb-dir`** or with an extract made before #112 gives the v0.5 map:
   routing for walking and cycling, no cars. `build` warns when the extract has no network.
-- **Memory is a risk for the Sweden build.** The kommunikation theme with the NVDB network
-  is the biggest conversion job, at about 6 GB for the network alone. If that is too much on
-  a 16 GB machine, the network can be read in tiles that share NVDB node ids.
-- **Open questions for the device check (#115):**
-  - route choice with speed classes from speed limits;
-  - the "varierande" and "gångfart" limits, which give no speed class;
-  - the size of the Sweden map.
+- **Memory for the Sweden build.** The kommunikation theme with the NVDB network is the
+  biggest conversion job. The v0.6 Sweden build peaks at 6.9 GB (convert 6.0 GB) and fits on
+  a 16 GB machine; if it ever does not, the network can be read in tiles that share NVDB node
+  ids (#120).
+- **Device check (#115, #120).** Route choice with speed classes from speed limits is
+  sensible on the Sweden map (E4 Stockholm–Uppsala, E12, long routes stay on the highest road
+  classes). `gångfart` gives no speed class and keeps the road-class default, with sensible
+  routes; NVDB has no `varierande` value. The Sweden map is 2.49 GB and takes 18.5 min to
+  copy to the Montana.

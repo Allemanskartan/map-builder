@@ -1,6 +1,6 @@
 [project]
 name = "lm-garmin"
-version = "0.5.0"
+version = "0.6.0"
 description = "Build Garmin .img maps from Lantmäteriet's Topografi 50 (GeoPackage)"
 readme = "README.md"
 license = "MIT"
