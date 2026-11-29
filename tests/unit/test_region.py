@@ -1,6 +1,6 @@
 import pytest
 
-from lm_garmin import region
+from allemanskartan import region
 
 
 def test_parse_bbox():

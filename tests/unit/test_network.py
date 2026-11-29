@@ -4,8 +4,8 @@ import numpy as np
 import osmium
 import shapely
 
-from lm_garmin import network
-from lm_garmin.convert import OsmSink
+from allemanskartan import network
+from allemanskartan.convert import OsmSink
 
 
 def line(*xy):
@@ -123,7 +123,7 @@ def test_sink_writes_shared_nodes_once_and_joins_split_pieces(tmp_path):
 
 def nvdb(*ways):
     """A RoadNet of straight NVDB ways: (xy0, xy1, tags)."""
-    from lm_garmin.roadnet import RoadNet, Way
+    from allemanskartan.roadnet import RoadNet, Way
 
     rn = RoadNet()
     for a, b, tags in ways:

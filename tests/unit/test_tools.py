@@ -4,7 +4,7 @@ import zipfile
 
 import pytest
 
-from lm_garmin import tools
+from allemanskartan import tools
 
 
 def test_pinned_tools_have_sha256():

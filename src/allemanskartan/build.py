@@ -254,12 +254,12 @@ def build(
             log(
                 f"WARNING: NVDB {name} has no {street_names.CITY_FIELD}/"
                 f"{street_names.REGION_FIELD} columns – streets get no city and the device's "
-                "address search cannot resolve them; re-run `lm-garmin nvdb extract` (#72)"
+                "address search cannot resolve them; re-run `allemanskartan nvdb extract` (#72)"
             )
         if not any(nvdb_network.has_network(p) for p in nvdb):
             log(
                 "WARNING: the NVDB extract has no road routing network – the map gets street "
-                "names but no NVDB roads to route on; re-run `lm-garmin nvdb extract` (#112)"
+                "names but no NVDB roads to route on; re-run `allemanskartan nvdb extract` (#112)"
             )
     dem_squares: dict = {}
     if dem_dir is not None:
@@ -272,7 +272,7 @@ def build(
     if nvdb:
         prods["topo50"] = replace(
             prods["topo50"],
-            copyright=f"{prods['topo50'].copyright}, {street_names.COPYRIGHT}",
+            sources=f"{prods['topo50'].sources}, {street_names.COPYRIGHT}",
         )
     needed: dict[str, set[str]] = {}
     for k in keys:
@@ -286,7 +286,7 @@ def build(
         log(f"WARNING: {layer} has no column for {', '.join(tags)} – the style reads it (#56)")
     java = tools.find_java()
     if not java:
-        raise BuildError("java not found – install Java 17+ or set LM_GARMIN_JAVA")
+        raise BuildError("java not found – install Java 17+ or set ALLEMANSKARTAN_JAVA")
     build_id = "+".join(r.id for r in regions) + ("-dev" if dev else "")
     build_id += "".join(f"-topo{scale}" for scale in sources)
     build_id += "-nvdb" if nvdb else ""
@@ -573,7 +573,7 @@ def build(
             log(f"{k}: {dest} ({size / 1e6:.1f} MB) in {steps[-1].seconds}s")
 
     report = {
-        "lm_garmin": __version__,
+        "allemanskartan": __version__,
         "regions": [
             {
                 "id": r.id,

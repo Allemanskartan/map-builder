@@ -4,7 +4,7 @@ import subprocess
 
 import pytest
 
-from lm_garmin import tools
+from allemanskartan import tools
 
 pytestmark = pytest.mark.integration
 
@@ -27,8 +27,8 @@ def test_pinned_tool_runs(java, name):
 @pytest.mark.parametrize("fixture", ["fjall_727_51_05", "tatort_659_67_00", "skoter_730_51"])
 def test_converted_fixture_is_accepted_by_splitter(java, fixture, data_dir, tmp_path):
     """All theme PBFs of a fixture go through splitter in one run (ids, ordering)."""
-    from lm_garmin.convert import convert
-    from lm_garmin.region import sweden
+    from allemanskartan.convert import convert
+    from allemanskartan.region import sweden
 
     src = tmp_path / "src"
     src.mkdir()

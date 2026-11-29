@@ -10,8 +10,8 @@ import pyogrio
 import pytest
 import shapely
 
-from lm_garmin import network
-from lm_garmin.convert import (
+from allemanskartan import network
+from allemanskartan.convert import (
     ID_STRIDE,
     LAYER_THEME,
     LAYERS_2027,
@@ -20,7 +20,7 @@ from lm_garmin.convert import (
     first_copies,
     id_base,
 )
-from lm_garmin.region import Region
+from allemanskartan.region import Region
 
 BBOX = (510000, 7300000, 520000, 7310000)
 
@@ -160,9 +160,9 @@ def test_texts_in_built_up_areas_are_tagged(tmp_path, request):
 
 def test_missing_columns_reports_style_tags_without_source(tmp_path, data_dir):
     """Topografi 50 2027 test data has no `vardvagnummer`: road numbers would vanish (#56)."""
-    from lm_garmin import stylegen
-    from lm_garmin.convert import missing_columns
-    from lm_garmin.products import PRODUCTS
+    from allemanskartan import stylegen
+    from allemanskartan.convert import missing_columns
+    from allemanskartan.products import PRODUCTS
 
     needed = stylegen.source_tags(stylegen.load(PRODUCTS["topo50"].style_dir / "mapping.csv"))
     assert "ref" in needed["vaglinje"] and "lm:textkategori" in needed["textpunkt"]
@@ -185,7 +185,7 @@ def test_missing_columns_reports_style_tags_without_source(tmp_path, data_dir):
 def test_clip_to_region_cuts_at_the_boundary():
     from shapely.geometry import LineString, Point, box
 
-    from lm_garmin.convert import clip_to_region
+    from allemanskartan.convert import clip_to_region
 
     area = box(0, 0, 10, 10)
     geoms = np.array(

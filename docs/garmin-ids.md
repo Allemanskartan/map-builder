@@ -2,14 +2,14 @@
 
 Each map family installed on a Garmin needs its own family ID and a separate
 range of tile IDs. Keep the production assignments in
-[`products.py`](../src/lm_garmin/products.py).
+[`products.py`](../src/allemanskartan/products.py).
 
 | Map | Family ID | Tile numbering starts at |
 |---|---:|---:|
-| LM Topo50 | 5750 | 57500001 |
-| LM Skoterleder | 5751 | 57510001 |
-| LM Topo50 (dev) | 5752 | 57520001 |
-| LM Skoterleder (dev) | 5753 | 57530001 |
+| Allemanskartan | 5750 | 57500001 |
+| Allemanskartan Skoter | 5751 | 57510001 |
+| Allemanskartan (dev) | 5752 | 57520001 |
+| Allemanskartan Skoter (dev) | 5753 | 57530001 |
 | OSM Skoterkomplement | 5754 | 57540001 |
 | OSM Skoterkomplement (dev) | 5756 | 57560001 |
 
@@ -28,5 +28,5 @@ decoded.
 No tile or reported family IDs overlapped. The basemap and time-zone map had
 readable tile directories and did not expose family IDs in MPS metadata.
 
-Confirm that both LM products are listed and selectable on the Montana before
+Confirm that both Allemanskartan products are listed and selectable on the Montana before
 release. Other third-party map sets require their own compatibility checks.

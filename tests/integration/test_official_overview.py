@@ -8,10 +8,10 @@ import pytest
 from pyproj import Transformer
 from shapely.geometry import Point, box, shape
 
-from lm_garmin import tools
-from lm_garmin.build import build
-from lm_garmin.region import Region
-from lm_garmin.verify import decode
+from allemanskartan import tools
+from allemanskartan.build import build
+from allemanskartan.region import Region
+from allemanskartan.verify import decode
 
 pytestmark = pytest.mark.integration
 
@@ -67,7 +67,7 @@ def test_official_polygons_replace_only_the_selected_levels(tmp_path, scales):
     wetland = {scale: Point(projection.transform(x, 7282700)) for scale, x in centers.items()}
     levels = defaultdict(set)
     named = defaultdict(list)
-    for feature in decode(out / "lm-topo50.img"):
+    for feature in decode(out / "allemanskartan.img"):
         p = feature["properties"]
         if p["kind"] == "point" and p.get("label"):
             named[p["level"]].append(p["label"])

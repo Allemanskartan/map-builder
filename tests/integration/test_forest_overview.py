@@ -7,11 +7,11 @@ import shapely
 from pyproj import Transformer
 from shapely.geometry import Point, box, shape
 
-from lm_garmin import tools
-from lm_garmin.build import build
-from lm_garmin.forest_overview import merged_forests
-from lm_garmin.region import Region
-from lm_garmin.verify import decode
+from allemanskartan import tools
+from allemanskartan.build import build
+from allemanskartan.forest_overview import merged_forests
+from allemanskartan.region import Region
+from allemanskartan.verify import decode
 
 pytestmark = pytest.mark.integration
 
@@ -55,7 +55,7 @@ def test_forest_overview_joins_grid_fragments_and_keeps_clearings(tmp_path):
     project = Transformer.from_crs(4326, 3006, always_xy=True)
     west_point, east_point = Point(519000, 7272000), Point(521000, 7272000)
     decoded: dict[tuple[int, str], list] = {}
-    for f in decode(out / "lm-topo50.img"):
+    for f in decode(out / "allemanskartan.img"):
         p = f["properties"]
         if p["kind"] == "polygon":
             geom = shapely.transform(shape(f["geometry"]), project.transform, interleaved=False)

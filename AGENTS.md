@@ -1,4 +1,7 @@
-# AGENTS.md – working on lm-garmin
+# AGENTS.md – working on Allemanskartan
+
+The project was called `lm-garmin` until v0.7 (#131); older records (ADRs, device tests,
+benchmarks, CHANGELOG) keep the old file and map names (`lm-topo50.img`, *LM Topo50*).
 
 Guide for coding agents (Codex, Claude Code) and new contributors. Read this first, then
 [docs/PLAN.md](docs/PLAN.md).
@@ -6,8 +9,8 @@ Guide for coding agents (Codex, Claude Code) and new contributors. Read this fir
 ## What this is
 
 A Python CLI that turns Lantmäteriet's **Topografi 50** (GeoPackage, CC0) into Garmin `.img`
-maps for a **Garmin Montana 700**: a base map (`lm-topo50.img`) styled like Karta 1:50 000,
-plus a transparent **snowmobile overlay** (`lm-skoter.img`).
+maps for a **Garmin Montana 700**: a base map (`allemanskartan.img`) styled like Karta 1:50 000,
+plus a transparent **snowmobile overlay** (`allemanskartan-skoter.img`).
 
 Pipeline: `unpack` (zip → GeoPackage cache) → `convert` (GeoPackage → OSM PBF with `lm:*`
 tags) → splitter → mkgmap (style + TYP generated from `styles/*/mapping.csv`) → `verify`
@@ -16,19 +19,19 @@ tags) → splitter → mkgmap (style + TYP generated from `styles/*/mapping.csv`
 ## Commands
 
 ```bash
-uv sync && uv run lm-garmin tools fetch          # deps + pinned mkgmap r4924 / splitter r654
+uv sync && uv run allemanskartan tools fetch          # deps + pinned mkgmap r4924 / splitter r654
 uv run ruff check . && uv run ruff format --check .
 uv run pytest -q                                  # unit tests (~2 s)
 uv run pytest -q -m integration                   # builds the 3 fixtures to .img (~15 s, needs Java)
-uv run lm-garmin style generate                   # after editing styles/*/mapping.csv – commit the output
-uv run lm-garmin build --area taby --area hemavan --dev --out dist/dev   # ~10 s dev map
-uv run lm-garmin build --region sweden --out dist/sweden                 # ~17 min, 2 GB
-uv run lm-garmin verify dist/dev/lm-dev-topo50.img
-uv run lm-garmin install dist/dev/*.img           # to a connected device at /Volumes/GARMIN
+uv run allemanskartan style generate                   # after editing styles/*/mapping.csv – commit the output
+uv run allemanskartan build --area taby --area hemavan --dev --out dist/dev   # ~10 s dev map
+uv run allemanskartan build --region sweden --out dist/sweden                 # ~17 min, 2 GB
+uv run allemanskartan verify dist/dev/allemanskartan-dev.img
+uv run allemanskartan install dist/dev/*.img           # to a connected device at /Volumes/GARMIN
 ```
 
-Java: `$LM_GARMIN_JAVA`, `$JAVA_HOME`, Homebrew `openjdk` or `java` on PATH (17+).
-Data cache: `$LM_GARMIN_CACHE` or `~/.cache/lm-garmin` (unpacked GeoPackages in `gpkg/`).
+Java: `$ALLEMANSKARTAN_JAVA`, `$JAVA_HOME`, Homebrew `openjdk` or `java` on PATH (17+).
+Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPackages in `gpkg/`).
 
 ## Rules
 
@@ -37,7 +40,7 @@ Data cache: `$LM_GARMIN_CACHE` or `~/.cache/lm-garmin` (unpacked GeoPackages in 
   `scripts/make_fixtures.py`).
 - **Never commit the Skoterleder.org GPX** (OSM-derived, ODbL); use it only locally.
 - Code, docs and issues in **English**; the README has a Swedish summary.
-- Styles: edit only `mapping.csv`, then run `lm-garmin style generate`; the generated files
+- Styles: edit only `mapping.csv`, then run `allemanskartan style generate`; the generated files
   carry a header and a test fails if they are stale. Every Lantmäteriet object type needs a
   row (or a `drop` row with a reason) – a test enforces it.
 - Garmin ids: base 5750, overlay 5751, dev builds 5752/5753 (`products.py`). Every map file
@@ -133,7 +136,7 @@ Next: check the turn restrictions that mkgmap drops (#127 – 1 178 of 2 043 rea
 may lead to a v0.6.1), then a small style comparison against Karta 1:50 000 (#68). The device
 configuration is decided in ADR-0011: one base map, settings per activity profile; no
 street-name overlay (#77 closed). House numbers: no open source (#101 closed, see
-docs/street-names.md). [Topografi 50 2027.05](https://github.com/nilande/lm-garmin/milestone/11):
+docs/street-names.md). [Topografi 50 2027.05](https://github.com/nilande/allemanskartan/milestone/11):
 the real-data check when Lantmäteriet delivers (#56) and a data-refresh runbook (#128). M5
 Later: packaging (#30, when others build the map), device profiles for other models (#78,
 cp1252 #17), discreet small-place names (#80), the single-file bundle (#51), CI performance
@@ -144,7 +147,7 @@ with `--municipality … --dev`; one Sweden build is the final check before a re
 
 | Path | What |
 |---|---|
-| `src/lm_garmin/` | `unpack`, `region`, `tags`, `convert`, `network` (routing junctions), `products`, `stylegen`, `build`, `verify`, `install`, `tools`, `cli` |
+| `src/allemanskartan/` | `unpack`, `region`, `tags`, `convert`, `network` (routing junctions), `products`, `stylegen`, `build`, `verify`, `install`, `tools`, `cli` |
 | `styles/topo50/mapping.csv`, `styles/skoter/mapping.csv` | the style sources |
 | `java/ImgDump.java` | `.img` decoder on mkgmap's reader classes |
 | `tests/unit`, `tests/integration`, `tests/data` | tests and fixtures (+ `expect/*.json`) |

@@ -7,11 +7,11 @@ import shapely
 from pyproj import Transformer
 from shapely.geometry import LineString, shape
 
-from lm_garmin import tools
-from lm_garmin.build import build
-from lm_garmin.convert import OsmSink
-from lm_garmin.region import Region
-from lm_garmin.verify import decode
+from allemanskartan import tools
+from allemanskartan.build import build
+from allemanskartan.convert import OsmSink
+from allemanskartan.region import Region
+from allemanskartan.verify import decode
 
 pytestmark = pytest.mark.integration
 
@@ -51,7 +51,7 @@ def test_osm_overlay_is_opt_in_and_keeps_unmatched_sections(tmp_path):
     assert report["outputs"]["skoter-osm"]["family_id"] == 5756
     features = {
         f["properties"]["label"]: f
-        for f in decode(out / "osm-dev-skoter.img")
+        for f in decode(out / "allemanskartan-osm-skoter-dev.img")
         if f["properties"]["level"] == 0
     }
     assert {name: f["properties"]["type"] for name, f in features.items()} == {

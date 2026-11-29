@@ -1,4 +1,4 @@
-"""lm-garmin: build Garmin .img maps from Lantmäteriet's Topografi 50."""
+"""allemanskartan: build Garmin .img maps from Lantmäteriet's Topografi 50."""
 
 from __future__ import annotations
 
@@ -54,10 +54,12 @@ def _regions_from_args(a: argparse.Namespace, gpkg_dir: Path, cache: Path) -> li
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="lm-garmin", description=__doc__)
-    p.add_argument("--version", action="version", version=f"lm-garmin {__version__}")
+    p = argparse.ArgumentParser(prog="allemanskartan", description=__doc__)
+    p.add_argument("--version", action="version", version=f"allemanskartan {__version__}")
     p.add_argument(
-        "--cache", type=Path, help="cache folder (default $LM_GARMIN_CACHE or ~/.cache/lm-garmin)"
+        "--cache",
+        type=Path,
+        help="cache folder (default $ALLEMANSKARTAN_CACHE or ~/.cache/allemanskartan)",
     )
     sub = p.add_subparsers(dest="cmd", required=True)
 
@@ -316,7 +318,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{a.out}: {total} name lines from {len(sources)} files")
         return 0
 
-    print(f"lm-garmin {a.cmd}: not implemented yet – {NOT_YET[a.cmd]}", file=sys.stderr)
+    print(f"allemanskartan {a.cmd}: not implemented yet – {NOT_YET[a.cmd]}", file=sys.stderr)
     return 2
 
 

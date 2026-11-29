@@ -234,14 +234,14 @@ in CI. Update an individual limit when an intentional style change warrants
 it and report the before and after counts.
 
 ```bash
-uv run lm-garmin build --bbox 490000,7265000,540000,7315000 --products topo50 \
+uv run allemanskartan build --bbox 490000,7265000,540000,7315000 --products topo50 \
   --max-nodes 4000000 --dev --out dist/tarnaby-overview
-uv run lm-garmin verify dist/tarnaby-overview/lm-dev-topo50.img --level-counts \
+uv run allemanskartan verify dist/tarnaby-overview/allemanskartan-dev.img --level-counts \
   --expect docs/benchmarks/tarnaby-overview.json
 uv run pytest -q -m local_data -k tarnaby_overview_budget
 ```
 
-Set `LM_GARMIN_OVERVIEW_IMG` to check a build at another path. Use the same
+Set `ALLEMANSKARTAN_OVERVIEW_IMG` to check a build at another path. Use the same
 extent, delivery and tile layout when comparing the counts. The local test
 skips if the map has yet to be built.
 

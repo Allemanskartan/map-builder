@@ -12,10 +12,10 @@ from pathlib import Path
 import numpy as np
 from pyproj import Transformer
 
-from lm_garmin import stylegen, tools
-from lm_garmin.build import compile_img
-from lm_garmin.convert import OsmSink
-from lm_garmin.products import PRODUCTS, Product
+from allemanskartan import stylegen, tools
+from allemanskartan.build import compile_img
+from allemanskartan.convert import OsmSink
+from allemanskartan.products import PRODUCTS, Product
 
 CENTER = (673560, 6594595)  # Ensta
 PRODUCT = Product(

@@ -4,7 +4,7 @@ import zipfile
 
 import pytest
 
-from lm_garmin.unpack import check_gpkg, unpack
+from allemanskartan.unpack import check_gpkg, unpack
 
 
 @pytest.fixture

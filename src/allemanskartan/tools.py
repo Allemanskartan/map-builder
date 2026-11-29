@@ -44,7 +44,7 @@ TOOLS: dict[str, Tool] = {
 
 
 def cache_dir() -> Path:
-    base = os.environ.get("LM_GARMIN_CACHE") or Path.home() / ".cache" / "lm-garmin"
+    base = os.environ.get("ALLEMANSKARTAN_CACHE") or Path.home() / ".cache" / "allemanskartan"
     return Path(base)
 
 
@@ -85,9 +85,9 @@ def fetch(tool: Tool, dest: Path | None = None) -> Path:
 
 
 def find_java() -> str | None:
-    """Locate a java executable: $LM_GARMIN_JAVA, $JAVA_HOME, Homebrew openjdk, PATH."""
+    """Locate a java executable: $ALLEMANSKARTAN_JAVA, $JAVA_HOME, Homebrew openjdk, PATH."""
     candidates = [
-        os.environ.get("LM_GARMIN_JAVA"),
+        os.environ.get("ALLEMANSKARTAN_JAVA"),
         os.environ.get("JAVA_HOME") and str(Path(os.environ["JAVA_HOME"]) / "bin" / "java"),
         "/opt/homebrew/opt/openjdk/bin/java",
     ]

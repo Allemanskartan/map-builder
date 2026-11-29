@@ -10,8 +10,8 @@ import pytest
 import shapely
 from shapely.geometry import LineString
 
-from lm_garmin import street_names
-from lm_garmin.street_names import NameIndex, Params, _union, assign
+from allemanskartan import street_names
+from allemanskartan.street_names import NameIndex, Params, _union, assign
 
 DATA = Path(__file__).parents[1] / "data"
 

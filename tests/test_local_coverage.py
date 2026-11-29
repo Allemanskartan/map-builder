@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from lm_garmin.coverage import gpx_files, measure
+from allemanskartan.coverage import gpx_files, measure
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE_50M = 0.459
@@ -15,13 +15,16 @@ MAX_DROP = 0.01
 @pytest.mark.local_data
 def test_local_snowmobile_coverage():
     gpx = Path(
-        os.environ.get("LM_GARMIN_COVERAGE_GPX", "/Volumes/scratch/lm-kartdata/snowmobile tracks")
+        os.environ.get(
+            "ALLEMANSKARTAN_COVERAGE_GPX", "/Volumes/scratch/lm-kartdata/snowmobile tracks"
+        )
     )
     if not gpx_files(gpx):
         pytest.skip("local GPX reference data unavailable")
 
-    img = Path(os.environ.get("LM_GARMIN_COVERAGE_IMG", ROOT / "dist/coverage/lm-skoter.img"))
-    assert img.is_file(), "Build the reference overlay or set LM_GARMIN_COVERAGE_IMG"
+    default_img = ROOT / "dist/coverage/allemanskartan-skoter.img"
+    img = Path(os.environ.get("ALLEMANSKARTAN_COVERAGE_IMG", default_img))
+    assert img.is_file(), "Build the reference overlay or set ALLEMANSKARTAN_COVERAGE_IMG"
 
     result = measure(img, gpx)
     print(result)

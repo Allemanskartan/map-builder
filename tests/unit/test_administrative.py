@@ -7,8 +7,8 @@ import pytest
 from pyproj import Transformer
 from shapely.geometry import LineString, Point, Polygon, box
 
-from lm_garmin import cli
-from lm_garmin.administrative import named_regions
+from allemanskartan import cli
+from allemanskartan.administrative import named_regions
 
 X, Y = 500_000, 7_300_000
 

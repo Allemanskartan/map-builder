@@ -6,11 +6,11 @@ from pathlib import Path
 import pyogrio
 import pytest
 
-from lm_garmin import tools
-from lm_garmin.build import build
-from lm_garmin.products import PRODUCTS
-from lm_garmin.region import sweden
-from lm_garmin.verify import decode
+from allemanskartan import tools
+from allemanskartan.build import build
+from allemanskartan.products import PRODUCTS
+from allemanskartan.region import sweden
+from allemanskartan.verify import decode
 
 pytestmark = pytest.mark.integration
 

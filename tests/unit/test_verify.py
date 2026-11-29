@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from lm_garmin import cli, verify
+from allemanskartan import cli, verify
 
 
 def test_verify_fails_only_for_budgeted_class_and_reports_counts(tmp_path, monkeypatch, capsys):

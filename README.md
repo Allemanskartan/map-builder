@@ -1,4 +1,7 @@
-# lm-garmin
+# Allemanskartan
+
+*Formerly `lm-garmin` (renamed in v0.7, #131): the tool is now `allemanskartan`, and the maps
+are called "Allemanskartan" and "Allemanskartan Skoter" on the device.*
 
 Build a map in Garmin's `.img` format from Lantmäteriet's open topographic data
 **Topografi 50 Nedladdning, vektor**, styled to resemble Lantmäteriet's printed
@@ -62,10 +65,10 @@ brew install uv openjdk gdal
 ## Install (development)
 
 ```bash
-git clone https://github.com/nilande/lm-garmin.git
-cd lm-garmin
+git clone https://github.com/nilande/allemanskartan.git
+cd allemanskartan
 uv sync
-uv run lm-garmin tools fetch      # downloads pinned mkgmap and splitter, verifies SHA-256
+uv run allemanskartan tools fetch      # downloads pinned mkgmap and splitter, verifies SHA-256
 uv run pytest
 ```
 
@@ -100,7 +103,7 @@ uv run pytest
    GeoPackage, without unpacking the zips yourself:
 
    ```bash
-   uv run lm-garmin nvdb extract "/path/to/lastkajen-zips" --out "/path/to/nvdb/nvdb-names.gpkg"
+   uv run allemanskartan nvdb extract "/path/to/lastkajen-zips" --out "/path/to/nvdb/nvdb-names.gpkg"
    ```
 
    All 21 counties give 898 000 name lines in a 356 MB file (2 min 40 s). A sidecar
@@ -120,18 +123,18 @@ Keep the delivery anywhere; paths may contain spaces and colons
 ## Build a map
 
 ```bash
-# S0: unpack the delivery once into the cache (~/.cache/lm-garmin/gpkg); re-runs are no-ops
-uv run lm-garmin unpack "/path/to/LM2026:173692 - Topografi 50 Nedladdning, vektor"
+# S0: unpack the delivery once into the cache (~/.cache/allemanskartan/gpkg); re-runs are no-ops
+uv run allemanskartan unpack "/path/to/LM2026:173692 - Topografi 50 Nedladdning, vektor"
 
 # S1–S3: build the maps for a region. The release map (≈ 31 min, about 2.5 GB, 7 GB RAM):
-uv run lm-garmin build --region sweden --topo250-dir "/path/to/topografi250/gpkg" \
+uv run allemanskartan build --region sweden --topo250-dir "/path/to/topografi250/gpkg" \
   --nvdb-dir "/path/to/nvdb" --dem-dir "/path/to/grid50+" --out dist/
 # smaller regions
-uv run lm-garmin build --bbox 500000,7250000,550000,7310000 --out dist/   # SWEREF 99 TM
-uv run lm-garmin build --bbox-wgs84 14.5,65.4,16.0,65.9 --out dist/
+uv run allemanskartan build --bbox 500000,7250000,550000,7310000 --out dist/   # SWEREF 99 TM
+uv run allemanskartan build --bbox-wgs84 14.5,65.4,16.0,65.9 --out dist/
 
 # S4: decode the built maps and check them
-uv run lm-garmin verify dist/lm-topo50.img dist/lm-skoter.img
+uv run allemanskartan verify dist/allemanskartan.img dist/allemanskartan-skoter.img
 ```
 
 For the base map, pass either or both directories of unpacked nationwide
@@ -139,7 +142,7 @@ GeoPackages in SWEREF 99 TM to use Lantmäteriet's generalized polygons at the
 overview levels. Each directory must contain its delivery's `mark_sverige.gpkg`.
 
 ```bash
-uv run lm-garmin build --area hemavan --dev --products topo50 \
+uv run allemanskartan build --area hemavan --dev --products topo50 \
   --topo100-dir "/path/to/topografi100/gpkg" --topo250-dir "/path/to/topografi250/gpkg"
 ```
 
@@ -153,7 +156,7 @@ device adds the "©").
 Matching adds about 20 s per county; the result is cached per region and NVDB file.
 
 ```bash
-uv run lm-garmin build --area taby --dev --nvdb-dir "/path/to/nvdb" --out dist/dev
+uv run allemanskartan build --area taby --dev --nvdb-dir "/path/to/nvdb" --out dist/dev
 ```
 
 Add `--dem-dir "/path/to/grid50+"` to put a terrain model in the base map for **hill
@@ -163,7 +166,7 @@ delivery) and added with mkgmap's `--dem`. The map grows by about a third. On th
 120 m scale ([device test](docs/device-testing.md#2026-11-24--terrain-shading-90)).
 
 ```bash
-uv run lm-garmin build --municipality Storuman --dev --dem-dir "/path/to/grid50+" --out dist/dev
+uv run allemanskartan build --municipality Storuman --dev --dem-dir "/path/to/grid50+" --out dist/dev
 ```
 
 Topografi 100 replaces land cover, water surfaces and wetlands at resolution 20.
@@ -179,8 +182,8 @@ with a changed generated style are recompiled. The first build fingerprints its
 input files. Later builds reuse digests while the file metadata matches, and
 `build-report.json` marks reused stages with `cached: true`.
 
-`lm-garmin cache info` reports the number and size of cached stage outputs.
-`lm-garmin cache clean` removes the stage cache. The unpacked source GeoPackages,
+`allemanskartan cache info` reports the number and size of cached stage outputs.
+`allemanskartan cache clean` removes the stage cache. The unpacked source GeoPackages,
 downloaded tools and maps already written to the output directory are preserved.
 
 ### Build by county or municipality
@@ -190,8 +193,8 @@ and pass the ZIP as downloaded. The default is `admin-index.zip` in the build
 cache. Both `build` and `convert` accept names or SCB codes.
 
 ```bash
-uv run lm-garmin build --county "Jämtlands län" --admin-index /path/to/scb.zip
-uv run lm-garmin build --municipality Storuman --admin-index /path/to/scb.zip --dev
+uv run allemanskartan build --county "Jämtlands län" --admin-index /path/to/scb.zip
+uv run allemanskartan build --municipality Storuman --admin-index /path/to/scb.zip --dev
 ```
 
 The build matches names to closed polygons made from Topografi 50 boundary lines
@@ -205,21 +208,21 @@ Output in `dist/`:
 
 | File | Contents |
 |---|---|
-| `lm-topo50.img` | base map (family id 5750), searchable place names |
-| `lm-skoter.img` | transparent snowmobile overlay (family id 5751), only if the region has winter trails |
-| `osm-skoter.img` | optional, independently toggleable OpenStreetMap supplement (family id 5754) |
+| `allemanskartan.img` | base map (family id 5750), searchable place names |
+| `allemanskartan-skoter.img` | transparent snowmobile overlay (family id 5751), only if the region has winter trails |
+| `allemanskartan-osm-skoter.img` | optional, independently toggleable OpenStreetMap supplement (family id 5754) |
 | `build-report.json` | time and peak memory per step, tile counts, sizes |
 
 ### Add the optional OpenStreetMap snowmobile supplement
 
 ```bash
-uv run lm-garmin build --area hemavan --osm /path/to/region.osm.pbf --dev --out dist/dev
+uv run allemanskartan build --area hemavan --osm /path/to/region.osm.pbf --dev --out dist/dev
 # Or use --products skoter-osm to build just the supplement.
 ```
 
 Use an OpenStreetMap `.osm` or `.osm.pbf` extract with complete way nodes. Providing
 `--osm` adds a separate **OSM Skoterkomplement** map alongside the default Lantmäteriet
-products. The development filename is `osm-dev-skoter.img`. Install it like the
+products. The development filename is `allemanskartan-osm-skoter-dev.img`. Install it like the
 other maps and toggle it in Map Manager.
 
 Teal identifies the OpenStreetMap source. A solid line marks `snowmobile=designated`,
@@ -238,16 +241,16 @@ available under the [OpenStreetMap ODbL terms](https://www.openstreetmap.org/cop
 
 ```bash
 # ~10 s: Täby (town) + Hemavan–Syter (mountains, snowmobile trails) in one small map
-uv run lm-garmin build --area taby --area hemavan --dev --out dist/dev
+uv run allemanskartan build --area taby --area hemavan --dev --out dist/dev
 # copy to a connected device: verified, atomic, removes macOS ._ files
-uv run lm-garmin install dist/dev/lm-dev-topo50.img dist/dev/lm-dev-skoter.img
+uv run allemanskartan install dist/dev/allemanskartan-dev.img dist/dev/allemanskartan-skoter-dev.img
 ```
 
 `--dev` maps use their own family ids (5752/5753) and file names (`lm-dev-*.img`), so they can
 sit next to the full map on the device; switch one of them off in *Map Manager* while
 comparing. `--bbox` can also be repeated to combine several areas.
 
-Use `lm-garmin convert …` to run S1 by itself. Use `lm-garmin style generate`
+Use `allemanskartan convert …` to run S1 by itself. Use `allemanskartan style generate`
 to regenerate the mkgmap styles, TYP files and the
 [translation table](docs/translation-table.md) from `styles/*/mapping.csv`.
 
@@ -256,7 +259,7 @@ to regenerate the mkgmap styles, TYP files and the
 Compare a built map with a reference GeoTIFF covering the same area.
 
 ```bash
-uv run lm-garmin render dist/dev/lm-dev-topo50.img \
+uv run allemanskartan render dist/dev/allemanskartan-dev.img \
   --reference tests/data/tatort_659_67_00.ref50k.tif --out dist/raster-taby
 ```
 
@@ -273,7 +276,7 @@ the device. Read [how to interpret the comparison](docs/raster-comparison.md).
 ### Measure snowmobile trail coverage
 
 ```bash
-uv run lm-garmin coverage --img dist/lm-skoter.img --gpx "/path/to/tracks"
+uv run allemanskartan coverage --img dist/allemanskartan-skoter.img --gpx "/path/to/tracks"
 ```
 
 Pass a GPX file or a directory of GPX files. The command samples track segments at
@@ -288,21 +291,22 @@ reads OpenStreetMap directly. For the comparison, build the same region as the
 [coverage spike](docs/spikes.md#s5--coverage-against-skoterlederorg-gpx-spikes05-coverage):
 
 ```bash
-uv run lm-garmin build --bbox 470000,7240000,595000,7320000 --products skoter --out dist/coverage
+uv run allemanskartan build --bbox 470000,7240000,595000,7320000 --products skoter --out dist/coverage
 uv run pytest -q -m local_data --capture=tee-sys
 ```
 
-The check defaults to `dist/coverage/lm-skoter.img` and
+The check defaults to `dist/coverage/allemanskartan-skoter.img` and
 `/Volumes/scratch/lm-kartdata/snowmobile tracks`. Override these with
-`LM_GARMIN_COVERAGE_IMG` and `LM_GARMIN_COVERAGE_GPX`. The test skips when the GPX
+`ALLEMANSKARTAN_COVERAGE_IMG` and `ALLEMANSKARTAN_COVERAGE_GPX`. The test skips when the GPX
 files are missing and fails if coverage within 50 m falls below 44.9%, one
 percentage point below the 45.9% baseline. Keep the reference tracks local.
 
 ## Install on the Montana 700
 
 1. Connect the device with USB (it appears as a drive), or put its microSD card in a reader.
-2. Copy `lm-topo50.img` and `lm-skoter.img` to the `Garmin/` folder (internal storage or
-   SD card). Files must be < 4 GB (FAT32); the build fails above 3.5 GB.
+2. Copy `allemanskartan.img` and `allemanskartan-skoter.img` to the `Garmin/` folder
+   (internal storage or SD card). Remove `lm-topo50.img` and `lm-skoter.img` from earlier
+   versions, which hold the same family ids. Files must be < 4 GB (FAT32); the build fails above 3.5 GB.
 3. Eject, restart the device, then use *Map Manager* to enable or disable the base
    map and the snowmobile overlay. Disable other maps covering the same area if
    they hide this one. See the [Montana release checklist](docs/device-testing.md#release-checklist).
@@ -325,7 +329,7 @@ mkgmap and splitter (GPL-2.0) are downloaded at build time and run as separate p
 
 ### Sharing built maps
 
-Maps built with the default products (`lm-topo50.img`, `lm-skoter.img`) contain only CC0
+Maps built with the default products (`allemanskartan.img`, `allemanskartan-skoter.img`) contain only CC0
 data, so you may copy, give away or sell them. This is our reading of the licences, not
 legal advice.
 
@@ -354,7 +358,7 @@ legal advice.
 
 ## Sammanfattning på svenska
 
-`lm-garmin` gör om Lantmäteriets öppna **Topografi 50** till en karta i Garmins `.img`-format
+**Allemanskartan** (tidigare `lm-garmin`) gör om Lantmäteriets öppna **Topografi 50** till en karta i Garmins `.img`-format
 för i första hand **Garmin Montana 700**, med ett utseende som liknar **Karta 1:50 000**.
 Skoterlederna i Lantmäteriets data (vinterleder med uppgift om skoterkörning är tillåten,
 påbjuden eller förbjuden) byggs som ett eget genomskinligt lager som kan slås av och på
@@ -367,7 +371,7 @@ Ltd. eller dess dotterbolag.*
 
 Data hämtas gratis från Geotorget (se ovan): Topografi 50 och, för översiktsnivåerna,
 Topografi 250. Gatunamn kan läggas till från Trafikverkets NVDB (Lastkajen, CC0) med
-`--nvdb-dir`, efter `lm-garmin nvdb extract` på länsfilerna. Hela Sverige med gatunamn
+`--nvdb-dir`, efter `allemanskartan nvdb extract` på länsfilerna. Hela Sverige med gatunamn
 byggs på cirka 31 minuter till en karta på 2,5 GB. Med `--dem-dir` och Markhöjdmodell grid 50+
 får kartan terrängskuggning, och gator går att söka fram under *Vart? › Adresser*. Kartan har
 också nattfärger. Kartan går att navigera i till fots och på cykel. Med `--nvdb-dir` och ett NVDB-extrakt

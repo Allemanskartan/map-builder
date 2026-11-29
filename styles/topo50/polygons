@@ -1,4 +1,4 @@
-# GENERATED from mapping.csv by `lm-garmin style generate` – do not edit.
+# GENERATED from mapping.csv by `allemanskartan style generate` – do not edit.
 lm:l=mark & lm:t=2631 [0x28 resolution 16]
 lm:l=mark & lm:t=2632 & (lm:ov=detail) [0x3c resolution 18-18 continue]
 lm:l=mark & lm:t=2632 & (lm:ov=detail) [0x3c resolution 21]

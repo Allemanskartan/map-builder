@@ -7,11 +7,11 @@ import shapely
 from pyproj import Transformer
 from shapely.geometry import Point, box, shape
 
-from lm_garmin import tools
-from lm_garmin.build import build
-from lm_garmin.region import Region
-from lm_garmin.verify import decode
-from lm_garmin.water_overview import merged_lakes
+from allemanskartan import tools
+from allemanskartan.build import build
+from allemanskartan.region import Region
+from allemanskartan.verify import decode
+from allemanskartan.water_overview import merged_lakes
 
 pytestmark = pytest.mark.integration
 
@@ -55,7 +55,7 @@ def test_lake_fragments_join_only_at_overview_levels(tmp_path):
     build(src, region, out, tmp_path / "cache", products=["topo50"], jobs=1, java_mem="1g")
     project = Transformer.from_crs(4326, 3006, always_xy=True)
     decoded: dict[int, list] = {}
-    for f in decode(out / "lm-topo50.img"):
+    for f in decode(out / "allemanskartan.img"):
         p = f["properties"]
         if p["kind"] == "polygon" and p["type"] == "0x3c":
             geom = shapely.transform(shape(f["geometry"]), project.transform, interleaved=False)

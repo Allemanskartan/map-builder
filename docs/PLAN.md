@@ -25,7 +25,7 @@ KMZ, a different product), Garmin-signed maps, distributing built maps or map da
 ## 2. Architecture
 
 ```
-            ┌──────────────────────────── cache (~/.cache/lm-garmin) ─────────────────────────────┐
+            ┌──────────────────────────── cache (~/.cache/allemanskartan) ─────────────────────────────┐
  zip ──S0──▶ gpkg/<tema>.gpkg ──S1──▶ pbf/<region>/<tema>.osm.pbf ──S2──▶ tiles/<region>/*.pbf ──S3──▶ img/
  (NAS)  unpack once        extract+convert          split (splitter)            mkgmap + style + TYP
                            (R-tree, stream,         stable areas.list           gmapsupp.img (base)
@@ -55,8 +55,8 @@ The snowmobile overlay is a second, independent build target from the same S1 ou
 ### 2.1 Repository layout (proposed)
 
 ```
-lm-garmin/
-├── src/lm_garmin/            # Python package (CLI: `lm-garmin`)
+allemanskartan/
+├── src/allemanskartan/            # Python package (CLI: `allemanskartan`)
 │   ├── cli.py                #   build, unpack, extract, fixtures, verify, tools fetch
 │   ├── unpack.py  extract.py  osmwrite.py  regions.py  tools.py  verify/ …
 ├── styles/
@@ -79,7 +79,7 @@ lm-garmin/
 ### 3.1 S0 – unpack and cache
 
 - Never read GeoPackage from inside the zip (deflate, no random access).
-- Unpack each theme once to `${LM_GARMIN_CACHE:-~/.cache/lm-garmin}/gpkg/`, skipping `._*`
+- Unpack each theme once to `${ALLEMANSKARTAN_CACHE:-~/.cache/allemanskartan}/gpkg/`, skipping `._*`
   and `.DS_Store`; write a manifest with source size/mtime and the `uttag.json` hash.
 - Measured: NAS → SSD 89 MB/s; whole delivery unpacks in ~100 s. Not a bottleneck.
 - Paths are always taken as arguments and passed as `pathlib.Path` – the delivery folder name
@@ -127,7 +127,7 @@ ADR-0005, `--family-id`/`--product-id` fixed per product, `--max-jobs`, copyrigh
 device test).
 
 Java tools are pinned (mkgmap r4924, splitter r654 today) and fetched by
-`lm-garmin tools fetch` with SHA-256 verification into the cache; CI caches them.
+`allemanskartan tools fetch` with SHA-256 verification into the cache; CI caches them.
 
 ## 4. Translation: Lantmäteriet object types → Garmin
 
@@ -187,7 +187,7 @@ and 250 comparison builds and the plan for overview labels and search.
 ## 5. Style strategy
 
 ### 5.1 Styles as source
-A style = mkgmap style directory + TYP text in `styles/<name>/`. `lm-garmin build --style X`
+A style = mkgmap style directory + TYP text in `styles/<name>/`. `allemanskartan build --style X`
 selects it. A new style starts as a copy of `topo50`. Nothing is edited in GUI tools; TYP is
 generated/validated text compiled by mkgmap.
 
@@ -235,32 +235,32 @@ fixtures — they are CC0 and ~1–3 MB each.)
 | Ingen information | dashed orange, medium |
 | Nej | thin grey dashed with red ticks – clearly "not for snowmobiles" |
 
-- Built as its own `lm-skoter.img`, independently switchable in *Map Manager*.
-  An optional single-file bundle is tracked in [#51](https://github.com/nilande/lm-garmin/issues/51).
+- Built as its own `allemanskartan-skoter.img`, independently switchable in *Map Manager*.
+  An optional single-file bundle is tracked in [#51](https://github.com/nilande/allemanskartan/issues/51).
 - Optional: a *third* map family built from a local OpenStreetMap extract, with OSM
   attribution and distinct line styles. Show complementary stretches where the data
   differs from Lantmäteriet's winter trails.
 - Skoterleder.org GPX can be used for the optional local coverage comparison and is
-  excluded from build inputs, CI and published artifacts. See [#2](https://github.com/nilande/lm-garmin/issues/2).
+  excluded from build inputs, CI and published artifacts. See [#2](https://github.com/nilande/allemanskartan/issues/2).
 
 ## 7. Search and routing
 
 - **Search**: the default base map includes a town index. The v0.1 device check uses
-  **Cities** with **LM Topo50** selected as the search map. Lake and mountain search
+  **Cities** with **Allemanskartan** selected as the search map. Lake and mountain search
   passed in the diagnostic map. Production integration is tracked in
-  [#16](https://github.com/nilande/lm-garmin/issues/16).
-- **Street search** ([#72](https://github.com/nilande/lm-garmin/issues/72), done in v0.4):
+  [#16](https://github.com/nilande/allemanskartan/issues/16).
+- **Street search** ([#72](https://github.com/nilande/allemanskartan/issues/72), done in v0.4):
   the Montana 700 shows *Where to? › Addresses* only for maps with NET data. Roads with an
   NVDB street name are written as roads with their municipality as city and county as
   region (set in the style), and the base map is built with `--index --net`. No house
-  numbers: there is no open source yet ([#101](https://github.com/nilande/lm-garmin/issues/101)).
-- **Routing for hiking and cycling** ([#28](https://github.com/nilande/lm-garmin/issues/28),
+  numbers: there is no open source yet ([#101](https://github.com/nilande/allemanskartan/issues/101)).
+- **Routing for hiking and cycling** ([#28](https://github.com/nilande/allemanskartan/issues/28),
   v0.5): roads, paths, trails and cycle paths are one connected network. `network.py` finds
   per 50 km cell the level crossings and T-junctions that have no vertex yet (Topografi 50
   lacks one at about half of the path crossings) and moves loose ends within 1 m onto the
   line; bridges and tunnels (`bro_och_tunnel`) are not joined, and where Topografi 50 itself
   ends both roads of a grade-separated crossing in one point the lower road gets a node of
-  its own ([#104](https://github.com/nilande/lm-garmin/issues/104)). The converter writes one
+  its own ([#104](https://github.com/nilande/allemanskartan/issues/104)). The converter writes one
   shared OSM node per junction coordinate. With shared nodes mkgmap merges road pieces
   itself, so the line budgets hold (the earlier jump from 1 397 to 2 194 lines came from
   unshared nodes). Paths and trails use routable standard types (`0x0a`, `0x0d`–`0x11`,
@@ -268,16 +268,16 @@ fixtures — they are CC0 and ~1–3 MB each.)
   to walkers and cyclists; winter trails (1848) are not routable. Build with `--route`
   (`--report-routing-islands` goes to the build report). Spike S13 in
   [spikes.md](spikes.md), device result in [device-testing.md](device-testing.md).
-- **Car routing** ([#99](https://github.com/nilande/lm-garmin/issues/99)): **no-go**
+- **Car routing** ([#99](https://github.com/nilande/allemanskartan/issues/99)): **no-go**
   ([ADR-0009](adr/0009-no-car-routing-on-topografi-50.md), 2026-11-28). NVDB direction and
   speed matched onto Topografi 50 roads needed a new geometric rule for every failing test
   route, and grade-separated crossings, turn restrictions and route choice cannot be fixed
   on Topografi 50 geometry. The map is closed to cars
-  ([#109](https://github.com/nilande/lm-garmin/issues/109)). Target picture: NVDB as the
+  ([#109](https://github.com/nilande/allemanskartan/issues/109)). Target picture: NVDB as the
   routing network on roads, Topografi 50 off road – a spike in M5 Later
-  ([#105](https://github.com/nilande/lm-garmin/issues/105)). Kept for #28:
+  ([#105](https://github.com/nilande/allemanskartan/issues/105)). Kept for #28:
   exact duplicate routable lines are written once, and false junctions at grade-separated
-  crossings ([#104](https://github.com/nilande/lm-garmin/issues/104)). Snowmobile routing is
+  crossings ([#104](https://github.com/nilande/allemanskartan/issues/104)). Snowmobile routing is
   out of scope (the overlay is a separate map).
 
 ## 8. Performance
@@ -350,7 +350,7 @@ delivery id, date, bbox, command); three areas (data-inventory "Test areas").
 
 ### v0.1 MVP
 
-The [v0.1 MVP milestone](https://github.com/nilande/lm-garmin/milestone/7) covers
+The [v0.1 MVP milestone](https://github.com/nilande/allemanskartan/milestone/7) covers
 the nationwide Topografi 50 base map and the separate Lantmäteriet snowmobile
 overlay. The release candidate uses Topografi 250 at resolution 18
 (`--topo250-dir`) following the [Täby device retest](device-testing.md#täby-overview-retest).
@@ -360,15 +360,15 @@ overview and the optional direct OSM snowmobile supplement.
 1. Build both Sweden files from a pinned `main` commit. Keep the cold
    Topografi 50 baseline and record the candidate sources, timings, memory,
    sizes, checksums and structural verification
-   ([#11](https://github.com/nilande/lm-garmin/issues/11)).
+   ([#11](https://github.com/nilande/allemanskartan/issues/11)).
    Check that the map families and tile IDs can coexist on the test device
-   ([#3](https://github.com/nilande/lm-garmin/issues/3)).
+   ([#3](https://github.com/nilande/allemanskartan/issues/3)).
 2. Run the [Montana release checklist](device-testing.md#release-checklist) on those
    same files in Täby and Hemavan/Syter. Cover install, startup, redraw, map
    legibility, one town search and the snowmobile overlay in daylight
-   ([#12](https://github.com/nilande/lm-garmin/issues/12),
-   [#20](https://github.com/nilande/lm-garmin/issues/20),
-   [#24](https://github.com/nilande/lm-garmin/issues/24)).
+   ([#12](https://github.com/nilande/allemanskartan/issues/12),
+   [#20](https://github.com/nilande/allemanskartan/issues/20),
+   [#24](https://github.com/nilande/allemanskartan/issues/24)).
 3. Record the results and resolve release-blocking failures before tagging `v0.1.0`.
    Release the code, styles and build instructions. Generated maps stay local.
 
@@ -380,23 +380,23 @@ single-file bundle (#51) follow v0.1.
 
 **Status: done – v0.2.0 released 2026-11-21** ([CHANGELOG](../CHANGELOG.md)); every item
 below was accepted on the Montana 700. v0.1.0 was released on 2026-11-20. The
-[v0.2 milestone](https://github.com/nilande/lm-garmin/milestone/8) is about a map for
+[v0.2 milestone](https://github.com/nilande/allemanskartan/milestone/8) is about a map for
 everyday use, driven by the Montana results. In priority order:
 
-1. **Street names** ([#55](https://github.com/nilande/lm-garmin/issues/55)). Topografi 50 has
+1. **Street names** ([#55](https://github.com/nilande/allemanskartan/issues/55)). Topografi 50 has
    none. Evaluate NVDB, Lantmäteriet address data and OSM (licence, coverage, matching to
    `vaglinje`), decide in an ADR, then implement it in a follow-up issue. *Done:*
    [ADR-0007](adr/0007-street-names-from-nvdb.md), `--nvdb-dir` (#60).
-2. **Label priority and density** ([#16](https://github.com/nilande/lm-garmin/issues/16)):
+2. **Label priority and density** ([#16](https://github.com/nilande/allemanskartan/issues/16)):
    repeated reserve labels and dense labels at 2 km. *Done in #63 and #67* (with road
    shields, #62, and lake/terrain search).
-3. **Look** ([#14](https://github.com/nilande/lm-garmin/issues/14)): hatching against terrain,
+3. **Look** ([#14](https://github.com/nilande/allemanskartan/issues/14)): hatching against terrain,
    the 800 m street network, and the contrast of the light-orange overlay dashes
-   ([#57](https://github.com/nilande/lm-garmin/issues/57) daylight check). *Done in #64, #66
+   ([#57](https://github.com/nilande/allemanskartan/issues/57) daylight check). *Done in #64, #66
    and #67*; legend colours, mm → px widths and night colours moved to #68.
 
 Parked outside v0.2 (2026-11-21): the **Topografi 50 structure change on 2027-05-04**
-([#56](https://github.com/nilande/lm-garmin/issues/56)), resumed when Lantmäteriet publishes
+([#56](https://github.com/nilande/allemanskartan/issues/56)), resumed when Lantmäteriet publishes
 test data for the new structure.
 
 Each style change is tried with a `--dev` map on the device before it is merged.
@@ -406,27 +406,27 @@ Each style change is tried with a `--dev` map on the device before it is merged.
 **Status: done – v0.3.0 released 2026-11-23** ([CHANGELOG](../CHANGELOG.md)); accepted on the
 Montana 700. #56 continues in its own milestone (real 2027.05 data); #30 moved to M5 Later.
 
-The [v0.3 milestone](https://github.com/nilande/lm-garmin/milestone/9) (planned 2026-11-21,
+The [v0.3 milestone](https://github.com/nilande/allemanskartan/milestone/9) (planned 2026-11-21,
 narrowed 2026-11-23) puts street names in the release map, fixes the lake and mountain labels
 that v0.2.0 lost (#79), and keeps the map working after Lantmäteriet's structure change. In
 priority order:
 
-1. **Street names in the release map** ([#71](https://github.com/nilande/lm-garmin/issues/71)).
+1. **Street names in the release map** ([#71](https://github.com/nilande/allemanskartan/issues/71)).
    The release build is `build --region sweden --topo250-dir … --nvdb-dir …` on a fresh
    `nvdb extract` of the 21 Lastkajen county zips (GeoPackage, FileGDB for Dalarna); the
    build report records the NVDB Betraktelsedatum. What is left is the device check.
 2. **Topografi 50 structure change on 2027-05-04**
-   ([#56](https://github.com/nilande/lm-garmin/issues/56)). `cykelvaglinje` and the
+   ([#56](https://github.com/nilande/allemanskartan/issues/56)). `cykelvaglinje` and the
    missing-column warning are done (#75); both structures build side by side
    ([ADR-0008](adr/0008-topografi-50-2027-structure.md)) and CI builds a 2027.05 fixture.
    The check against real data follows when Lantmäteriet delivers it, as a v0.3.x before
    May if needed. Lantmäteriet confirmed (2026-11-27) that `vardvagnummer` stays; the fixture
    uses the corrected test data.
-3. **Device-side configuration** ([#81](https://github.com/nilande/lm-garmin/issues/81)):
+3. **Device-side configuration** ([#81](https://github.com/nilande/allemanskartan/issues/81)):
    the Map Points / Land Cover label-kit test runs in the same device session as #71. It
    decides whether a separate street-name overlay (#77) is needed at all.
 
-If time allows: packaging with `uv tool`/`pipx` ([#30](https://github.com/nilande/lm-garmin/issues/30)).
+If time allows: packaging with `uv tool`/`pipx` ([#30](https://github.com/nilande/allemanskartan/issues/30)).
 
 **Test iterations use single municipalities**, not Sweden: Täby (town) and Storuman
 (mountains), built with `build --municipality Täby --municipality Storuman --dev` and the
@@ -441,15 +441,15 @@ the tag.
 Montana 700. Street search (#72) came forward from v0.5. Grid 50+ is only offered as the
 *hdb* variant on Geotorget, so the *nh* option is dropped.
 
-The [v0.4 milestone](https://github.com/nilande/lm-garmin/milestone/12) (planned 2026-11-24)
+The [v0.4 milestone](https://github.com/nilande/allemanskartan/milestone/12) (planned 2026-11-24)
 ships what is ready before the larger navigation work:
 
-1. **Terrain shading** ([#90](https://github.com/nilande/lm-garmin/issues/90), done in
+1. **Terrain shading** ([#90](https://github.com/nilande/allemanskartan/issues/90), done in
    PR #91): `build --dem-dir` with Lantmäteriet's Markhöjdmodell grid 50+; Shaded Relief in
    day colours down to the 120 m scale; Sweden 2.25 GB.
-2. **Night colours** ([#92](https://github.com/nilande/lm-garmin/issues/92), split from #68):
+2. **Night colours** ([#92](https://github.com/nilande/allemanskartan/issues/92), split from #68):
    a TYP night palette, checked on the device.
-3. **Release** ([#93](https://github.com/nilande/lm-garmin/issues/93)): optionally the yearly
+3. **Release** ([#93](https://github.com/nilande/allemanskartan/issues/93)): optionally the yearly
    *nh* variant of grid 50+, test iterations on Täby and Storuman, one Sweden build through
    the release checklist.
 
@@ -460,40 +460,40 @@ Montana 700 with Täby and Storuman dev maps only. Rescoped after the car-routin
 "Navigation" to off-road navigation; the full Sweden build and the release checklist were
 skipped on purpose and are caught up in v0.6.
 
-The [v0.5 milestone](https://github.com/nilande/lm-garmin/milestone/10) (replanned
+The [v0.5 milestone](https://github.com/nilande/allemanskartan/milestone/10) (replanned
 2026-11-26, after street search shipped in v0.4):
 
-1. **Routing for hiking and cycling** ([#28](https://github.com/nilande/lm-garmin/issues/28)):
+1. **Routing for hiking and cycling** ([#28](https://github.com/nilande/allemanskartan/issues/28)):
    a Täby/Storuman `--dev` spike on line budgets and routable path types, then a connected
    network with `--route`; device check with a hiking and a cycling route.
-2. **Car routing spike** ([#99](https://github.com/nilande/lm-garmin/issues/99)): no-go,
+2. **Car routing spike** ([#99](https://github.com/nilande/allemanskartan/issues/99)): no-go,
    [ADR-0009](adr/0009-no-car-routing-on-topografi-50.md); the NVDB road map is
-   [#105](https://github.com/nilande/lm-garmin/issues/105) in v0.6. Follow-up for the
+   [#105](https://github.com/nilande/allemanskartan/issues/105) in v0.6. Follow-up for the
    release: false junctions at grade-separated crossings
-   ([#104](https://github.com/nilande/lm-garmin/issues/104)) and closing the map to cars
-   ([#109](https://github.com/nilande/lm-garmin/issues/109)).
-3. **Release** ([#100](https://github.com/nilande/lm-garmin/issues/100)).
+   ([#104](https://github.com/nilande/allemanskartan/issues/104)) and closing the map to cars
+   ([#109](https://github.com/nilande/allemanskartan/issues/109)).
+3. **Release** ([#100](https://github.com/nilande/allemanskartan/issues/100)).
 
 ### v0.6 Road navigation
 
-The [v0.6 milestone](https://github.com/nilande/lm-garmin/milestone/13) (planned
+The [v0.6 milestone](https://github.com/nilande/allemanskartan/milestone/13) (planned
 2026-11-28): NVDB as the routing network on roads – car, and walking and cycling in towns –
-with Topografi 50 off road joined to it ([#105](https://github.com/nilande/lm-garmin/issues/105),
+with Topografi 50 off road joined to it ([#105](https://github.com/nilande/allemanskartan/issues/105),
 ADR-0009). It starts with device tests (routing across maps, overlapping routable maps,
 TopoActive side by side) and ends with the full Sweden build and Montana release check that
 v0.5 skipped.
 
 Decided by the device tests: one merged map
 ([ADR-0010](adr/0010-nvdb-road-routing-network.md)). Steps: measurements
-([#116](https://github.com/nilande/lm-garmin/issues/116), done), the NVDB network in the
-pipeline ([#112](https://github.com/nilande/lm-garmin/issues/112), done), joining the paths
-([#113](https://github.com/nilande/lm-garmin/issues/113)), style and product
-([#114](https://github.com/nilande/lm-garmin/issues/114)), tests and Montana check
-([#115](https://github.com/nilande/lm-garmin/issues/115)).
+([#116](https://github.com/nilande/allemanskartan/issues/116), done), the NVDB network in the
+pipeline ([#112](https://github.com/nilande/allemanskartan/issues/112), done), joining the paths
+([#113](https://github.com/nilande/allemanskartan/issues/113)), style and product
+([#114](https://github.com/nilande/allemanskartan/issues/114)), tests and Montana check
+([#115](https://github.com/nilande/allemanskartan/issues/115)).
 
 Moved to M5 Later: legend colours and mm → px widths
-([#68](https://github.com/nilande/lm-garmin/issues/68)) and house numbers
-([#101](https://github.com/nilande/lm-garmin/issues/101)).
+([#68](https://github.com/nilande/allemanskartan/issues/68)) and house numbers
+([#101](https://github.com/nilande/allemanskartan/issues/101)).
 
 M5 Later: the single-file bundle (#51), cp1252 labels (#17), CI performance trends (#26) and
 the unmeasured style-only rebuild target (#27). Milestones M0–M4 were closed on 2026-11-21;
@@ -529,7 +529,7 @@ coverage metric (local GPX + CI hand-made track); combined vs separate file opti
 
 | Question | Decision |
 |---|---|
-| Repository | `nilande/lm-garmin`, public |
+| Repository | `nilande/allemanskartan`, public |
 | Code licence | MIT (code, styles, TYP) |
 | First device test area | Hemavan/Syter snowmobile area (E 500–550, N 7 250–7 310 km), then Stockholm NE |
 | Skoterleder.org data | the site states its trails come from OpenStreetMap (see data-inventory). GPX stays local for coverage comparisons. The optional supplement reads directly from OSM (§6). |

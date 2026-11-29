@@ -3,7 +3,8 @@
 Needs local data (not in CI):
 
     uv run python scripts/street_name_check.py \
-        ~/.cache/lm-garmin/gpkg/kommunikation_sverige.gpkg ~/.cache/lm-garmin/nvdb/stockholm \
+        ~/.cache/allemanskartan/gpkg/kommunikation_sverige.gpkg \
+        ~/.cache/allemanskartan/nvdb/stockholm \
         [--area taby | --bbox xmin ymin xmax ymax] [--json out.json]
 
 Reports the named share of road length per class and runs two checks:
@@ -28,8 +29,8 @@ from pathlib import Path
 import pyogrio
 import shapely
 
-from lm_garmin import street_names
-from lm_garmin.region import AREAS
+from allemanskartan import street_names
+from allemanskartan.region import AREAS
 
 TOWN = ("1809", "1810", "1811")
 TARGET_SHARE = 0.90

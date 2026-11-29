@@ -1,4 +1,4 @@
-"""`lm-garmin nvdb extract`: keep only the NVDB name layers (issue #60)."""
+"""`allemanskartan nvdb extract`: keep only the NVDB name layers (issue #60)."""
 
 import json
 import zipfile
@@ -9,9 +9,9 @@ import pyogrio
 import pytest
 import shapely
 
-from lm_garmin import street_names
-from lm_garmin.cli import main
-from lm_garmin.nvdb_extract import FILEGDB_LAYERS, extract
+from allemanskartan import street_names
+from allemanskartan.cli import main
+from allemanskartan.nvdb_extract import FILEGDB_LAYERS, extract
 
 FIXTURE = Path(__file__).parents[1] / "data" / "nvdb" / "tatort_659_67_00.nvdb.gpkg"
 
@@ -124,7 +124,7 @@ def test_extract_joins_municipality_and_county(tmp_path):
     """KommunLanReg gives each name line its municipality and county (#72)."""
     import shutil
 
-    from lm_garmin.nvdb_extract import PLACES_LAYER
+    from allemanskartan.nvdb_extract import PLACES_LAYER
 
     county = tmp_path / "county.gpkg"
     shutil.copy(FIXTURE, county)
