@@ -215,10 +215,11 @@ def _copy_layers(src: str, out: Path, source: Source) -> None:
 
 def _copy_network(src: Path | str, out: Path, source: Source) -> None:
     """The routing network of a GeoPackage (a Path) or a FileGDB (a path string)."""
+    view = int(source.betraktelsedatum.replace("-", "")) if source.betraktelsedatum else None
     if isinstance(src, Path) and src.suffix.lower() == ".gpkg":
-        counts = nvdb_network.copy_network(src, out)
+        counts = nvdb_network.copy_network(src, out, view)
     else:
-        counts = nvdb_network.copy_network_filegdb(str(src), out)
+        counts = nvdb_network.copy_network_filegdb(str(src), out, view)
     if counts.links:
         source.network = asdict(counts)
 

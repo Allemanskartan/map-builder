@@ -45,6 +45,10 @@ EXCEPT = {
 }
 TURN_STRAIGHT, TURN_U = 45.0, 150.0  # degrees
 EPS = 1e-9
+# Shortest piece of a link, in metres. Shorter pieces (an attribute extent ending a hair
+# from a link end or another extent) gave zero-length ways that mkgmap drops, which cut the
+# network: thousands of breaks, among them the Norra länken exit at Värtan (#120).
+MIN_PIECE_M = 2.0
 
 
 @dataclass
@@ -107,6 +111,16 @@ def _tags(net: Network, seq: str, m: float) -> dict[str, str] | None:
     return t
 
 
+def _merge_close(cuts: list[float], m0: float, m1: float, length: float) -> list[float]:
+    """Cut positions with no piece shorter than MIN_PIECE_M; the link ends are kept."""
+    gap = MIN_PIECE_M / length * (m1 - m0) if length > 0 else 0.0
+    out = [m0]
+    for m in cuts:
+        if m0 + EPS < m < m1 - EPS and m - out[-1] >= gap and m1 - m >= gap:
+            out.append(m)
+    return [*out, m1]
+
+
 def _piece(coords: np.ndarray, f0: float, f1: float) -> np.ndarray:
     """Coordinates of a line between normalised positions f0 < f1."""
     d = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(coords, axis=0).T))])
@@ -143,7 +157,7 @@ def build(net: Network) -> RoadNet:
         cuts = {link.m0, link.m1}
         for m0, m1, *_ in net.extents.get(link.seq, ()):
             cuts.update(m for m in (m0, m1) if link.m0 + EPS < m < link.m1 - EPS)
-        cuts = sorted(cuts)
+        cuts = _merge_close(sorted(cuts), link.m0, link.m1, link.line.length)
         pieces: list[list] = []  # [p0, p1, tags]; neighbours with the same tags are joined
         for p0, p1 in zip(cuts, cuts[1:], strict=False):
             if p1 - p0 < EPS:
