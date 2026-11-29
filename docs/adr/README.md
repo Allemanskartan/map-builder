@@ -15,3 +15,4 @@ All accepted 2026-11-18 (0005 after the device test in issue #1).
 | [0008](0008-topografi-50-2027-structure.md) | Current and 2027.05 Topografi 50 structure side by side | Accepted |
 | [0009](0009-no-car-routing-on-topografi-50.md) | No car routing on the Topografi 50 map; NVDB as the road routing network later | Accepted, partly superseded by 0010 |
 | [0010](0010-nvdb-road-routing-network.md) | NVDB as the road routing network in the Topografi 50 map | Accepted |
+| [0011](0011-configure-on-the-device.md) | Configure the map on the device (activity profiles), not with build variants | Accepted |

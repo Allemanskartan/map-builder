@@ -216,3 +216,19 @@ so no street index is built. *Correction (2026-11-21):* the Montana 700 does off
 *Addresses* and street routing, but only for maps with NET data (mkgmap `--net`/`--route`
 and roads tagged as roads); street search is tracked in #72. A recheck confirmed the limit: at 250–300 m the device labels
 only the larger named roads, and from 120 m all streets.
+
+## House numbers (issue #101, 2026-11-29)
+
+*Where to? › Addresses* asks for a house number first. Without numbers in the map it falls
+back to the street (see [device-testing.md](device-testing.md), 2026-11-25). Numbers would
+need an address source and mkgmap `--housenumbers`. **No suitable open source exists**, so the
+map stays without house numbers:
+
+| Source | Terms | Verdict |
+|---|---|---|
+| Lantmäteriet **Belägenhetsadress** (address points with numbers) | A high-value dataset with personal data: [terms for high-value datasets with personal data](https://www.lantmateriet.se/globalassets/geodata/geodataprodukter/anvandningsvillkor_for_vardefulla_datamangder_pu.pdf), access by application, the user is data controller under GDPR, and access can be revoked | Does not fit an open tool that others run; every user would need their own approval |
+| **OpenStreetMap** `addr:housenumber` | ODbL (share-alike) | Uneven coverage outside the larger towns; at most an optional local supplement like the OSM snowmobile supplement, and built maps then carry ODbL duties |
+| Trafikverket **NVDB**, Topografi 50 | CC0 | No house numbers |
+
+Revisit if Lantmäteriet publishes addresses without personal-data terms.
+
