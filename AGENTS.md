@@ -132,8 +132,10 @@ geographic POIs (0x65xx/0x66xx) are searchable but unlabelled, label points (0x2
 labelled but not searchable; TYP line bitmaps have two colours; `name` never replaces a
 label already set (use `relabel`). *Where to?* lists *Addresses* only when a loaded map has street data (mkgmap `--net`/`--route`).
 
-Next: check the turn restrictions that mkgmap drops (#127 – 1 178 of 2 043 reach the map;
-may lead to a v0.6.1), then a small style comparison against Karta 1:50 000 (#68). The device
+Next: v0.7.0 "Allemanskartan" (#131) – re-extract NVDB (turn-ban directions, #127), Sweden
+build, check `restrictions_ignored` in the report, install under the new names; then a small
+style comparison against Karta 1:50 000 (#68). The turn restrictions mkgmap drops are turns
+that one-way streets already forbid (#127, ADR-0010). The device
 configuration is decided in ADR-0011: one base map, settings per activity profile; no
 street-name overlay (#77 closed). House numbers: no open source (#101 closed, see
 docs/street-names.md). [Topografi 50 2027.05](https://github.com/nilande/allemanskartan/milestone/11):

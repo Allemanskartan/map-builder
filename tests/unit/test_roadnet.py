@@ -76,6 +76,28 @@ def test_turn_ban_type_follows_the_angle(to_end, kind):
     assert r.ways[fw].nodes[-1] == via == r.ways[tw].nodes[0]
 
 
+def test_turn_ban_at_the_end_given_by_the_directions():
+    # Two links between the same two nodes (a loop): the directions pick the junction (#127).
+    links = [
+        link("f", "x", "y", (0, 0), (50, 20), (100, 0)),
+        link("t", "x", "y", (0, 0), (50, -20), (100, 0)),
+    ]
+    ext = [("f", 0, 1, "net", "", "bilnät"), ("t", 0, 1, "net", "", "bilnät")]
+    for fdir, tdir, at in [(1, 2, (100, 0)), (2, 1, (0, 0))]:
+        r = roadnet.build(net(links, ext, [("f", 0.0, 1.0, "t", 0.0, 1.0, "", fdir, tdir)]))
+        ((fw, via, tw, _),) = r.restrictions
+        assert r.xy[via] == pytest.approx(at)
+
+
+def test_turn_ban_whose_ways_do_not_meet_at_the_given_end_is_left_out():
+    links = [link("f", "a", "v", (-50, 0), (0, 0)), link("t", "v", "b", (0, 0), (0, 50))]
+    ext = [("f", 0, 1, "net", "", "bilnät"), ("t", 0, 1, "net", "", "bilnät")]
+    r = roadnet.build(net(links, ext, [("f", 0.0, 1.0, "t", 0.0, 1.0, "", 2, 1)]))
+    assert not r.restrictions and r.stats["turnbans_wrong_end"] == 1
+    r = roadnet.build(net(links, ext, [("f", 0.0, 1.0, "t", 0.0, 1.0, "")]))  # before #127
+    assert len(r.restrictions) == 1
+
+
 def test_fixture_extract_and_build(tmp_path):
     out = tmp_path / "net.gpkg"
     counts = nvdb_network.copy_network(FIXTURE, out)
@@ -87,6 +109,7 @@ def test_fixture_extract_and_build(tmp_path):
     r = roadnet.build(n)
     assert r.stats["km_bil"] > 10 and r.stats["km_oneway"] > 0
     assert r.stats["turnbans_written"] == 1
+    assert all(b[7] in (1, 2) and b[8] in (1, 2) for b in n.turnbans)  # directions kept
     lines = [r.line(w) for w in r.ways]
     assert all(g.length > 0 for g in lines)
 
@@ -222,7 +245,7 @@ def _filegdb_from(net_db: Path, gdb: Path) -> None:
             cols["Timme_430_804_801_779"] = np.full(len(rows), np.nan)
         write(layer, cols)
     if bans:
-        f, f0, f1, t, t0, t1, ex = zip(*bans, strict=True)
+        f, f0, f1, t, t0, t1, ex, fd, td = zip(*bans, strict=True)
         write(
             nvdb_network.GDB_TURNBAN_LAYER,
             {
@@ -237,6 +260,8 @@ def _filegdb_from(net_db: Path, gdb: Path) -> None:
                 "TURN_ROUTE_ID_TO": np.array(t, dtype=object),
                 "TURN_TO_FROM_MEASURE": np.array(t0),
                 "TURN_TO_TO_MEASURE": np.array(t1),
+                "TURN_FROM_DIRECTION": np.array(fd, dtype=np.int16),
+                "TURN_TO_DIRECTION": np.array(td, dtype=np.int16),
             },
         )
 
@@ -265,6 +290,10 @@ def test_filegdb_network_reads_like_the_geopackage(tmp_path):
     assert counts.links > 500 and counts.turnbans == 1
     assert [w.tags for w in a.ways] == [w.tags for w in b.ways]
     assert a.restrictions[0][3] == b.restrictions[0][3]
+    assert (
+        nvdb_network.read([from_gdb], bbox).turnbans
+        == nvdb_network.read([from_gpkg], bbox).turnbans
+    )
     assert b.stats["km_bil"] == pytest.approx(a.stats["km_bil"], rel=1e-4)  # FileGDB grid
 
 

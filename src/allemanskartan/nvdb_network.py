@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS net_extent (
   PRIMARY KEY (seq, m0, m1, kind, dir, value)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS net_turnban (
   from_seq TEXT, from_m0 REAL, from_m1 REAL, to_seq TEXT, to_m0 REAL, to_m1 REAL,
-  except_ TEXT,
+  except_ TEXT, from_dir INTEGER, to_dir INTEGER,
   UNIQUE (from_seq, from_m0, from_m1, to_seq, to_m0, to_m1));
 """
 TABLES = ("net_link", "net_extent", "net_turnban")
@@ -182,18 +182,37 @@ def copy_network(src: Path, out: Path, view: int | None = None) -> Counts:
                     continue
                 (f0, f1), (t0, t1) = fm, tm
                 ex = ";".join(sorted({str(d[k]) for k in EXCEPT_COLUMNS if d.get(k)}))
+                dirs = (_direction(d.get("FROM_DIRECTION")), _direction(d.get("TO_DIRECTION")))
                 bans.append(
-                    (d["FROM_LINKSEQUENCE_OID"], f0, f1, d["TO_LINKSEQUENCE_OID"], t0, t1, ex)
+                    (
+                        d["FROM_LINKSEQUENCE_OID"],
+                        f0,
+                        f1,
+                        d["TO_LINKSEQUENCE_OID"],
+                        t0,
+                        t1,
+                        ex,
+                        *dirs,
+                    )
                 )
     return _write(out, rows, extents, bans, counts)
+
+
+def _direction(v) -> int | None:
+    """Direction of travel on a turn-ban link: 1 along the sequence, 2 against (#127)."""
+    return int(v) if _set(v) and int(v) in (1, 2) else None
 
 
 def _write(out: Path, rows: list, extents: list, bans: list, counts: Counts) -> Counts:
     with sqlite3.connect(out) as c:
         c.executescript(SCHEMA)
+        have = {r[1] for r in c.execute("PRAGMA table_info(net_turnban)")}
+        for col in ("from_dir", "to_dir"):  # an extract made before #127
+            if col not in have:
+                c.execute(f"ALTER TABLE net_turnban ADD COLUMN {col} INTEGER")
         c.executemany("INSERT OR IGNORE INTO net_link VALUES (?,?,?,?,?,?,?,?,?,?)", rows)
         c.executemany("INSERT OR IGNORE INTO net_extent VALUES (?,?,?,?,?,?)", extents)
-        c.executemany("INSERT OR IGNORE INTO net_turnban VALUES (?,?,?,?,?,?,?)", bans)
+        c.executemany("INSERT OR IGNORE INTO net_turnban VALUES (?,?,?,?,?,?,?,?,?)", bans)
     counts.links, counts.extents, counts.turnbans = len(rows), len(extents), len(bans)
     return counts
 
@@ -373,7 +392,8 @@ def copy_network_filegdb(src: str, out: Path, view: int | None = None) -> Counts
         ]
         if len(galler) == 2 and set(turn) <= set(have):
             applies, not_for = galler
-            d, _ = _gdb_read(src, GDB_TURNBAN_LAYER, turn + galler + timed)
+            dir_cols = [c for c in ("TURN_FROM_DIRECTION", "TURN_TO_DIRECTION") if c in have]
+            d, _ = _gdb_read(src, GDB_TURNBAN_LAYER, turn + galler + timed + dir_cols)
             for i in range(len(d["TO_DATE"])):
                 if not _current(d["TO_DATE"][i], view):
                     continue
@@ -389,7 +409,8 @@ def copy_network_filegdb(src: str, out: Path, view: int | None = None) -> Counts
                 ex = d[not_for][i]
                 ex = GDB_EXCEPT.get(int(ex), "") if _set(ex) else ""
                 seqs = (d["TURN_ROUTE_ID_FROM"][i], d["TURN_ROUTE_ID_TO"][i])
-                bans.append((seqs[0], f0, f1, seqs[1], t0, t1, ex))
+                dirs = [_direction(d[c][i]) if c in d else None for c in dir_cols] or [None, None]
+                bans.append((seqs[0], f0, f1, seqs[1], t0, t1, ex, *dirs))
     return _write(out, rows, extents, bans, counts)
 
 
@@ -410,7 +431,9 @@ class Link:
 class Network:
     links: list[Link]
     extents: dict[str, list[tuple[float, float, str, str, str]]]  # seq → (m0, m1, kind, dir, v)
-    turnbans: list[tuple[str, float, float, str, float, float, str]]
+    # (from_seq, from_m0, from_m1, to_seq, to_m0, to_m1, except, from_dir, to_dir); the
+    # directions are 1 (along), 2 (against) or None for an extract made before #127.
+    turnbans: list[tuple[str, float, float, str, float, float, str, int | None, int | None]]
 
     def at(self, seq: str, m: float, kind: str) -> list[tuple[str, str]]:
         """(direction, value) of every `kind` extent covering measure m of a sequence."""
@@ -429,6 +452,9 @@ def read(paths: Iterable[Path], bbox) -> Network:
     bans: set = set()
     for path in paths:
         with sqlite3.connect(path) as c:
+            have = {r[1] for r in c.execute("PRAGMA table_info(net_turnban)")}
+            dirs = "from_dir, to_dir" if "from_dir" in have else "NULL, NULL"  # before #127
+            ban_cols = f"from_seq, from_m0, from_m1, to_seq, to_m0, to_m1, except_, {dirs}"
             found = c.execute(
                 "SELECT seq, m0, m1, n0, n1, wkb FROM net_link "
                 "WHERE maxx >= ? AND minx <= ? AND maxy >= ? AND miny <= ?",
@@ -446,13 +472,13 @@ def read(paths: Iterable[Path], bbox) -> Network:
                 ):
                     extents.setdefault(row[0], set()).add(row[1:])
                 for row in c.execute(
-                    f"SELECT * FROM net_turnban WHERE from_seq IN ({marks})", chunk
+                    f"SELECT {ban_cols} FROM net_turnban WHERE from_seq IN ({marks})", chunk
                 ):
                     bans.add(row)
     return Network(
         sorted(links.values(), key=lambda link: (link.seq, link.m0)),
         {k: sorted(v) for k, v in extents.items()},
-        sorted(bans),
+        sorted(bans, key=lambda b: tuple(-1 if v is None else v for v in b)),
     )
 
 

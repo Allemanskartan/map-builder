@@ -10,7 +10,9 @@ nodes (EPSG:3006), ways with `lm:*` tags and turn restrictions.
 - Forbidden direction `Med` (along the sequence) → `oneway=-1`, `Mot` → `oneway=yes`.
 - Speed: the lowest limit over both directions.
 - A turn ban becomes a restriction from the way of the `from` sequence ending at the via
-  node to the way of the `to` sequence starting there; its type (`no_left_turn`,
+  node to the way of the `to` sequence starting there. The via node is where travel ends on
+  the from range and starts on the to range (NVDB's FROM/TO_DIRECTION, #127); a ban whose
+  ways do not meet there is left out rather than put at the other end. Its type (`no_left_turn`,
   `no_right_turn`, `no_straight_on`, `no_u_turn`) comes from the turn angle, because mkgmap
   drops a restriction whose type does not match the angle (#105).
 
@@ -189,8 +191,25 @@ def build(net: Network) -> RoadNet:
                 out.stats["km_oneway"] += length
             prev = end
 
-    for fseq, f0, f1, tseq, t0, t1, ex in net.turnbans:
+    def end_at(w: Way, m: float | None) -> int | None:
+        """The way's end node at measure m of its sequence, if it ends there."""
+        if m is None:
+            return None
+        if abs(w.m1 - m) < EPS:
+            return w.nodes[-1]
+        if abs(w.m0 - m) < EPS:
+            return w.nodes[0]
+        return None
+
+    for fseq, f0, f1, tseq, t0, t1, ex, *dirs in net.turnbans:
         out.stats["turnbans"] += 1
+        fdir, tdir = (*dirs, None, None)[:2]
+        # The turn is where travel ends on the from range and starts on the to range (#127):
+        # direction 1 runs along the sequence, 2 against it.
+        via_f = {1: f1, 2: f0}.get(fdir)
+        via_t = {1: t0, 2: t1}.get(tdir)
+        if via_f is None or via_t is None:
+            via_f = via_t = None
         fw = [
             i
             for i in by_seq.get(fseq, ())
@@ -201,14 +220,24 @@ def build(net: Network) -> RoadNet:
             for i in by_seq.get(tseq, ())
             if out.ways[i].m0 < t1 + EPS and out.ways[i].m1 > t0 - EPS
         ]
-        found = None
+        found = guess = None
         for i in fw:
             a = out.ways[i].nodes
             for j in tw:
+                if i == j:
+                    continue
                 b = out.ways[j].nodes
-                via = {a[0], a[-1]} & {b[0], b[-1]}
-                if via and i != j:
-                    found = (i, via.pop(), j)
+                shared = {a[0], a[-1]} & {b[0], b[-1]}
+                v = end_at(out.ways[i], via_f)
+                if v is not None and v in shared and v == end_at(out.ways[j], via_t):
+                    found = (i, v, j)
+                elif shared:
+                    guess = (i, shared.pop(), j)
+        if found is None and guess is not None and via_f is None:
+            found = guess  # an extract without directions: any shared end (before #127)
+        if found is None and guess is not None:
+            out.stats["turnbans_wrong_end"] += 1
+            continue
         if found is None:
             out.stats["turnbans_unmatched"] += 1
             continue

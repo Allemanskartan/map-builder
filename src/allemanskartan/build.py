@@ -14,6 +14,7 @@ import re
 import shutil
 import subprocess
 import time
+from collections import Counter
 from dataclasses import asdict, dataclass, field, replace
 from importlib.metadata import version
 from pathlib import Path
@@ -61,7 +62,8 @@ def run_tool(cmd: list[str], log_path: Path) -> tuple[float, float]:
     if p.returncode != 0 or "SEVERE" in text:
         tail = "\n".join(text.splitlines()[-20:])
         raise BuildError(
-            f"{Path(cmd[3]).name} failed (exit {p.returncode}), see {log_path}:\n{tail}"
+            f"{Path(cmd[cmd.index('-jar') + 1]).name} failed (exit {p.returncode}), "
+            f"see {log_path}:\n{tail}"
         )
     return seconds, _rss_mb(ru.ru_maxrss)
 
@@ -122,9 +124,12 @@ def compile_img(
         shutil.rmtree(work)
     work.mkdir(parents=True)
     jar = tools.fetch(tools.TOOLS["mkgmap"])
+    log_config = work / "logging.properties"
+    log_config.write_text(MKGMAP_LOGGING)
     cmd = [
         java,
         f"-Xmx{java_mem}",
+        f"-Dlog.config={log_config}",
         "-jar",
         str(jar),
         f"--output-dir={work}",
@@ -167,10 +172,29 @@ def compile_img(
     detail: dict = {"bytes": img.stat().st_size}
     if not product.transparent:
         detail["routing_islands"] = routing_islands(work / "mkgmap.log")
+        detail["restrictions_ignored"] = ignored_restrictions(work / "mkgmap.log")
     return Step(f"compile:{product.key}", round(secs, 2), rss, detail)
 
 
 ISLAND = re.compile(r"Routing island .* with (\d+) routing node\(s\) and total length of (\d+)m")
+
+
+# mkgmap logs nothing about dropped turn restrictions at its default level (#127). These
+# loggers write why a restriction is ignored, next to the routing-island report.
+MKGMAP_LOGGING = """\
+handlers=java.util.logging.ConsoleHandler
+java.util.logging.ConsoleHandler.level=WARNING
+java.util.logging.ConsoleHandler.formatter=uk.me.parabola.log.UsefulFormatter
+.level=SEVERE
+uk.me.parabola.imgfmt.app.net.RoadNetwork.level=WARNING
+"""
+IGNORED = re.compile(r"Turn restriction .*?restriction ignored because (.+?)\s*$", re.M)
+
+
+def ignored_restrictions(log: Path) -> dict[str, int]:
+    """Turn restrictions mkgmap left out, by its reason (e.g. one-way in the wrong direction)."""
+    found = Counter(m[1] for m in IGNORED.finditer(log.read_text(errors="replace")))
+    return dict(found.most_common())
 
 
 def routing_islands(log: Path) -> dict:

@@ -104,7 +104,7 @@ NVDB_NETWORK = {
     "Lansnamn",
     "NVDB_DK_O_76_ForbjudenSvang": "VALID_TO,FROM_LINKSEQUENCE_OID,FROM_FROM_MEASURE,"
     "FROM_TO_MEASURE,TO_LINKSEQUENCE_OID,TO_FROM_MEASURE,TO_TO_MEASURE,Galler_fordon1,"
-    "Galler_inte_fordon_trafikant1,Tidsintervall__Startdag1",
+    "Galler_inte_fordon_trafikant1,Tidsintervall__Startdag1,FROM_DIRECTION,TO_DIRECTION",
 }
 
 DIMENSION = {"POINT": 0, "LINESTRING": 1, "POLYGON": 2}
