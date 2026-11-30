@@ -11,6 +11,9 @@
   "Kartdata: Lantmäteriet (CC0)", with Trafikverket (NVDB) when NVDB is used.
   Environment variables are `ALLEMANSKARTAN_*` and the default cache is
   `~/.cache/allemanskartan`. To keep an old cache, move `~/.cache/lm-garmin` there.
+- **New home:** the repository moved to the Allemanskartan organisation as
+  [Allemanskartan/map-builder](https://github.com/Allemanskartan/map-builder). Old links and
+  git remotes redirect; `git remote set-url origin https://github.com/Allemanskartan/map-builder.git`.
 - **Turn restrictions** (#127): 86 % of NVDB's turn bans now reach the map, up from 58 %
   in v0.6. A way that only touched a ban's range at one end could be taken as its from or
   to way. On divided roads that was often the piece beyond the junction, and mkgmap
