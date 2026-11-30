@@ -191,52 +191,44 @@ def build(net: Network) -> RoadNet:
                 out.stats["km_oneway"] += length
             prev = end
 
-    def end_at(w: Way, m: float | None) -> int | None:
-        """The way's end node at measure m of its sequence, if it ends there."""
-        if m is None:
-            return None
-        if abs(w.m1 - m) < EPS:
-            return w.nodes[-1]
-        if abs(w.m0 - m) < EPS:
-            return w.nodes[0]
-        return None
+    def overlaps(w: Way, m0: float, m1: float) -> bool:
+        """The way covers part of [m0, m1], not just an end point of it (#127)."""
+        if m1 - m0 < EPS:  # a ban range of (almost) zero length: any way that touches it
+            return w.m0 < m1 + EPS and w.m1 > m0 - EPS
+        return w.m0 < m1 - EPS and w.m1 > m0 + EPS
 
     for fseq, f0, f1, tseq, t0, t1, ex, *dirs in net.turnbans:
         out.stats["turnbans"] += 1
         fdir, tdir = (*dirs, None, None)[:2]
-        # The turn is where travel ends on the from range and starts on the to range (#127):
-        # direction 1 runs along the sequence, 2 against it.
-        via_f = {1: f1, 2: f0}.get(fdir)
-        via_t = {1: t0, 2: t1}.get(tdir)
-        if via_f is None or via_t is None:
-            via_f = via_t = None
-        fw = [
-            i
-            for i in by_seq.get(fseq, ())
-            if out.ways[i].m0 < f1 + EPS and out.ways[i].m1 > f0 - EPS
-        ]
-        tw = [
-            i
-            for i in by_seq.get(tseq, ())
-            if out.ways[i].m0 < t1 + EPS and out.ways[i].m1 > t0 - EPS
-        ]
+        fw = [i for i in by_seq.get(fseq, ()) if overlaps(out.ways[i], f0, f1)]
+        tw = [i for i in by_seq.get(tseq, ()) if overlaps(out.ways[i], t0, t1)]
         found = guess = None
         for i in fw:
-            a = out.ways[i].nodes
+            a = out.ways[i]
+            # Travel ends on the from range and starts on the to range (NVDB's
+            # FROM/TO_DIRECTION, #127): direction 1 runs along the sequence, 2 against it.
+            if fdir == 1:
+                into = {a.nodes[-1]} if abs(a.m1 - f1) < EPS else set()
+            elif fdir == 2:
+                into = {a.nodes[0]} if abs(a.m0 - f0) < EPS else set()
+            else:
+                into = {a.nodes[0], a.nodes[-1]}
             for j in tw:
-                if i == j:
-                    continue
-                b = out.ways[j].nodes
-                shared = {a[0], a[-1]} & {b[0], b[-1]}
-                v = end_at(out.ways[i], via_f)
-                if v is not None and v in shared and v == end_at(out.ways[j], via_t):
-                    found = (i, v, j)
-                elif shared:
-                    guess = (i, shared.pop(), j)
-        if found is None and guess is not None and via_f is None:
-            found = guess  # an extract without directions: any shared end (before #127)
+                if i == j and (fdir is None or tdir is None):
+                    continue  # a U-turn on one way needs the directions to find its end
+                b = out.ways[j]
+                if tdir == 1:
+                    out_of = {b.nodes[0]} if abs(b.m0 - t0) < EPS else set()
+                elif tdir == 2:
+                    out_of = {b.nodes[-1]} if abs(b.m1 - t1) < EPS else set()
+                else:
+                    out_of = {b.nodes[0], b.nodes[-1]}
+                if shared := into & out_of:
+                    found = (i, shared.pop(), j)
+                elif {a.nodes[0], a.nodes[-1]} & {b.nodes[0], b.nodes[-1]}:
+                    guess = (i, j)
         if found is None and guess is not None:
-            out.stats["turnbans_wrong_end"] += 1
+            out.stats["turnbans_wrong_end"] += 1  # the ways meet, but not where NVDB says
             continue
         if found is None:
             out.stats["turnbans_unmatched"] += 1
