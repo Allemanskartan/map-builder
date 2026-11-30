@@ -134,8 +134,8 @@ label already set (use `relabel`). *Where to?* lists *Addresses* only when a loa
 
 Next: v0.7.0 "Allemanskartan" (#131) – re-extract NVDB (turn-ban directions, #127), Sweden
 build, check `restrictions_ignored` in the report, install under the new names; then a small
-style comparison against Karta 1:50 000 (#68). The turn restrictions mkgmap drops are turns
-that one-way streets already forbid (#127, ADR-0010). The device
+style comparison against Karta 1:50 000 (#68). Turn restrictions: 86 % reach the map since #127; the
+rest are turns NVDB's one-way data already forbids (ADR-0010). The device
 configuration is decided in ADR-0011: one base map, settings per activity profile; no
 street-name overlay (#77 closed). House numbers: no open source (#101 closed, see
 docs/street-names.md). [Topografi 50 2027.05](https://github.com/nilande/allemanskartan/milestone/11):

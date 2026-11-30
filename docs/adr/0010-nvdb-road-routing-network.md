@@ -102,12 +102,18 @@ Measurements (#116, #112, #113):
   classes). `gångfart` gives no speed class and keeps the road-class default, with sensible
   routes; NVDB has no `varierande` value. The Sweden map is 2.49 GB and takes 18.5 min to
   copy to the Montana.
-- **Turn restrictions that mkgmap drops are redundant (#127).** In a Stockholm–Täby sample
-  (20 × 30 km, 239 NVDB turn bans), every one of the 58 bans that mkgmap leaves out is a
-  turn the one-way streets already forbid: in 47 the street turned into is one-way towards
-  the junction, in 11 the street turned from is one-way away from it. NVDB records both the
-  sign and the one-way street. So the 58 % kept nationwide in v0.6 is not a routing gap.
-  The sample did find two bans put at the wrong end of their links, where the two links
-  meet at both ends. The via node now follows NVDB's direction of travel
-  (`FROM_DIRECTION`/`TO_DIRECTION`, kept in the extract since #127). The build report lists
-  the dropped restrictions by mkgmap's reason (`restrictions_ignored`).
+- **Turn restrictions follow NVDB's direction of travel (#127).** v0.6 kept 1 178 of
+  2 043 written turn bans (58 %). Two matching errors lost or misplaced them:
+  - a way that only touched the ban's range at its end could be taken as the from or to
+    way. On a sequence that runs on past the junction, such as one carriageway of a
+    divided road, that is the piece beyond the junction, and mkgmap then drops the ban
+    ("from way is wrong direction in oneway");
+  - where two links meet at both ends, the via node was a guess.
+
+  Since #127 the extract keeps NVDB's `FROM_DIRECTION`/`TO_DIRECTION`. The from way must
+  end, and the to way start, where NVDB's travel ends and starts, and a U-turn ban on one
+  link is kept. The v0.7 Sweden build keeps 1 738 of 2 026 (86 %). The 288 that mkgmap
+  still drops are bans whose direction of travel NVDB's own one-way data already forbids:
+  NVDB records both the sign and the one-way street. 81 bans are not matched; most lie on
+  links outside the car network or on a range without car-network pieces. The build report
+  lists the dropped restrictions by mkgmap's reason (`restrictions_ignored`).

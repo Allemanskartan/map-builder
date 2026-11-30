@@ -89,6 +89,37 @@ def test_turn_ban_at_the_end_given_by_the_directions():
         assert r.xy[via] == pytest.approx(at)
 
 
+@pytest.mark.parametrize("dirs", [(1, 1), ()])
+def test_from_way_is_the_piece_leading_into_the_junction(dirs):
+    # The from sequence runs on past the junction (a divided road): the piece after the
+    # junction only touches the ban range and must not be taken as the from way (#127).
+    links = [
+        link("f", "a", "v", (-50, 0), (0, 0), m0=0.0, m1=0.5),
+        link("f", "v", "c", (0, 0), (50, 0), m0=0.5, m1=1.0),
+        link("t", "v", "b", (0, 0), (0, 50)),
+    ]
+    ext = [
+        ("f", 0, 1, "net", "", "bilnät"),
+        ("f", 0, 1, "forbidden", "Mot", ""),
+        ("t", 0, 1, "net", "", "bilnät"),
+    ]
+    r = roadnet.build(net(links, ext, [("f", 0.4, 0.5, "t", 0.0, 0.1, "", *dirs)]))
+    ((fw, via, tw, tags),) = r.restrictions
+    assert r.ways[fw].m1 == 0.5 and r.ways[fw].nodes[-1] == via
+    assert tags["restriction"] == "no_left_turn"
+
+
+def test_u_turn_ban_on_one_way_uses_the_directions():
+    links = [link("s", "a", "b", (0, 0), (50, 0), (100, 0))]
+    ext = [("s", 0, 1, "net", "", "bilnät")]
+    r = roadnet.build(net(links, ext, [("s", 0.0, 1.0, "s", 0.0, 1.0, "", 1, 2)]))
+    ((fw, via, tw, tags),) = r.restrictions
+    assert fw == tw and r.xy[via] == pytest.approx((100, 0))
+    assert tags["restriction"] == "no_u_turn"
+    r = roadnet.build(net(links, ext, [("s", 0.0, 1.0, "s", 0.0, 1.0, "")]))  # no directions
+    assert not r.restrictions
+
+
 def test_turn_ban_whose_ways_do_not_meet_at_the_given_end_is_left_out():
     links = [link("f", "a", "v", (-50, 0), (0, 0)), link("t", "v", "b", (0, 0), (0, 50))]
     ext = [("f", 0, 1, "net", "", "bilnät"), ("t", 0, 1, "net", "", "bilnät")]
