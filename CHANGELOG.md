@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## v0.7.0 – 2026-11-30
+
+"Allemanskartan": the project, tool and maps are renamed, the repository has moved to the
+Allemanskartan organisation, and 86 % of NVDB's turn bans now reach the map (58 % in
+v0.6.0). Built for all of Sweden from a fresh NVDB extract with turn-ban directions
+(2.49 GB, 27 min, 8.9 GB peak memory) and verified: 434 tiles, 1,835,636 roads, 37,345
+one-way, 1,747 turn restrictions. Code, styles and build instructions only; maps are built
+locally from the free deliveries.
 
 - **Renamed to Allemanskartan** (#131): the project, package and command are now
   `allemanskartan` (was `lm-garmin`). The maps are called *Allemanskartan*,
@@ -22,6 +29,8 @@
   directions; an older extract builds as before, with the stricter piece match. The
   remaining drops are turns that NVDB's one-way data already forbids. The build report
   lists them and why (`restrictions_ignored`).
+- The package version (`allemanskartan --version`, the build report, the `generator` of the
+  converted files) said 0.5.0 in v0.6.0; a unit test now keeps it equal to `pyproject.toml`.
 
 ## v0.6.0 – 2026-11-29
 

@@ -96,6 +96,13 @@ Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPa
 
 ## Release status
 
+**v0.7.0** (2026-11-30): "Allemanskartan" – renamed tool, package, maps and files (#131,
+PR #133); repository moved to `Allemanskartan/map-builder` (PR #136). Turn bans follow NVDB's
+`FROM/TO_DIRECTION`, and only pieces that cover part of a ban's range are matched (#127,
+PRs #134, #135): 1,747 of 2,042 written bans reach the map (86 %, was 58 %); the 295 dropped
+are turns NVDB's one-way data already forbids. Sweden 2.49 GB in 27 min, 8.9 GB peak (v0.6:
+6.9 GB, not investigated). ADR-0011: configure the map per activity profile on the device.
+
 **v0.6.0** (2026-11-29): "Road navigation" – NVDB's road network routes cars, walking and
 cycling on roads inside the Topografi 50 map, with Topografi 50 paths joined to it
 (ADR-0010; #112 `nvdb_network.py`/`roadnet.py`, #113 joins in `network.py`, #114 style 0x12/
@@ -134,10 +141,9 @@ geographic POIs (0x65xx/0x66xx) are searchable but unlabelled, label points (0x2
 labelled but not searchable; TYP line bitmaps have two colours; `name` never replaces a
 label already set (use `relabel`). *Where to?* lists *Addresses* only when a loaded map has street data (mkgmap `--net`/`--route`).
 
-Next: v0.7.0 "Allemanskartan" (#131) – re-extract NVDB (turn-ban directions, #127), Sweden
-build, check `restrictions_ignored` in the report, install under the new names; then a small
-style comparison against Karta 1:50 000 (#68). Turn restrictions: 86 % reach the map since #127; the
-rest are turns NVDB's one-way data already forbids (ADR-0010). The device
+Next: install v0.7.0 under the new names on the Montana (remove `lm-*.img`, reselect the maps
+in the activity profiles; closes #131); then a small style comparison against Karta 1:50 000
+(#68). Peak memory grew to 8.9 GB in v0.7 (convert), over the 8 GB target. The device
 configuration is decided in ADR-0011: one base map, settings per activity profile; no
 street-name overlay (#77 closed). House numbers: no open source (#101 closed, see
 docs/street-names.md). [Topografi 50 2027.05](https://github.com/Allemanskartan/map-builder/milestone/11):

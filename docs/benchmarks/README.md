@@ -3,6 +3,29 @@
 Reference machine: Apple M5 (10 cores), 16 GB RAM, internal SSD; data on an SMB share (NAS).
 Delivery `LM2026:173692` (data 2026-10-16).
 
+## 2026-11-30 – Sweden v0.7.0 (issue #127)
+
+Built `48451bb` (the turn-ban fixes of #134 and #135) like the 2026-11-29 build, with a fresh
+nationwide NVDB extract that has the turn-ban directions (`sverige5`, the same county files
+of 2026-11-17) and `--jobs 10`. The conversion ran cold, the DEM was cached. The
+[build report](2026-11-30-build-sweden-v0.7.json) has the stage timings; it still names the
+package version 0.5.0 (fixed in the release).
+
+| Measurement | Result |
+|---|---:|
+| Build time, cold conversion, DEM cached | 1,640 s (27 min 20 s; 2026-11-29: 1,882 s) |
+| Convert / split / compile (base map) | 918 s / 249 s / 433 s |
+| `kommunikation` theme with the NVDB joins | 911 s; `nvdb_vagnat` 137 s |
+| Highest process RSS | 8,908 MB (convert; was 5,985 MB); mkgmap 5,162 MB |
+| Turn bans | 2,108 in NVDB, 2,042 written (66 unmatched), 1,747 in the map (86 %) |
+| Dropped by mkgmap | 243 to way and 48 from way against a one-way, 4 not accessible |
+| Base map bytes | 2,491,285,504, 434 tiles |
+| Routing islands (`--report-routing-islands`) | 10,424 pieces, 8,865 km; largest 91 km |
+| `verify`, base map | passed (7 levels, 141 types); 1,835,636 roads, 37,345 one-way, 1,747 turn restrictions |
+
+The convert step's RSS grew by 2.9 GB over the v0.6 build and is now over the 8 GB target; the
+cause is not known yet. The machine did not swap.
+
 ## 2026-11-29 – Sweden with NVDB road routing (issue #120)
 
 Built `f6ed2bc` (the NVDB fixes of #123) like the 2026-11-26 build, with the nationwide NVDB
