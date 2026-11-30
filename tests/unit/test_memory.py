@@ -21,7 +21,9 @@ def test_wait_peak_mb_measures_the_child_and_sets_returncode():
     p = subprocess.Popen([sys.executable, "-c", code])
     peak = memory.wait_peak_mb(p)
     assert p.returncode == 3
-    assert ALLOC_MB * 0.9 < peak < ALLOC_MB * 4
+    assert peak > ALLOC_MB * 0.9
+    if sys.platform == "darwin":  # Linux's ru_maxrss of a child starts at the parent's at fork
+        assert peak < ALLOC_MB * 4
 
 
 @pytest.mark.skipif(sys.platform != "darwin", reason="phys_footprint is macOS only")
