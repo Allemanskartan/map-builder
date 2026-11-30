@@ -19,3 +19,13 @@ def test_coverage_requires_gpx_files(tmp_path, capsys):
     args = ["coverage", "--img", str(tmp_path / "missing.img"), "--gpx", str(tmp_path)]
     assert cli.main(args) == 1
     assert "No GPX files found" in capsys.readouterr().err
+
+
+def test_package_version_matches_pyproject():
+    import tomllib
+    from pathlib import Path
+
+    import allemanskartan
+
+    pyproject = Path(__file__).resolve().parents[2] / "pyproject.toml"
+    assert allemanskartan.__version__ == tomllib.loads(pyproject.read_text())["project"]["version"]

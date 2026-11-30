@@ -112,8 +112,8 @@ Measurements (#116, #112, #113):
 
   Since #127 the extract keeps NVDB's `FROM_DIRECTION`/`TO_DIRECTION`. The from way must
   end, and the to way start, where NVDB's travel ends and starts, and a U-turn ban on one
-  link is kept. The v0.7 Sweden build keeps 1 738 of 2 026 (86 %). The 288 that mkgmap
+  link is kept. The v0.7 Sweden build keeps 1 747 of 2 042 (86 %). The 295 that mkgmap
   still drops are bans whose direction of travel NVDB's own one-way data already forbids:
-  NVDB records both the sign and the one-way street. 81 bans are not matched; most lie on
+  NVDB records both the sign and the one-way street. 66 bans are not matched; most lie on
   links outside the car network or on a range without car-network pieces. The build report
   lists the dropped restrictions by mkgmap's reason (`restrictions_ignored`).

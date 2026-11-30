@@ -1,6 +1,6 @@
 [project]
 name = "allemanskartan"
-version = "0.6.0"
+version = "0.7.0"
 description = "Build maps in Garmin's .img format from Lantmäteriet's Topografi 50 (GeoPackage)"
 readme = "README.md"
 license = "MIT"
