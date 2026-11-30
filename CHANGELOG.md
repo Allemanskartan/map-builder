@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Footpaths are brown and power lines grey, as on Karta 1:50 000 (#68): near-black paths
+  dominated the forest. Checked on the Montana 700. The comparison is in
+  [docs/style-comparison.md](docs/style-comparison.md).
+- `render` skips one-point lines, which NVDB maps can hold; it stopped on them.
+
 ## v0.7.0 – 2026-11-30
 
 "Allemanskartan": the project, tool and maps are renamed, the repository has moved to the

@@ -942,9 +942,9 @@ Type=0x16
 String1=0x04,Gångstig
 UseOrientation=Y
 Xpm="32 2 4 1"
-"a c #333333"
+"a c #A05828"
 "b c none"
-"3 c #BABABA"
+"3 c #CF936B"
 "4 c none"
 "aaaaabbbaaaaabbbaaaaabbbaaaaabbb"
 "aaaaabbbaaaaabbbaaaaabbbaaaaabbb"
@@ -1083,9 +1083,9 @@ Type=0x10e0b
 String1=0x04,Svårorienterad gångstig
 UseOrientation=Y
 Xpm="32 1 4 1"
-"a c #333333"
+"a c #A05828"
 "b c none"
-"3 c #BABABA"
+"3 c #CF936B"
 "4 c none"
 "aaaaabbbaaaaabbbaaaaabbbaaaaabbb"
 [end]
@@ -1320,8 +1320,8 @@ Type=0x29
 String1=0x04,Kraftledning stam
 LineWidth=2
 Xpm="0 0 2 0"
-"a c #333333"
-"b c #BABABA"
+"a c #808080"
+"b c #8D8D8D"
 [end]
 
 [_line]
@@ -1329,8 +1329,8 @@ Type=0x10e1d
 String1=0x04,Kraftledning region
 LineWidth=1
 Xpm="0 0 2 0"
-"a c #333333"
-"b c #BABABA"
+"a c #808080"
+"b c #8D8D8D"
 [end]
 
 [_line]
@@ -1338,8 +1338,8 @@ Type=0x10e1e
 String1=0x04,Kraftledning fördelning
 LineWidth=1
 Xpm="0 0 2 0"
-"a c #555555"
-"b c #A6A6A6"
+"a c #808080"
+"b c #8D8D8D"
 [end]
 
 [_line]
