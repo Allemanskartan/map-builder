@@ -125,7 +125,7 @@ and object types.
 | `ralstrafik` | `1862` | Museijärnväg | — | line | `0x10e0e` | 24, 23, 22, 21, 20 | dash, `#555555`, 2 px | — |
 | `ovrig_vag` | `1623` | Cykelväg | — | line | `0x11` | 24, 23, 22, 21 | dash, `#8A6A3A`, 2 px | `route access=foot,bicycle` |
 | `cykelvaglinje` | `1623` | Cykelväg (2027) | — | line | `0x11` | 24, 23, 22, 21 | dash, `#8A6A3A`, 2 px | `route access=foot,bicycle` |
-| `ovrig_vag` | `1624` | Gångstig | — | line | `0x16` | 24, 23, 22, 21 | dash, `#333333`, 2 px | `route access=foot,bicycle` |
+| `ovrig_vag` | `1624` | Gångstig | — | line | `0x16` | 24, 23, 22, 21 | dash, `#A05828`, 2 px | `route access=foot,bicycle` |
 | `ovrig_vag` | `1625` | Elljusspår | — | line | `0x0e` | 24, 23, 22, 21 | dash, `#C8B400`, 2 px | `route access=foot,bicycle` |
 | `ovrig_vag` | `1628` | Traktorväg | — | line | `0x0a` | 24, 23, 22, 21 | dash, `#606060`, 3 px | `route access=foot,bicycle` |
 | `ovrig_vag` | `1842` | Parkväg | — | line | `0x0d` | 24, 23, 22 | dash, `#8A6A3A`, 2 px | `route access=foot,bicycle` |
@@ -137,7 +137,7 @@ and object types.
 | `transportled_fjall` | `1823` | Rennäringsled | — | line | `0x10e08` | 24, 23, 22, 21 | dash, `#8B5A2B`, 1 px | — |
 | `transportled_fjall` | `1824` | Fångstarm till led | — | line | `0x10e09` | 24, 23, 22, 21 | solid, `#C44982`, 1 px | — |
 | `transportled_fjall` | `1825` | Roddled | — | line | `0x10e0a` | 24, 23, 22, 21 | dash, `#C44982`, 1 px | — |
-| `transportled_fjall` | `1826` | Svårorienterad gångstig | — | line | `0x10e0b` | 24, 23, 22, 21 | dash, `#333333`, 1 px | — |
+| `transportled_fjall` | `1826` | Svårorienterad gångstig | — | line | `0x10e0b` | 24, 23, 22, 21 | dash, `#A05828`, 1 px | — |
 | `transportled_fjall` | `1827` | Båtdrag | — | line | `0x10e0c` | 24, 23, 22, 21 | dash, `#C44982`, 1 px | — |
 | `transportled_fjall` | `1828` | Trafikerad båtled | — | line | `0x10e0d` | 24, 23, 22, 21 | dash, `#C44982`, 1 px | — |
 | `hydrolinje` | `1581` | Vattendrag | — | line | `0x18` | 24, 23, 22, 21 | solid, `#0080E6`, 1 px | — |
@@ -162,9 +162,9 @@ and object types.
 | `byggnadsanlaggningslinje` | `1978` | Lintrafik | — | line | `0x10e1a` | 24, 23, 22, 21 | solid, `#333333`, 1 px | — |
 | `byggnadsanlaggningslinje` | `1980` | Renstängsel | — | line | `0x10e1b` | 24, 23, 22 | dash, `#333333`, 1 px | — |
 | `kultur_lamning_linje` | Any | Kulturhistorisk lämning | — | line | `0x10e1c` | 24, 23, 22 | dash, `#9A3A3A`, 1 px | — |
-| `ledningslinje` | `1702` | Kraftledning stam | — | line | `0x29` | 24, 23, 22, 21, 20 | solid, `#333333`, 2 px | — |
-| `ledningslinje` | `1703` | Kraftledning region | — | line | `0x10e1d` | 24, 23, 22, 21 | solid, `#333333`, 1 px | — |
-| `ledningslinje` | `1704` | Kraftledning fördelning | — | line | `0x10e1e` | 24, 23, 22 | solid, `#555555`, 1 px | — |
+| `ledningslinje` | `1702` | Kraftledning stam | — | line | `0x29` | 24, 23, 22, 21, 20 | solid, `#808080`, 2 px | — |
+| `ledningslinje` | `1703` | Kraftledning region | — | line | `0x10e1d` | 24, 23, 22, 21 | solid, `#808080`, 1 px | — |
+| `ledningslinje` | `1704` | Kraftledning fördelning | — | line | `0x10e1e` | 24, 23, 22 | solid, `#808080`, 1 px | — |
 | `ledningslinje` | `1707` | Telefonledning | — | line | `0x10e1f` | 24, 23, 22 | dash, `#555555`, 1 px | — |
 | `naturvardslinje` | `5641` | Naturreservat linje | — | line | `0x10d00` | 24, 23, 22, 21, 20 | solid, `#5AB032`, 2 px | — |
 | `polcirkeln` | `1881` | Norra polcirkeln | — | line | `0x10d01` | 24, 23, 22, 21, 20, 18, 16 | dash, `#333333`, 1 px | — |

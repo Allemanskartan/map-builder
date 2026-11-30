@@ -16,15 +16,20 @@ package version 0.5.0 (fixed in the release).
 | Build time, cold conversion, DEM cached | 1,640 s (27 min 20 s; 2026-11-29: 1,882 s) |
 | Convert / split / compile (base map) | 918 s / 249 s / 433 s |
 | `kommunikation` theme with the NVDB joins | 911 s; `nvdb_vagnat` 137 s |
-| Highest process RSS | 8,908 MB (convert; was 5,985 MB); mkgmap 5,162 MB |
+| Highest process RSS | 8,908 MB (convert; 5,985 MB on 2026-11-29, see below); mkgmap 5,162 MB |
 | Turn bans | 2,108 in NVDB, 2,042 written (66 unmatched), 1,747 in the map (86 %) |
 | Dropped by mkgmap | 243 to way and 48 from way against a one-way, 4 not accessible |
 | Base map bytes | 2,491,285,504, 434 tiles |
 | Routing islands (`--report-routing-islands`) | 10,424 pieces, 8,865 km; largest 91 km |
 | `verify`, base map | passed (7 levels, 141 types); 1,835,636 roads, 37,345 one-way, 1,747 turn restrictions |
 
-The convert step's RSS grew by 2.9 GB over the v0.6 build and is now over the 8 GB target; the
-cause is not known yet. The machine did not swap.
+The convert step's RSS is 2.9 GB above the v0.6 build, but the code did not change it. The peak
+is the `kommunikation` job (it builds the NVDB road network); run on its own for Stockholm
+county it peaks at 3,461 MB on v0.6.0 and 3,479 MB on v0.7.0. With parallel jobs the same code
+and data gave 2,474 and 3,211 MB: macOS `ru_maxrss` counts only resident pages, so memory
+pressure from other processes lowers the reported peak. The v0.6 figure was low for that
+reason, and the convert step was already near 9 GB, over the 8 GB target. Measuring the peak
+physical footprint (`time -l` "peak memory footprint") would give steadier numbers.
 
 ## 2026-11-29 – Sweden with NVDB road routing (issue #120)
 

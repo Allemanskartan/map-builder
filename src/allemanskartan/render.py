@@ -106,6 +106,9 @@ def _draw(img, rules, level, bounds, transform, size, metres):
         style = rules.get((kind, code))
         if p["level"] != level or style is None or not style.colour:
             continue
+        g = feature["geometry"]
+        if g["type"] == "LineString" and len(g["coordinates"]) < 2:
+            continue  # NVDB maps can hold one-point lines; shapely rejects them
         geometry = shapely.transform(
             shape(feature["geometry"]), project.transform, interleaved=False
         )
