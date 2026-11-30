@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Peak memory as physical footprint:** on macOS the build and convert reports now give
+  each step's peak memory as the process's lifetime peak physical footprint (`peak_mb`,
+  what `/usr/bin/time -l` calls "peak memory footprint"), instead of `ru_maxrss`
+  (`max_rss_mb`). RSS leaves out pages the kernel compresses under memory pressure, so the
+  same convert job could report 2.5 or 3.2 GB; v0.6.0's 6.0 GB for all of Sweden was such an
+  underestimate, and v0.7.0's 8.9 GB was not caused by its code. The reports' `peak_memory`
+  names the metric (`phys_footprint`, or `ru_maxrss` on other systems).
+
 ## v0.7.0 – 2026-11-30
 
 "Allemanskartan": the project, tool and maps are renamed, the repository has moved to the

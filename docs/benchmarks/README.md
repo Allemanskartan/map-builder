@@ -3,6 +3,10 @@
 Reference machine: Apple M5 (10 cores), 16 GB RAM, internal SSD; data on an SMB share (NAS).
 Delivery `LM2026:173692` (data 2026-10-16).
 
+Peak memory: reports up to v0.7.0 give `max_rss_mb` (`ru_maxrss`), which macOS lowers under
+memory pressure. Later reports give `peak_mb`, the peak physical footprint on macOS (see
+`peak_memory` in the report). Do not compare the two directly.
+
 ## 2026-11-30 – Sweden v0.7.0 (issue #127)
 
 Built `48451bb` (the turn-ban fixes of #134 and #135) like the 2026-11-29 build, with a fresh
@@ -23,8 +27,13 @@ package version 0.5.0 (fixed in the release).
 | Routing islands (`--report-routing-islands`) | 10,424 pieces, 8,865 km; largest 91 km |
 | `verify`, base map | passed (7 levels, 141 types); 1,835,636 roads, 37,345 one-way, 1,747 turn restrictions |
 
-The convert step's RSS grew by 2.9 GB over the v0.6 build and is now over the 8 GB target; the
-cause is not known yet. The machine did not swap.
+The convert step's RSS grew by 2.9 GB over the v0.6 build and is now over the 8 GB target.
+This is not caused by v0.7's code. Run on its own for Stockholm county, the `kommunikation`
+job peaks at 3,461 MB on v0.6.0 and 3,479 MB on v0.7.0, with the same profile through
+reading, building and writing the NVDB network. With parallel jobs, the same code and data
+reported 2,474 and 3,211 MB. `ru_maxrss` leaves out pages macOS compresses under memory
+pressure (the machine did not swap), so the v0.6 build's 5,985 MB was an underestimate. Later
+reports give the peak physical footprint (`peak_mb`), which does not have this problem.
 
 ## 2026-11-29 – Sweden with NVDB road routing (issue #120)
 

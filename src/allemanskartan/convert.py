@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import json
 import os
-import resource
 import time
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, field
@@ -27,7 +26,7 @@ import pyogrio
 import shapely
 from pyproj import Transformer
 
-from . import __version__, network, nvdb_network, roadnet, street_names
+from . import __version__, memory, network, nvdb_network, roadnet, street_names
 from .forest_overview import FOREST_TYPE, merged_forests
 from .region import Region
 from .tags import ALIASES, SCHEMA_VERSION, feature_tags, read_columns, tag_key
@@ -107,7 +106,7 @@ class ThemeStats:
     ways: int = 0
     relations: int = 0
     seconds: float = 0.0
-    max_rss_mb: float = 0.0
+    peak_mb: float = 0.0  # peak memory of the worker process, see memory.METRIC
     layers: dict[str, int] = field(default_factory=dict)
     merged_lakes: int = 0
     merged_forests: int = 0
@@ -463,11 +462,6 @@ def builtup_index(mark: list[Path], region: Region) -> shapely.STRtree | None:
     return shapely.STRtree(polygons) if polygons else None
 
 
-def _max_rss_mb() -> float:
-    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    return round(rss / (1e6 if os.uname().sysname == "Darwin" else 1e3), 1)
-
-
 def convert_theme(
     theme: str,
     sources: list[tuple[Path, str]],
@@ -601,7 +595,7 @@ def convert_theme(
         stats.street_names = {"nvdb_lines": len(names), **name_stats.as_dict()}
     stats.nodes, stats.ways, stats.relations = sink.nodes, sink.ways, sink.relations
     stats.seconds = round(time.monotonic() - t0, 2)
-    stats.max_rss_mb = _max_rss_mb()
+    stats.peak_mb = memory.peak_mb()
     return stats
 
 
@@ -702,7 +696,7 @@ def convert_roadnet(
     stats.layers[roadnet.LAYER] = len(osm_way)
     stats.nodes, stats.ways, stats.relations = sink.nodes, sink.ways, sink.relations
     stats.seconds = round(time.monotonic() - t0, 2)
-    stats.max_rss_mb = _max_rss_mb()
+    stats.peak_mb = memory.peak_mb()
     return stats
 
 
@@ -841,6 +835,7 @@ def convert(
     report = {
         "allemanskartan": __version__,
         "tag_schema": SCHEMA_VERSION,
+        "peak_memory": memory.METRIC,
         "region": {"id": region.id, "bbox_3006": region.bbox},
         "nvdb": [p.name for p in nvdb or []],
         "seconds": round(time.monotonic() - t0, 2),
