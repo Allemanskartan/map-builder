@@ -3,6 +3,10 @@
 Reference machine: Apple M5 (10 cores), 16 GB RAM, internal SSD; data on an SMB share (NAS).
 Delivery `LM2026:173692` (data 2026-10-16).
 
+Peak memory: reports up to v0.7.0 give `max_rss_mb` (`ru_maxrss`), which macOS lowers under
+memory pressure. Later reports give `peak_mb`, the peak physical footprint on macOS (see
+`peak_memory` in the report). Do not compare the two directly.
+
 ## 2026-11-30 – Sweden v0.7.0 (issue #127)
 
 Built `48451bb` (the turn-ban fixes of #134 and #135) like the 2026-11-29 build, with a fresh
@@ -28,8 +32,9 @@ is the `kommunikation` job (it builds the NVDB road network); run on its own for
 county it peaks at 3,461 MB on v0.6.0 and 3,479 MB on v0.7.0. With parallel jobs the same code
 and data gave 2,474 and 3,211 MB: macOS `ru_maxrss` counts only resident pages, so memory
 pressure from other processes lowers the reported peak. The v0.6 figure was low for that
-reason, and the convert step was already near 9 GB, over the 8 GB target. Measuring the peak
-physical footprint (`time -l` "peak memory footprint") would give steadier numbers.
+reason, and the convert step was already near 9 GB, over the 8 GB target. Later reports give
+the peak physical footprint (`peak_mb`, `time -l` "peak memory footprint"), which does not
+have this problem.
 
 ## 2026-11-29 – Sweden with NVDB road routing (issue #120)
 

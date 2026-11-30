@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 import os
-import platform
 import re
 import shutil
 import subprocess
@@ -21,7 +20,7 @@ from pathlib import Path
 
 import osmium
 
-from . import __version__, nvdb_network, overview, street_names, stylegen, tools
+from . import __version__, memory, nvdb_network, overview, street_names, stylegen, tools
 from . import convert as convert_mod
 from . import dem as dem_mod
 from .convert import convert
@@ -37,7 +36,7 @@ SKOTER_TAGS = (("lm:t", "1847"), ("lm:t", "1848"), ("lm:t", "1836"))
 class Step:
     name: str
     seconds: float
-    max_rss_mb: float | None = 0.0
+    peak_mb: float | None = 0.0  # peak memory, see memory.METRIC
     detail: dict = field(default_factory=dict)
     cached: bool = False
 
@@ -46,17 +45,12 @@ class BuildError(RuntimeError):
     pass
 
 
-def _rss_mb(ru_maxrss: int) -> float:
-    return round(ru_maxrss / (1e6 if platform.system() == "Darwin" else 1e3), 1)
-
-
 def run_tool(cmd: list[str], log_path: Path) -> tuple[float, float]:
-    """Run an external tool, write its output to log_path, return (seconds, peak RSS MB)."""
+    """Run an external tool, write its output to log_path, return (seconds, peak memory MB)."""
     t0 = time.monotonic()
     with log_path.open("w") as log:
         p = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
-        _, status, ru = os.wait4(p.pid, 0)
-    p.returncode = os.waitstatus_to_exitcode(status)
+        peak = memory.wait_peak_mb(p)
     seconds = time.monotonic() - t0
     text = log_path.read_text(errors="replace")
     if p.returncode != 0 or "SEVERE" in text:
@@ -65,7 +59,7 @@ def run_tool(cmd: list[str], log_path: Path) -> tuple[float, float]:
             f"{Path(cmd[cmd.index('-jar') + 1]).name} failed (exit {p.returncode}), "
             f"see {log_path}:\n{tail}"
         )
-    return seconds, _rss_mb(ru.ru_maxrss)
+    return seconds, peak
 
 
 def skoter_extract(kommunikation_pbf: Path, out: Path) -> int:
@@ -327,7 +321,7 @@ def build(
             Step(
                 name,
                 0 if artifact.cached else record["seconds"],
-                None if artifact.cached else record["max_rss_mb"],
+                None if artifact.cached else record["peak_mb"],
                 record["detail"],
                 artifact.cached,
             )
@@ -392,7 +386,7 @@ def build(
             return Step(
                 "convert",
                 round(time.monotonic() - t0, 2),
-                max((s.max_rss_mb for s in stats), default=0),
+                max((s.peak_mb for s in stats), default=0),
                 {
                     "features": sum(s.features for s in stats),
                     "pbf": [s.pbf for s in stats if s.nodes],
@@ -610,6 +604,7 @@ def build(
         "tools": {t.name: t.version for t in tools.TOOLS.values()},
         "java": java,
         "jobs": jobs,
+        "peak_memory": memory.METRIC,  # what the steps' peak_mb measures
         "seconds": round(time.monotonic() - t_all, 2),
         "steps": [s.__dict__ for s in steps],
         "outputs": outputs,
