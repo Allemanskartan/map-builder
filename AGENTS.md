@@ -1,5 +1,7 @@
 # AGENTS.md – working on Allemanskartan
 
+The repository is `Allemanskartan/map-builder` (was `nilande/lm-garmin`, then
+`nilande/allemanskartan`); the tool, package and command stay `allemanskartan`.
 The project was called `lm-garmin` until v0.7 (#131); older records (ADRs, device tests,
 benchmarks, CHANGELOG) keep the old file and map names (`lm-topo50.img`, *LM Topo50*).
 
@@ -138,7 +140,7 @@ style comparison against Karta 1:50 000 (#68). Turn restrictions: 86 % reach the
 rest are turns NVDB's one-way data already forbids (ADR-0010). The device
 configuration is decided in ADR-0011: one base map, settings per activity profile; no
 street-name overlay (#77 closed). House numbers: no open source (#101 closed, see
-docs/street-names.md). [Topografi 50 2027.05](https://github.com/nilande/allemanskartan/milestone/11):
+docs/street-names.md). [Topografi 50 2027.05](https://github.com/Allemanskartan/map-builder/milestone/11):
 the real-data check when Lantmäteriet delivers (#56) and a data-refresh runbook (#128). M5
 Later: packaging (#30, when others build the map), device profiles for other models (#78,
 cp1252 #17), discreet small-place names (#80), the single-file bundle (#51), CI performance

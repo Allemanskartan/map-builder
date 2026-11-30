@@ -1,7 +1,9 @@
 # Allemanskartan
 
 *Formerly `lm-garmin` (renamed in v0.7, #131): the tool is now `allemanskartan`, and the maps
-are called "Allemanskartan" and "Allemanskartan Skoter" on the device.*
+are called "Allemanskartan" and "Allemanskartan Skoter" on the device. The repository moved
+from `nilande/lm-garmin` to [Allemanskartan/map-builder](https://github.com/Allemanskartan/map-builder);
+old links redirect.*
 
 Build a map in Garmin's `.img` format from Lantmäteriet's open topographic data
 **Topografi 50 Nedladdning, vektor**, styled to resemble Lantmäteriet's printed
@@ -65,8 +67,8 @@ brew install uv openjdk gdal
 ## Install (development)
 
 ```bash
-git clone https://github.com/nilande/allemanskartan.git
-cd allemanskartan
+git clone https://github.com/Allemanskartan/map-builder.git
+cd map-builder
 uv sync
 uv run allemanskartan tools fetch      # downloads pinned mkgmap and splitter, verifies SHA-256
 uv run pytest
