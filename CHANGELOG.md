@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Footpaths are brown and power lines grey, as on Karta 1:50 000 (#68): near-black paths
+  dominated the forest. Checked on the Montana 700. The comparison is in
+  [docs/style-comparison.md](docs/style-comparison.md).
+- `render` skips one-point lines, which NVDB maps can hold; it stopped on them.
 - **Peak memory as physical footprint:** on macOS the build and convert reports now give
   each step's peak memory as the process's lifetime peak physical footprint (`peak_mb`,
   what `/usr/bin/time -l` calls "peak memory footprint"), instead of `ru_maxrss`
