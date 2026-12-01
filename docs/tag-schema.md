@@ -97,8 +97,8 @@ roads. Unlike the Topografi 50 themes it has topology:
 | `lm:klass` | `FunkVagklass.Klass` | functional road class 0 (most important) – 9 |
 | `lm:motorvag` | `Motorvag`, `Motortrafikled` | `motorvag` or `motortrafikled` |
 | `name` | `Gatunamn.Namn`, `Vagnummer` | street name; the road number where there is none, and on motorways and motortrafikleder (#143) |
-| `ref` | `Vagnummer.Europavag`, `.Huvudnummer` | road number (`E18`, `262`) where it names the way; host numbers only |
-| `junction` | `Cirkulationsplats` | `roundabout` (#142) |
+| `ref` | `Vagnummer.Europavag`, `.Huvudnummer` | road number (`E18`, `262`) where it names the way; host numbers only, not on ramps (`Lankroll` = `Gren`) |
+| `junction` | `Cirkulationsplats` | `roundabout` (#142); drawn as Garmin's roundabout type 0x0c |
 | `lm:stangd` | `ForbudTrafik.Galler_fordon1`, `.DIRECTION` | `fordon` (all vehicles) or `motorfordon` (motor vehicles): a permanent ban in both directions, not only on through traffic (#140); a ban on all vehicles in one direction is `oneway` instead |
 | `lm:farja` | `Farjeled` | `yes` on ferry routes |
 | `lm:bro` | `Bro_och_tunnel.Konstruktion` | `tunnel`, `underfart`, `överfart` or `överfart och underfart` |

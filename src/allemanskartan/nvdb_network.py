@@ -61,7 +61,7 @@ KINDS: dict[str, tuple[str, str | None, str | None]] = {
 # other vehicle groups do not concern cars. A ban on through traffic only is its own kind.
 BAN_VEHICLES = frozenset({"fordon", "motordrivna fordon"})
 THROUGH_COLUMN = "Galler_genomfart"
-ROADNUMBER_COLUMNS = ("Europavag", "Vard")
+ROADNUMBER_COLUMNS = ("Europavag", "Vard", "Lankroll")
 TURNBAN_LAYER = "NVDB_DK_O_76_ForbjudenSvang"
 TIMED_PREFIX = "Tidsintervall__"
 EXCEPT_COLUMNS = tuple(f"Galler_inte_fordon_trafikant{i}" for i in (1, 2, 3))
@@ -238,9 +238,14 @@ def _ban_kind(vehicles, through) -> str | None:
     )
 
 
-def _road_number(main, european, host) -> str | None:
-    """The signed road number (#143), e.g. E18 or 262, of the host number of a road."""
-    if not _set(main) or not _yes(host):
+def _road_number(main, european, host, role) -> str | None:
+    """The signed road number (#143), e.g. E18 or 262, of the host number of a road.
+
+    Ramps (link role `Gren`) carry the number of their road too. Named like it, every exit
+    and entry on E18 split "E18" from "E18", and the device said "Keep left on E18" at each
+    of them; a ramp keeps its street name or none.
+    """
+    if not _set(main) or not _yes(host) or str(role).strip() == "Gren":
         return None
     number = _text(main)
     return f"E{number}" if _yes(european) else number
@@ -330,8 +335,28 @@ GDB_KINDS: dict[str, tuple[str, str | None, dict | None]] = {
     "bridge": ("TNE_FT_Bro_och_tunnel_1", "Konst_", GDB_BRIDGE),
     "kommun": ("TNE_FT_KOMMUNLANREG_5_100106", "Kommu_", None),  # Kommu_140 name, _141 code
     "lan": ("TNE_FT_KOMMUNLANREG_5_100106", "Lansn_", None),
+    # Car guidance (#140–#143)
+    "trafficban": ("TNE_FT_ForbudTrafik_1", "Galle_447", None),  # decoded by GDB_VEHICLE
+    "pedestrian": ("TNE_FT_Gagata_1", None, None),
+    "walkzone": ("TNE_FT_Gangfartsomrade_1", None, None),
+    "roundabout": ("TNE_FT_Cirkulationsplats_1", None, None),
+    "roadnumber": ("TNE_FT_Vagnummer_1", "Huvud_", None),
 }
-GDB_DIRECTED = frozenset({"forbidden", "speed"})
+GDB_DIRECTED = frozenset({"forbidden", "speed", "trafficban"})
+# tne_d_407_1 (Gäller fordon), the codes that matter for cars; tne_d_25_1 (Gäller genomfart)
+# 10 = sant; tne_d_linkrole 4 = Gren (ramp). Europaväg and ISHOST are -1 for yes.
+GDB_VEHICLE = {
+    10: "bil",
+    20: "buss",
+    30: "cykel",
+    40: "fordon",
+    90: "lastbil",
+    170: "motordrivna fordon",
+    280: "tung lastbil",
+}
+GDB_THROUGH = "Galle_453"
+GDB_ROADNUMBER = ("Europ_16", "ISHOST", "ROLE")
+GDB_ROLE = {1: "Normal", 2: "Syskon fram", 3: "Syskon bak", 4: "Gren"}
 GDB_TURNBAN_LAYER = "TNE_FT_ForbjudenSvang_1"
 # Time rules: start/end date, day type, start/end day, hour, minute.
 GDB_TIMED = ("Start_", "Slutd_", "Dagsl_", "Timme_", "Minut_")
@@ -407,7 +432,11 @@ def copy_network_filegdb(src: str, out: Path, view: int | None = None) -> Counts
         need = ["ROUTE_ID", "FROM_MEASURE", "TO_MEASURE", "TO_DATE"]
         need += [value_col] if value_col else []
         need += ["DIRECTION"] if kind in GDB_DIRECTED else []
+        need += [GDB_THROUGH] if kind == "trafficban" else []
+        need += list(GDB_ROADNUMBER) if kind == "roadnumber" else []
         timed = [f for f in have if f.startswith(GDB_TIMED)] if kind == "forbidden" else []
+        if kind == "trafficban":  # the ban's own time rule, not those of its exceptions
+            timed = [f for f in have if f.startswith(GDB_TIMED) and "_449_" in f]
         if not set(need) <= set(have):
             continue
         d, _ = _gdb_read(src, layer, need + timed)
@@ -421,13 +450,30 @@ def copy_network_filegdb(src: str, out: Path, view: int | None = None) -> Counts
                 value = codes.get(int(value))
                 if value is None:
                     continue
+            kind_ = kind
+            if kind == "trafficban":
+                through = d[GDB_THROUGH][i]
+                value = GDB_VEHICLE.get(int(value), "")
+                kind_ = _ban_kind(value, "sant" if _set(through) and int(through) == 10 else "")
+                if kind_ is None:
+                    continue
+            elif kind == "roadnumber":
+                european, host, role = (d[k][i] for k in GDB_ROADNUMBER)
+                value = _road_number(
+                    value,
+                    _set(european) and int(european) != 0,
+                    _set(host) and int(host) != 0,
+                    GDB_ROLE.get(int(role), "") if _set(role) else "",
+                )
+                if value is None:
+                    continue
             direction = GDB_DIRECTION.get(int(d["DIRECTION"][i]), "") if "DIRECTION" in d else ""
             span = _measures(d["FROM_MEASURE"][i], d["TO_MEASURE"][i])
             if span is None:
                 counts.incomplete += 1
                 continue
             m0, m1 = span
-            extents.append((d["ROUTE_ID"][i], m0, m1, kind, direction, _text(value)))
+            extents.append((d["ROUTE_ID"][i], m0, m1, kind_, direction, _text(value)))
     bans = []
     have = fields.get(GDB_TURNBAN_LAYER)
     if have:

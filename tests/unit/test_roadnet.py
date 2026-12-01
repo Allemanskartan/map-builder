@@ -476,8 +476,12 @@ def test_extract_reads_bans_roundabouts_and_road_numbers(tmp_path):
                 [(seq, 0, 1, None, "Med")],
             ),
             "NVDB_DK_O_111_Vagnummer": (
-                f"{base}, Huvudnummer INTEGER, Europavag TEXT, Vard TEXT",
-                [(seq, 0, 1, None, 18, "Ja", "Ja"), (seq, 0, 1, None, 262, "Nej", "Nej")],
+                f"{base}, Huvudnummer INTEGER, Europavag TEXT, Vard TEXT, Lankroll TEXT",
+                [
+                    (seq, 0, 1, None, 18, "Ja", "Ja", "Syskon Fram"),
+                    (seq, 0, 1, None, 262, "Nej", "Nej", "Normal"),
+                    (seq, 0, 1, None, 4, "Ja", "Ja", "Gren"),  # a ramp: not named E4
+                ],
             ),
         }
         for name, (cols, rows) in layers.items():
@@ -499,7 +503,7 @@ def test_extract_reads_bans_roundabouts_and_road_numbers(tmp_path):
             )
         )
     assert got == [
-        ("roadnumber", 0.0, "E18"),  # not the non-host number 262
+        ("roadnumber", 0.0, "E18"),  # not the non-host number 262, not the ramp
         ("roundabout", 0.0, ""),
         ("throughban", 0.2, "motordrivna fordon"),
         ("trafficban", 0.0, "fordon"),  # not trucks, not the time-limited ban

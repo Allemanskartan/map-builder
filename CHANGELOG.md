@@ -6,8 +6,9 @@
   permanent NVDB traffic ban on all vehicles or motor vehicles are closed to cars (the
   device routed over a bus street in Upplands Väsby); pedestrian streets, walking-pace zones,
   roads banned to through traffic and *gångfart* get the lowest speed, so cars use them only
-  near the destination; NVDB roundabouts are marked as roundabouts; and roads without a
-  street name, and motorways, are named by their road number (E18 instead of "Väg").
+  near the destination; NVDB roundabouts are Garmin roundabouts ("take the 2nd exit"); and
+  roads without a street name, and motorways, are named by their road number (E18 instead
+  of "Väg"), ramps excepted. Read from the GeoPackage county files and Dalarna's FileGDB.
   Tag schema 8. Re-run `allemanskartan nvdb extract`; an older extract builds as before.
 - Footpaths are brown and power lines grey, as on Karta 1:50 000 (#68): near-black paths
   dominated the forest. Checked on the Montana 700. The comparison is in

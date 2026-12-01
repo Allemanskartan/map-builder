@@ -131,11 +131,14 @@ Measurements (#116, #112, #113):
     on it; with the lowest class the device uses them near the destination only.
     `mkgmap:throughroute=no` would fit pedestrian streets better, but mkgmap applies it to
     every vehicle class, walking included;
-  - roundabouts (`Cirkulationsplats`) as `junction=roundabout`, so mkgmap sets the
-    roundabout flag;
+  - roundabouts (`Cirkulationsplats`) as `junction=roundabout` and Garmin's roundabout type
+    0x0c. The flag alone gave a row of right turns; with the type the device says "take
+    the 2nd exit" (checked on the Montana);
   - road numbers (`Vagnummer`, host numbers): they name a way without a street name, and a
     motorway or motortrafikled even with one, so E18 keeps one name through its
-    interchanges.
+    interchanges. Ramps (link role `Gren`) carry their road's number in NVDB too; named
+    "E18" as well, they gave "Keep left on E18" at every exit, so they keep their street
+    name or none.
 
   Garmin's motorway and ramp types, which would give "take the exit" instructions, are not
   used: the NVDB ways share one invisible type so they do not clash with the drawn
