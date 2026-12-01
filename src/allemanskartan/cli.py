@@ -53,6 +53,17 @@ def _regions_from_args(a: argparse.Namespace, gpkg_dir: Path, cache: Path) -> li
     return [region.sweden(gpkg_dir)]
 
 
+def _products(a: argparse.Namespace) -> list[str] | None:
+    keys = a.products.split(",") if a.products else None
+    if a.web:
+        from .build import WEB_PRODUCTS
+        from .products import DEFAULT_PRODUCTS
+
+        base = keys or [*DEFAULT_PRODUCTS, *(["skoter-osm"] if a.osm else [])]
+        keys = [*base, *(k for k in WEB_PRODUCTS if k not in base)]
+    return keys
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="allemanskartan", description=__doc__)
     p.add_argument("--version", action="version", version=f"allemanskartan {__version__}")
@@ -106,14 +117,20 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--out", type=Path, default=Path("dist"), help="output folder (default: dist)")
     b.add_argument(
         "--products",
-        help="comma-separated: topo50, skoter, skoter-osm (adds skoter-osm with --osm by default)",
+        help="comma-separated: topo50, skoter, skoter-osm (adds skoter-osm with --osm by default);"
+        " vector for the web tiles only",
+    )
+    b.add_argument(
+        "--web", action="store_true", help="also build the web tiles in <out>/web (ADR-0012)"
     )
     b.add_argument("--osm", type=Path, help="local .osm or .osm.pbf extract for the OSM supplement")
     b.add_argument("--jobs", type=int, help="parallel jobs (default: CPU count)")
     b.add_argument("--java-mem", default="4g", help="Java heap for mkgmap (default 4g)")
     b.add_argument("--max-nodes", type=int, default=1_600_000, help="splitter --max-nodes")
 
-    s = sub.add_parser("style", help="generate mkgmap styles, TYP and the translation table")
+    s = sub.add_parser(
+        "style", help="generate mkgmap styles, TYP, web tile schema and the translation table"
+    )
     s.add_argument("action", choices=["generate"])
 
     i = sub.add_parser("install", help="copy built .img files to a Garmin device (verified)")
@@ -231,7 +248,7 @@ def main(argv: list[str] | None = None) -> int:
                 reg,
                 a.out,
                 cache,
-                a.products.split(",") if a.products else None,
+                _products(a),
                 a.jobs,
                 a.java_mem,
                 a.max_nodes,
@@ -249,11 +266,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if a.cmd == "style":
-        from . import style_docs, stylegen
+        from . import style_docs, stylegen, webgen
         from .products import PRODUCTS
 
         for prod in PRODUCTS.values():
             for f in stylegen.generate(prod.style_dir, prod.family_id, prod.levels):
+                print(f)
+        for style_dir in sorted({prod.style_dir for prod in PRODUCTS.values()}):
+            for f in webgen.generate(style_dir):
                 print(f)
         table = style_docs.TRANSLATION_TABLE
         table.write_text(style_docs.render_translation_table(), encoding="utf-8")

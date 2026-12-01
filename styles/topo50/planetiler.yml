@@ -1,0 +1,6356 @@
+# GENERATED from mapping.csv by `allemanskartan style generate` – do not edit.
+{
+ "schema_name": "Allemanskartan topo50",
+ "schema_description": "Generated from mapping.csv by `allemanskartan style generate`.",
+ "attribution": "<a href=\"https://www.lantmateriet.se/\">Lantmäteriet</a> Topografi 50 (CC0), <a href=\"https://www.trafikverket.se/\">Trafikverket</a> NVDB (CC0)",
+ "layers": [
+  {
+   "id": "water",
+   "features": [
+    {
+     "geometry": "polygon",
+     "min_zoom": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark"
+       },
+       {
+        "lm:t": "2631"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x28"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark"
+       },
+       {
+        "lm:t": "2632"
+       },
+       {
+        "lm:ov": "detail"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x3c"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 6,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark"
+       },
+       {
+        "lm:t": "2632"
+       },
+       {
+        "lm:ov": ""
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x3c"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "mark"
+         },
+         {
+          "lm:t": "2632"
+         },
+         {
+          "lm:ov": "detail"
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "mark"
+         },
+         {
+          "lm:t": "2632"
+         },
+         {
+          "lm:ov": "yes"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark"
+       },
+       {
+        "lm:t": "2633"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x48"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 14,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark"
+       },
+       {
+        "lm:t": "2634"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x3f"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 8,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark"
+       },
+       {
+        "lm:t": "2635"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x4d"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hydrolinje"
+       },
+       {
+        "lm:t": "1581"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x18"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "landcover",
+   "features": [
+    {
+     "geometry": "polygon",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark"
+       },
+       {
+        "lm:t": "2636"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x01"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark"
+       },
+       {
+        "lm:t": "2637"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x02"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark"
+       },
+       {
+        "lm:t": "2638"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x03"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark"
+       },
+       {
+        "lm:t": "2639"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0c"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark"
+       },
+       {
+        "lm:t": "2640"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f03"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark"
+       },
+       {
+        "lm:t": "2642"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x4e"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 14,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark"
+       },
+       {
+        "lm:t": "2643"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f08"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 8,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark"
+       },
+       {
+        "lm:t": "2644"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x52"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark"
+       },
+       {
+        "lm:t": "2645"
+       },
+       {
+        "lm:ov": "detail"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x50"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 8,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark"
+       },
+       {
+        "lm:t": "2645"
+       },
+       {
+        "lm:ov": ""
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x50"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "mark"
+         },
+         {
+          "lm:t": "2645"
+         },
+         {
+          "lm:ov": "detail"
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "mark"
+         },
+         {
+          "lm:t": "2645"
+         },
+         {
+          "lm:ov": "yes"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark"
+       },
+       {
+        "lm:t": "2646"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f01"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 8,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark"
+       },
+       {
+        "lm:t": "2647"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f02"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 8,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark"
+       },
+       {
+        "lm:t": "2648"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f0a"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "roads",
+   "features": [
+    {
+     "geometry": "line",
+     "min_zoom": 8,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1801"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x01"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 8,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1802"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x02"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 9,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1803"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x03"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1804"
+       },
+       {
+        "ref": "__any__"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x03"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1804"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x03"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ],
+     "exclude_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1804"
+       },
+       {
+        "ref": "__any__"
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1805"
+       },
+       {
+        "ref": "__any__"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x04"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1805"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x04"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ],
+     "exclude_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1805"
+       },
+       {
+        "ref": "__any__"
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1806"
+       },
+       {
+        "ref": "__any__"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x05"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1806"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x05"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ],
+     "exclude_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1806"
+       },
+       {
+        "ref": "__any__"
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 13,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1807"
+       },
+       {
+        "ref": "__any__"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x07"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 13,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1807"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x07"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ],
+     "exclude_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1807"
+       },
+       {
+        "ref": "__any__"
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1808"
+       },
+       {
+        "ref": "__any__"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0b"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1808"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0b"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ],
+     "exclude_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1808"
+       },
+       {
+        "ref": "__any__"
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1809"
+       },
+       {
+        "ref": "__any__"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x04"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1809"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x04"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ],
+     "exclude_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1809"
+       },
+       {
+        "ref": "__any__"
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 13,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1810"
+       },
+       {
+        "ref": "__any__"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x06"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 13,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1810"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x06"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ],
+     "exclude_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1810"
+       },
+       {
+        "ref": "__any__"
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 14,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1811"
+       },
+       {
+        "ref": "__any__"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x06"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 14,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1811"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x06"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ],
+     "exclude_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje"
+       },
+       {
+        "lm:t": "1811"
+       },
+       {
+        "ref": "__any__"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "places",
+   "features": [
+    {
+     "geometry": "point",
+     "min_zoom": 7,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Tätort"
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 7.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0400"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Tätort"
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      }
+     ],
+     "exclude_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Tätort"
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 7.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Bebyggelse"
+         },
+         {
+          "lm:i_bebyggelse": "yes"
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0a00"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 7.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 14,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Bebyggelse"
+         },
+         {
+          "lm:i_bebyggelse": "yes"
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0c00"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 7.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 14,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Bebyggelse"
+         },
+         {
+          "lm:i_bebyggelse": "yes"
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0c00"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 7.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 14,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Bebyggelse"
+         },
+         {
+          "lm:i_bebyggelse": "yes"
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0c00"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 7.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Bebyggelse"
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0a00"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 7.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 14,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Bebyggelse"
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0c00"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 7.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 14,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Bebyggelse"
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0c00"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 7.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 14,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Upplysningstext"
+         },
+         {
+          "lm:i_bebyggelse": "yes"
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 7.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 14,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "__any__": [
+           {
+            "lm:textkategori": "Upplysningstext"
+           },
+           {
+            "lm:textkategori": "Fjällupplysningstext"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 7.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Upplysningstext"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 14,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Kyrka"
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 7.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Upplysningstext"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__any__": [
+             {
+              "lm:textkategori": "Upplysningstext"
+             },
+             {
+              "lm:textkategori": "Fjällupplysningstext"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 14,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Skyddad natur"
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 7.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Upplysningstext"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__any__": [
+             {
+              "lm:textkategori": "Upplysningstext"
+             },
+             {
+              "lm:textkategori": "Fjällupplysningstext"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Kyrka"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 7.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Upplysningstext"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__any__": [
+             {
+              "lm:textkategori": "Upplysningstext"
+             },
+             {
+              "lm:textkategori": "Fjällupplysningstext"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Kyrka"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Skyddad natur"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 14,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 7.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Upplysningstext"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__any__": [
+             {
+              "lm:textkategori": "Upplysningstext"
+             },
+             {
+              "lm:textkategori": "Fjällupplysningstext"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Kyrka"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Skyddad natur"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 14,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 2.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 7.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Upplysningstext"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__any__": [
+             {
+              "lm:textkategori": "Upplysningstext"
+             },
+             {
+              "lm:textkategori": "Fjällupplysningstext"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Kyrka"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Skyddad natur"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 14,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 7.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Upplysningstext"
+           },
+           {
+            "lm:i_bebyggelse": "yes"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__any__": [
+             {
+              "lm:textkategori": "Upplysningstext"
+             },
+             {
+              "lm:textkategori": "Fjällupplysningstext"
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Kyrka"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Skyddad natur"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 2.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

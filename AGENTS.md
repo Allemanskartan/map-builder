@@ -21,7 +21,7 @@ tags) → splitter → mkgmap (style + TYP generated from `styles/*/mapping.csv`
 ## Commands
 
 ```bash
-uv sync && uv run allemanskartan tools fetch          # deps + pinned mkgmap r4924 / splitter r654
+uv sync && uv run allemanskartan tools fetch          # deps + pinned mkgmap r4924 / splitter r654 / Planetiler v0.10.2
 uv run ruff check . && uv run ruff format --check .
 uv run pytest -q                                  # unit tests (~2 s)
 uv run pytest -q -m integration                   # builds the 3 fixtures to .img (~15 s, needs Java)
@@ -30,9 +30,10 @@ uv run allemanskartan build --area taby --area hemavan --dev --out dist/dev   # 
 uv run allemanskartan build --region sweden --out dist/sweden                 # ~17 min, 2 GB
 uv run allemanskartan verify dist/dev/allemanskartan-dev.img
 uv run allemanskartan install dist/dev/*.img           # to a connected device at /Volumes/GARMIN
+uv run allemanskartan build --municipality Täby --products vector --out dist/web   # web tiles only (ADR-0012)
 ```
 
-Java: `$ALLEMANSKARTAN_JAVA`, `$JAVA_HOME`, Homebrew `openjdk` or `java` on PATH (17+).
+Java: `$ALLEMANSKARTAN_JAVA`, `$JAVA_HOME`, Homebrew `openjdk` or `java` on PATH (21+, for Planetiler).
 Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPackages in `gpkg/`).
 
 ## Rules
@@ -42,7 +43,7 @@ Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPa
   `scripts/make_fixtures.py`).
 - **Never commit the Skoterleder.org GPX** (OSM-derived, ODbL); use it only locally.
 - Code, docs and issues in **English**; the README has a Swedish summary.
-- Styles: edit only `mapping.csv`, then run `allemanskartan style generate`; the generated files
+- Styles: edit only `mapping.csv` (its `web` column picks the web tile layer, ADR-0012), then run `allemanskartan style generate`; the generated files
   carry a header and a test fails if they are stale. Every Lantmäteriet object type needs a
   row (or a `drop` row with a reason) – a test enforces it.
 - Garmin ids: base 5750, overlay 5751, dev builds 5752/5753 (`products.py`). Every map file
@@ -162,5 +163,5 @@ with `--municipality … --dev`; one Sweden build is the final check before a re
 | `styles/topo50/mapping.csv`, `styles/skoter/mapping.csv` | the style sources |
 | `java/ImgDump.java` | `.img` decoder on mkgmap's reader classes |
 | `tests/unit`, `tests/integration`, `tests/data` | tests and fixtures (+ `expect/*.json`) |
-| `docs/` | PLAN, ADRs, data inventory, tag schema, spikes, device testing, benchmarks |
+| `docs/` | PLAN, ADRs (web exports: ADR-0012), data inventory, tag schema, spikes, device testing, benchmarks |
 | `spikes/` | throw-away planning experiments – not production code |

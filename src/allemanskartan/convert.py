@@ -83,7 +83,10 @@ THEME_LAYERS: dict[str, tuple[str, ...]] = {
 LAYERS_2027 = frozenset({"cykelvaglinje"})
 THEMES = list(THEME_LAYERS)
 LAYER_THEME = {layer: theme for theme, layers in THEME_LAYERS.items() for layer in layers}
-ID_STRIDE = 10**10  # ids of theme i are in [(i + 1) * ID_STRIDE, (i + 2) * ID_STRIDE)
+# Ids of theme i are in [(i + 1) * ID_STRIDE, (i + 2) * ID_STRIDE). 10⁹ holds the largest
+# theme (hojd: 3·10⁸ nodes for Sweden) and keeps every id below 2·10¹⁰, the range of OSM ids
+# that Planetiler's node index is built for (ADR-0012).
+ID_STRIDE = 10**9
 BATCH_SIZE = 20_000
 # Built-up land cover (mark): sluten, hög, låg bebyggelse, industri- och handelsbebyggelse.
 BUILTUP_TYPES = (2636, 2637, 2638, 2639)

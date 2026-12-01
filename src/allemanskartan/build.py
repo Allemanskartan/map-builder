@@ -1,8 +1,9 @@
-"""S1–S3: build Garmin .img files for a region.
+"""S1–S3: build Garmin .img files for a region, and the web tiles (ADR-0012).
 
 S1 convert (GeoPackage → PBF per theme) → S2 split (splitter) → S3 compile (mkgmap + style +
-TYP), once per product (base map and snowmobile overlays). Each external step is timed and its
-peak memory recorded in build-report.json.
+TYP), once per product (base map and snowmobile overlays). The web target `vector` runs
+Planetiler on the same converted PBFs. Each external step is timed and its peak memory
+recorded in build-report.json.
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from pathlib import Path
 
 import osmium
 
-from . import __version__, memory, nvdb_network, overview, street_names, stylegen, tools
+from . import __version__, memory, nvdb_network, overview, street_names, stylegen, tools, webgen
 from . import convert as convert_mod
 from . import dem as dem_mod
 from .convert import convert
@@ -28,6 +29,8 @@ from .products import DEFAULT_PRODUCTS, PRODUCTS, Product, dev_variant
 from .region import Region
 from .stage_cache import StageCache, publish
 
+WEB_PRODUCTS = ("vector",)  # web targets (ADR-0012); written to <out>/web/
+WEB_DIR = "web"
 FAT32_LIMIT = 3_500_000_000  # stay clear of the 4 GiB per-file limit
 SKOTER_TAGS = (("lm:t", "1847"), ("lm:t", "1848"), ("lm:t", "1836"))
 
@@ -53,7 +56,7 @@ def run_tool(cmd: list[str], log_path: Path) -> tuple[float, float]:
         peak = memory.wait_peak_mb(p)
     seconds = time.monotonic() - t0
     text = log_path.read_text(errors="replace")
-    if p.returncode != 0 or "SEVERE" in text:
+    if p.returncode != 0 or "SEVERE" in text or "Exception in thread" in text:
         tail = "\n".join(text.splitlines()[-20:])
         raise BuildError(
             f"{Path(cmd[cmd.index('-jar') + 1]).name} failed (exit {p.returncode}), "
@@ -185,6 +188,48 @@ uk.me.parabola.imgfmt.app.net.RoadNetwork.level=WARNING
 IGNORED = re.compile(r"Turn restriction .*?restriction ignored because (.+?)\s*$", re.M)
 
 
+def vector_tiles(
+    java: str,
+    pbfs: list[Path],
+    dest: Path,
+    bounds: tuple[float, float, float, float],
+    java_mem: str,
+    jobs: int,
+) -> Step:
+    """Planetiler: the converted PBFs → `vector.pmtiles` with the generated schema (ADR-0012)."""
+    t0 = time.monotonic()
+    work = dest / "work"
+    work.mkdir()
+    merged = webgen.merge_pbf(pbfs, work / "merged.osm.pbf")
+    schema = webgen.build_schema(PRODUCTS["topo50"].style_dir, merged, work / "schema.yml")
+    jar = tools.fetch(tools.TOOLS["planetiler"])
+    cmd = [
+        java,
+        f"-Xmx{java_mem}",
+        "-jar",
+        str(jar),
+        "generate-custom",
+        f"--schema={schema}",
+        f"--output={dest / 'vector.pmtiles'}",
+        "--bounds=" + ",".join(f"{v:.6f}" for v in bounds),
+        f"--maxzoom={webgen.MAX_ZOOM}",
+        f"--threads={jobs}",
+        f"--tmpdir={work / 'tmp'}",
+        "--force",
+    ]
+    seconds, peak = run_tool(cmd, dest / "planetiler.log")
+    shutil.rmtree(work)
+    return Step(
+        "vector",
+        round(time.monotonic() - t0, 2),
+        peak,
+        {
+            "bytes": (dest / "vector.pmtiles").stat().st_size,
+            "planetiler_seconds": round(seconds, 2),
+        },
+    )
+
+
 def ignored_restrictions(log: Path) -> dict[str, int]:
     """Turn restrictions mkgmap left out, by its reason (e.g. one-way in the wrong direction)."""
     found = Counter(m[1] for m in IGNORED.finditer(log.read_text(errors="replace")))
@@ -234,6 +279,8 @@ def build(
     regions = region if isinstance(region, list) else [region]
     jobs = jobs or os.cpu_count() or 4
     keys = products or [*DEFAULT_PRODUCTS, *(["skoter-osm"] if osm is not None else [])]
+    web_keys = [k for k in keys if k in WEB_PRODUCTS]
+    keys = [k for k in keys if k not in WEB_PRODUCTS]
     if unknown := sorted(set(keys) - PRODUCTS.keys()):
         raise BuildError(f"Unknown map products: {', '.join(unknown)}")
     if "skoter-osm" in keys and (osm is None or not osm.is_file()):
@@ -245,6 +292,8 @@ def build(
         for scale, folder in ((100, topo100_dir), (250, topo250_dir))
         if folder is not None
     }
+    if not keys and not web_keys:
+        raise BuildError("no products to build")
     if sources and "topo50" not in keys:
         raise BuildError("--topo100-dir and --topo250-dir require topo50 in --products")
     for scale, source in sources.items():
@@ -261,8 +310,8 @@ def build(
     nvdb: list[Path] = []
     nvdb_without_places: list[str] = []
     if nvdb_dir is not None:
-        if "topo50" not in keys:
-            raise BuildError("--nvdb-dir requires topo50 in --products")
+        if "topo50" not in keys and not web_keys:
+            raise BuildError("--nvdb-dir requires topo50 or vector in --products")
         try:
             nvdb = street_names.sources(nvdb_dir)
         except (OSError, ValueError) as e:
@@ -287,7 +336,7 @@ def build(
         if not dem_squares:
             raise BuildError(f"--dem-dir: no grid 50+ squares (<N>_<E>.zip) in {dem_dir}")
     prods = {k: dev_variant(PRODUCTS[k]) if dev else PRODUCTS[k] for k in keys}
-    if nvdb:
+    if nvdb and "topo50" in prods:
         prods["topo50"] = replace(
             prods["topo50"],
             sources=f"{prods['topo50'].sources}, {street_names.COPYRIGHT}",
@@ -304,7 +353,7 @@ def build(
         log(f"WARNING: {layer} has no column for {', '.join(tags)} – the style reads it (#56)")
     java = tools.find_java()
     if not java:
-        raise BuildError("java not found – install Java 17+ or set ALLEMANSKARTAN_JAVA")
+        raise BuildError("java not found – install Java 21+ or set ALLEMANSKARTAN_JAVA")
     build_id = "+".join(r.id for r in regions) + ("-dev" if dev else "")
     build_id += "".join(f"-topo{scale}" for scale in sources)
     build_id += "-nvdb" if nvdb else ""
@@ -334,7 +383,7 @@ def build(
         return [stage_cache.fingerprint(Path(__file__).with_name(f"{m}.py")) for m in modules]
 
     with stage_cache.lease():
-        convert_lm = any(k in DEFAULT_PRODUCTS for k in keys)
+        convert_lm = bool(web_keys) or any(k in DEFAULT_PRODUCTS for k in keys)
         data_inputs = [
             (p.name, stage_cache.fingerprint(p))
             for p in sorted(gpkg_dir.glob("*.gpkg"))
@@ -368,7 +417,7 @@ def build(
         conversion.append(dependencies)
         java_paths = (Path(java), Path(java).resolve().parent.parent / "release")
         java_input = [stage_cache.fingerprint(path) for path in java_paths if path.is_file()]
-        tool_inputs = {name: tool.sha256 for name, tool in tools.TOOLS.items()}
+        tool_inputs = {name: tools.TOOLS[name].sha256 for name in tools.GARMIN_TOOLS}
         overview_inputs = {
             scale: stage_cache.fingerprint(source) for scale, source in sources.items()
         }
@@ -589,6 +638,44 @@ def build(
                 "tiles": len(tiles),
             }
             log(f"{k}: {dest} ({size / 1e6:.1f} MB) in {steps[-1].seconds}s")
+
+        if "vector" in web_keys:
+            lm_pbfs = [
+                lm.path / name for lm in converted if lm for name in lm.record["detail"]["pbf"]
+            ]
+            if not lm_pbfs:
+                raise BuildError(f"vector: no data in {build_id}")
+            schema_text = webgen.render_schema(
+                stylegen.load(PRODUCTS["topo50"].style_dir / "mapping.csv"), "topo50"
+            )
+            bounds = webgen.bounds_wgs84([r.bbox for r in regions])
+
+            def vector_stage(dest):
+                return vector_tiles(java, lm_pbfs, dest, bounds, java_mem, jobs)
+
+            vector = run(
+                "vector",
+                [
+                    [lm.key for lm in converted if lm],
+                    orchestrator,
+                    implementation("webgen"),
+                    java_input,
+                    tools.TOOLS["planetiler"].sha256,
+                    schema_text,
+                    bounds,
+                    java_mem,
+                    jobs,
+                ],
+                vector_stage,
+                "vector",
+            )
+            pmtiles = vector.path / "vector.pmtiles"
+            dest = out_dir / WEB_DIR / "vector.pmtiles"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            publish(pmtiles, dest)
+            size = pmtiles.stat().st_size
+            outputs["vector"] = {"file": f"{WEB_DIR}/{dest.name}", "bytes": size}
+            log(f"vector: {dest} ({size / 1e6:.1f} MB) in {steps[-1].seconds}s")
 
     report = {
         "allemanskartan": __version__,

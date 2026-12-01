@@ -56,7 +56,7 @@ subsidiaries.*
 ## Requirements
 
 - Python ≥ 3.12 and [uv](https://docs.astral.sh/uv/)
-- Java ≥ 17 (for mkgmap and splitter)
+- Java ≥ 21 (for mkgmap, splitter and Planetiler)
 - GDAL command line tools – only for `scripts/make_fixtures.py`
 - ~20 GB free local disk for the unpacked data cache (all of Sweden)
 
