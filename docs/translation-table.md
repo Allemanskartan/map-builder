@@ -111,6 +111,13 @@ and object types.
 | `vaglinje` | `1811` | Lokalgata liten | `ref=*` | line | `0x06` | 24, 23, 22 | solid, `#8C8C8C`, 2 px | `${ref}`, `route access=foot,bicycle` |
 | `vaglinje` | `1811` | Lokalgata liten | — | line | `0x06` | 22 | solid, `#8C8C8C`, 2 px | `continue` |
 | `vaglinje` | `1811` | Lokalgata liten (namn) | — | line | `0x06` | 24, 23 | solid, `#8C8C8C`, 2 px | `${lm:gatunamn_nvdb}`, `font=small road route access=foot,bicycle` |
+| `nvdb_vag` | Any | Rondell | `lm:net=bil & junction=roundabout & lm:klass<=1` | line | `0x0c` | 24 | label, `#C8C8C8`, 1 px | `${name}`, `road route class=4 speed=5 maxspeed` |
+| `nvdb_vag` | Any | Rondell | `lm:net=bil & junction=roundabout & lm:klass=2` | line | `0x0c` | 24 | label, `#C8C8C8`, 1 px | `${name}`, `road route class=3 speed=5 maxspeed` |
+| `nvdb_vag` | Any | Rondell | `lm:net=bil & junction=roundabout & lm:klass>=3 & lm:klass<=4` | line | `0x0c` | 24 | label, `#C8C8C8`, 1 px | `${name}`, `road route class=2 speed=4 maxspeed` |
+| `nvdb_vag` | Any | Rondell | `lm:net=bil & junction=roundabout & lm:klass>=5 & lm:klass<=6` | line | `0x0c` | 24 | label, `#C8C8C8`, 1 px | `${name}`, `road route class=1 speed=3 maxspeed` |
+| `nvdb_vag` | Any | Rondell | `lm:net=bil & junction=roundabout` | line | `0x0c` | 24 | label, `#C8C8C8`, 1 px | `${name}`, `road route class=0 speed=2 maxspeed` |
+| `nvdb_vag` | Any | Ramp | `lm:net=bil & lm:ramp=yes & lm:motorvag=*` | line | `0x09` | 24 | label, `#C8C8C8`, 1 px | `${name}`, `road route class=4 speed=2 maxspeed access=car,truck,bus,taxi,emergency,delivery` |
+| `nvdb_vag` | Any | Ramp | `lm:net=bil & lm:ramp=yes` | line | `0x09` | 24 | label, `#C8C8C8`, 1 px | `${name}`, `road route class=3 speed=2 maxspeed` |
 | `nvdb_vag` | Any | Väg | `lm:net=bil & lm:motorvag=*` | line | `0x13` | 24 | label, `#C8C8C8`, 1 px | `${name}`, `road route class=4 speed=7 maxspeed access=car,truck,bus,taxi,emergency,delivery` |
 | `nvdb_vag` | Any | NVDB väg klass 0–1 | `lm:net=bil & lm:klass<=1` | line | `0x13` | 24 | label, `#C8C8C8`, 1 px | `${name}`, `road route class=4 speed=5 maxspeed` |
 | `nvdb_vag` | Any | NVDB väg klass 2 | `lm:net=bil & lm:klass=2` | line | `0x13` | 24 | label, `#C8C8C8`, 1 px | `${name}`, `road route class=3 speed=5 maxspeed` |
