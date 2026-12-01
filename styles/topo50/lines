@@ -71,6 +71,16 @@ lm:l=nvdb_vag & maxspeed=* & maxspeed>90 & maxspeed<=110 { set mkgmap:road-speed
 lm:l=nvdb_vag & maxspeed=* & maxspeed>110 & maxspeed<=999 { set mkgmap:road-speed-class=7 }
 lm:l=nvdb_vag & lm:stangd=motorfordon { set mkgmap:car=no; set mkgmap:truck=no; set mkgmap:bus=no; set mkgmap:taxi=no; set mkgmap:delivery=no }
 lm:l=nvdb_vag & lm:stangd=fordon { set mkgmap:bicycle=no; set mkgmap:car=no; set mkgmap:truck=no; set mkgmap:bus=no; set mkgmap:taxi=no; set mkgmap:delivery=no }
+lm:l=nvdb_vag & (lm:net=bil & junction=roundabout & lm:klass<=1) & name=* { name '${name}'; set mkgmap:city='${lm:kommun}'; set mkgmap:region='${lm:lan}' } [0x0c road_class=4 road_speed=5 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil & junction=roundabout & lm:klass<=1) [0x0c road_class=4 road_speed=5 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil & junction=roundabout & lm:klass=2) & name=* { name '${name}'; set mkgmap:city='${lm:kommun}'; set mkgmap:region='${lm:lan}' } [0x0c road_class=3 road_speed=5 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil & junction=roundabout & lm:klass=2) [0x0c road_class=3 road_speed=5 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil & junction=roundabout & lm:klass>=3 & lm:klass<=4) & name=* { name '${name}'; set mkgmap:city='${lm:kommun}'; set mkgmap:region='${lm:lan}' } [0x0c road_class=2 road_speed=4 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil & junction=roundabout & lm:klass>=3 & lm:klass<=4) [0x0c road_class=2 road_speed=4 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil & junction=roundabout & lm:klass>=5 & lm:klass<=6) & name=* { name '${name}'; set mkgmap:city='${lm:kommun}'; set mkgmap:region='${lm:lan}' } [0x0c road_class=1 road_speed=3 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil & junction=roundabout & lm:klass>=5 & lm:klass<=6) [0x0c road_class=1 road_speed=3 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil & junction=roundabout) & name=* { name '${name}'; set mkgmap:city='${lm:kommun}'; set mkgmap:region='${lm:lan}' } [0x0c road_class=0 road_speed=2 resolution 24]
+lm:l=nvdb_vag & (lm:net=bil & junction=roundabout) [0x0c road_class=0 road_speed=2 resolution 24]
 lm:l=nvdb_vag & (lm:net=bil & lm:motorvag=*) & name=* { name '${name}'; set mkgmap:foot=no; set mkgmap:bicycle=no; set mkgmap:city='${lm:kommun}'; set mkgmap:region='${lm:lan}' } [0x13 road_class=4 road_speed=7 resolution 24]
 lm:l=nvdb_vag & (lm:net=bil & lm:motorvag=*) { set mkgmap:foot=no; set mkgmap:bicycle=no } [0x13 road_class=4 road_speed=7 resolution 24]
 lm:l=nvdb_vag & (lm:net=bil & lm:klass<=1) & name=* { name '${name}'; set mkgmap:city='${lm:kommun}'; set mkgmap:region='${lm:lan}' } [0x13 road_class=4 road_speed=5 resolution 24]

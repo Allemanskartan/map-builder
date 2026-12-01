@@ -866,6 +866,18 @@ Xpm="0 0 2 0"
 [end]
 
 [_line]
+Type=0x0c
+String1=0x04,Rondell
+UseOrientation=Y
+Xpm="32 1 4 1"
+"a c #C8C8C8"
+"b c none"
+"3 c #B8B8B8"
+"4 c none"
+"abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+[end]
+
+[_line]
 Type=0x13
 String1=0x04,Väg
 UseOrientation=Y

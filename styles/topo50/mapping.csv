@@ -97,6 +97,13 @@ line,vaglinje,1811,,0x06,23,${lm:gatunamn_nvdb},Lokalgata liten (namn),#8C8C8C,,
 # streets and turn restrictions from NVDB, names and municipality for the address search.
 # Access per net type: car network everyone (motorways and motortrafikleder no walking or
 # cycling), cycle network walking and cycling, footway network walking.
+# Roundabouts (#142): the device gives roundabout instructions ("take the 2nd exit") only for
+# Garmin's roundabout type 0x0c; the junction=roundabout flag alone gave a row of right turns.
+line,nvdb_vag,,lm:net=bil & junction=roundabout & lm:klass<=1,0x0c,24,${name},Rondell,#C8C8C8,,1,label,,road route class=4 speed=5 maxspeed
+line,nvdb_vag,,lm:net=bil & junction=roundabout & lm:klass=2,0x0c,24,${name},Rondell,#C8C8C8,,1,label,,road route class=3 speed=5 maxspeed
+line,nvdb_vag,,lm:net=bil & junction=roundabout & lm:klass>=3 & lm:klass<=4,0x0c,24,${name},Rondell,#C8C8C8,,1,label,,road route class=2 speed=4 maxspeed
+line,nvdb_vag,,lm:net=bil & junction=roundabout & lm:klass>=5 & lm:klass<=6,0x0c,24,${name},Rondell,#C8C8C8,,1,label,,road route class=1 speed=3 maxspeed
+line,nvdb_vag,,lm:net=bil & junction=roundabout,0x0c,24,${name},Rondell,#C8C8C8,,1,label,,road route class=0 speed=2 maxspeed
 line,nvdb_vag,,lm:net=bil & lm:motorvag=*,0x13,24,${name},Väg,#C8C8C8,,1,label,,"road route class=4 speed=7 maxspeed access=car,truck,bus,taxi,emergency,delivery"
 line,nvdb_vag,,lm:net=bil & lm:klass<=1,0x13,24,${name},NVDB väg klass 0–1,#C8C8C8,,1,label,,road route class=4 speed=5 maxspeed
 line,nvdb_vag,,lm:net=bil & lm:klass=2,0x13,24,${name},NVDB väg klass 2,#C8C8C8,,1,label,,road route class=3 speed=5 maxspeed
