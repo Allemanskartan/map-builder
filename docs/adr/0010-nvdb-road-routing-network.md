@@ -138,7 +138,8 @@ Measurements (#116, #112, #113):
     motorway or motortrafikled even with one, so E18 keeps one name through its
     interchanges. Ramps (link role `Gren`) carry their road's number in NVDB too; named
     "E18" as well, they gave "Keep left on E18" at every exit, so they keep their street
-    name or none.
+    name or none, and get Garmin's ramp type 0x09 like in mkgmap's default style. Without
+    the type about half of those prompts stayed, where a ramp leaves the motorway.
 
   Garmin's motorway and ramp types, which would give "take the exit" instructions, are not
   used: the NVDB ways share one invisible type so they do not clash with the drawn

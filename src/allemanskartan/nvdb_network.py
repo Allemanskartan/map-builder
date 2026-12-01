@@ -180,11 +180,8 @@ def copy_network(src: Path, out: Path, view: int | None = None) -> Counts:
                     if kind_ is None:
                         continue
                 elif kind == "roadnumber":
-                    kind_, value = (
-                        "roadnumber",
-                        _road_number(value, *(d[k] for k in ROADNUMBER_COLUMNS)),
-                    )
-                    if value is None:
+                    kind_, value = _road_number_extent(value, *(d[k] for k in ROADNUMBER_COLUMNS))
+                    if kind_ is None:
                         continue
                 else:
                     kind_ = kind
@@ -236,6 +233,15 @@ def _ban_kind(vehicles, through) -> str | None:
         if str(through).strip().lower() in ("sant", "true", "1", "ja")
         else "trafficban"
     )
+
+
+def _road_number_extent(main, european, host, role) -> tuple[str | None, str]:
+    """(kind, value) of a road-number row: `ramp` for a ramp, `roadnumber` with the number,
+    or (None, "") to skip (#143)."""
+    if str(role).strip() == "Gren":
+        return "ramp", ""
+    number = _road_number(main, european, host, role)
+    return ("roadnumber", number) if number else (None, "")
 
 
 def _road_number(main, european, host, role) -> str | None:
@@ -459,13 +465,13 @@ def copy_network_filegdb(src: str, out: Path, view: int | None = None) -> Counts
                     continue
             elif kind == "roadnumber":
                 european, host, role = (d[k][i] for k in GDB_ROADNUMBER)
-                value = _road_number(
+                kind_, value = _road_number_extent(
                     value,
                     _set(european) and int(european) != 0,
                     _set(host) and int(host) != 0,
                     GDB_ROLE.get(int(role), "") if _set(role) else "",
                 )
-                if value is None:
+                if kind_ is None:
                     continue
             direction = GDB_DIRECTION.get(int(d["DIRECTION"][i]), "") if "DIRECTION" in d else ""
             span = _measures(d["FROM_MEASURE"][i], d["TO_MEASURE"][i])

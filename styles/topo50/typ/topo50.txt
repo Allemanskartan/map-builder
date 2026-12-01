@@ -878,6 +878,18 @@ Xpm="32 1 4 1"
 [end]
 
 [_line]
+Type=0x09
+String1=0x04,Ramp
+UseOrientation=Y
+Xpm="32 1 4 1"
+"a c #C8C8C8"
+"b c none"
+"3 c #B8B8B8"
+"4 c none"
+"abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+[end]
+
+[_line]
 Type=0x13
 String1=0x04,Väg
 UseOrientation=Y

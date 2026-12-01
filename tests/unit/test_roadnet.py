@@ -498,13 +498,20 @@ def test_extract_reads_bans_roundabouts_and_road_numbers(tmp_path):
         got = sorted(
             c.execute(
                 "SELECT kind, m0, value FROM net_extent WHERE seq = ? AND kind IN "
-                "('trafficban', 'throughban', 'roundabout', 'roadnumber')",
+                "('trafficban', 'throughban', 'roundabout', 'roadnumber', 'ramp')",
                 (seq,),
             )
         )
     assert got == [
-        ("roadnumber", 0.0, "E18"),  # not the non-host number 262, not the ramp
+        ("ramp", 0.0, ""),  # the E4 ramp: a ramp, not named E4
+        ("roadnumber", 0.0, "E18"),  # not the non-host number 262
         ("roundabout", 0.0, ""),
         ("throughban", 0.2, "motordrivna fordon"),
         ("trafficban", 0.0, "fordon"),  # not trucks, not the time-limited ban
     ]
+
+
+def test_ramps_are_marked():
+    """#143: a ramp has its own type, so the device does not say "Keep left on E18"."""
+    assert _one([("ramp", "", "")])["lm:ramp"] == "yes"
+    assert "lm:ramp" not in _one([("ramp", "", ""), ("roundabout", "", "")])

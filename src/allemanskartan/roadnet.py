@@ -14,7 +14,8 @@ nodes (EPSG:3006), ways with `lm:*` tags and turn restrictions.
 - Traffic bans on all vehicles or all motor vehicles in both directions close the way
   (`lm:stangd=fordon|motorfordon`, #140); a ban on all vehicles in one direction is a
   one-way street.
-- Roundabouts (NVDB Cirkulationsplats) get `junction=roundabout` (#142).
+- Roundabouts (NVDB Cirkulationsplats) get `junction=roundabout` (#142); ramps (link role
+  `Gren` of a numbered road) get `lm:ramp=yes`.
 - Road numbers (#143) name a way without a street name, and a motorway or motortrafikled
   even with one (`name`, `ref`).
 - A turn ban becomes a restriction from the way of the `from` sequence ending at the via
@@ -26,7 +27,7 @@ nodes (EPSG:3006), ways with `lm:*` tags and turn restrictions.
 
 Tags (`docs/tag-schema.md`): `lm:l=nvdb_vag`, `lm:net=bil|cykel|gang`, `oneway`,
 `maxspeed`, `lm:klass` (functional road class 0–9), `lm:motorvag=motorvag|motortrafikled`,
-`name`, `ref`, `junction=roundabout`, `lm:stangd=fordon|motorfordon`, `lm:farja=yes`,
+`name`, `ref`, `junction=roundabout`, `lm:ramp=yes`, `lm:stangd=fordon|motorfordon`, `lm:farja=yes`,
 `lm:bro=<Konstruktion>`, `lm:kommun`, `lm:lan` (municipality and county, for the device's
 address search).
 """
@@ -120,6 +121,8 @@ def _tags(net: Network, seq: str, m: float) -> dict[str, str] | None:
             t["oneway"] = one
     if net.at(seq, m, "roundabout"):
         t["junction"] = "roundabout"
+    elif net.at(seq, m, "ramp"):
+        t["lm:ramp"] = "yes"
     classes = [int(v) for _, v in net.at(seq, m, "class") if v.isdigit()]
     if classes:
         t["lm:klass"] = str(min(classes))

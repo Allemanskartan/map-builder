@@ -104,6 +104,10 @@ line,nvdb_vag,,lm:net=bil & junction=roundabout & lm:klass=2,0x0c,24,${name},Ron
 line,nvdb_vag,,lm:net=bil & junction=roundabout & lm:klass>=3 & lm:klass<=4,0x0c,24,${name},Rondell,#C8C8C8,,1,label,,road route class=2 speed=4 maxspeed
 line,nvdb_vag,,lm:net=bil & junction=roundabout & lm:klass>=5 & lm:klass<=6,0x0c,24,${name},Rondell,#C8C8C8,,1,label,,road route class=1 speed=3 maxspeed
 line,nvdb_vag,,lm:net=bil & junction=roundabout,0x0c,24,${name},Rondell,#C8C8C8,,1,label,,road route class=0 speed=2 maxspeed
+# Ramps (#143): Garmin's ramp type 0x09, as in mkgmap's default style. With the motorway's
+# type the device said "Keep left on E18" wherever a ramp left the motorway.
+line,nvdb_vag,,lm:net=bil & lm:ramp=yes & lm:motorvag=*,0x09,24,${name},Ramp,#C8C8C8,,1,label,,"road route class=4 speed=2 maxspeed access=car,truck,bus,taxi,emergency,delivery"
+line,nvdb_vag,,lm:net=bil & lm:ramp=yes,0x09,24,${name},Ramp,#C8C8C8,,1,label,,road route class=3 speed=2 maxspeed
 line,nvdb_vag,,lm:net=bil & lm:motorvag=*,0x13,24,${name},Väg,#C8C8C8,,1,label,,"road route class=4 speed=7 maxspeed access=car,truck,bus,taxi,emergency,delivery"
 line,nvdb_vag,,lm:net=bil & lm:klass<=1,0x13,24,${name},NVDB väg klass 0–1,#C8C8C8,,1,label,,road route class=4 speed=5 maxspeed
 line,nvdb_vag,,lm:net=bil & lm:klass=2,0x13,24,${name},NVDB väg klass 2,#C8C8C8,,1,label,,road route class=3 speed=5 maxspeed
