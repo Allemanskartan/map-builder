@@ -117,3 +117,26 @@ Measurements (#116, #112, #113):
   NVDB records both the sign and the one-way street. 66 bans are not matched; most lie on
   links outside the car network or on a range without car-network pieces. The build report
   lists the dropped restrictions by mkgmap's reason (`restrictions_ignored`).
+- **Car guidance from more NVDB layers (#140–#143, drive of 2026-12-01).** The device
+  routed a car over a bus street (Stora vägen, Upplands Väsby), drew roundabouts as loops,
+  and said "Continue to Väg" on unnamed roads such as E18. The extract now also reads:
+  - traffic bans (`ForbudTrafik`): a permanent ban on all vehicles or all motor vehicles
+    in both directions closes the way to them (`lm:stangd`); exceptions such as buses or
+    taxis do not concern cars. A ban on all vehicles in one direction is a one-way street.
+    Bans on through traffic only, time-limited bans and bans on heavy trucks do not close
+    the way;
+  - pedestrian streets and walking-pace zones (`Gagata`, `Gangfartsomrade`), roads banned
+    to through traffic, and the speed value *gångfart*: 5 km/h, the lowest speed class.
+    They stay open, because a car may cross a pedestrian street and drive to an address
+    on it; with the lowest class the device uses them near the destination only.
+    `mkgmap:throughroute=no` would fit pedestrian streets better, but mkgmap applies it to
+    every vehicle class, walking included;
+  - roundabouts (`Cirkulationsplats`) as `junction=roundabout`, so mkgmap sets the
+    roundabout flag;
+  - road numbers (`Vagnummer`, host numbers): they name a way without a street name, and a
+    motorway or motortrafikled even with one, so E18 keeps one name through its
+    interchanges.
+
+  Garmin's motorway and ramp types, which would give "take the exit" instructions, are not
+  used: the NVDB ways share one invisible type so they do not clash with the drawn
+  Topografi 50 roads.

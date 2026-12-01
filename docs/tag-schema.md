@@ -65,7 +65,7 @@ It works in aligned 50 km blocks, with joins confined to each block. The union
 preserves clearings, water and other holes in the source forest. The default
 style uses it at resolution 20.
 
-Schema history: 7 adds the NVDB road network theme `nvdb_vagnat` (#112), `lm:route` and `nvdb_anslutning` (#113); 6 adds `lm:kommun` and `lm:lan` (#72); 5 adds `lm:i_bebyggelse` (#16); 4 adds `lm:gatunamn_nvdb` (issue #60); 3 adds `lm:ov`.
+Schema history: 8 adds `ref`, `junction`, `lm:stangd` and walking-pace `maxspeed` to the NVDB road network (#140–#143); 7 adds the NVDB road network theme `nvdb_vagnat` (#112), `lm:route` and `nvdb_anslutning` (#113); 6 adds `lm:kommun` and `lm:lan` (#72); 5 adds `lm:i_bebyggelse` (#16); 4 adds `lm:gatunamn_nvdb` (issue #60); 3 adds `lm:ov`.
 
 ## NVDB road network (`nvdb_vagnat`)
 
@@ -93,10 +93,13 @@ roads. Unlike the Topografi 50 themes it has topology:
 | `lm:l` | `nvdb_vag` | always present |
 | `lm:net` | `Vagtrafiknat.Nattyp` | `bil` (bilnät), `cykel` (cykelnät) or `gang` (gångnät); bilnät wins where a piece is in several |
 | `oneway` | `ForbjudenFardriktning.DIRECTION` | `-1` when travel along the link sequence is forbidden (`Med`), `yes` when against it (`Mot`) |
-| `maxspeed` | `Hastighetsgrans.Hogsta_tillatna_hastighet` | km/h, the lower limit of the two directions; absent for `gångfart` (walking pace) and `varierande` |
+| `maxspeed` | `Hastighetsgrans.Hogsta_tillatna_hastighet`, `Gagata`, `Gangfartsomrade`, `ForbudTrafik` | km/h, the lower limit of the two directions; `gångfart` (walking pace) is 5, and so are pedestrian streets, walking-pace zones and roads banned to through traffic (#141); absent for `varierande` |
 | `lm:klass` | `FunkVagklass.Klass` | functional road class 0 (most important) – 9 |
 | `lm:motorvag` | `Motorvag`, `Motortrafikled` | `motorvag` or `motortrafikled` |
-| `name` | `Gatunamn.Namn` | street name |
+| `name` | `Gatunamn.Namn`, `Vagnummer` | street name; the road number where there is none, and on motorways and motortrafikleder (#143) |
+| `ref` | `Vagnummer.Europavag`, `.Huvudnummer` | road number (`E18`, `262`) where it names the way; host numbers only |
+| `junction` | `Cirkulationsplats` | `roundabout` (#142) |
+| `lm:stangd` | `ForbudTrafik.Galler_fordon1`, `.DIRECTION` | `fordon` (all vehicles) or `motorfordon` (motor vehicles): a permanent ban in both directions, not only on through traffic (#140); a ban on all vehicles in one direction is `oneway` instead |
 | `lm:farja` | `Farjeled` | `yes` on ferry routes |
 | `lm:bro` | `Bro_och_tunnel.Konstruktion` | `tunnel`, `underfart`, `överfart` or `överfart och underfart` |
 | `lm:kommun`, `lm:lan` | `KommunLanReg.Kommunnamn`, `.Lansnamn` | municipality and county, for the address search |

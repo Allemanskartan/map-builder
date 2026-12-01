@@ -50,7 +50,18 @@ KINDS: dict[str, tuple[str, str | None, str | None]] = {
     "bridge": ("NVDB_DK_O_25_Bro_och_tunnel", "Konstruktion", None),
     "kommun": ("AGGREGAT_O_5_KommunLanReg", "Kommunnamn", None),
     "lan": ("AGGREGAT_O_5_KommunLanReg", "Lansnamn", None),
+    # Car guidance (#140–#143)
+    "trafficban": ("NVDB_DK_O_12_ForbudTrafik", "Galler_fordon1", "DIRECTION"),
+    "pedestrian": ("NVDB_DK_O_13_Gagata", None, None),
+    "walkzone": ("NVDB_DK_O_33_Gangfartsomrade", None, None),
+    "roundabout": ("NVDB_DK_O_11_Cirkulationsplats", None, None),
+    "roadnumber": ("NVDB_DK_O_111_Vagnummer", "Huvudnummer", None),
 }
+# Traffic bans kept (#140): on all vehicles or all motor vehicles. Bans on heavy trucks and
+# other vehicle groups do not concern cars. A ban on through traffic only is its own kind.
+BAN_VEHICLES = frozenset({"fordon", "motordrivna fordon"})
+THROUGH_COLUMN = "Galler_genomfart"
+ROADNUMBER_COLUMNS = ("Europavag", "Vard")
 TURNBAN_LAYER = "NVDB_DK_O_76_ForbjudenSvang"
 TIMED_PREFIX = "Tidsintervall__"
 EXCEPT_COLUMNS = tuple(f"Galler_inte_fordon_trafikant{i}" for i in (1, 2, 3))
@@ -148,24 +159,42 @@ def copy_network(src: Path, out: Path, view: int | None = None) -> Counts:
             fields = [r[1] for r in c.execute(f'PRAGMA table_info("{layer}")')]
             cols = ["ELEMENT_ID", "START_MEASURE", "END_MEASURE", "VALID_TO"]
             cols += [x for x in (value_col, dir_col) if x]
-            if kind == "forbidden":
+            if kind in ("forbidden", "trafficban"):
                 cols += [f for f in fields if f.startswith(TIMED_PREFIX)]
+            if kind == "trafficban":
+                cols += [THROUGH_COLUMN]
+            if kind == "roadnumber":
+                cols += list(ROADNUMBER_COLUMNS)
             if not set(cols) <= set(fields):
                 continue  # not a full NVDB layer (e.g. the names-only fixture)
             for r in c.execute(f'SELECT {", ".join(f'"{k}"' for k in cols)} FROM "{layer}"'):
                 d = dict(zip(cols, r, strict=True))
-                if not _current(d["VALID_TO"], view) or (kind == "forbidden" and _timed_row(d)):
+                timed = kind in ("forbidden", "trafficban") and _timed_row(d)
+                if not _current(d["VALID_TO"], view) or timed:
                     continue
                 value = d[value_col] if value_col else ""
                 if value is None:
                     continue
+                if kind == "trafficban":
+                    kind_ = _ban_kind(value, d[THROUGH_COLUMN])
+                    if kind_ is None:
+                        continue
+                elif kind == "roadnumber":
+                    kind_, value = (
+                        "roadnumber",
+                        _road_number(value, *(d[k] for k in ROADNUMBER_COLUMNS)),
+                    )
+                    if value is None:
+                        continue
+                else:
+                    kind_ = kind
                 span = _measures(d["START_MEASURE"], d["END_MEASURE"])
                 if span is None:
                     counts.incomplete += 1
                     continue
                 m0, m1 = span
                 direction = (d[dir_col] if dir_col else "") or ""
-                extents.append((d["ELEMENT_ID"], m0, m1, kind, direction, str(value).strip()))
+                extents.append((d["ELEMENT_ID"], m0, m1, kind_, direction, str(value).strip()))
         if TURNBAN_LAYER in tables:
             fields = [r[1] for r in c.execute(f'PRAGMA table_info("{TURNBAN_LAYER}")')]
             for r in c.execute(f'SELECT * FROM "{TURNBAN_LAYER}"'):
@@ -196,6 +225,30 @@ def copy_network(src: Path, out: Path, view: int | None = None) -> Counts:
                     )
                 )
     return _write(out, rows, extents, bans, counts)
+
+
+def _ban_kind(vehicles, through) -> str | None:
+    """The extent kind of a traffic ban (#140): `trafficban`, `throughban` or None to skip."""
+    if str(vehicles).strip() not in BAN_VEHICLES:
+        return None
+    return (
+        "throughban"
+        if str(through).strip().lower() in ("sant", "true", "1", "ja")
+        else "trafficban"
+    )
+
+
+def _road_number(main, european, host) -> str | None:
+    """The signed road number (#143), e.g. E18 or 262, of the host number of a road."""
+    if not _set(main) or not _yes(host):
+        return None
+    number = _text(main)
+    return f"E{number}" if _yes(european) else number
+
+
+def _yes(v) -> bool:
+    """NVDB yes values: Ja/sant in GeoPackage, 1 or True in FileGDB."""
+    return _set(v) and str(v).strip().lower() in ("ja", "sant", "true", "1", "1.0")
 
 
 def _direction(v) -> int | None:

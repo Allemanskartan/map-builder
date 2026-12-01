@@ -8,7 +8,15 @@ nodes (EPSG:3006), ways with `lm:*` tags and turn restrictions.
   bridge, municipality). Links share a node exactly where NVDB has a node, so
   grade-separated crossings have no junction.
 - Forbidden direction `Med` (along the sequence) → `oneway=-1`, `Mot` → `oneway=yes`.
-- Speed: the lowest limit over both directions.
+- Speed: the lowest limit over both directions; walking pace (`gångfart`) is 5 km/h, and so
+  is the speed on pedestrian streets, walking-pace zones and roads banned to through
+  traffic (#141).
+- Traffic bans on all vehicles or all motor vehicles in both directions close the way
+  (`lm:stangd=fordon|motorfordon`, #140); a ban on all vehicles in one direction is a
+  one-way street.
+- Roundabouts (NVDB Cirkulationsplats) get `junction=roundabout` (#142).
+- Road numbers (#143) name a way without a street name, and a motorway or motortrafikled
+  even with one (`name`, `ref`).
 - A turn ban becomes a restriction from the way of the `from` sequence ending at the via
   node to the way of the `to` sequence starting there. The via node is where travel ends on
   the from range and starts on the to range (NVDB's FROM/TO_DIRECTION, #127); a ban whose
@@ -18,8 +26,9 @@ nodes (EPSG:3006), ways with `lm:*` tags and turn restrictions.
 
 Tags (`docs/tag-schema.md`): `lm:l=nvdb_vag`, `lm:net=bil|cykel|gang`, `oneway`,
 `maxspeed`, `lm:klass` (functional road class 0–9), `lm:motorvag=motorvag|motortrafikled`,
-`name`, `lm:farja=yes`, `lm:bro=<Konstruktion>`, `lm:kommun`, `lm:lan` (municipality and
-county, for the device's address search).
+`name`, `ref`, `junction=roundabout`, `lm:stangd=fordon|motorfordon`, `lm:farja=yes`,
+`lm:bro=<Konstruktion>`, `lm:kommun`, `lm:lan` (municipality and county, for the device's
+address search).
 """
 
 from __future__ import annotations
@@ -51,6 +60,11 @@ EPS = 1e-9
 # from a link end or another extent) gave zero-length ways that mkgmap drops, which cut the
 # network: thousands of breaks, among them the Norra länken exit at Värtan (#120).
 MIN_PIECE_M = 2.0
+# Walking pace (NVDB "gångfart"), and the speed for cars on pedestrian streets, walking-pace
+# zones and roads banned to through traffic (#141): the lowest speed class, so the device
+# uses them near the destination only. They stay open: a car may cross a pedestrian street
+# and drive to an address on it.
+WALKING_PACE = 5
 
 
 @dataclass
@@ -74,7 +88,11 @@ class RoadNet:
 
 
 def _speed(values) -> int | None:
-    kmh = [int(v) for _, v in values if str(v).isdigit()]
+    kmh = [
+        WALKING_PACE if v == "gångfart" else int(v)
+        for _, v in values
+        if str(v).isdigit() or v == "gångfart"
+    ]
     return min(kmh) if kmh else None
 
 
@@ -89,8 +107,19 @@ def _tags(net: Network, seq: str, m: float) -> dict[str, str] | None:
     elif dirs == {"Mot"}:
         t["oneway"] = "yes"
     speed = _speed(net.at(seq, m, "speed"))
+    if any(net.at(seq, m, k) for k in ("pedestrian", "walkzone", "throughban")):
+        speed = min(speed or WALKING_PACE, WALKING_PACE)
     if speed:
         t["maxspeed"] = str(speed)
+    closed = _closed(net.at(seq, m, "trafficban"))
+    if closed:
+        t["lm:stangd"] = closed
+    elif dirs == set():
+        one = _one_way_ban(net.at(seq, m, "trafficban"))
+        if one:
+            t["oneway"] = one
+    if net.at(seq, m, "roundabout"):
+        t["junction"] = "roundabout"
     classes = [int(v) for _, v in net.at(seq, m, "class") if v.isdigit()]
     if classes:
         t["lm:klass"] = str(min(classes))
@@ -99,7 +128,13 @@ def _tags(net: Network, seq: str, m: float) -> dict[str, str] | None:
     elif net.at(seq, m, "motortrafikled"):
         t["lm:motorvag"] = "motortrafikled"
     names = sorted(v for _, v in net.at(seq, m, "name") if v)
-    if names:
+    numbers = sorted({v for _, v in net.at(seq, m, "roadnumber") if v}, key=_number_order)
+    # The road number names a road without a street name, and a motorway or
+    # motortrafikled even with one, so a road keeps one name through its interchanges (#143).
+    if numbers and (not names or "lm:motorvag" in t):
+        t["name"] = numbers[0]
+        t["ref"] = numbers[0]
+    elif names:
         t["name"] = names[0]
     if net.at(seq, m, "ferry"):
         t["lm:farja"] = "yes"
@@ -111,6 +146,39 @@ def _tags(net: Network, seq: str, m: float) -> dict[str, str] | None:
         if place:
             t[tag] = place[0]
     return t
+
+
+def _closed(bans) -> str | None:
+    """`lm:stangd` from traffic bans in both directions (#140): fordon or motorfordon."""
+    both = {v for d, v in bans if d in ("Med och mot", "")}
+    if "fordon" in both:
+        return "fordon"
+    if "motordrivna fordon" in both:
+        return "motorfordon"
+    return None
+
+
+def _one_way_ban(bans) -> str | None:
+    """A ban on all vehicles in one direction is a one-way street (#140).
+
+    A one-direction ban on motor vehicles only is left out: `oneway` would close the
+    direction to cyclists as well.
+    """
+    dirs = {d for d, v in bans if v == "fordon"}
+    if dirs == {"Med"}:
+        return "-1"
+    if dirs == {"Mot"}:
+        return "yes"
+    return None
+
+
+def _number_order(number: str) -> tuple:
+    """European roads first, then lower numbers (national before county roads)."""
+    return (
+        not number.startswith("E"),
+        int(number.lstrip("E")) if number.lstrip("E").isdigit() else 9999,
+        number,
+    )
 
 
 def _merge_close(cuts: list[float], m0: float, m1: float, length: float) -> list[float]:

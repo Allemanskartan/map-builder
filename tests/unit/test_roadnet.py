@@ -384,3 +384,123 @@ def test_no_piece_shorter_than_two_metres():
     assert min(lengths) >= roadnet.MIN_PIECE_M
     assert sum(lengths) == pytest.approx(100)
     assert r.ways[0].nodes[0] != r.ways[-1].nodes[-1] and len(r.ways) == 2
+
+
+def _one(extents):
+    """The tags of a one-link network with the given extents (plus car network)."""
+    n = net(
+        [link("s", "a", "b", (0, 0), (100, 0))],
+        [("s", 0, 1, "net", "", "bilnät"), *(("s", 0, 1, *e) for e in extents)],
+    )
+    (way,) = roadnet.build(n).ways
+    return way.tags
+
+
+@pytest.mark.parametrize(
+    ("ban", "closed", "oneway"),
+    [
+        (("trafficban", "Med och mot", "fordon"), "fordon", None),
+        (("trafficban", "Med och mot", "motordrivna fordon"), "motorfordon", None),
+        (("trafficban", "Med", "fordon"), None, "-1"),  # all vehicles, one direction
+        (("trafficban", "Mot", "fordon"), None, "yes"),
+        (("trafficban", "Med", "motordrivna fordon"), None, None),  # would close cyclists too
+    ],
+)
+def test_traffic_bans_close_ways_to_cars(ban, closed, oneway):
+    """Stora vägen, Upplands Väsby: closed to all vehicles but buses (#140)."""
+    tags = _one([ban])
+    assert tags.get("lm:stangd") == closed
+    assert tags.get("oneway") == oneway
+
+
+@pytest.mark.parametrize(
+    "extent",
+    [
+        ("pedestrian", "", ""),
+        ("walkzone", "", ""),
+        ("throughban", "Med och mot", "motordrivna fordon"),
+        ("speed", "Med och mot", "gångfart"),
+    ],
+)
+def test_walking_pace_ways_stay_open_at_the_lowest_speed(extent):
+    """A car may cross a pedestrian street or drive to an address on it (#141)."""
+    tags = _one([("speed", "Med och mot", "30"), extent] if extent[0] != "speed" else [extent])
+    assert tags["maxspeed"] == "5"
+    assert "lm:stangd" not in tags
+
+
+def test_roundabouts_are_marked():
+    assert _one([("roundabout", "", "")])["junction"] == "roundabout"
+    assert "junction" not in _one([])
+
+
+@pytest.mark.parametrize(
+    ("extents", "name"),
+    [
+        ([("roadnumber", "", "E18")], "E18"),  # unnamed motorway: not "Väg"
+        ([("roadnumber", "", "262"), ("name", "", "Norrtäljevägen")], "Norrtäljevägen"),
+        (
+            [("roadnumber", "", "E18"), ("name", "", "Roslagsvägen"), ("motorway", "", "")],
+            "E18",  # one name through the interchanges of a motorway
+        ),
+        ([("roadnumber", "", "1113"), ("roadnumber", "", "E4")], "E4"),
+    ],
+)
+def test_road_numbers_name_roads_without_a_street_name(extents, name):
+    """#143: the device showed "Continue to Väg" on unnamed roads."""
+    assert _one(extents)["name"] == name
+
+
+def test_extract_reads_bans_roundabouts_and_road_numbers(tmp_path):
+    import shutil
+    import sqlite3
+
+    county = tmp_path / "county.gpkg"
+    shutil.copy(FIXTURE, county)
+    with sqlite3.connect(county) as c:
+        seq = c.execute('SELECT LINKSEQUENCE_OID FROM "Net_VAG_Link" LIMIT 1').fetchone()[0]
+        base = "ELEMENT_ID TEXT, START_MEASURE REAL, END_MEASURE REAL, VALID_TO INTEGER"
+        layers = {
+            "NVDB_DK_O_12_ForbudTrafik": (
+                f"{base}, DIRECTION TEXT, Galler_fordon1 TEXT, Galler_genomfart TEXT, "
+                "Tidsintervall__Dagslag1 TEXT",
+                [
+                    (seq, 0, 0.2, None, "Med och mot", "fordon", "falskt", None),
+                    (seq, 0.2, 0.4, None, "Med och mot", "motordrivna fordon", "sant", None),
+                    (seq, 0.4, 0.6, None, "Med och mot", "tung lastbil", "falskt", None),
+                    (seq, 0.6, 0.8, None, "Med och mot", "fordon", "falskt", "vardagar"),
+                ],
+            ),
+            "NVDB_DK_O_11_Cirkulationsplats": (
+                f"{base}, DIRECTION TEXT",
+                [(seq, 0, 1, None, "Med")],
+            ),
+            "NVDB_DK_O_111_Vagnummer": (
+                f"{base}, Huvudnummer INTEGER, Europavag TEXT, Vard TEXT",
+                [(seq, 0, 1, None, 18, "Ja", "Ja"), (seq, 0, 1, None, 262, "Nej", "Nej")],
+            ),
+        }
+        for name, (cols, rows) in layers.items():
+            c.execute(f'CREATE TABLE "{name}" ({cols})')
+            c.executemany(f'INSERT INTO "{name}" VALUES ({",".join("?" * len(rows[0]))})', rows)
+            c.execute(
+                "INSERT INTO gpkg_contents (table_name, data_type, identifier) "
+                "VALUES (?, 'attributes', ?)",
+                (name, name),
+            )
+    out = tmp_path / "net.gpkg"
+    nvdb_network.copy_network(county, out)
+    with sqlite3.connect(out) as c:
+        got = sorted(
+            c.execute(
+                "SELECT kind, m0, value FROM net_extent WHERE seq = ? AND kind IN "
+                "('trafficban', 'throughban', 'roundabout', 'roadnumber')",
+                (seq,),
+            )
+        )
+    assert got == [
+        ("roadnumber", 0.0, "E18"),  # not the non-host number 262
+        ("roundabout", 0.0, ""),
+        ("throughban", 0.2, "motordrivna fordon"),
+        ("trafficban", 0.0, "fordon"),  # not trucks, not the time-limited ban
+    ]

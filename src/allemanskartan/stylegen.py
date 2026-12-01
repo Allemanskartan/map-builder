@@ -214,6 +214,22 @@ def _speed_rules(layer: str) -> str:
     return "".join(out)
 
 
+# Who a closed NVDB way (`lm:stangd`, #140) is closed to; emergency vehicles keep access.
+CLOSED = {
+    "motorfordon": ("car", "truck", "bus", "taxi", "delivery"),
+    "fordon": ("bicycle", "car", "truck", "bus", "taxi", "delivery"),
+}
+
+
+def _closed_rules(layer: str) -> str:
+    """Close ways with a traffic ban (`lm:stangd`) before the rules of a layer."""
+    return "".join(
+        f"lm:l={layer} & lm:stangd={value}"
+        f" {{ {'; '.join(f'set mkgmap:{v}=no' for v in vehicles)} }}\n"
+        for value, vehicles in CLOSED.items()
+    )
+
+
 def render_rules(rules: list[Rule], kind: str) -> str:
     out = [HEADER]
     if kind in ("point", "line"):
@@ -224,6 +240,7 @@ def render_rules(rules: list[Rule], kind: str) -> str:
             if "maxspeed" in r.options.split() and r.layer not in speed_layers:
                 speed_layers.add(r.layer)
                 out.append(_speed_rules(r.layer))
+                out.append(_closed_rules(r.layer))
             out.append(r.mkgmap_rule() + "\n")
     return "".join(out)
 
