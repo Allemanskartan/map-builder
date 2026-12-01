@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Web vector tiles** (#147 steps 1–2, ADR-0012): `build --products vector` (or `--web` beside
+  the Garmin maps) runs Planetiler v0.10.2 on the converted PBFs and writes
+  `<out>/web/vector.pmtiles` for the website. The Planetiler schema
+  (`styles/topo50/planetiler.yml`) is generated from a new `web` column in `mapping.csv`;
+  the first layers are `water`, `landcover`, `roads` and `places`. Täby takes 6 s (0.4 MB),
+  Stockholm County 43 MB. Planetiler is fetched by `tools fetch`; Java 21+ is now required.
+- Theme OSM ids are 10⁹ apart instead of 10¹⁰, so every id stays in the range Planetiler's
+  node index handles. The next build converts again.
 - **Car guidance** (#140–#143, ADR-0010), from a drive with the Montana 700: roads with a
   permanent NVDB traffic ban on all vehicles or motor vehicles are closed to cars (the
   device routed over a bus street in Upplands Väsby); pedestrian streets, walking-pace zones,

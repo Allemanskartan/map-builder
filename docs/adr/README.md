@@ -16,3 +16,4 @@ All accepted 2026-11-18 (0005 after the device test in issue #1).
 | [0009](0009-no-car-routing-on-topografi-50.md) | No car routing on the Topografi 50 map; NVDB as the road routing network later | Accepted, partly superseded by 0010 |
 | [0010](0010-nvdb-road-routing-network.md) | NVDB as the road routing network in the Topografi 50 map | Accepted |
 | [0011](0011-configure-on-the-device.md) | Configure the map on the device (activity profiles), not with build variants | Accepted |
+| [0012](0012-web-export-targets.md) | Web export targets: vector tiles, terrain tiles and a MapLibre style from `mapping.csv` | Accepted |

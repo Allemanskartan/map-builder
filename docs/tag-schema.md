@@ -10,7 +10,8 @@ the PBF header as `lm:tag-schema`.
 - One file per theme: `<theme>.osm.pbf` (13 Topografi 50 themes, see `THEME_LAYERS` in
   `convert.py`, and `nvdb_vagnat` for the [NVDB road network](#nvdb-road-network-nvdb_vagnat)).
 - Ids are positive and ascending per object type. Theme number *i* (0-based, fixed order)
-  uses ids in `[(i + 1)·10¹⁰, (i + 2)·10¹⁰)`, so all theme files can be given to splitter
+  uses ids in `[(i + 1)·10⁹, (i + 2)·10⁹)` (10¹⁰ before v0.8; Planetiler needs ids below
+  2·10¹⁰), so all theme files can be given to splitter
   together without collisions.
 - Order inside a file: all nodes, then ways, then relations.
 - Nodes are not shared between features (no topology). Routing will need node sharing for

@@ -68,6 +68,7 @@ class Rule:
     pattern: str
     order: str
     options: str = ""
+    web: str = ""  # vector tile layer (ADR-0012, `webgen`)
 
     def expression(self) -> str:
         parts = [f"lm:l={self.layer}"]
