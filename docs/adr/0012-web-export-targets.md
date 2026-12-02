@@ -95,6 +95,38 @@ step 1 delivers `water`, `landcover`, `roads` and `places`. A new `web` column i
 `mapping.csv` gives each row its tile layer and zoom range, and is empty for rows the web
 does not draw. The mkgmap resolution stays the default for the zoom range.
 
+The value is `layer`, `layer:min` or `layer:min-max`. #147 step 3 (2026-12-02) uses it as
+follows:
+
+- **Low zooms.** Topografi 250 is used on z0–6 and Topografi 100 on z7–9 (`mark250`,
+  `mark100` and the `sankmark` tables). Topografi 50 water and land cover start at z10. The
+  vector stage reads the same overview PBF as the `.img` (`--topo100-dir`, `--topo250-dir`).
+  Without it, the tiles are empty below z10.
+- **New layers:**
+  - `paths`: trails, cycle paths, ski and mountain routes;
+  - `boundaries`: national, county and municipal borders, the territorial sea, the Arctic
+    Circle, and national parks, nature reserves and military areas;
+  - `buildings`, from z13.
+
+  Ferries and railways join `roads`. Wetland, bare rock, dense vegetation, boulders,
+  facility areas and airports join `landcover`.
+- **Tile size.** Overview polygons are simplified at 0.5 px, and pieces under 2 px are
+  dropped. Planetiler's defaults (0.1 px and 1 px) gave z4–z9 forest and wetland tiles of up
+  to 650 kB gzipped for Sweden. With these settings the tiles stay under 140 kB, and the
+  z0–z9 part shrinks from 98 to 27 MB. Merging touching polygons (`merge_polygons`) made
+  the biggest tiles larger and the build 8 minutes slower, so it is not used.
+- **Sweden (2026-12-02):** `vector.pmtiles` is 2.16 GB with 658,200 tiles, built in 16 min
+  with a cached conversion. Merging the PBFs takes 12 of those minutes and Planetiler under 4.
+- **Drawing.**
+  - Protected and military areas are drawn as dashed outlines, not fills.
+  - Patterned areas (wetland, facility hatching, boulders) are translucent fills until
+    sprites and patterns exist.
+  - Lines are at least 1.25 px wide at z14, so dashed paths stay visible.
+- **Left out for now:**
+  - `contours` (open, see below);
+  - point symbols, which wait for sprites;
+  - power lines, shore lines, hydro structures, and the names along lines.
+
 ### Planetiler as a pinned tool
 Planetiler joins `TOOLS` in `tools.py` and is fetched by `allemanskartan tools fetch`:
 

@@ -34,13 +34,21 @@ ATTRIBUTION = (
 GEOMETRY = {"point": "point", "line": "line", "polygon": "polygon"}
 
 
-def zooms(rule: Rule) -> tuple[str, int]:
-    """Tile layer and minimum zoom of a rule with a `web` value."""
-    layer, _, z = rule.web.partition(":")
-    min_zoom = int(z) if z else min(int(rule.resolution.partition("-")[0]) - 8, MAX_ZOOM)
-    if not re.fullmatch(r"[a-z_]+", layer) or not 0 <= min_zoom <= MAX_ZOOM:
+def zooms(rule: Rule) -> tuple[str, int, int]:
+    """Tile layer and zoom range of a rule with a `web` value: `layer[:min[-max]]`.
+
+    Without a zoom, the minimum follows the Garmin resolution (resolution - 8). A maximum
+    hands a zoom range to another source, such as Topografi 250 below Topografi 100.
+    """
+    m = re.fullmatch(r"([a-z_]+)(?::(\d+)(?:-(\d+))?)?", rule.web)
+    if not m:
         raise ValueError(f"{rule.layer}/{rule.t}: bad web value {rule.web!r}")
-    return layer, min_zoom
+    layer, lo, hi = m.groups()
+    min_zoom = int(lo) if lo else min(int(rule.resolution.partition("-")[0]) - 8, MAX_ZOOM)
+    max_zoom = int(hi) if hi else MAX_ZOOM
+    if not 0 <= min_zoom <= max_zoom <= MAX_ZOOM:
+        raise ValueError(f"{rule.layer}/{rule.t}: bad web zoom range {rule.web!r}")
+    return layer, min_zoom, max_zoom
 
 
 _TOKEN = re.compile(
@@ -129,11 +137,35 @@ def _earlier(rules: list[Rule], index: int) -> list[Rule]:
         and e.layer == r.layer
         and (e.t == r.t or not e.t or not r.t)
         and "continue" not in e.options.split()
+        and _translatable(e)
     ]
 
 
-def _attributes(rule: Rule) -> list[dict]:
+def _translatable(rule: Rule) -> bool:
+    """Whether a rule's condition has a Planetiler expression.
+
+    An earlier rule that cannot be expressed (`area_size()`) is left out of the exclusions,
+    so the web row also takes its objects; such rows never carry a `web` value themselves.
+    """
+    try:
+        match(rule)
+    except ValueError:
+        return False
+    return True
+
+
+# Overview polygons (rows with a zoom range ending below Topografi 50) are simplified more:
+# at Planetiler's defaults (0.1 px, 1 px) the z4–z9 forest and wetland tiles of a Sweden
+# build reached 650 kB gzipped; with these they stay under 140 kB and the low-zoom part
+# shrinks from 98 to 27 MB (#147). Merging touching polygons made tiles bigger.
+OVERVIEW_MIN_SIZE = 2  # px
+OVERVIEW_TOLERANCE = 0.5  # px
+
+
+def _attributes(rule: Rule, layer: str = "") -> list[dict]:
     attrs = [{"key": "type", "value": rule.type}]
+    if layer == "landcover":
+        return attrs  # the style draws no land-cover names
     if rule.kind == "point":
         attrs += [
             {"key": "name", "tag_value": "name"},
@@ -155,12 +187,18 @@ def schema(rules: list[Rule], name: str) -> dict:
     for i, rule in enumerate(rules):
         if not rule.web or rule.kind == "drop":
             continue
-        layer, min_zoom = zooms(rule)
+        layer, min_zoom, max_zoom = zooms(rule)
         feature = {
             "geometry": GEOMETRY[rule.kind],
             "min_zoom": min_zoom,
+            **({"max_zoom": max_zoom} if max_zoom < MAX_ZOOM else {}),
+            **(
+                {"min_size": OVERVIEW_MIN_SIZE, "tolerance": OVERVIEW_TOLERANCE}
+                if max_zoom < MAX_ZOOM and rule.kind == "polygon"
+                else {}
+            ),
             "include_when": match(rule),
-            "attributes": _attributes(rule),
+            "attributes": _attributes(rule, layer),
         }
         earlier = [match(e) for e in _earlier(rules, i)]
         if earlier:
@@ -191,15 +229,20 @@ HALO_COLOUR = "#FFFFFF"
 FONT = ["Inter Regular"]
 FONT_BOLD = ["Inter SemiBold"]
 GLYPHS = "glyphs/{fontstack}/{range}.pbf"
+PATTERN_OPACITY = 0.35
+MIN_WIDTH = 1.25  # px at zoom 14: thinner dashed paths vanish on a screen
 DASH = {"dash": [3, 2], "dash-long": [6, 2], "dot": [1, 2]}
 # Label size (px) per city type; the device picks the size by type too.
 PLACE_SIZE = {"0x0400": 18, "0x0800": 15, "0x0a00": 13, "0x0c00": 11}
 PLACE_SIZE_DEFAULT = 11
+# Line layers bottom to top; protected and restricted areas are drawn as outlines, not fills.
+LINE_ORDER = {"water": 0, "boundaries": 1, "paths": 2, "roads": 3}
+OUTLINED = {"boundaries"}
 
 
 def _width(typ_width: str, min_zoom: int, casing: bool = False) -> list:
     """Line width: half the TYP width at zoom 14, growing past it as the map overzooms."""
-    w = max(int(typ_width or 1), 1) / 2
+    w = max(int(typ_width or 1) / 2, MIN_WIDTH)
     extra = (1.5, 1.5, 3) if casing else (0, 0, 0)
     stops = [(min_zoom, max(w / 4, 0.5)), (14, w), (18, w * 4)]
     out: list = ["interpolate", ["exponential", 1.5], ["zoom"]]
@@ -213,7 +256,7 @@ def _web_types(rules: list[Rule]) -> dict[tuple[str, str, str], int]:
     out: dict[tuple[str, str, str], int] = {}
     for r in rules:
         if r.web and r.kind != "drop":
-            layer, zoom = zooms(r)
+            layer, zoom, _ = zooms(r)
             key = (layer, r.kind, r.type)
             out[key] = min(out.get(key, zoom), zoom)
     return out
@@ -232,7 +275,8 @@ def style(rules: list[Rule], name: str, url: str = "pmtiles://vector.pmtiles") -
         {"id": "background", "type": "background", "paint": {"background-color": STYLE_BACKGROUND}}
     ]
     polygons = sorted(
-        (k for k in types if k[1] == "polygon"), key=lambda k: int(look[k[1:]].order or 0)
+        (k for k in types if k[1] == "polygon" and k[0] not in OUTLINED),
+        key=lambda k: int(look[k[1:]].order or 0),
     )
     for layer, kind, type_ in polygons:
         r = look[(kind, type_)]
@@ -244,14 +288,39 @@ def style(rules: list[Rule], name: str, url: str = "pmtiles://vector.pmtiles") -
                 "source-layer": layer,
                 "minzoom": types[(layer, kind, type_)],
                 "filter": _filter(kind, type_),
-                "paint": {"fill-color": r.colour, "fill-antialias": False},
+                "paint": {
+                    "fill-color": r.colour,
+                    "fill-antialias": False,
+                    # Patterns (stripes, dots, hatching) wait for sprites: a translucent fill
+                    # keeps a wetland or facility from hiding what lies under it.
+                    **({} if r.pattern in ("", "solid") else {"fill-opacity": PATTERN_OPACITY}),
+                },
             }
         )
-    # Lines: water first, then roads from the lowest road class up, so main roads lie on top;
-    # every casing (colour2) below every line fill.
+    for layer, kind, type_ in sorted(k for k in types if k[1] == "polygon" and k[0] in OUTLINED):
+        r = look[(kind, type_)]
+        min_zoom = types[(layer, kind, type_)]
+        layers.append(
+            {
+                "id": f"{layer}-{type_}-outline",
+                "type": "line",
+                "source": SOURCE,
+                "source-layer": layer,
+                "minzoom": min_zoom,
+                "filter": _filter(kind, type_),
+                "layout": {"line-join": "round"},
+                "paint": {
+                    "line-color": r.colour,
+                    "line-width": _width("3", min_zoom),
+                    "line-dasharray": DASH["dash-long"],
+                },
+            }
+        )
+    # Lines: water, boundaries, paths, then roads from the lowest road class up, so main
+    # roads lie on top; every casing (colour2) below every line fill.
     lines = sorted(
         (k for k in types if k[1] == "line"),
-        key=lambda k: (k[0] == "roads", ROADS.get(k[2], (0, 0))[0], k[2]),
+        key=lambda k: (LINE_ORDER.get(k[0], 1), ROADS.get(k[2], (0, 0))[0], k[2]),
     )
     for casing in (True, False):
         for layer, kind, type_ in lines:

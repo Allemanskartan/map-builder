@@ -13,6 +13,13 @@
   same rows as the TYP, so the web shows the device's colours, line widths (half the TYP
   width at zoom 14, wider past it), casings and draw order. Labels use Inter. The website
   serves the glyphs.
+- **All web layers** (#147 step 3): the `web` column takes a zoom range (`layer:min-max`).
+  Topografi 250 fills z0–6 and Topografi 100 z7–9, and the vector stage reads them with
+  `--topo100-dir`/`--topo250-dir`. The new tile layers are `paths`, `boundaries` and
+  `buildings`. `roads` also gets ferries and railways, and `landcover` gets wetland,
+  terrain, facility areas and airports. Protected areas are dashed outlines.
+  Stockholm County: 60 MB in 50 s. Sweden: 2.16 GB in 16 min with a cached
+  conversion; the biggest tile is 205 kB gzipped.
 - **Web terrain tiles** (#148, ADR-0012): `build --products terrain --dem-dir <grid 50+>` (or
   `--web` with `--dem-dir`) writes `<out>/web/terrain.pmtiles`, Markhöjdmodell grid 50+ as
   Mapbox-encoded lossless WebP tiles, z0–z11, for MapLibre's hillshade. The PMTiles archive

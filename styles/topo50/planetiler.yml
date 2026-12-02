@@ -9,7 +9,7 @@
    "features": [
     {
      "geometry": "polygon",
-     "min_zoom": 0,
+     "min_zoom": 10,
      "include_when": {
       "__all__": [
        {
@@ -60,7 +60,7 @@
     },
     {
      "geometry": "polygon",
-     "min_zoom": 6,
+     "min_zoom": 10,
      "include_when": {
       "__all__": [
        {
@@ -165,7 +165,7 @@
     },
     {
      "geometry": "polygon",
-     "min_zoom": 8,
+     "min_zoom": 10,
      "include_when": {
       "__all__": [
        {
@@ -221,6 +221,249 @@
        "tag_value": "ref"
       }
      ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 7,
+     "max_zoom": 9,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark100"
+       },
+       {
+        "lm:t": "2631"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x28"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 7,
+     "max_zoom": 9,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark100"
+       },
+       {
+        "lm:t": "2632"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x3c"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 7,
+     "max_zoom": 9,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark100"
+       },
+       {
+        "lm:t": "2633"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x48"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 7,
+     "max_zoom": 9,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark100"
+       },
+       {
+        "lm:t": "2634"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x3f"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 7,
+     "max_zoom": 9,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark100"
+       },
+       {
+        "lm:t": "2635"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x4d"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 0,
+     "max_zoom": 6,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark250"
+       },
+       {
+        "lm:t": "2631"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x28"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 0,
+     "max_zoom": 6,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark250"
+       },
+       {
+        "lm:t": "2632"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x3c"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 0,
+     "max_zoom": 6,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark250"
+       },
+       {
+        "lm:t": "2633"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x48"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 0,
+     "max_zoom": 6,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark250"
+       },
+       {
+        "lm:t": "2635"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x4d"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
     }
    ]
   },
@@ -229,7 +472,7 @@
    "features": [
     {
      "geometry": "polygon",
-     "min_zoom": 12,
+     "min_zoom": 10,
      "include_when": {
       "__all__": [
        {
@@ -244,16 +487,12 @@
       {
        "key": "type",
        "value": "0x01"
-      },
-      {
-       "key": "name",
-       "tag_value": "name"
       }
      ]
     },
     {
      "geometry": "polygon",
-     "min_zoom": 12,
+     "min_zoom": 10,
      "include_when": {
       "__all__": [
        {
@@ -268,16 +507,12 @@
       {
        "key": "type",
        "value": "0x02"
-      },
-      {
-       "key": "name",
-       "tag_value": "name"
       }
      ]
     },
     {
      "geometry": "polygon",
-     "min_zoom": 12,
+     "min_zoom": 10,
      "include_when": {
       "__all__": [
        {
@@ -292,16 +527,12 @@
       {
        "key": "type",
        "value": "0x03"
-      },
-      {
-       "key": "name",
-       "tag_value": "name"
       }
      ]
     },
     {
      "geometry": "polygon",
-     "min_zoom": 12,
+     "min_zoom": 10,
      "include_when": {
       "__all__": [
        {
@@ -316,10 +547,6 @@
       {
        "key": "type",
        "value": "0x0c"
-      },
-      {
-       "key": "name",
-       "tag_value": "name"
       }
      ]
     },
@@ -340,16 +567,12 @@
       {
        "key": "type",
        "value": "0x10f03"
-      },
-      {
-       "key": "name",
-       "tag_value": "name"
       }
      ]
     },
     {
      "geometry": "polygon",
-     "min_zoom": 12,
+     "min_zoom": 10,
      "include_when": {
       "__all__": [
        {
@@ -364,10 +587,6 @@
       {
        "key": "type",
        "value": "0x4e"
-      },
-      {
-       "key": "name",
-       "tag_value": "name"
       }
      ]
     },
@@ -388,16 +607,12 @@
       {
        "key": "type",
        "value": "0x10f08"
-      },
-      {
-       "key": "name",
-       "tag_value": "name"
       }
      ]
     },
     {
      "geometry": "polygon",
-     "min_zoom": 8,
+     "min_zoom": 10,
      "include_when": {
       "__all__": [
        {
@@ -412,10 +627,6 @@
       {
        "key": "type",
        "value": "0x52"
-      },
-      {
-       "key": "name",
-       "tag_value": "name"
       }
      ]
     },
@@ -439,16 +650,12 @@
       {
        "key": "type",
        "value": "0x50"
-      },
-      {
-       "key": "name",
-       "tag_value": "name"
       }
      ]
     },
     {
      "geometry": "polygon",
-     "min_zoom": 8,
+     "min_zoom": 10,
      "include_when": {
       "__all__": [
        {
@@ -466,10 +673,6 @@
       {
        "key": "type",
        "value": "0x50"
-      },
-      {
-       "key": "name",
-       "tag_value": "name"
       }
      ],
      "exclude_when": {
@@ -520,16 +723,12 @@
       {
        "key": "type",
        "value": "0x10f01"
-      },
-      {
-       "key": "name",
-       "tag_value": "name"
       }
      ]
     },
     {
      "geometry": "polygon",
-     "min_zoom": 8,
+     "min_zoom": 10,
      "include_when": {
       "__all__": [
        {
@@ -544,16 +743,12 @@
       {
        "key": "type",
        "value": "0x10f02"
-      },
-      {
-       "key": "name",
-       "tag_value": "name"
       }
      ]
     },
     {
      "geometry": "polygon",
-     "min_zoom": 8,
+     "min_zoom": 10,
      "include_when": {
       "__all__": [
        {
@@ -568,10 +763,936 @@
       {
        "key": "type",
        "value": "0x10f0a"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "sankmark"
+       },
+       {
+        "lm:t": "2651"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x51"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "sankmark"
+       },
+       {
+        "lm:t": "2652"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f04"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "markframkomlighet"
+       },
+       {
+        "lm:t": "1571"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f05"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "markframkomlighet"
+       },
+       {
+        "lm:t": "1572"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f06"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "markframkomlighet"
+       },
+       {
+        "lm:t": "1573"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f07"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "anlaggningsomrade"
+       },
+       {
+        "lm:t": "2831"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f10"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "anlaggningsomrade"
+       },
+       {
+        "lm:t": "2832"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f11"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "anlaggningsomrade"
+       },
+       {
+        "lm:t": "2833"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f12"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "anlaggningsomrade"
+       },
+       {
+        "lm:t": "2834"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f13"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "flygplatsomrade"
+       },
+       {
+        "lm:t": "2854"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x07"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "start_landningsbana"
+       },
+       {
+        "lm:t": "2853"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0e"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 13,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "transformatoromrade"
+       },
+       {
+        "lm:t": "1741"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f14"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 7,
+     "max_zoom": 9,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark100"
+       },
+       {
+        "lm:t": "2640"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f03"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 7,
+     "max_zoom": 9,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark100"
+       },
+       {
+        "lm:t": "2644"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x52"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 7,
+     "max_zoom": 9,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark100"
+       },
+       {
+        "lm:t": "2647"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f02"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 7,
+     "max_zoom": 9,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark100"
+       },
+       {
+        "lm:t": "2648"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f0a"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 7,
+     "max_zoom": 9,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark100"
+       },
+       {
+        "lm:t": "2649"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x03"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 7,
+     "max_zoom": 9,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark100"
+       },
+       {
+        "lm:t": "2650"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x50"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 7,
+     "max_zoom": 9,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "sankmark100"
+       },
+       {
+        "lm:t": "2651"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x51"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 7,
+     "max_zoom": 9,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "sankmark100"
+       },
+       {
+        "lm:t": "2652"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f04"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 0,
+     "max_zoom": 6,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark250"
+       },
+       {
+        "lm:t": "2640"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f03"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 0,
+     "max_zoom": 6,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark250"
+       },
+       {
+        "lm:t": "2644"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x52"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 0,
+     "max_zoom": 6,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark250"
+       },
+       {
+        "lm:t": "2648"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f0a"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 0,
+     "max_zoom": 6,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark250"
+       },
+       {
+        "lm:t": "2649"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x03"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 0,
+     "max_zoom": 6,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "mark250"
+       },
+       {
+        "lm:t": "2650"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x50"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 0,
+     "max_zoom": 6,
+     "min_size": 2,
+     "tolerance": 0.5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "sankmark250"
+       },
+       {
+        "lm:t": "2653"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x51"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "buildings",
+   "features": [
+    {
+     "geometry": "polygon",
+     "min_zoom": 13,
+     "include_when": {
+      "lm:l": "byggnad"
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x13"
       },
       {
        "key": "name",
        "tag_value": "name"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "boundaries",
+   "features": [
+    {
+     "geometry": "polygon",
+     "min_zoom": 8,
+     "include_when": {
+      "lm:l": "militart_omrade"
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x04"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 6,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "skyddadnatur"
+       },
+       {
+        "lm:t": "5603"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x16"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
+     "min_zoom": 9,
+     "include_when": {
+      "lm:l": "skyddadnatur"
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f15"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      }
+     ],
+     "exclude_when": {
+      "__all__": [
+       {
+        "lm:l": "skyddadnatur"
+       },
+       {
+        "lm:t": "5603"
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 10,
+     "include_when": {
+      "lm:l": "restriktionsomrade"
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10d04"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 6,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "administrativ_grans"
+       },
+       {
+        "lm:t": "1561"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e18"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "administrativ_grans"
+       },
+       {
+        "lm:t": "1562"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1e"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 5,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "administrativ_grans"
+       },
+       {
+        "lm:t": "1563"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1c"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 8,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "administrativ_grans"
+       },
+       {
+        "lm:t": "1564"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1d"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 8,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "administrativ_grans"
+       },
+       {
+        "lm:t": "1565"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e19"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "naturvardslinje"
+       },
+       {
+        "lm:t": "5641"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10d00"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 4,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "polcirkeln"
+       },
+       {
+        "lm:t": "1881"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10d01"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
       }
      ]
     }
@@ -1372,6 +2493,711 @@
        }
       ]
      }
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 8,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "farjeled"
+       },
+       {
+        "lm:t": "1891"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1b"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 8,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ralstrafik"
+       },
+       {
+        "lm:t": "1861"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x14"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ralstrafik"
+       },
+       {
+        "lm:t": "1862"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e0e"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "paths",
+   "features": [
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ovrig_vag"
+       },
+       {
+        "lm:t": "1623"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "cykelvaglinje"
+       },
+       {
+        "lm:t": "1623"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ovrig_vag"
+       },
+       {
+        "lm:t": "1624"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x16"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ovrig_vag"
+       },
+       {
+        "lm:t": "1625"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0e"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ovrig_vag"
+       },
+       {
+        "lm:t": "1628"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0a"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ovrig_vag"
+       },
+       {
+        "lm:t": "1842"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0d"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ovrig_vag"
+       },
+       {
+        "lm:t": "1846"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0f"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ovrig_vag"
+       },
+       {
+        "lm:t": "1847"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ovrig_vag"
+       },
+       {
+        "lm:t": "1848"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e05"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "transportled_fjall"
+       },
+       {
+        "lm:t": "1821"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e06"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "transportled_fjall"
+       },
+       {
+        "lm:t": "1822"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e07"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "transportled_fjall"
+       },
+       {
+        "lm:t": "1823"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e08"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "transportled_fjall"
+       },
+       {
+        "lm:t": "1824"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e09"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "transportled_fjall"
+       },
+       {
+        "lm:t": "1825"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e0a"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "transportled_fjall"
+       },
+       {
+        "lm:t": "1826"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e0b"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "transportled_fjall"
+       },
+       {
+        "lm:t": "1827"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e0c"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "transportled_fjall"
+       },
+       {
+        "lm:t": "1828"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e0d"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      }
+     ]
     }
    ]
   },

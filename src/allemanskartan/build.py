@@ -295,8 +295,8 @@ def build(
     }
     if not keys and not web_keys:
         raise BuildError("no products to build")
-    if sources and "topo50" not in keys:
-        raise BuildError("--topo100-dir and --topo250-dir require topo50 in --products")
+    if sources and "topo50" not in keys and "vector" not in web_keys:
+        raise BuildError("--topo100-dir and --topo250-dir require topo50 or vector in --products")
     for scale, source in sources.items():
         if not source.is_file():
             raise BuildError(f"Topografi {scale}: missing {source}")
@@ -429,6 +429,16 @@ def build(
         def region_input(reg):
             return [reg.id, reg.bbox, reg.geometry.wkb_hex if reg.geometry is not None else None]
 
+        def overview_key(reg):
+            """Cache key of a region's Topografi 100/250 overview PBF (shared by .img and web)."""
+            return [
+                overview_inputs,
+                region_input(reg),
+                conversion,
+                implementation("overview"),
+                {layer: sorted(codes) for layer, codes in mapped.items()},
+            ]
+
         def convert_stage(dest, reg):
             t0 = time.monotonic()
             stats = convert(gpkg_dir, reg, dest, jobs, log=log, nvdb=nvdb or None)
@@ -537,13 +547,7 @@ def build(
                         continue
                     extract_key = [lm.key, orchestrator]
                 elif sources and inputs:
-                    extract_key = [
-                        overview_inputs,
-                        region_input(reg),
-                        conversion,
-                        implementation("overview"),
-                        {layer: sorted(codes) for layer, codes in mapped.items()},
-                    ]
+                    extract_key = overview_key(reg)
 
                 if extract_key is not None:
                     extract = run(
@@ -648,6 +652,23 @@ def build(
             ]
             if not lm_pbfs:
                 raise BuildError(f"vector: no data in {build_id}")
+            # Topografi 250 and 100 fill the low zooms (mapping.csv `web` ranges); without them
+            # the tiles have nothing below zoom 10.
+            overview_keys = []
+            for reg, lm in zip(regions, converted, strict=True):
+                if not (sources and lm):
+                    continue
+                extract = run(
+                    "extract",
+                    ["topo50", overview_key(reg)],
+                    lambda dest, reg=reg: extract_stage(dest, "topo50", reg, None),
+                    f"extract:topo50:{reg.id}",
+                )
+                if extract.record["detail"]["objects"]:
+                    lm_pbfs.append(extract.path / "extract.osm.pbf")
+                    overview_keys.append(extract.key)
+            if not sources:
+                log("vector: no --topo100-dir/--topo250-dir – the tiles are empty below zoom 10")
             schema_text = webgen.render_schema(
                 stylegen.load(PRODUCTS["topo50"].style_dir / "mapping.csv"), "topo50"
             )
@@ -660,6 +681,7 @@ def build(
                 "vector",
                 [
                     [lm.key for lm in converted if lm],
+                    overview_keys,
                     orchestrator,
                     implementation("webgen"),
                     java_input,

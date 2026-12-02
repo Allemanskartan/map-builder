@@ -1,47 +1,47 @@
 kind,layer,t,condition,type,resolution,name,description,colour,colour2,width,pattern,order,options,web
 # Polygons – land cover (mark). Draw order: 1 background, 2 built-up/fields, 3 water, 4 wetland/terrain, 5 overlays, 6 buildings
-polygon,mark,2631,,0x28,16,,Hav,#CBEAFF,,,solid,3,,water:0
+polygon,mark,2631,,0x28,16,,Hav,#CBEAFF,,,solid,3,,water:10
 polygon,mark,2632,lm:ov=detail,0x3c,18-18,,Sjö,#CBEAFF,,,solid,3,continue
 polygon,mark,2632,lm:ov=detail,0x3c,21,,Sjö,#CBEAFF,,,solid,3,,water:10
 polygon,mark,2632,lm:ov=yes,0x3c,20-20,,Sjö,#CBEAFF,,,solid,3
-polygon,mark,2632,lm:ov!=*,0x3c,18,,Sjö,#CBEAFF,,,solid,3,,water:6
+polygon,mark,2632,lm:ov!=*,0x3c,18,,Sjö,#CBEAFF,,,solid,3,,water:10
 polygon,mark,2633,,0x48,20,,Vattendragsyta,#CBEAFF,,,solid,3,,water:10
 polygon,mark,2634,,0x3f,22,,Anlagt vatten,#CBEAFF,,,solid,3,,water
-polygon,mark,2635,,0x4d,18,,Glaciär,#F4FAFF,,,solid,3,,water:8
-polygon,mark,2636,,0x01,20,,Sluten bebyggelse,#D58B5B,,,solid,2,,landcover
-polygon,mark,2637,,0x02,20,,Hög bebyggelse,#E6B28C,,,solid,2,,landcover
-polygon,mark,2638,,0x03,20,,Låg bebyggelse,#F2CF9B,,,solid,2,,landcover
-polygon,mark,2639,,0x0c,20,,Industri- och handelsbebyggelse,#E0E0E0,,,solid,2,,landcover
+polygon,mark,2635,,0x4d,18,,Glaciär,#F4FAFF,,,solid,3,,water:10
+polygon,mark,2636,,0x01,20,,Sluten bebyggelse,#D58B5B,,,solid,2,,landcover:10
+polygon,mark,2637,,0x02,20,,Hög bebyggelse,#E6B28C,,,solid,2,,landcover:10
+polygon,mark,2638,,0x03,20,,Låg bebyggelse,#F2CF9B,,,solid,2,,landcover:10
+polygon,mark,2639,,0x0c,20,,Industri- och handelsbebyggelse,#E0E0E0,,,solid,2,,landcover:10
 polygon,mark,2640,,0x10f03,20,,Öppen mark,#FFFFEA,,,solid,1,,landcover
-polygon,mark,2642,,0x4e,20,,Åker,#FFF7A6,,,solid,2,,landcover
+polygon,mark,2642,,0x4e,20,,Åker,#FFF7A6,,,solid,2,,landcover:10
 polygon,mark,2643,,0x10f08,22,,Fruktodling,#FFF7A6,#9A9A40,,dots,2,,landcover
-polygon,mark,2644,,0x52,18,,Kalfjäll,#FFFFF2,,,solid,1,,landcover:8
+polygon,mark,2644,,0x52,18,,Kalfjäll,#FFFFF2,,,solid,1,,landcover:10
 polygon,mark,2645,lm:ov=detail,0x50,18-18,,Barr- och blandskog,#D4EEB7,,,solid,1,continue
 polygon,mark,2645,lm:ov=detail,0x50,21,,Barr- och blandskog,#D4EEB7,,,solid,1,,landcover:10
 polygon,mark,2645,lm:ov=yes,0x50,20-20,,Barr- och blandskog,#D4EEB7,,,solid,1
-polygon,mark,2645,lm:ov!=*,0x50,18,,Barr- och blandskog,#D4EEB7,,,solid,1,,landcover:8
+polygon,mark,2645,lm:ov!=*,0x50,18,,Barr- och blandskog,#D4EEB7,,,solid,1,,landcover:10
 polygon,mark,2646,,0x10f01,20,,Lövskog,#C7D9B3,,,solid,1,,landcover:10
-polygon,mark,2647,,0x10f02,18,,Fjällbjörkskog,#DFF5D9,,,solid,1,,landcover:8
-polygon,mark,2648,,0x10f0a,18,,Ej karterat område,#F0F0F0,,,solid,1,,landcover:8
+polygon,mark,2647,,0x10f02,18,,Fjällbjörkskog,#DFF5D9,,,solid,1,,landcover:10
+polygon,mark,2648,,0x10f0a,18,,Ej karterat område,#F0F0F0,,,solid,1,,landcover:10
 # At resolution 20, omit small firm wetlands. 4000 Garmin square units are about
 # 0.94 ha at Tärnaby; using map units follows the screen footprint across latitudes.
 polygon,sankmark,2651,area_size()>=4000,0x51,20,,Sankmark fast,#E88A2E,,,stripe,4
-polygon,sankmark,2651,,0x51,21,,Sankmark fast,#E88A2E,,,stripe,4
-polygon,sankmark,2652,,0x10f04,20,,Sankmark våt,#40BAFF,,,stripe,4
-polygon,markframkomlighet,1571,,0x10f05,22,,Berg i dagen,#B4B4B4,,,solid,4
-polygon,markframkomlighet,1572,,0x10f06,22,,Tät vegetation,#B2E39C,,,mottled,4
-polygon,markframkomlighet,1573,,0x10f07,22,,Blockig mark,#707070,,,dots,4
-polygon,byggnad,,,0x13,23,,Byggnad,#464646,,,solid,6
-polygon,anlaggningsomrade,2831,,0x10f10,22,,Industriområde,#9A9A9A,,,hatch,5
-polygon,anlaggningsomrade,2832,,0x10f11,22,,Samhällsfunktion,#B07A50,,,hatch,5
-polygon,anlaggningsomrade,2833,,0x10f12,22,,Rekreation,#6AA84F,,,hatch,5
-polygon,anlaggningsomrade,2834,,0x10f13,22,,Civilt skjutfält,#C04040,,,hatch,5
-polygon,flygplatsomrade,2854,,0x07,20,,Flygplatsområde,#D9D9D9,,,solid,2
-polygon,start_landningsbana,2853,,0x0e,22,,Start- och landningsbana,#F5D2B0,,,solid,6
-polygon,transformatoromrade,1741,,0x10f14,22,,Transformatorområde,#808080,,,hatch,5
-polygon,militart_omrade,,,0x04,18,,Militärt område,#00A0E0,,,hatch,5
-polygon,skyddadnatur,5603,,0x16,16,,Nationalpark,#5AB032,,,hatch-sparse,5
-polygon,skyddadnatur,,,0x10f15,18,,Skyddad natur,#5AB032,,,hatch-sparse,5
+polygon,sankmark,2651,,0x51,21,,Sankmark fast,#E88A2E,,,stripe,4,,landcover:10
+polygon,sankmark,2652,,0x10f04,20,,Sankmark våt,#40BAFF,,,stripe,4,,landcover:10
+polygon,markframkomlighet,1571,,0x10f05,22,,Berg i dagen,#B4B4B4,,,solid,4,,landcover:12
+polygon,markframkomlighet,1572,,0x10f06,22,,Tät vegetation,#B2E39C,,,mottled,4,,landcover:12
+polygon,markframkomlighet,1573,,0x10f07,22,,Blockig mark,#707070,,,dots,4,,landcover:12
+polygon,byggnad,,,0x13,23,,Byggnad,#464646,,,solid,6,,buildings:13
+polygon,anlaggningsomrade,2831,,0x10f10,22,,Industriområde,#9A9A9A,,,hatch,5,,landcover:12
+polygon,anlaggningsomrade,2832,,0x10f11,22,,Samhällsfunktion,#B07A50,,,hatch,5,,landcover:12
+polygon,anlaggningsomrade,2833,,0x10f12,22,,Rekreation,#6AA84F,,,hatch,5,,landcover:12
+polygon,anlaggningsomrade,2834,,0x10f13,22,,Civilt skjutfält,#C04040,,,hatch,5,,landcover:12
+polygon,flygplatsomrade,2854,,0x07,20,,Flygplatsområde,#D9D9D9,,,solid,2,,landcover:10
+polygon,start_landningsbana,2853,,0x0e,22,,Start- och landningsbana,#F5D2B0,,,solid,6,,landcover:11
+polygon,transformatoromrade,1741,,0x10f14,22,,Transformatorområde,#808080,,,hatch,5,,landcover:13
+polygon,militart_omrade,,,0x04,18,,Militärt område,#00A0E0,,,hatch,5,,boundaries:8
+polygon,skyddadnatur,5603,,0x16,16,,Nationalpark,#5AB032,,,hatch-sparse,5,,boundaries:6
+polygon,skyddadnatur,,,0x10f15,18,,Skyddad natur,#5AB032,,,hatch-sparse,5,,boundaries:9
 # Lines – contours. Only index contours (stödkurvor) get labels, as on the printed map, and only
 # at the same detailed levels as minor contours (resolution 23+).
 # Keep unlabelled index contours at resolutions 21–22, thinning to 100 m intervals at 20.
@@ -117,29 +117,29 @@ line,nvdb_vag,,lm:net=bil,0x13,24,${name},NVDB väg klass 7–9,#C8C8C8,,1,label
 line,nvdb_vag,,lm:net=cykel,0x12,24,${name},Gång- och cykelväg,#C8C8C8,,1,label,,"road route class=0 speed=1 access=foot,bicycle"
 line,nvdb_vag,,lm:net=gang,0x12,24,${name},NVDB gångväg,#C8C8C8,,1,label,,road route class=0 speed=0 access=foot
 line,nvdb_anslutning,,,0x12,24,,Anslutning stig–väg,#C8C8C8,,1,label,,"route class=0 speed=0 access=foot,bicycle"
-line,farjeled,1891,,0x1b,18,,Färjeled,#C0392B,,2,dash,
-line,ralstrafik,1861,,0x14,18,,Järnväg,#333333,,2,solid,
-line,ralstrafik,1862,,0x10e0e,20,,Museijärnväg,#555555,,2,dash,
+line,farjeled,1891,,0x1b,18,,Färjeled,#C0392B,,2,dash,,,roads:8
+line,ralstrafik,1861,,0x14,18,,Järnväg,#333333,,2,solid,,,roads:8
+line,ralstrafik,1862,,0x10e0e,20,,Museijärnväg,#555555,,2,dash,,,roads:11
 # Paths and trails (ovrig_vag). Winter trails are drawn as in Karta 1:50 000; the overlay adds snowmobile status
 # Routable paths need standard types 0x01–0x3f (#28); winter trails (1848) stay extended and
 # not routable, since they cross lakes and bogs.
-line,ovrig_vag,1623,,0x11,21,,Cykelväg,#8A6A3A,,2,dash,,"route access=foot,bicycle"
-line,cykelvaglinje,1623,,0x11,21,,Cykelväg (2027),#8A6A3A,,2,dash,,"route access=foot,bicycle"
-line,ovrig_vag,1624,,0x16,21,,Gångstig,#A05828,,2,dash,,"route access=foot,bicycle"
-line,ovrig_vag,1625,,0x0e,21,,Elljusspår,#C8B400,,2,dash,,"route access=foot,bicycle"
-line,ovrig_vag,1628,,0x0a,21,,Traktorväg,#606060,,3,dash,,"route access=foot,bicycle"
-line,ovrig_vag,1842,,0x0d,22,,Parkväg,#8A6A3A,,2,dash,,"route access=foot,bicycle"
-line,ovrig_vag,1846,,0x0f,20,,Vandringsled,#C44982,,2,solid,,route access=foot
-line,ovrig_vag,1847,,0x10,20,,Vandrings- och vinterled,#C44982,,2,solid,,route access=foot
-line,ovrig_vag,1848,,0x10e05,20,,Vinterled,#C44982,,2,dash,
-line,transportled_fjall,1821,,0x10e06,21,,Skidspår,#555555,,1,dash,
-line,transportled_fjall,1822,,0x10e07,21,,Lämplig färdväg,#C44982,,1,dash,
-line,transportled_fjall,1823,,0x10e08,21,,Rennäringsled,#8B5A2B,,1,dash,
-line,transportled_fjall,1824,,0x10e09,21,,Fångstarm till led,#C44982,,1,solid,
-line,transportled_fjall,1825,,0x10e0a,21,,Roddled,#C44982,,1,dash,
-line,transportled_fjall,1826,,0x10e0b,21,,Svårorienterad gångstig,#A05828,,1,dash,
-line,transportled_fjall,1827,,0x10e0c,21,,Båtdrag,#C44982,,1,dash,
-line,transportled_fjall,1828,,0x10e0d,21,,Trafikerad båtled,#C44982,,1,dash,
+line,ovrig_vag,1623,,0x11,21,,Cykelväg,#8A6A3A,,2,dash,,"route access=foot,bicycle",paths:12
+line,cykelvaglinje,1623,,0x11,21,,Cykelväg (2027),#8A6A3A,,2,dash,,"route access=foot,bicycle",paths:12
+line,ovrig_vag,1624,,0x16,21,,Gångstig,#A05828,,2,dash,,"route access=foot,bicycle",paths:12
+line,ovrig_vag,1625,,0x0e,21,,Elljusspår,#C8B400,,2,dash,,"route access=foot,bicycle",paths:12
+line,ovrig_vag,1628,,0x0a,21,,Traktorväg,#606060,,3,dash,,"route access=foot,bicycle",paths:12
+line,ovrig_vag,1842,,0x0d,22,,Parkväg,#8A6A3A,,2,dash,,"route access=foot,bicycle",paths:12
+line,ovrig_vag,1846,,0x0f,20,,Vandringsled,#C44982,,2,solid,,route access=foot,paths:10
+line,ovrig_vag,1847,,0x10,20,,Vandrings- och vinterled,#C44982,,2,solid,,route access=foot,paths:10
+line,ovrig_vag,1848,,0x10e05,20,,Vinterled,#C44982,,2,dash,,,paths:10
+line,transportled_fjall,1821,,0x10e06,21,,Skidspår,#555555,,1,dash,,,paths:11
+line,transportled_fjall,1822,,0x10e07,21,,Lämplig färdväg,#C44982,,1,dash,,,paths:11
+line,transportled_fjall,1823,,0x10e08,21,,Rennäringsled,#8B5A2B,,1,dash,,,paths:11
+line,transportled_fjall,1824,,0x10e09,21,,Fångstarm till led,#C44982,,1,solid,,,paths:11
+line,transportled_fjall,1825,,0x10e0a,21,,Roddled,#C44982,,1,dash,,,paths:11
+line,transportled_fjall,1826,,0x10e0b,21,,Svårorienterad gångstig,#A05828,,1,dash,,,paths:11
+line,transportled_fjall,1827,,0x10e0c,21,,Båtdrag,#C44982,,1,dash,,,paths:11
+line,transportled_fjall,1828,,0x10e0d,21,,Trafikerad båtled,#C44982,,1,dash,,,paths:11
 # Water
 line,hydrolinje,1581,,0x18,21,,Vattendrag,#0080E6,,1,solid,,,water:11
 line,hydrografiskt_intressant_plats,1583,,0x10e10,22,,Fors,#0080E6,,3,dash,
@@ -155,12 +155,12 @@ line,markkantlinje,2614,,0x10e17,22,,Strandlinje vattendragsyta,#0080E6,,1,solid
 line,markkantlinje,2615,,0x10e17,22,,Strandlinje anlagt vatten,#0080E6,,1,solid,
 line,markkantlinje,2618,,0x10d03,22,,Glaciärgräns,#0080E6,,1,dash,
 # Boundaries and other lines
-line,restriktionsomrade,,,0x10d04,20,,Gräns för restriktionsområde (terrängfordon/eld),#B16F9A,,3,dash,,outline
-line,administrativ_grans,1561,,0x10e18,18,,Sjöterritoriets gräns,#C080E0,,2,dash,
-line,administrativ_grans,1562,,0x1e,14,,Riksgräns,#C080E0,,4,solid,
-line,administrativ_grans,1563,,0x1c,18,,Länsgräns,#D4B0F0,,3,solid,
-line,administrativ_grans,1564,,0x1d,20,,Kommungräns,#D4B0F0,,2,solid,
-line,administrativ_grans,1565,,0x10e19,20,,Odlingsgräns,#8A6A3A,,1,dash,
+line,restriktionsomrade,,,0x10d04,20,,Gräns för restriktionsområde (terrängfordon/eld),#B16F9A,,3,dash,,outline,boundaries:10
+line,administrativ_grans,1561,,0x10e18,18,,Sjöterritoriets gräns,#C080E0,,2,dash,,,boundaries:6
+line,administrativ_grans,1562,,0x1e,14,,Riksgräns,#C080E0,,4,solid,,,boundaries:0
+line,administrativ_grans,1563,,0x1c,18,,Länsgräns,#D4B0F0,,3,solid,,,boundaries:5
+line,administrativ_grans,1564,,0x1d,20,,Kommungräns,#D4B0F0,,2,solid,,,boundaries:8
+line,administrativ_grans,1565,,0x10e19,20,,Odlingsgräns,#8A6A3A,,1,dash,,,boundaries:8
 line,byggnadsanlaggningslinje,1978,,0x10e1a,21,,Lintrafik,#333333,,1,solid,
 line,byggnadsanlaggningslinje,1980,,0x10e1b,22,,Renstängsel,#333333,,1,dash,
 line,kultur_lamning_linje,,,0x10e1c,22,,Kulturhistorisk lämning,#9A3A3A,,1,dash,
@@ -168,8 +168,8 @@ line,ledningslinje,1702,,0x29,20,,Kraftledning stam,#808080,,2,solid,
 line,ledningslinje,1703,,0x10e1d,21,,Kraftledning region,#808080,,1,solid,
 line,ledningslinje,1704,,0x10e1e,22,,Kraftledning fördelning,#808080,,1,solid,
 line,ledningslinje,1707,,0x10e1f,22,,Telefonledning,#555555,,1,dash,
-line,naturvardslinje,5641,,0x10d00,20,,Naturreservat linje,#5AB032,,2,solid,
-line,polcirkeln,1881,,0x10d01,14,,Norra polcirkeln,#333333,,1,dash,
+line,naturvardslinje,5641,,0x10d00,20,,Naturreservat linje,#5AB032,,2,solid,,,boundaries:10
+line,polcirkeln,1881,,0x10d01,14,,Norra polcirkeln,#333333,,1,dash,,,boundaries:4
 line,textlinje,,,0x10d02,21,${name},Namn längs linje,#D0D0D0,,1,label,
 # Points – map texts. On the Montana 700 only city types (0x01–0x11) and label points (0x28) show labels.
 # A name split over two lines in Karta 1:50 000 (textdelnr 1, 2, 3) has one point per part, and
@@ -270,26 +270,26 @@ drop,markkantlinje,2621,,,,,Land cover boundary – implied by the polygons,,,,,
 drop,markkantlinje,2622,,,,,Land cover boundary – implied by the polygons,,,,,
 drop,markkantlinje,2623,,,,,Land cover boundary – implied by the polygons,,,,,
 # Optional official overview polygons. Keep the same TYP as the base map.
-polygon,mark100,2631,,0x28,20-20,,Hav,#CBEAFF,,,solid,3,
-polygon,mark100,2632,,0x3c,20-20,,Sjö,#CBEAFF,,,solid,3,
-polygon,mark100,2633,,0x48,20-20,,Vattendragsyta,#CBEAFF,,,solid,3,
-polygon,mark100,2634,,0x3f,20-20,,Anlagt vatten,#CBEAFF,,,solid,3,
-polygon,mark100,2635,,0x4d,20-20,,Glaciär,#F4FAFF,,,solid,3,
-polygon,mark100,2640,,0x10f03,20-20,,Öppen mark,#FFFFEA,,,solid,1,
-polygon,mark100,2644,,0x52,20-20,,Kalfjäll,#FFFFF2,,,solid,1,
-polygon,mark100,2647,,0x10f02,20-20,,Fjällbjörkskog,#DFF5D9,,,solid,1,
-polygon,mark100,2648,,0x10f0a,20-20,,Ej karterat område,#F0F0F0,,,solid,1,
-polygon,mark100,2649,,0x03,20-20,,Låg bebyggelse,#F2CF9B,,,solid,2,
-polygon,mark100,2650,,0x50,20-20,,Barr- och blandskog,#D4EEB7,,,solid,1,
-polygon,sankmark100,2651,,0x51,20-20,,Sankmark fast,#E88A2E,,,stripe,4,
-polygon,sankmark100,2652,,0x10f04,20-20,,Sankmark våt,#40BAFF,,,stripe,4,
-polygon,mark250,2631,,0x28,18-18,,Hav,#CBEAFF,,,solid,3,
-polygon,mark250,2632,,0x3c,18-18,,Sjö,#CBEAFF,,,solid,3,
-polygon,mark250,2633,,0x48,18-18,,Vattendragsyta,#CBEAFF,,,solid,3,
-polygon,mark250,2635,,0x4d,18-18,,Glaciär,#F4FAFF,,,solid,3,
-polygon,mark250,2640,,0x10f03,18-18,,Öppen mark,#FFFFEA,,,solid,1,
-polygon,mark250,2644,,0x52,18-18,,Kalfjäll,#FFFFF2,,,solid,1,
-polygon,mark250,2648,,0x10f0a,18-18,,Ej karterat område,#F0F0F0,,,solid,1,
-polygon,mark250,2649,,0x03,18-18,,Låg bebyggelse,#F2CF9B,,,solid,2,
-polygon,mark250,2650,,0x50,18-18,,Barr- och blandskog,#D4EEB7,,,solid,1,
-polygon,sankmark250,2653,,0x51,18-18,,Sankmark fast,#E88A2E,,,stripe,4,
+polygon,mark100,2631,,0x28,20-20,,Hav,#CBEAFF,,,solid,3,,water:7-9
+polygon,mark100,2632,,0x3c,20-20,,Sjö,#CBEAFF,,,solid,3,,water:7-9
+polygon,mark100,2633,,0x48,20-20,,Vattendragsyta,#CBEAFF,,,solid,3,,water:7-9
+polygon,mark100,2634,,0x3f,20-20,,Anlagt vatten,#CBEAFF,,,solid,3,,water:7-9
+polygon,mark100,2635,,0x4d,20-20,,Glaciär,#F4FAFF,,,solid,3,,water:7-9
+polygon,mark100,2640,,0x10f03,20-20,,Öppen mark,#FFFFEA,,,solid,1,,landcover:7-9
+polygon,mark100,2644,,0x52,20-20,,Kalfjäll,#FFFFF2,,,solid,1,,landcover:7-9
+polygon,mark100,2647,,0x10f02,20-20,,Fjällbjörkskog,#DFF5D9,,,solid,1,,landcover:7-9
+polygon,mark100,2648,,0x10f0a,20-20,,Ej karterat område,#F0F0F0,,,solid,1,,landcover:7-9
+polygon,mark100,2649,,0x03,20-20,,Låg bebyggelse,#F2CF9B,,,solid,2,,landcover:7-9
+polygon,mark100,2650,,0x50,20-20,,Barr- och blandskog,#D4EEB7,,,solid,1,,landcover:7-9
+polygon,sankmark100,2651,,0x51,20-20,,Sankmark fast,#E88A2E,,,stripe,4,,landcover:7-9
+polygon,sankmark100,2652,,0x10f04,20-20,,Sankmark våt,#40BAFF,,,stripe,4,,landcover:7-9
+polygon,mark250,2631,,0x28,18-18,,Hav,#CBEAFF,,,solid,3,,water:0-6
+polygon,mark250,2632,,0x3c,18-18,,Sjö,#CBEAFF,,,solid,3,,water:0-6
+polygon,mark250,2633,,0x48,18-18,,Vattendragsyta,#CBEAFF,,,solid,3,,water:0-6
+polygon,mark250,2635,,0x4d,18-18,,Glaciär,#F4FAFF,,,solid,3,,water:0-6
+polygon,mark250,2640,,0x10f03,18-18,,Öppen mark,#FFFFEA,,,solid,1,,landcover:0-6
+polygon,mark250,2644,,0x52,18-18,,Kalfjäll,#FFFFF2,,,solid,1,,landcover:0-6
+polygon,mark250,2648,,0x10f0a,18-18,,Ej karterat område,#F0F0F0,,,solid,1,,landcover:0-6
+polygon,mark250,2649,,0x03,18-18,,Låg bebyggelse,#F2CF9B,,,solid,2,,landcover:0-6
+polygon,mark250,2650,,0x50,18-18,,Barr- och blandskog,#D4EEB7,,,solid,1,,landcover:0-6
+polygon,sankmark250,2653,,0x51,18-18,,Sankmark fast,#E88A2E,,,stripe,4,,landcover:0-6
