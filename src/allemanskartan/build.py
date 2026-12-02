@@ -675,6 +675,15 @@ def build(
             publish(pmtiles, dest)
             size = pmtiles.stat().st_size
             outputs["vector"] = {"file": f"{WEB_DIR}/{dest.name}", "bytes": size}
+            # The MapLibre style next to the tiles (#146); `pmtiles://vector.pmtiles` is relative.
+            style_path = out_dir / WEB_DIR / "style.json"
+            style_path.write_text(
+                webgen.render_style(
+                    stylegen.load(PRODUCTS["topo50"].style_dir / "mapping.csv"), "topo50"
+                ),
+                encoding="utf-8",
+            )
+            outputs["style"] = {"file": f"{WEB_DIR}/{style_path.name}"}
             log(f"vector: {dest} ({size / 1e6:.1f} MB) in {steps[-1].seconds}s")
 
     report = {

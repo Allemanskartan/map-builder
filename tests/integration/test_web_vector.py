@@ -3,6 +3,7 @@
 Only reports leave the test – never map data.
 """
 
+import json
 from pathlib import Path
 
 import pytest
@@ -52,6 +53,9 @@ def test_vector_archive(vector):
     assert {"water", "landcover", "roads", "places"} <= layers.keys()
     assert "type" in layers["roads"]["fields"] and "name" in layers["places"]["fields"]
     assert "Lantmäteriet" in meta["attribution"]
+    style = path.with_name("style.json")
+    assert report["outputs"]["style"]["file"] == "web/style.json"
+    assert json.loads(style.read_text(encoding="utf-8"))["layers"]
 
 
 def test_vector_layers_match_the_schema(vector):

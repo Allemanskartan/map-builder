@@ -1,4 +1,5 @@
-"""Web targets from `mapping.csv` (ADR-0012): the Planetiler schema for `vector.pmtiles`.
+"""Web targets from `mapping.csv` (ADR-0012): the Planetiler schema for `vector.pmtiles`
+and the MapLibre style that draws it.
 
 A row with a `web` value is written to a vector tile layer. The value is `layer` or
 `layer:minzoom`; without a zoom it follows the mkgmap resolution (a Garmin resolution r is
@@ -20,10 +21,12 @@ import json
 import re
 from pathlib import Path
 
-from .stylegen import HEADER, Rule, load
+from .stylegen import HEADER, ROADS, Rule, load, typ_rules
 
 MAX_ZOOM = 14
 SCHEMA_FILE = "planetiler.yml"
+STYLE_FILE = "maplibre.json"
+SOURCE = "allemanskartan"
 ATTRIBUTION = (
     '<a href="https://www.lantmateriet.se/">Lantmäteriet</a> Topografi 50 (CC0), '
     '<a href="https://www.trafikverket.se/">Trafikverket</a> NVDB (CC0)'
@@ -176,14 +179,181 @@ def render_schema(rules: list[Rule], name: str) -> str:
     return HEADER + json.dumps(schema(rules, name), ensure_ascii=False, indent=1) + "\n"
 
 
+# MapLibre style (#146). The look comes from the TYP rule of each type, the one the device
+# draws (`typ_rules`), so both show the same colours. A TYP pixel on the Montana 700 is about
+# 0.13 mm, a CSS pixel about 0.26 mm: a line is drawn at half its TYP width at zoom 14 and
+# thinner further out, but never under half a pixel.
+STYLE_BACKGROUND = "#FFFFEA"  # Öppen mark: land without a land-cover polygon
+TEXT_COLOUR = "#1A1A1A"
+HALO_COLOUR = "#FFFFFF"
+# Inter, the website's UI font (allemanskartan.se design system); the website serves the
+# glyph PBFs next to the style, so the URL is relative.
+FONT = ["Inter Regular"]
+FONT_BOLD = ["Inter SemiBold"]
+GLYPHS = "glyphs/{fontstack}/{range}.pbf"
+DASH = {"dash": [3, 2], "dash-long": [6, 2], "dot": [1, 2]}
+# Label size (px) per city type; the device picks the size by type too.
+PLACE_SIZE = {"0x0400": 18, "0x0800": 15, "0x0a00": 13, "0x0c00": 11}
+PLACE_SIZE_DEFAULT = 11
+
+
+def _width(typ_width: str, min_zoom: int, casing: bool = False) -> list:
+    """Line width: half the TYP width at zoom 14, growing past it as the map overzooms."""
+    w = max(int(typ_width or 1), 1) / 2
+    extra = (1.5, 1.5, 3) if casing else (0, 0, 0)
+    stops = [(min_zoom, max(w / 4, 0.5)), (14, w), (18, w * 4)]
+    out: list = ["interpolate", ["exponential", 1.5], ["zoom"]]
+    for (zoom, width), add in zip(stops, extra, strict=True):
+        out += [zoom, round(width + add, 2)]
+    return out
+
+
+def _web_types(rules: list[Rule]) -> dict[tuple[str, str, str], int]:
+    """(tile layer, kind, Garmin type) → lowest zoom of any web row, in mapping.csv order."""
+    out: dict[tuple[str, str, str], int] = {}
+    for r in rules:
+        if r.web and r.kind != "drop":
+            layer, zoom = zooms(r)
+            key = (layer, r.kind, r.type)
+            out[key] = min(out.get(key, zoom), zoom)
+    return out
+
+
+def _filter(kind: str, type_: str) -> list:
+    geometry = {"polygon": "Polygon", "line": "LineString", "point": "Point"}[kind]
+    return ["all", ["==", ["geometry-type"], geometry], ["==", ["get", "type"], type_]]
+
+
+def style(rules: list[Rule], name: str, url: str = "pmtiles://vector.pmtiles") -> dict:
+    """MapLibre GL style for `vector.pmtiles`, from the same rows as the schema and the TYP."""
+    look = typ_rules(rules)
+    types = _web_types(rules)
+    layers: list[dict] = [
+        {"id": "background", "type": "background", "paint": {"background-color": STYLE_BACKGROUND}}
+    ]
+    polygons = sorted(
+        (k for k in types if k[1] == "polygon"), key=lambda k: int(look[k[1:]].order or 0)
+    )
+    for layer, kind, type_ in polygons:
+        r = look[(kind, type_)]
+        layers.append(
+            {
+                "id": f"{layer}-{type_}",
+                "type": "fill",
+                "source": SOURCE,
+                "source-layer": layer,
+                "minzoom": types[(layer, kind, type_)],
+                "filter": _filter(kind, type_),
+                "paint": {"fill-color": r.colour, "fill-antialias": False},
+            }
+        )
+    # Lines: water first, then roads from the lowest road class up, so main roads lie on top;
+    # every casing (colour2) below every line fill.
+    lines = sorted(
+        (k for k in types if k[1] == "line"),
+        key=lambda k: (k[0] == "roads", ROADS.get(k[2], (0, 0))[0], k[2]),
+    )
+    for casing in (True, False):
+        for layer, kind, type_ in lines:
+            r = look[(kind, type_)]
+            if casing and not r.colour2:
+                continue
+            min_zoom = types[(layer, kind, type_)]
+            paint = {
+                "line-color": r.colour2 if casing else r.colour,
+                "line-width": _width(r.width, min_zoom, casing),
+            }
+            if not casing and r.pattern in DASH:
+                paint["line-dasharray"] = DASH[r.pattern]
+            layers.append(
+                {
+                    "id": f"{layer}-{type_}" + ("-casing" if casing else ""),
+                    "type": "line",
+                    "source": SOURCE,
+                    "source-layer": layer,
+                    "minzoom": min_zoom,
+                    "filter": _filter(kind, type_),
+                    "layout": {"line-cap": "round", "line-join": "round"},
+                    "paint": paint,
+                }
+            )
+    if "roads" in {k[0] for k in lines}:
+        layers.append(
+            {
+                "id": "roads-label",
+                "type": "symbol",
+                "source": SOURCE,
+                "source-layer": "roads",
+                "minzoom": 13,
+                "filter": ["has", "name"],
+                "layout": {
+                    "symbol-placement": "line",
+                    "text-field": ["get", "name"],
+                    "text-font": FONT,
+                    "text-size": 11,
+                },
+                "paint": {
+                    "text-color": TEXT_COLOUR,
+                    "text-halo-color": HALO_COLOUR,
+                    "text-halo-width": 1.5,
+                },
+            }
+        )
+    # Places: the biggest names first, so they win label collisions.
+    points = sorted(
+        (k for k in types if k[1] == "point"),
+        key=lambda k: -PLACE_SIZE.get(k[2], PLACE_SIZE_DEFAULT),
+    )
+    for layer, kind, type_ in points:
+        layers.append(
+            {
+                "id": f"{layer}-{type_}",
+                "type": "symbol",
+                "source": SOURCE,
+                "source-layer": layer,
+                "minzoom": types[(layer, kind, type_)],
+                "filter": _filter(kind, type_),
+                "layout": {
+                    "text-field": ["get", "name"],
+                    "text-font": FONT_BOLD if type_ in ("0x0400", "0x0800") else FONT,
+                    "text-size": PLACE_SIZE.get(type_, PLACE_SIZE_DEFAULT),
+                    "text-max-width": 8,
+                    "symbol-sort-key": ["-", 0, ["coalesce", ["get", "size"], 0]],
+                },
+                "paint": {
+                    "text-color": TEXT_COLOUR,
+                    "text-halo-color": HALO_COLOUR,
+                    "text-halo-width": 1.5,
+                },
+            }
+        )
+    return {
+        "version": 8,
+        "name": f"Allemanskartan {name}",
+        "metadata": {"generator": "allemanskartan style generate (mapping.csv)"},
+        "glyphs": GLYPHS,
+        "sources": {
+            SOURCE: {"type": "vector", "url": url, "attribution": ATTRIBUTION},
+        },
+        "layers": layers,
+    }
+
+
+def render_style(rules: list[Rule], name: str) -> str:
+    """The style as JSON. JSON has no comments, so the generated-file note is in metadata."""
+    return json.dumps(style(rules, name), ensure_ascii=False, indent=1) + "\n"
+
+
 def generate(style_dir: Path) -> list[Path]:
     """Write the committed web files of a style; none when no row has a `web` value."""
     rules = load(style_dir / "mapping.csv")
     if not any(r.web for r in rules):
         return []
-    out = style_dir / SCHEMA_FILE
-    out.write_text(render_schema(rules, style_dir.name), encoding="utf-8")
-    return [out]
+    schema_file = style_dir / SCHEMA_FILE
+    schema_file.write_text(render_schema(rules, style_dir.name), encoding="utf-8")
+    style_file = style_dir / STYLE_FILE
+    style_file.write_text(render_style(rules, style_dir.name), encoding="utf-8")
+    return [schema_file, style_file]
 
 
 def bounds_wgs84(bboxes: list[tuple[float, float, float, float]]) -> tuple[float, ...]:
