@@ -8,6 +8,11 @@
   (`styles/topo50/planetiler.yml`) is generated from a new `web` column in `mapping.csv`;
   the first layers are `water`, `landcover`, `roads` and `places`. Täby takes 6 s (0.4 MB),
   Stockholm County 43 MB. Planetiler is fetched by `tools fetch`; Java 21+ is now required.
+- **MapLibre style** (#146): `style generate` also writes `styles/topo50/maplibre.json`, and
+  `build` writes it as `<out>/web/style.json` next to `vector.pmtiles`. It comes from the
+  same rows as the TYP, so the web shows the device's colours, line widths (half the TYP
+  width at zoom 14, wider past it), casings and draw order. Labels use Inter. The website
+  serves the glyphs.
 - Theme OSM ids are 10⁹ apart instead of 10¹⁰, so every id stays in the range Planetiler's
   node index handles. The next build converts again.
 - **Car guidance** (#140–#143, ADR-0010), from a drive with the Montana 700: roads with a

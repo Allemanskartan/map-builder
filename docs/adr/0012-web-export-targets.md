@@ -147,7 +147,10 @@ directory. ADR-0002 still holds: Java is used only as an external tool.
 - Whether the generated schema will be enough. If Planetiler's YAML schema cannot express
   what the style needs, such as merging small polygons at low zoom or a label grid, the
   profile moves to Java and is still generated from the same rows.
-- Fonts and sprites for the MapLibre style (glyph PBFs, the point symbols in the TYP). These
-  belong to #146.
+- Sprites for the point symbols in the TYP, and area patterns (dots, stripes). The first
+  style (#146) draws areas in their fill colour and has no point symbols. Labels use Inter
+  Regular and Inter SemiBold, the website's UI font. The website serves their glyph PBFs
+  next to the style (`glyphs/{fontstack}/{range}.pbf`). A missing font stack makes MapLibre
+  drop whole tiles, not just their labels.
 - Contours on the web: Topografi 50 vectors (as on the device) or generated from the
   elevation model. This is open in the website's ADR-0001 too.

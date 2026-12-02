@@ -125,3 +125,70 @@ def test_build_schema_adds_one_osm_source(tmp_path):
     out = webgen.build_schema(TOPO50, osm, tmp_path / "schema.yml")
     data = json.loads(out.read_text(encoding="utf-8"))
     assert data["sources"] == {"lm": {"type": "osm", "local_path": str(osm.resolve())}}
+
+
+def _style():
+    return webgen.style(stylegen.load(TOPO50 / "mapping.csv"), "topo50")
+
+
+def test_style_is_up_to_date():
+    text = (TOPO50 / webgen.STYLE_FILE).read_text(encoding="utf-8")
+    expected = webgen.render_style(stylegen.load(TOPO50 / "mapping.csv"), "topo50")
+    assert text == expected, (
+        "styles/topo50/maplibre.json is stale – run `allemanskartan style generate`"
+    )
+
+
+def test_style_matches_the_schema():
+    """Every style layer reads a tile layer and a Garmin type that the schema writes."""
+    data = webgen.schema(stylegen.load(TOPO50 / "mapping.csv"), "topo50")
+    written = {
+        (layer["id"], attr["value"])
+        for layer in data["layers"]
+        for feature in layer["features"]
+        for attr in feature["attributes"]
+        if attr["key"] == "type"
+    }
+    style = _style()
+    assert style["version"] == 8
+    ids = [layer["id"] for layer in style["layers"]]
+    assert len(ids) == len(set(ids))
+    for layer in style["layers"]:
+        if layer["type"] == "background":
+            continue
+        assert layer["source"] == webgen.SOURCE
+        type_filter = [f for f in layer.get("filter", [])[1:] if f[1] == ["get", "type"]]
+        for f in type_filter:
+            assert (layer["source-layer"], f[2]) in written, layer["id"]
+
+
+def test_style_uses_the_device_colours():
+    rules = stylegen.load(TOPO50 / "mapping.csv")
+    look = stylegen.typ_rules(rules)
+    layers = {layer["id"]: layer for layer in _style()["layers"]}
+    assert layers["water-0x3c"]["paint"]["fill-color"] == look[("polygon", "0x3c")].colour
+    assert layers["roads-0x01"]["paint"]["line-color"] == look[("line", "0x01")].colour
+    assert layers["roads-0x01-casing"]["paint"]["line-color"] == look[("line", "0x01")].colour2
+
+
+def test_style_draw_order():
+    ids = [layer["id"] for layer in _style()["layers"]]
+    # Land cover below water, casings below every road, main roads on top, labels last.
+    assert ids.index("landcover-0x50") < ids.index("water-0x3c")
+    assert max(i for i, x in enumerate(ids) if x.endswith("-casing")) < ids.index("roads-0x06")
+    assert ids.index("roads-0x06") < ids.index("roads-0x01")
+    assert ids.index("roads-0x01") < ids.index("roads-label") < ids.index("places-0x0400")
+
+
+def test_style_source_and_attribution():
+    source = _style()["sources"][webgen.SOURCE]
+    assert source["url"] == "pmtiles://vector.pmtiles"
+    assert "Lantmäteriet" in source["attribution"] and "NVDB" in source["attribution"]
+
+
+def test_line_width_grows_past_max_zoom():
+    width = webgen._width("4", 8)
+    stops = dict(zip(width[3::2], width[4::2], strict=True))
+    assert stops[8] < stops[14] < stops[18]
+    casing = dict(zip(*[iter(webgen._width("4", 8, casing=True)[3:])] * 2, strict=True))
+    assert all(casing[z] > stops[z] for z in stops)
