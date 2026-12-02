@@ -178,6 +178,7 @@ def _attributes(rule: Rule, layer: str = "") -> list[dict]:
         attrs += [
             {"key": "name", "tag_value": "name"},
             {"key": "size", "tag_value": "lm:textstorleksklass", "type": "integer"},
+            {"key": "pos", "tag_value": "lm:textlage", "type": "integer"},
         ]
     elif rule.kind == "line":
         attrs += [
@@ -255,6 +256,24 @@ DASH = {"dash": [3, 2], "dash-long": [6, 2], "dot": [1, 2]}
 # Label size (px) per city type; the device picks the size by type too.
 PLACE_SIZE = {"0x0400": 18, "0x0800": 15, "0x0a00": 13, "0x0c00": 11}
 PLACE_SIZE_DEFAULT = 11
+# `textlage` says which part of the text sits on the point, numbered like a numeric keypad: 1 is
+# the lower left corner, 9 the upper right. Places with a Swedish and a Sami name have two points
+# a few pixels apart, one name above (1–3) and one below (7–9); centred, they collide and only
+# one is drawn (Hemavan/Bïerke).
+ANCHORS = {
+    1: "bottom-left",
+    2: "bottom",
+    3: "bottom-right",
+    4: "left",
+    6: "right",
+    7: "top-left",
+    8: "top",
+    9: "top-right",
+}
+# Below this zoom the text is far larger than the place, so only above/below is used and the
+# name stays centred on it.
+ANCHOR_ZOOM = 12
+NAME_GAP = 0.2  # em between the point and the text, so a pair clears MapLibre's collision padding
 # Line layers bottom to top; protected and restricted areas are drawn as outlines, not fills.
 LINE_ORDER = {"water": 0, "boundaries": 1, "paths": 2, "roads": 3}
 OUTLINED = {"boundaries"}
@@ -285,6 +304,34 @@ def _web_types(rules: list[Rule]) -> dict[tuple[str, str, str], int]:
 def _filter(kind: str, type_: str) -> list:
     geometry = {"polygon": "Polygon", "line": "LineString", "point": "Point"}[kind]
     return ["all", ["==", ["geometry-type"], geometry], ["==", ["get", "type"], type_]]
+
+
+def _name_position() -> dict:
+    """Layout that puts a name where `textlage` (`pos`) says, for `places` symbol layers."""
+    pos = ["get", "pos"]
+    above, below = [1, 2, 3], [7, 8, 9]
+    full: list = ["match", pos]
+    for key, anchor in ANCHORS.items():
+        full += [key, anchor]
+    return {
+        "text-anchor": [
+            "step",
+            ["zoom"],
+            ["match", pos, above, "bottom", below, "top", "center"],
+            ANCHOR_ZOOM,
+            [*full, "center"],
+        ],
+        "text-offset": [
+            "match",
+            pos,
+            above,
+            ["literal", [0, -NAME_GAP]],
+            below,
+            ["literal", [0, NAME_GAP]],
+            ["literal", [0, 0]],
+        ],
+        "text-justify": "auto",
+    }
 
 
 def style(rules: list[Rule], name: str, url: str = "pmtiles://vector.pmtiles") -> dict:
@@ -407,6 +454,7 @@ def style(rules: list[Rule], name: str, url: str = "pmtiles://vector.pmtiles") -
                     "text-font": FONT_BOLD if type_ in ("0x0400", "0x0800") else FONT,
                     "text-size": PLACE_SIZE.get(type_, PLACE_SIZE_DEFAULT),
                     "text-max-width": 8,
+                    **_name_position(),
                     "symbol-sort-key": ["-", 0, ["coalesce", ["get", "size"], 0]],
                 },
                 "paint": {

@@ -223,6 +223,25 @@ def test_style_source_and_attribution():
     assert "Lantmäteriet" in source["attribution"] and "NVDB" in source["attribution"]
 
 
+def test_names_follow_textlage():
+    """Swedish and Sami names of a place stand above and below the point, not on each other."""
+    data = webgen.schema(stylegen.load(TOPO50 / "mapping.csv"), "topo50")
+    places = next(layer for layer in data["layers"] if layer["id"] == "places")
+    for feature in places["features"]:
+        attrs = {a["key"]: a for a in feature["attributes"]}
+        assert attrs["pos"] == {"key": "pos", "tag_value": "lm:textlage", "type": "integer"}
+
+    layers = [layer for layer in _style()["layers"] if layer.get("source-layer") == "places"]
+    assert layers
+    for layer in layers:
+        low, zoom, full = layer["layout"]["text-anchor"][2:]
+        assert zoom == webgen.ANCHOR_ZOOM
+        assert low[2:] == [[1, 2, 3], "bottom", [7, 8, 9], "top", "center"]
+        by_pos = dict(zip(full[2:-1:2], full[3:-1:2], strict=True))
+        assert (by_pos[1], by_pos[7], by_pos[9]) == ("bottom-left", "top-left", "top-right")
+        assert full[-1] == "center"  # 5, and tiles without `pos`
+
+
 def test_protected_areas_are_outlines():
     layers = {layer["id"]: layer for layer in _style()["layers"]}
     park = layers["boundaries-0x16-outline"]

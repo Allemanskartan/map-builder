@@ -3324,6 +3324,11 @@
        "key": "size",
        "tag_value": "lm:textstorleksklass",
        "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
       }
      ]
     },
@@ -3366,6 +3371,11 @@
       {
        "key": "size",
        "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
        "type": "integer"
       }
      ],
@@ -3453,6 +3463,11 @@
        "key": "size",
        "tag_value": "lm:textstorleksklass",
        "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
       }
      ],
      "exclude_when": {
@@ -3566,6 +3581,11 @@
       {
        "key": "size",
        "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
        "type": "integer"
       }
      ],
@@ -3715,6 +3735,11 @@
       {
        "key": "size",
        "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
        "type": "integer"
       }
      ],
@@ -3891,6 +3916,11 @@
       {
        "key": "size",
        "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
        "type": "integer"
       }
      ],
@@ -4108,6 +4138,11 @@
        "key": "size",
        "tag_value": "lm:textstorleksklass",
        "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
       }
      ],
      "exclude_when": {
@@ -4350,6 +4385,11 @@
       {
        "key": "size",
        "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
        "type": "integer"
       }
      ],
@@ -4617,6 +4657,11 @@
       {
        "key": "size",
        "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
        "type": "integer"
       }
      ],
@@ -4919,6 +4964,11 @@
       {
        "key": "size",
        "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
        "type": "integer"
       }
      ],
@@ -5249,6 +5299,11 @@
       {
        "key": "size",
        "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
        "type": "integer"
       }
      ],
@@ -5599,6 +5654,11 @@
       {
        "key": "size",
        "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
        "type": "integer"
       }
      ],
@@ -5980,6 +6040,11 @@
       {
        "key": "size",
        "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
        "type": "integer"
       }
      ],
@@ -6390,6 +6455,11 @@
       {
        "key": "size",
        "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
        "type": "integer"
       }
      ],
@@ -6824,6 +6894,11 @@
       {
        "key": "size",
        "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
        "type": "integer"
       }
      ],
@@ -7288,6 +7363,11 @@
        "key": "size",
        "tag_value": "lm:textstorleksklass",
        "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
       }
      ],
      "exclude_when": {
@@ -7771,6 +7851,11 @@
       {
        "key": "size",
        "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
        "type": "integer"
       }
      ],

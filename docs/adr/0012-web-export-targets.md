@@ -126,6 +126,12 @@ follows:
   - Patterned areas (wetland, facility hatching, boulders) are translucent fills until
     sprites and patterns exist.
   - Lines are at least 1.25 px wide at z14, so dashed paths stay visible.
+- **Name positions.** `places` carries `textlage` as `pos`, and the style turns it into the text
+  anchor. The value is keypad-style and names the part of the text that sits on the point: 1 is
+  the lower left corner. It was checked against the data: for 1 the nearest building is to the
+  left of the point in 79 % of the cases, for 3 to the right in 90 %. Where a place has a Swedish
+  and a Sami name, the upper name has 1–3 and the lower 7–9, so both fit. Below z12 only
+  above/below is used, which keeps the name centred on the place.
 - **Left out for now:**
   - `contours` (open, see below);
   - point symbols, which wait for sprites;
