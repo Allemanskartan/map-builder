@@ -1,0 +1,30 @@
+{
+ "marsh": {
+  "x": 0,
+  "y": 0,
+  "width": 16,
+  "height": 5,
+  "pixelRatio": 1
+ },
+ "marsh-wet": {
+  "x": 0,
+  "y": 5,
+  "width": 16,
+  "height": 4,
+  "pixelRatio": 1
+ },
+ "thicket": {
+  "x": 0,
+  "y": 9,
+  "width": 64,
+  "height": 64,
+  "pixelRatio": 1
+ },
+ "boulders": {
+  "x": 0,
+  "y": 73,
+  "width": 24,
+  "height": 24,
+  "pixelRatio": 1
+ }
+}

@@ -44,7 +44,7 @@ Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPa
   `scripts/make_fixtures.py`).
 - **Never commit the Skoterleder.org GPX** (OSM-derived, ODbL); use it only locally.
 - Code, docs and issues in **English**; the README has a Swedish summary.
-- Styles: edit only `mapping.csv` (its `web` column picks the web tile layer and zoom range, `layer:min-max`, ADR-0012), then run `allemanskartan style generate`; the generated files
+- Styles: edit only `mapping.csv` (its `web` column picks the web tile layer and zoom range, `layer:min-max`, ADR-0012) and, for the look of the web map, `styles/topo50/web.csv` (measured in Karta 1:50 000, never copied from the Garmin look), then run `allemanskartan style generate`; the generated files
   carry a header and a test fails if they are stale. Every Lantmäteriet object type needs a
   row (or a `drop` row with a reason) – a test enforces it.
 - Garmin ids: base 5750, overlay 5751, dev builds 5752/5753 (`products.py`). Every map file
@@ -162,6 +162,7 @@ with `--municipality … --dev`; one Sweden build is the final check before a re
 |---|---|
 | `src/allemanskartan/` | `unpack`, `region`, `tags`, `convert`, `network` (routing junctions), `products`, `stylegen`, `build`, `verify`, `install`, `tools`, `cli` |
 | `styles/topo50/mapping.csv`, `styles/skoter/mapping.csv` | the style sources |
+| `styles/topo50/web.csv` | the look of the web map (ADR-0012) |
 | `java/ImgDump.java` | `.img` decoder on mkgmap's reader classes |
 | `tests/unit`, `tests/integration`, `tests/data` | tests and fixtures (+ `expect/*.json`) |
 | `docs/` | PLAN, ADRs (web exports: ADR-0012), data inventory, tag schema, spikes, device testing, benchmarks |

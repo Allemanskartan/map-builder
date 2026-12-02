@@ -81,8 +81,8 @@ stylegen ┴─ MapLibre target ────────────────
   and the TYP also write:
   - the Planetiler schema: tile layer, filter on `lm:l`/`lm:t` and the condition, zoom range
     and kept attributes;
-  - the MapLibre style: fill, line and symbol layers, colours, mm-to-px widths per zoom, and
-    draw order.
+  - the MapLibre style: one or more layers per type, with the look from `web.csv` (see *The web
+    look* below).
 
   Both are generated from one rule list, so the layer names cannot drift apart.
 - **Search index and routing PBF.** Later targets on the same pattern. They are not designed
@@ -123,9 +123,7 @@ follows:
   with a cached conversion. Merging the PBFs takes 12 of those minutes and Planetiler under 4.
 - **Drawing.**
   - Protected and military areas are drawn as dashed outlines, not fills.
-  - Patterned areas (wetland, facility hatching, boulders) are translucent fills until
-    sprites and patterns exist.
-  - Lines are at least 1.25 px wide at z14, so dashed paths stay visible.
+  - Looks and patterns: see *The web look*.
 - **Name positions.** `places` carries `textlage` as `pos`, and the style turns it into the text
   anchor. The value is keypad-style and names the part of the text that sits on the point: 1 is
   the lower left corner. It was checked against the data: for 1 the nearest building is to the
@@ -136,6 +134,34 @@ follows:
   - `contours` (open, see below);
   - point symbols, which wait for sprites;
   - power lines, shore lines, hydro structures, and the names along lines.
+
+### The web look (2026-12-02)
+The owner decided that the web map and the Garmin map imitate the **same target**,
+Lantmäteriet's raster map Karta 1:50 000, each directly. The web may follow 1:10 000 when zoomed
+in far. The first style (#146) took its look from the TYP rows, so it inherited what had been
+adapted to the device: translation LM → Garmin → web, with a loss at each step.
+
+- **`styles/topo50/web.csv`** holds the web look: one row per fill or stroke, in draw order.
+  `mapping.csv` still decides which objects are in the tiles and from which zoom. Nothing is read
+  from its colour, width and pattern columns, and a test checks that.
+- **Values are measured in the raster**, in its pixels (5 m, 0.1 mm on paper). For each line type,
+  the colours along the vectors were compared with those 10–14 pixels away; for each polygon type,
+  the colours inside it were counted. The sheets were 65_6_55 (Stockholm) and 72_5_50 (Tärnaby).
+  Rows marked `est` are symbols that were not found there.
+- **Scale.** One raster pixel is one CSS pixel at about z12.7, and symbols have the raster's size
+  there. Karta 1:10 000 has about the same pixel size at z15, so they hardly grow in between.
+  Text is about 65 % of the raster's, because a screen at that size would be all names.
+- **Several strokes per symbol:** a band with dots on it (Elljusspår, Vandringsled), a road with a
+  centre line, a railway with ties, an edge with a paler band inside it (Skyddad natur).
+- **Patterns** (marsh lines, thicket) are a sprite sheet drawn by `webgen` without new
+  dependencies, committed as `styles/topo50/sprite*.png` and written next to `style.json`.
+- **Lines carry `t`**, the objekttypnr, because one Garmin type can hold objects the raster map
+  draws differently (Huvudgata and Landsväg liten are both 0x04). Names carry `class`
+  (`textkategori`): water names are blue, terrain names grey and nature reserves green, all italic.
+- **Legend names** are in the style as `metadata.name`.
+
+Not there yet, though Karta 1:50 000 has them: contours, road number shields, point symbols, small
+houses (points in Topografi 50), power lines, and names along watercourses.
 
 ### Planetiler as a pinned tool
 Planetiler joins `TOOLS` in `tools.py` and is fetched by `allemanskartan tools fetch`:
@@ -189,8 +215,10 @@ directory. ADR-0002 still holds: Java is used only as an external tool.
   (#68).
 
 ## Consequences
-- The style is still edited in one place, `mapping.csv`. A row now also decides what the web
-  draws, and generated files grow by two: the schema and `maplibre.json`.
+- What is drawn is edited in `mapping.csv`, for both maps. How it looks is edited in
+  `mapping.csv` for the device and in `web.csv` for the web. A new `web` type needs a row in
+  `web.csv`; the generator stops without one. Generated files are the schema, `maplibre.json`
+  and the sprite sheet.
 - The build needs Java 21 or newer. CI already sets up Java 21.
 - A web-only build (`--products vector`) is seconds to minutes for a municipality. A full
   `--web` Sweden build adds Planetiler and terrain time on top of the 30-minute Garmin build.
@@ -204,9 +232,8 @@ directory. ADR-0002 still holds: Java is used only as an external tool.
 - Whether the generated schema will be enough. If Planetiler's YAML schema cannot express
   what the style needs, such as merging small polygons at low zoom or a label grid, the
   profile moves to Java and is still generated from the same rows.
-- Sprites for the point symbols in the TYP, and area patterns (dots, stripes). The first
-  style (#146) draws areas in their fill colour and has no point symbols. Labels use Inter
-  Regular and Inter SemiBold, the website's UI font. The website serves their glyph PBFs
+- Sprites for the point symbols. Labels use Inter Regular, Inter SemiBold and Inter Italic, the
+  website's UI font. The website serves their glyph PBFs
   next to the style (`glyphs/{fontstack}/{range}.pbf`). A missing font stack makes MapLibre
   drop whole tiles, not just their labels.
 - Faint straight lines about 2 km apart show in the hillshade. They are in grid 50+ itself

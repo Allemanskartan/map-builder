@@ -31,7 +31,7 @@ polygon,sankmark,2652,,0x10f04,20,,Sankmark våt,#40BAFF,,,stripe,4,,landcover:1
 polygon,markframkomlighet,1571,,0x10f05,22,,Berg i dagen,#B4B4B4,,,solid,4,,landcover:12
 polygon,markframkomlighet,1572,,0x10f06,22,,Tät vegetation,#B2E39C,,,mottled,4,,landcover:12
 polygon,markframkomlighet,1573,,0x10f07,22,,Blockig mark,#707070,,,dots,4,,landcover:12
-polygon,byggnad,,,0x13,23,,Byggnad,#464646,,,solid,6,,buildings:13
+polygon,byggnad,,,0x13,23,,Byggnad,#464646,,,solid,6,,buildings:12
 polygon,anlaggningsomrade,2831,,0x10f10,22,,Industriområde,#9A9A9A,,,hatch,5,,landcover:12
 polygon,anlaggningsomrade,2832,,0x10f11,22,,Samhällsfunktion,#B07A50,,,hatch,5,,landcover:12
 polygon,anlaggningsomrade,2833,,0x10f12,22,,Rekreation,#6AA84F,,,hatch,5,,landcover:12
@@ -66,17 +66,17 @@ line,hojdlinje,2404,,0x20,23,,Höjdkurva 10 m,#A89274,,1,solid,
 line,vaglinje,1801,,0x01,16,${ref|highway-symbol:hbox},Motorväg,#C0392B,#7A1F15,7,solid,,route access=none,roads
 line,vaglinje,1802,,0x02,16,${ref|highway-symbol:hbox},Motortrafikled,#C0392B,#7A1F15,6,solid,,route access=none,roads
 line,vaglinje,1803,,0x03,17,${ref|highway-symbol:hbox},Mötesfri väg,#D35A3A,#7A1F15,6,solid,,"route access=foot,bicycle",roads
-line,vaglinje,1804,ref=*,0x03,18,${ref|highway-symbol:hbox},Landsväg,#E07850,#8A3A20,5,solid,,"route access=foot,bicycle",roads
-line,vaglinje,1804,,0x03,18-22,,Landsväg,#E07850,#8A3A20,5,solid,,continue,roads
+line,vaglinje,1804,ref=*,0x03,18,${ref|highway-symbol:hbox},Landsväg,#E07850,#8A3A20,5,solid,,"route access=foot,bicycle",roads:8
+line,vaglinje,1804,,0x03,18-22,,Landsväg,#E07850,#8A3A20,5,solid,,continue,roads:8
 line,vaglinje,1804,,0x03,23,${lm:gatunamn_nvdb},Landsväg (namn),#E07850,#8A3A20,5,solid,,"font=small road route access=foot,bicycle"
 line,vaglinje,1805,ref=*,0x04,19,${ref|highway-symbol:hbox},Landsväg liten,#E89070,#8A3A20,4,solid,,"route access=foot,bicycle",roads
 line,vaglinje,1805,,0x04,19-22,,Landsväg liten,#E89070,#8A3A20,4,solid,,continue,roads
 line,vaglinje,1805,,0x04,23,${lm:gatunamn_nvdb},Landsväg liten (namn),#E89070,#8A3A20,4,solid,,"font=small road route access=foot,bicycle"
-line,vaglinje,1806,ref=*,0x05,20,${ref|highway-symbol:hbox},Småväg,#7F7F7F,,3,solid,,"route access=foot,bicycle",roads
-line,vaglinje,1806,,0x05,20-22,,Småväg,#7F7F7F,,3,solid,,continue,roads
+line,vaglinje,1806,ref=*,0x05,20,${ref|highway-symbol:hbox},Småväg,#7F7F7F,,3,solid,,"route access=foot,bicycle",roads:11
+line,vaglinje,1806,,0x05,20-22,,Småväg,#7F7F7F,,3,solid,,continue,roads:11
 line,vaglinje,1806,,0x05,23,${lm:gatunamn_nvdb},Småväg (namn),#7F7F7F,,3,solid,,"font=small road route access=foot,bicycle"
-line,vaglinje,1807,ref=*,0x07,21,${ref|highway-symbol:hbox},Småväg enkel standard,#A0A0A0,,2,solid,,"route access=foot,bicycle",roads
-line,vaglinje,1807,,0x07,21-22,,Småväg enkel standard,#A0A0A0,,2,solid,,continue,roads
+line,vaglinje,1807,ref=*,0x07,21,${ref|highway-symbol:hbox},Småväg enkel standard,#A0A0A0,,2,solid,,"route access=foot,bicycle",roads:12
+line,vaglinje,1807,,0x07,21-22,,Småväg enkel standard,#A0A0A0,,2,solid,,continue,roads:12
 line,vaglinje,1807,,0x07,23,${lm:gatunamn_nvdb},Småväg enkel standard (namn),#A0A0A0,,2,solid,,"font=small road route access=foot,bicycle"
 line,vaglinje,1808,ref=*,0x0b,19,${ref|highway-symbol:hbox},Övergripande länk,#B5442B,,4,solid,,"route access=foot,bicycle",roads
 line,vaglinje,1808,,0x0b,19-22,,Övergripande länk,#B5442B,,4,solid,,continue,roads
@@ -84,11 +84,11 @@ line,vaglinje,1808,,0x0b,23,${lm:gatunamn_nvdb},Övergripande länk (namn),#B544
 line,vaglinje,1809,ref=*,0x04,19,${ref|highway-symbol:hbox},Huvudgata,#E89070,#8A3A20,4,solid,,"route access=foot,bicycle",roads
 line,vaglinje,1809,,0x04,19-22,,Huvudgata,#E89070,#8A3A20,4,solid,,continue,roads
 line,vaglinje,1809,,0x04,23,${lm:gatunamn_nvdb},Huvudgata (namn),#E89070,#8A3A20,4,solid,,"font=small road route access=foot,bicycle"
-line,vaglinje,1810,ref=*,0x06,21,${ref},Lokalgata stor,#8C8C8C,,2,solid,,"route access=foot,bicycle",roads
-line,vaglinje,1810,,0x06,21-22,,Lokalgata stor,#8C8C8C,,2,solid,,continue,roads
+line,vaglinje,1810,ref=*,0x06,21,${ref},Lokalgata stor,#8C8C8C,,2,solid,,"route access=foot,bicycle",roads:12
+line,vaglinje,1810,,0x06,21-22,,Lokalgata stor,#8C8C8C,,2,solid,,continue,roads:12
 line,vaglinje,1810,,0x06,23,${lm:gatunamn_nvdb},Lokalgata stor (namn),#8C8C8C,,2,solid,,"font=small road route access=foot,bicycle"
-line,vaglinje,1811,ref=*,0x06,22,${ref},Lokalgata liten,#8C8C8C,,2,solid,,"route access=foot,bicycle",roads
-line,vaglinje,1811,,0x06,22-22,,Lokalgata liten,#8C8C8C,,2,solid,,continue,roads
+line,vaglinje,1811,ref=*,0x06,22,${ref},Lokalgata liten,#8C8C8C,,2,solid,,"route access=foot,bicycle",roads:12
+line,vaglinje,1811,,0x06,22-22,,Lokalgata liten,#8C8C8C,,2,solid,,continue,roads:12
 line,vaglinje,1811,,0x06,23,${lm:gatunamn_nvdb},Lokalgata liten (namn),#8C8C8C,,2,solid,,"font=small road route access=foot,bicycle"
 # NVDB road network (#112–#114, ADR-0010): the routing network on roads. Topografi 50 draws
 # the roads (as plain lines where NVDB replaces them, lm:route=no); the NVDB ways route and
@@ -149,10 +149,10 @@ line,hydroanlaggningslinje,1903,,0x10e13,22,,Dammbyggnad,#333333,,3,solid,
 line,hydroanlaggningslinje,1907,,0x10e14,22,,Pir,#333333,,2,solid,
 line,hydroanlaggningslinje,1910,,0x10e15,22,,Vattentub/vattenränna,#0080E6,,2,dash,
 line,hydroanlaggningslinje,1911,,0x10e16,22,,Akvedukt,#0080E6,,2,solid,
-line,markkantlinje,2612,,0x10e17,22,,Strandlinje hav,#0080E6,,1,solid,
-line,markkantlinje,2613,,0x10e17,22,,Strandlinje sjö,#0080E6,,1,solid,
-line,markkantlinje,2614,,0x10e17,22,,Strandlinje vattendragsyta,#0080E6,,1,solid,
-line,markkantlinje,2615,,0x10e17,22,,Strandlinje anlagt vatten,#0080E6,,1,solid,
+line,markkantlinje,2612,,0x10e17,22,,Strandlinje hav,#0080E6,,1,solid,,,water:11
+line,markkantlinje,2613,,0x10e17,22,,Strandlinje sjö,#0080E6,,1,solid,,,water:11
+line,markkantlinje,2614,,0x10e17,22,,Strandlinje vattendragsyta,#0080E6,,1,solid,,,water:11
+line,markkantlinje,2615,,0x10e17,22,,Strandlinje anlagt vatten,#0080E6,,1,solid,,,water:11
 line,markkantlinje,2618,,0x10d03,22,,Glaciärgräns,#0080E6,,1,dash,
 # Boundaries and other lines
 line,restriktionsomrade,,,0x10d04,20,,Gräns för restriktionsområde (terrängfordon/eld),#B16F9A,,3,dash,,outline,boundaries:10
@@ -193,20 +193,20 @@ point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Terrängnam
 point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Tätort & lm:textstorleksklass>=7,0x0400,15,${name},Tätort stor,,,,none,,,places
 point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Tätort,0x0800,18,${name},Tätort,,,,none,,,places
 point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Bebyggelse & lm:i_bebyggelse=yes & lm:textstorleksklass>=5,0x0a00,20,${name},Bebyggelse stor,,,,label,,,places
-point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Bebyggelse & lm:i_bebyggelse=yes & lm:textstorleksklass>=4,0x0c00,22,${name},Bebyggelse,,,,label,,,places
-point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Bebyggelse & lm:i_bebyggelse=yes & lm:textstorleksklass>=3,0x0c00,23,${name},Bebyggelse liten,,,,label,,,places
-point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Bebyggelse & lm:i_bebyggelse=yes,0x0c00,24,${name},Bebyggelse liten,,,,label,,,places
+point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Bebyggelse & lm:i_bebyggelse=yes & lm:textstorleksklass>=4,0x0c00,22,${name},Bebyggelse,,,,label,,,places:11
+point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Bebyggelse & lm:i_bebyggelse=yes & lm:textstorleksklass>=3,0x0c00,23,${name},Bebyggelse liten,,,,label,,,places:12
+point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Bebyggelse & lm:i_bebyggelse=yes,0x0c00,24,${name},Bebyggelse liten,,,,label,,,places:12
 point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Bebyggelse & lm:textstorleksklass>=4,0x0a00,20,${name},Bebyggelse stor,,,,label,,,places
-point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Bebyggelse & lm:textstorleksklass>=3,0x0c00,22,${name},Bebyggelse,,,,label,,,places
-point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Bebyggelse,0x0c00,23,${name},Bebyggelse liten,,,,label,,,places
-point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Upplysningstext & lm:i_bebyggelse=yes,0x2800,24,${name},Upplysningstext i tätort,,,,none,,,places
-point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & (lm:textkategori=Upplysningstext | lm:textkategori=Fjällupplysningstext),0x2800,23,${name},Upplysningstext,,,,none,,,places
-point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Kyrka,0x2800,23,${name},Kyrka,,,,none,,,places
-point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori='Skyddad natur',0x2800,23,${name|subst:naturreservat=>nr|subst:naturvårdsområde=>naturvårdsomr.},Skyddad natur,,,,none,,relabel,places
+point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Bebyggelse & lm:textstorleksklass>=3,0x0c00,22,${name},Bebyggelse,,,,label,,,places:11
+point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Bebyggelse,0x0c00,23,${name},Bebyggelse liten,,,,label,,,places:12
+point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Upplysningstext & lm:i_bebyggelse=yes,0x2800,24,${name},Upplysningstext i tätort,,,,none,,,places:12
+point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & (lm:textkategori=Upplysningstext | lm:textkategori=Fjällupplysningstext),0x2800,23,${name},Upplysningstext,,,,none,,,places:12
+point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Kyrka,0x2800,23,${name},Kyrka,,,,none,,,places:12
+point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori='Skyddad natur',0x2800,23,${name|subst:naturreservat=>nr|subst:naturvårdsområde=>naturvårdsomr.},Skyddad natur,,,,none,,relabel,places:12
 point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=4,0x2800,19,${name},Namn stort,,,,none,,,places
-point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=3,0x2800,22,${name},Namn,,,,none,,,places
-point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=2,0x2800,23,${name},Namn litet,,,,none,,,places
-point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3,0x2800,24,${name},Namn minsta,,,,none,,,places
+point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=3,0x2800,22,${name},Namn,,,,none,,,places:11
+point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=2,0x2800,23,${name},Namn litet,,,,none,,,places:12
+point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3,0x2800,24,${name},Namn minsta,,,,none,,,places:12
 point,hojdpunkt,2412,,0x6616,21,${ele},Triangelpunkt/Planpunkt,#000000,,5,icon,
 point,hojdpunkt,,,0x2800,23,${ele},Höjdvärde,,,,none,
 point,riksrose,5121,,0x11500,20,,Riksröse,#C080E0,,5,icon,
