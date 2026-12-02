@@ -244,9 +244,22 @@ def test_overview_polygons_are_simplified_more():
     data = webgen.schema(stylegen.load(TOPO50 / "mapping.csv"), "topo50")
     for layer in data["layers"]:
         for feature in layer["features"]:
+            if feature["geometry"] == "line":
+                continue
             overview = "max_zoom" in feature and feature["geometry"] == "polygon"
             assert ("min_size" in feature) == overview
             assert ("tolerance" in feature) == overview
+
+
+def test_short_line_segments_are_kept_and_joined():
+    """Planetiler drops lines under 1 px by default, which left gaps in the main roads."""
+    data = webgen.schema(stylegen.load(TOPO50 / "mapping.csv"), "topo50")
+    for layer in data["layers"]:
+        lines = [f for f in layer["features"] if f["geometry"] == "line"]
+        assert all(f["min_size"] == 0 for f in lines)
+        assert ("tile_post_process" in layer) == bool(lines), layer["id"]
+        if lines:
+            assert layer["tile_post_process"]["merge_line_strings"]["min_length"] == 0
 
 
 def test_patterned_areas_are_translucent():

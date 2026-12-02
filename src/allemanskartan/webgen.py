@@ -161,6 +161,14 @@ def _translatable(rule: Rule) -> bool:
 OVERVIEW_MIN_SIZE = 2  # px
 OVERVIEW_TOLERANCE = 0.5  # px
 
+# Topografi 50 cuts roads into short segments: half of the motorway segments in Stockholm
+# County are under 77 m, one pixel at z10. Planetiler drops lines under 1 px below the maximum
+# zoom, which left gaps in the main roads, railways and borders (27 % of the motorway length
+# at z8). Every line is therefore kept, and lines with the same attributes are joined per
+# tile. That also makes the file smaller than dropping them did.
+LINE_MIN_SIZE = 0  # px
+MERGE_LINES = {"merge_line_strings": {"min_length": 0, "buffer": 4}}
+
 
 def _attributes(rule: Rule, layer: str = "") -> list[dict]:
     attrs = [{"key": "type", "value": rule.type}]
@@ -197,6 +205,7 @@ def schema(rules: list[Rule], name: str) -> dict:
                 if max_zoom < MAX_ZOOM and rule.kind == "polygon"
                 else {}
             ),
+            **({"min_size": LINE_MIN_SIZE} if rule.kind == "line" else {}),
             "include_when": match(rule),
             "attributes": _attributes(rule, layer),
         }
@@ -208,7 +217,18 @@ def schema(rules: list[Rule], name: str) -> dict:
         "schema_name": f"Allemanskartan {name}",
         "schema_description": "Generated from mapping.csv by `allemanskartan style generate`.",
         "attribution": ATTRIBUTION,
-        "layers": [{"id": layer, "features": features} for layer, features in layers.items()],
+        "layers": [
+            {
+                "id": layer,
+                "features": features,
+                **(
+                    {"tile_post_process": MERGE_LINES}
+                    if any(f["geometry"] == "line" for f in features)
+                    else {}
+                ),
+            }
+            for layer, features in layers.items()
+        ],
     }
 
 

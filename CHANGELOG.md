@@ -20,6 +20,10 @@
   terrain, facility areas and airports. Protected areas are dashed outlines.
   Stockholm County: 60 MB in 50 s. Sweden: 2.16 GB in 16 min with a cached
   conversion; the biggest tile is 205 kB gzipped.
+- **No gaps in web lines** (#147): Planetiler dropped line segments under 1 px, so main roads,
+  railways and borders had holes below z12 (27 % of the motorway length in Stockholm County
+  at z8). Every line is now kept and joined per tile. The county file shrinks from 56.6 to
+  55.7 MB. Rebuild `vector.pmtiles` to get it.
 - **Web terrain tiles** (#148, ADR-0012): `build --products terrain --dem-dir <grid 50+>` (or
   `--web` with `--dem-dir`) writes `<out>/web/terrain.pmtiles`, Markhöjdmodell grid 50+ as
   Mapbox-encoded lossless WebP tiles, z0–z11, for MapLibre's hillshade. The PMTiles archive
