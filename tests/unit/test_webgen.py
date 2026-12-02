@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import json
 from pathlib import Path
 
@@ -52,14 +53,50 @@ def test_schema_layers_are_the_decided_set():
 
 
 def test_zoom_follows_resolution_or_web_value():
-    assert webgen.zooms(rule(resolution="18")) == ("water", 10)
-    assert webgen.zooms(rule(resolution="18-22")) == ("water", 10)
-    assert webgen.zooms(rule(resolution="24")) == ("water", webgen.MAX_ZOOM)
-    assert webgen.zooms(rule(web="water:6")) == ("water", 6)
-    with pytest.raises(ValueError):
-        webgen.zooms(rule(web="Water"))
-    with pytest.raises(ValueError):
-        webgen.zooms(rule(web="water:15"))
+    top = webgen.MAX_ZOOM
+    assert webgen.zooms(rule(resolution="18")) == ("water", 10, top)
+    assert webgen.zooms(rule(resolution="18-22")) == ("water", 10, top)
+    assert webgen.zooms(rule(resolution="24")) == ("water", top, top)
+    assert webgen.zooms(rule(web="water:6")) == ("water", 6, top)
+    assert webgen.zooms(rule(web="water:7-9")) == ("water", 7, 9)
+    for bad in ("Water", "water:15", "water:9-7", "water:3-", "water:x"):
+        with pytest.raises(ValueError):
+            webgen.zooms(rule(web=bad))
+
+
+def test_zoom_range_sets_max_zoom():
+    features = webgen.schema([rule(web="water:0-6"), rule(t="2633", web="water:10")], "t")
+    first, second = features["layers"][0]["features"]
+    assert (first["min_zoom"], first["max_zoom"]) == (0, 6)
+    assert second["min_zoom"] == 10 and "max_zoom" not in second
+
+
+def test_overview_sources_take_turns_by_zoom():
+    """Topografi 250, 100 and 50 draw the same type in zoom ranges that do not overlap."""
+    rules = stylegen.load(TOPO50 / "mapping.csv")
+    ranges: dict[tuple[str, str], list] = {}
+    for r in rules:
+        if r.web and r.layer.rstrip("0125") in ("mark", "sankmark"):
+            _, lo, hi = webgen.zooms(r)
+            ranges.setdefault((r.layer.rstrip("0125"), r.type), []).append((lo, hi, r.layer))
+    lake = sorted(ranges[("mark", "0x3c")])
+    assert [x[2] for x in lake][:2] == ["mark250", "mark100"]
+    for spans in ranges.values():
+        by_source: dict[str, tuple[int, int]] = {}
+        for lo, hi, layer in spans:
+            a, b = by_source.get(layer, (lo, hi))
+            by_source[layer] = (min(a, lo), max(b, hi))
+        merged = sorted(by_source.values())
+        assert all(prev[1] < nxt[0] for prev, nxt in itertools.pairwise(merged)), spans
+
+
+def test_untranslatable_earlier_rule_is_not_excluded():
+    rules = [
+        rule(layer="sankmark", condition="area_size()>=4000", web=""),
+        rule(layer="sankmark", web="landcover"),
+    ]
+    feature = webgen.schema(rules, "t")["layers"][0]["features"][0]
+    assert "exclude_when" not in feature
 
 
 @pytest.mark.parametrize(
@@ -186,9 +223,33 @@ def test_style_source_and_attribution():
     assert "Lantmäteriet" in source["attribution"] and "NVDB" in source["attribution"]
 
 
+def test_protected_areas_are_outlines():
+    layers = {layer["id"]: layer for layer in _style()["layers"]}
+    park = layers["boundaries-0x16-outline"]
+    assert park["type"] == "line" and park["source-layer"] == "boundaries"
+    assert "boundaries-0x16" not in layers
+    ids = list(layers)
+    assert ids.index("boundaries-0x1e") < ids.index("paths-0x16") < ids.index("roads-0x06")
+
+
 def test_line_width_grows_past_max_zoom():
     width = webgen._width("4", 8)
     stops = dict(zip(width[3::2], width[4::2], strict=True))
     assert stops[8] < stops[14] < stops[18]
     casing = dict(zip(*[iter(webgen._width("4", 8, casing=True)[3:])] * 2, strict=True))
     assert all(casing[z] > stops[z] for z in stops)
+
+
+def test_overview_polygons_are_simplified_more():
+    data = webgen.schema(stylegen.load(TOPO50 / "mapping.csv"), "topo50")
+    for layer in data["layers"]:
+        for feature in layer["features"]:
+            overview = "max_zoom" in feature and feature["geometry"] == "polygon"
+            assert ("min_size" in feature) == overview
+            assert ("tolerance" in feature) == overview
+
+
+def test_patterned_areas_are_translucent():
+    layers = {layer["id"]: layer for layer in _style()["layers"]}
+    assert layers["landcover-0x51"]["paint"]["fill-opacity"] < 1  # wetland, striped
+    assert "fill-opacity" not in layers["landcover-0x50"]["paint"]  # forest, solid

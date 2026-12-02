@@ -50,7 +50,7 @@ def test_vector_archive(vector):
     assert 10 < lon0 < lon1 < 25 and 55 < lat0 < lat1 < 70
     meta = info["metadata"]
     layers = {layer["id"]: layer for layer in meta["vector_layers"]}
-    assert {"water", "landcover", "roads", "places"} <= layers.keys()
+    assert {"water", "landcover", "roads", "places", "paths", "buildings"} <= layers.keys()
     assert "type" in layers["roads"]["fields"] and "name" in layers["places"]["fields"]
     assert "Lantmäteriet" in meta["attribution"]
     style = path.with_name("style.json")

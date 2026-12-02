@@ -7,6 +7,30 @@ Peak memory: reports up to v0.7.0 give `max_rss_mb` (`ru_maxrss`), which macOS l
 memory pressure. Later reports give `peak_mb`, the peak physical footprint on macOS (see
 `peak_memory` in the report). Do not compare the two directly.
 
+## 2026-12-02 – Sweden web tiles (issues #147, #148, ADR-0012)
+
+Built from `feat/web-all-layers` with `--products vector` and `--products terrain` on the
+reference machine:
+
+- `vector` used Topografi 100 and 250 for the low zooms, the `sverige6` NVDB extract and
+  `--jobs 10`. The conversion was cached from the first run of the day. That cold run took
+  925 s and had a 22.4 GB peak footprint after the ID-stride change.
+- `terrain` used the grid 50+ delivery `LM2026:176630`.
+
+The [vector build report](2026-12-02-build-sweden-web-vector.json) has the stage timings.
+
+| Measurement | Result |
+|---|---:|
+| `vector.pmtiles` | 2,159,211,512 B, 658,200 tiles, z0–14 |
+| Vector stage | 952 s: PBF merge about 12 min, Planetiler 229 s |
+| Overview extract (Topografi 100/250), cold | 205 s |
+| Highest process RSS, vector build | 8,195 MB (Planetiler with `-Xmx4g` plus the PBF merge) |
+| Biggest tile, gzipped | 205 kB (z10, land cover); z4–z9 below 140 kB |
+| `terrain.pmtiles` (z0–11, Mapbox WebP) | 344,303,331 B, 9,849 tiles, 588 s on one core, 2.8 GB RSS |
+
+The PBF merge (`osmium` in Python) takes most of the vector stage. Planetiler alone needs
+under 4 minutes.
+
 ## 2026-11-30 – Sweden v0.7.0 (issue #127)
 
 Built `48451bb` (the turn-ban fixes of #134 and #135) like the 2026-11-29 build, with a fresh

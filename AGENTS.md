@@ -44,7 +44,7 @@ Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPa
   `scripts/make_fixtures.py`).
 - **Never commit the Skoterleder.org GPX** (OSM-derived, ODbL); use it only locally.
 - Code, docs and issues in **English**; the README has a Swedish summary.
-- Styles: edit only `mapping.csv` (its `web` column picks the web tile layer, ADR-0012), then run `allemanskartan style generate`; the generated files
+- Styles: edit only `mapping.csv` (its `web` column picks the web tile layer and zoom range, `layer:min-max`, ADR-0012), then run `allemanskartan style generate`; the generated files
   carry a header and a test fails if they are stale. Every Lantmäteriet object type needs a
   row (or a `drop` row with a reason) – a test enforces it.
 - Garmin ids: base 5750, overlay 5751, dev builds 5752/5753 (`products.py`). Every map file

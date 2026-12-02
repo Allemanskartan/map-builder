@@ -25,7 +25,7 @@
    "type": "fill",
    "source": "allemanskartan",
    "source-layer": "landcover",
-   "minzoom": 12,
+   "minzoom": 0,
    "filter": [
     "all",
     [
@@ -54,7 +54,7 @@
    "type": "fill",
    "source": "allemanskartan",
    "source-layer": "landcover",
-   "minzoom": 8,
+   "minzoom": 0,
    "filter": [
     "all",
     [
@@ -83,7 +83,7 @@
    "type": "fill",
    "source": "allemanskartan",
    "source-layer": "landcover",
-   "minzoom": 8,
+   "minzoom": 0,
    "filter": [
     "all",
     [
@@ -141,7 +141,7 @@
    "type": "fill",
    "source": "allemanskartan",
    "source-layer": "landcover",
-   "minzoom": 8,
+   "minzoom": 7,
    "filter": [
     "all",
     [
@@ -170,7 +170,7 @@
    "type": "fill",
    "source": "allemanskartan",
    "source-layer": "landcover",
-   "minzoom": 8,
+   "minzoom": 0,
    "filter": [
     "all",
     [
@@ -199,7 +199,7 @@
    "type": "fill",
    "source": "allemanskartan",
    "source-layer": "landcover",
-   "minzoom": 12,
+   "minzoom": 10,
    "filter": [
     "all",
     [
@@ -228,7 +228,7 @@
    "type": "fill",
    "source": "allemanskartan",
    "source-layer": "landcover",
-   "minzoom": 12,
+   "minzoom": 10,
    "filter": [
     "all",
     [
@@ -257,7 +257,7 @@
    "type": "fill",
    "source": "allemanskartan",
    "source-layer": "landcover",
-   "minzoom": 12,
+   "minzoom": 0,
    "filter": [
     "all",
     [
@@ -286,7 +286,7 @@
    "type": "fill",
    "source": "allemanskartan",
    "source-layer": "landcover",
-   "minzoom": 12,
+   "minzoom": 10,
    "filter": [
     "all",
     [
@@ -315,7 +315,7 @@
    "type": "fill",
    "source": "allemanskartan",
    "source-layer": "landcover",
-   "minzoom": 12,
+   "minzoom": 10,
    "filter": [
     "all",
     [
@@ -365,6 +365,36 @@
    ],
    "paint": {
     "fill-color": "#FFF7A6",
+    "fill-antialias": false,
+    "fill-opacity": 0.35
+   }
+  },
+  {
+   "id": "landcover-0x07",
+   "type": "fill",
+   "source": "allemanskartan",
+   "source-layer": "landcover",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x07"
+    ]
+   ],
+   "paint": {
+    "fill-color": "#D9D9D9",
     "fill-antialias": false
    }
   },
@@ -402,7 +432,7 @@
    "type": "fill",
    "source": "allemanskartan",
    "source-layer": "water",
-   "minzoom": 6,
+   "minzoom": 0,
    "filter": [
     "all",
     [
@@ -431,7 +461,7 @@
    "type": "fill",
    "source": "allemanskartan",
    "source-layer": "water",
-   "minzoom": 10,
+   "minzoom": 0,
    "filter": [
     "all",
     [
@@ -460,7 +490,7 @@
    "type": "fill",
    "source": "allemanskartan",
    "source-layer": "water",
-   "minzoom": 14,
+   "minzoom": 7,
    "filter": [
     "all",
     [
@@ -489,7 +519,7 @@
    "type": "fill",
    "source": "allemanskartan",
    "source-layer": "water",
-   "minzoom": 8,
+   "minzoom": 0,
    "filter": [
     "all",
     [
@@ -511,6 +541,516 @@
    "paint": {
     "fill-color": "#F4FAFF",
     "fill-antialias": false
+   }
+  },
+  {
+   "id": "landcover-0x51",
+   "type": "fill",
+   "source": "allemanskartan",
+   "source-layer": "landcover",
+   "minzoom": 0,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x51"
+    ]
+   ],
+   "paint": {
+    "fill-color": "#E88A2E",
+    "fill-antialias": false,
+    "fill-opacity": 0.35
+   }
+  },
+  {
+   "id": "landcover-0x10f04",
+   "type": "fill",
+   "source": "allemanskartan",
+   "source-layer": "landcover",
+   "minzoom": 7,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10f04"
+    ]
+   ],
+   "paint": {
+    "fill-color": "#40BAFF",
+    "fill-antialias": false,
+    "fill-opacity": 0.35
+   }
+  },
+  {
+   "id": "landcover-0x10f05",
+   "type": "fill",
+   "source": "allemanskartan",
+   "source-layer": "landcover",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10f05"
+    ]
+   ],
+   "paint": {
+    "fill-color": "#B4B4B4",
+    "fill-antialias": false
+   }
+  },
+  {
+   "id": "landcover-0x10f06",
+   "type": "fill",
+   "source": "allemanskartan",
+   "source-layer": "landcover",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10f06"
+    ]
+   ],
+   "paint": {
+    "fill-color": "#B2E39C",
+    "fill-antialias": false,
+    "fill-opacity": 0.35
+   }
+  },
+  {
+   "id": "landcover-0x10f07",
+   "type": "fill",
+   "source": "allemanskartan",
+   "source-layer": "landcover",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10f07"
+    ]
+   ],
+   "paint": {
+    "fill-color": "#707070",
+    "fill-antialias": false,
+    "fill-opacity": 0.35
+   }
+  },
+  {
+   "id": "landcover-0x10f10",
+   "type": "fill",
+   "source": "allemanskartan",
+   "source-layer": "landcover",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10f10"
+    ]
+   ],
+   "paint": {
+    "fill-color": "#9A9A9A",
+    "fill-antialias": false,
+    "fill-opacity": 0.35
+   }
+  },
+  {
+   "id": "landcover-0x10f11",
+   "type": "fill",
+   "source": "allemanskartan",
+   "source-layer": "landcover",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10f11"
+    ]
+   ],
+   "paint": {
+    "fill-color": "#B07A50",
+    "fill-antialias": false,
+    "fill-opacity": 0.35
+   }
+  },
+  {
+   "id": "landcover-0x10f12",
+   "type": "fill",
+   "source": "allemanskartan",
+   "source-layer": "landcover",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10f12"
+    ]
+   ],
+   "paint": {
+    "fill-color": "#6AA84F",
+    "fill-antialias": false,
+    "fill-opacity": 0.35
+   }
+  },
+  {
+   "id": "landcover-0x10f13",
+   "type": "fill",
+   "source": "allemanskartan",
+   "source-layer": "landcover",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10f13"
+    ]
+   ],
+   "paint": {
+    "fill-color": "#C04040",
+    "fill-antialias": false,
+    "fill-opacity": 0.35
+   }
+  },
+  {
+   "id": "landcover-0x10f14",
+   "type": "fill",
+   "source": "allemanskartan",
+   "source-layer": "landcover",
+   "minzoom": 13,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10f14"
+    ]
+   ],
+   "paint": {
+    "fill-color": "#808080",
+    "fill-antialias": false,
+    "fill-opacity": 0.35
+   }
+  },
+  {
+   "id": "buildings-0x13",
+   "type": "fill",
+   "source": "allemanskartan",
+   "source-layer": "buildings",
+   "minzoom": 13,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x13"
+    ]
+   ],
+   "paint": {
+    "fill-color": "#464646",
+    "fill-antialias": false
+   }
+  },
+  {
+   "id": "landcover-0x0e",
+   "type": "fill",
+   "source": "allemanskartan",
+   "source-layer": "landcover",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x0e"
+    ]
+   ],
+   "paint": {
+    "fill-color": "#F5D2B0",
+    "fill-antialias": false
+   }
+  },
+  {
+   "id": "boundaries-0x04-outline",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "boundaries",
+   "minzoom": 8,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x04"
+    ]
+   ],
+   "layout": {
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#00A0E0",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     0.5,
+     14,
+     1.5,
+     18,
+     6.0
+    ],
+    "line-dasharray": [
+     6,
+     2
+    ]
+   }
+  },
+  {
+   "id": "boundaries-0x10f15-outline",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "boundaries",
+   "minzoom": 9,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10f15"
+    ]
+   ],
+   "layout": {
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#5AB032",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     9,
+     0.5,
+     14,
+     1.5,
+     18,
+     6.0
+    ],
+    "line-dasharray": [
+     6,
+     2
+    ]
+   }
+  },
+  {
+   "id": "boundaries-0x16-outline",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "boundaries",
+   "minzoom": 6,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x16"
+    ]
+   ],
+   "layout": {
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#5AB032",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     14,
+     1.5,
+     18,
+     6.0
+    ],
+    "line-dasharray": [
+     6,
+     2
+    ]
    }
   },
   {
@@ -747,9 +1287,1229 @@
      11,
      0.5,
      14,
-     0.5,
+     1.25,
      18,
-     2.0
+     5.0
+    ]
+   }
+  },
+  {
+   "id": "boundaries-0x10d00",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "boundaries",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10d00"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#5AB032",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     10,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ]
+   }
+  },
+  {
+   "id": "boundaries-0x10d01",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "boundaries",
+   "minzoom": 4,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10d01"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#333333",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     4,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ],
+    "line-dasharray": [
+     3,
+     2
+    ]
+   }
+  },
+  {
+   "id": "boundaries-0x10d04",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "boundaries",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10d04"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#B16F9A",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     10,
+     0.5,
+     14,
+     1.5,
+     18,
+     6.0
+    ],
+    "line-dasharray": [
+     3,
+     2
+    ]
+   }
+  },
+  {
+   "id": "boundaries-0x10e18",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "boundaries",
+   "minzoom": 6,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e18"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#C080E0",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ],
+    "line-dasharray": [
+     3,
+     2
+    ]
+   }
+  },
+  {
+   "id": "boundaries-0x10e19",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "boundaries",
+   "minzoom": 8,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e19"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#8A6A3A",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ],
+    "line-dasharray": [
+     3,
+     2
+    ]
+   }
+  },
+  {
+   "id": "boundaries-0x1c",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "boundaries",
+   "minzoom": 5,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x1c"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#D4B0F0",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     5,
+     0.5,
+     14,
+     1.5,
+     18,
+     6.0
+    ]
+   }
+  },
+  {
+   "id": "boundaries-0x1d",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "boundaries",
+   "minzoom": 8,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x1d"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#D4B0F0",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ]
+   }
+  },
+  {
+   "id": "boundaries-0x1e",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "boundaries",
+   "minzoom": 0,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x1e"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#C080E0",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     0,
+     0.5,
+     14,
+     2.0,
+     18,
+     8.0
+    ]
+   }
+  },
+  {
+   "id": "paths-0x0a",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x0a"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#606060",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     12,
+     0.5,
+     14,
+     1.5,
+     18,
+     6.0
+    ],
+    "line-dasharray": [
+     3,
+     2
+    ]
+   }
+  },
+  {
+   "id": "paths-0x0d",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x0d"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#8A6A3A",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     12,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ],
+    "line-dasharray": [
+     3,
+     2
+    ]
+   }
+  },
+  {
+   "id": "paths-0x0e",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x0e"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#C8B400",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     12,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ],
+    "line-dasharray": [
+     3,
+     2
+    ]
+   }
+  },
+  {
+   "id": "paths-0x0f",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x0f"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#C44982",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     10,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#C44982",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     10,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10e05",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e05"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#C44982",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     10,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ],
+    "line-dasharray": [
+     3,
+     2
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10e06",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e06"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#555555",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     11,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ],
+    "line-dasharray": [
+     3,
+     2
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10e07",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e07"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#C44982",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     11,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ],
+    "line-dasharray": [
+     3,
+     2
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10e08",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e08"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#8B5A2B",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     11,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ],
+    "line-dasharray": [
+     3,
+     2
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10e09",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e09"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#C44982",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     11,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10e0a",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e0a"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#C44982",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     11,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ],
+    "line-dasharray": [
+     3,
+     2
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10e0b",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e0b"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#A05828",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     11,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ],
+    "line-dasharray": [
+     3,
+     2
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10e0c",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e0c"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#C44982",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     11,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ],
+    "line-dasharray": [
+     3,
+     2
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10e0d",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e0d"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#C44982",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     11,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ],
+    "line-dasharray": [
+     3,
+     2
+    ]
+   }
+  },
+  {
+   "id": "paths-0x11",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x11"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#8A6A3A",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     12,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ],
+    "line-dasharray": [
+     3,
+     2
+    ]
+   }
+  },
+  {
+   "id": "paths-0x16",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x16"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#A05828",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     12,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ],
+    "line-dasharray": [
+     3,
+     2
     ]
    }
   },
@@ -795,9 +2555,9 @@
      13,
      0.5,
      14,
-     1.0,
+     1.25,
      18,
-     4.0
+     5.0
     ]
    }
   },
@@ -843,9 +2603,161 @@
      13,
      0.5,
      14,
-     1.0,
+     1.25,
      18,
-     4.0
+     5.0
+    ]
+   }
+  },
+  {
+   "id": "roads-0x10e0e",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "roads",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e0e"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#555555",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     11,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ],
+    "line-dasharray": [
+     3,
+     2
+    ]
+   }
+  },
+  {
+   "id": "roads-0x14",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "roads",
+   "minzoom": 8,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x14"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#333333",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ]
+   }
+  },
+  {
+   "id": "roads-0x1b",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "roads",
+   "minzoom": 8,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x1b"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#C0392B",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.5
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     0.5,
+     14,
+     1.25,
+     18,
+     5.0
+    ],
+    "line-dasharray": [
+     3,
+     2
     ]
    }
   },
