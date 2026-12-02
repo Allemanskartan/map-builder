@@ -115,6 +115,10 @@ follows:
   to 650 kB gzipped for Sweden. With these settings the tiles stay under 140 kB, and the
   z0–z9 part shrinks from 98 to 27 MB. Merging touching polygons (`merge_polygons`) made
   the biggest tiles larger and the build 8 minutes slower, so it is not used.
+- **Lines.** Every line is kept at every zoom (`min_size: 0`), and lines with the same
+  attributes are joined per tile (`merge_line_strings`). Topografi 50 cuts roads into short
+  segments, and Planetiler's default drops lines under 1 px. In Stockholm County that removed
+  27 % of the motorway length at z8 and 6 % at z10, which showed as gaps.
 - **Sweden (2026-12-02):** `vector.pmtiles` is 2.16 GB with 658,200 tiles, built in 16 min
   with a cached conversion. Merging the PBFs takes 12 of those minutes and Planetiler under 4.
 - **Drawing.**
