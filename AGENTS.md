@@ -31,6 +31,7 @@ uv run allemanskartan build --region sweden --out dist/sweden                 # 
 uv run allemanskartan verify dist/dev/allemanskartan-dev.img
 uv run allemanskartan install dist/dev/*.img           # to a connected device at /Volumes/GARMIN
 uv run allemanskartan build --municipality Täby --products vector --out dist/web   # web tiles only (ADR-0012)
+uv run allemanskartan build --municipality Täby --products terrain --dem-dir <grid 50+> --out dist/web   # hillshade tiles
 ```
 
 Java: `$ALLEMANSKARTAN_JAVA`, `$JAVA_HOME`, Homebrew `openjdk` or `java` on PATH (21+, for Planetiler).

@@ -29,3 +29,18 @@ def test_package_version_matches_pyproject():
 
     pyproject = Path(__file__).resolve().parents[2] / "pyproject.toml"
     assert allemanskartan.__version__ == tomllib.loads(pyproject.read_text())["project"]["version"]
+
+
+@pytest.mark.parametrize(
+    ("products", "dem_dir", "expected"),
+    [
+        (None, None, ["topo50", "skoter", "vector"]),
+        (None, "dem", ["topo50", "skoter", "vector", "terrain"]),
+        ("topo50", None, ["topo50", "vector"]),
+    ],
+)
+def test_web_adds_terrain_only_with_a_dem(products, dem_dir, expected):
+    import argparse
+
+    a = argparse.Namespace(products=products, web=True, osm=None, dem_dir=dem_dir)
+    assert cli._products(a) == expected

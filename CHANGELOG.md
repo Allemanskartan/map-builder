@@ -13,6 +13,11 @@
   same rows as the TYP, so the web shows the device's colours, line widths (half the TYP
   width at zoom 14, wider past it), casings and draw order. Labels use Inter. The website
   serves the glyphs.
+- **Web terrain tiles** (#148, ADR-0012): `build --products terrain --dem-dir <grid 50+>` (or
+  `--web` with `--dem-dir`) writes `<out>/web/terrain.pmtiles`, Markhöjdmodell grid 50+ as
+  Mapbox-encoded lossless WebP tiles, z0–z11, for MapLibre's hillshade. The PMTiles archive
+  is written by the build itself, so there is no new dependency. Sweden: 344 MB in 10 min
+  (2.8 GB peak memory); Täby 0.2 MB in 3 s.
 - Theme OSM ids are 10⁹ apart instead of 10¹⁰, so every id stays in the range Planetiler's
   node index handles. The next build converts again.
 - **Car guidance** (#140–#143, ADR-0010), from a drive with the Montana 700: roads with a

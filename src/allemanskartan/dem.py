@@ -110,6 +110,15 @@ def plan(
 
 def read_square(path: Path, square: Square) -> np.ndarray:
     """Bin one source square into a CELLS x CELLS int16 grid (row 0 = north)."""
+    grid = bin_square(path, square)
+    out = np.full(grid.shape, VOID, dtype=np.int16)
+    valid = ~np.isnan(grid)
+    out[valid] = np.round(grid[valid]).astype(np.int16)
+    return out
+
+
+def bin_square(path: Path, square: Square) -> np.ndarray:
+    """One source square as a CELLS x CELLS float grid in metres, NaN without data."""
     with zipfile.ZipFile(path) as z:
         member = next(n for n in z.namelist() if n.lower().endswith(".xyz"))
         data = z.read(member)
@@ -127,11 +136,7 @@ def read_square(path: Path, square: Square) -> np.ndarray:
     grid = np.full(CELLS * CELLS, np.nan)
     has = count > 0
     grid[has] = total[has] / count[has]
-    grid = _fill(grid.reshape(CELLS, CELLS))
-    out = np.full(grid.shape, VOID, dtype=np.int16)
-    valid = ~np.isnan(grid)
-    out[valid] = np.round(grid[valid]).astype(np.int16)
-    return out
+    return _fill(grid.reshape(CELLS, CELLS))
 
 
 def _fill(grid: np.ndarray, passes: int = 2) -> np.ndarray:

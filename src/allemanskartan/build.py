@@ -24,12 +24,13 @@ import osmium
 from . import __version__, memory, nvdb_network, overview, street_names, stylegen, tools, webgen
 from . import convert as convert_mod
 from . import dem as dem_mod
+from . import terrain as terrain_mod
 from .convert import convert
 from .products import DEFAULT_PRODUCTS, PRODUCTS, Product, dev_variant
 from .region import Region
 from .stage_cache import StageCache, publish
 
-WEB_PRODUCTS = ("vector",)  # web targets (ADR-0012); written to <out>/web/
+WEB_PRODUCTS = ("vector", "terrain")  # web targets (ADR-0012); written to <out>/web/
 WEB_DIR = "web"
 FAT32_LIMIT = 3_500_000_000  # stay clear of the 4 GiB per-file limit
 SKOTER_TAGS = (("lm:t", "1847"), ("lm:t", "1848"), ("lm:t", "1836"))
@@ -329,9 +330,11 @@ def build(
                 "names but no NVDB roads to route on; re-run `allemanskartan nvdb extract` (#112)"
             )
     dem_squares: dict = {}
+    if "terrain" in web_keys and dem_dir is None:
+        raise BuildError("terrain requires --dem-dir (Markhöjdmodell grid 50+)")
     if dem_dir is not None:
-        if "topo50" not in keys:
-            raise BuildError("--dem-dir requires topo50 in --products")
+        if "topo50" not in keys and "terrain" not in web_keys:
+            raise BuildError("--dem-dir requires topo50 or terrain in --products")
         dem_squares = dem_mod.squares(dem_dir)
         if not dem_squares:
             raise BuildError(f"--dem-dir: no grid 50+ squares (<N>_<E>.zip) in {dem_dir}")
@@ -383,7 +386,7 @@ def build(
         return [stage_cache.fingerprint(Path(__file__).with_name(f"{m}.py")) for m in modules]
 
     with stage_cache.lease():
-        convert_lm = bool(web_keys) or any(k in DEFAULT_PRODUCTS for k in keys)
+        convert_lm = "vector" in web_keys or any(k in DEFAULT_PRODUCTS for k in keys)
         data_inputs = [
             (p.name, stage_cache.fingerprint(p))
             for p in sorted(gpkg_dir.glob("*.gpkg"))
@@ -483,7 +486,7 @@ def build(
             return Step("extract", round(time.monotonic() - t0, 2), detail={"objects": count})
 
         dem: list[Path] = []
-        if dem_squares:
+        if dem_squares and "topo50" in keys:
             union = (
                 min(r.bbox[0] for r in regions),
                 min(r.bbox[1] for r in regions),
@@ -685,6 +688,50 @@ def build(
             )
             outputs["style"] = {"file": f"{WEB_DIR}/{style_path.name}"}
             log(f"vector: {dest} ({size / 1e6:.1f} MB) in {steps[-1].seconds}s")
+
+        if "terrain" in web_keys:
+            bounds = webgen.bounds_wgs84([r.bbox for r in regions])
+            used = sorted(
+                s
+                for s in dem_mod.squares_for(
+                    (
+                        min(r.bbox[0] for r in regions),
+                        min(r.bbox[1] for r in regions),
+                        max(r.bbox[2] for r in regions),
+                        max(r.bbox[3] for r in regions),
+                    )
+                )
+                if s in dem_squares
+            )
+            if not used:
+                raise BuildError(f"terrain: no elevation data for {build_id}")
+
+            def terrain_stage(dest):
+                t0 = time.monotonic()
+                detail = terrain_mod.build(
+                    dem_squares, bounds, dest / "terrain.pmtiles", terrain_mod.MAX_ZOOM, log=log
+                )
+                return Step("terrain", round(time.monotonic() - t0, 2), None, detail)
+
+            terrain = run(
+                "terrain",
+                [
+                    implementation("terrain", "dem"),
+                    {pkg: version(pkg) for pkg in ("rasterio", "pyproj", "numpy")},
+                    bounds,
+                    terrain_mod.MAX_ZOOM,
+                    [(dem_squares[s].name, stage_cache.fingerprint(dem_squares[s])) for s in used],
+                ],
+                terrain_stage,
+                "terrain",
+            )
+            pmtiles = terrain.path / "terrain.pmtiles"
+            dest = out_dir / WEB_DIR / "terrain.pmtiles"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            publish(pmtiles, dest)
+            size = pmtiles.stat().st_size
+            outputs["terrain"] = {"file": f"{WEB_DIR}/{dest.name}", "bytes": size}
+            log(f"terrain: {dest} ({size / 1e6:.1f} MB) in {steps[-1].seconds}s")
 
     report = {
         "allemanskartan": __version__,

@@ -60,10 +60,23 @@ stylegen ┴─ MapLibre target ────────────────
 - **`vector.pmtiles`.** Planetiler reads every convert and overview PBF that the Garmin build
   uses, as separate OSM sources in one run. It writes MVT tiles from z0 to z14. MapLibre
   overzooms past z14.
-- **`terrain.pmtiles`.** Markhöjdmodell grid 50+ is warped to EPSG:3857, encoded as
-  **Terrarium** RGB (MapLibre's `raster-dem` reads it, and negative heights need no offset),
-  and written as lossless WebP or PNG tiles. Which format, and the maximum zoom (z12 or z13),
-  is measured on one municipality first (#148).
+- **`terrain.pmtiles`.** Markhöjdmodell grid 50+ is warped to EPSG:3857 as 256 px tiles,
+  encoded as **Mapbox** RGB (0.1 m steps) and written as **lossless WebP**, z0–**z11**.
+  This was measured on Täby and on 9 300 km² of mountains around Åre (#148), and it changes
+  the first plan (Terrarium, z12 or z13):
+
+  | Åre area | z11 | z12 | z13 |
+  |---|---|---|---|
+  | Mapbox, WebP | 8.5 MB, 14 s | 21 MB, 37 s | 52 MB, 2 min |
+
+  Täby at z12: Mapbox WebP 0.34 MB, Mapbox PNG 0.56 MB, Terrarium WebP 0.82 MB. Terrarium's
+  1/256 m fraction is noise to the compressor.
+
+  The source grid is 50 m, and z11 is 35–43 m per pixel in Sweden. z12 and z13 add no
+  detail. In MapLibre's hillshade they show the 50 m cells as facets, which is clearly
+  blocky at z13. z11 overzoomed by MapLibre is smoother. Lower zooms average 2 x 2 pixels.
+  Cells without data (sea, Norway, Finland) are 0 m.
+  Sweden: 344 MB, 9 849 tiles, 10 min on one core, 2.8 GB peak memory (2026-12-02).
 - **The style.** `stylegen` gets a third target. The same rows that write the mkgmap rules
   and the TYP also write:
   - the Planetiler schema: tile layer, filter on `lm:l`/`lm:t` and the condition, zoom range
@@ -109,8 +122,9 @@ directory. ADR-0002 still holds: Java is used only as an external tool.
 - Each target is a cached stage like `compile` (ADR-0003). Its key is the input PBFs, the
   generated schema and the Planetiler version, so a style change rebuilds the tiles but not
   the conversion.
-- `pmtiles` (Python) becomes a runtime dependency. It reads and writes the archive, and it
-  is used for the terrain tiles and for verification.
+- No new dependency for terrain. rasterio's bundled GDAL warps and writes WebP. A small
+  PMTiles v3 writer in `terrain.py` handles the rest: it stores identical tiles once, uses
+  run lengths and adds leaf directories. Its output was checked against pmtiles.js.
 
 ### Verification and tests
 - **`verify` for PMTiles.** It reads the header (bounds, min/max zoom, tile type) and decodes
@@ -123,7 +137,8 @@ directory. ADR-0002 still holds: Java is used only as an external tool.
   - the schema and the MapLibre style are generated and not stale (like the mkgmap and TYP
     files);
   - every `web` layer named in `mapping.csv` exists in both;
-  - the Terrarium encode/decode round trip;
+  - the RGB encode/decode round trip, and the PMTiles writer read back (with and without
+    leaf directories);
   - the style JSON passes a schema check against the MapLibre style specification.
 - **Integration (CI, needs Java):** build one test fixture to `vector.pmtiles` and verify
   it, beside the existing `.img` builds. Terrain uses the raster cut-out in `tests/data`.
@@ -152,5 +167,8 @@ directory. ADR-0002 still holds: Java is used only as an external tool.
   Regular and Inter SemiBold, the website's UI font. The website serves their glyph PBFs
   next to the style (`glyphs/{fontstack}/{range}.pbf`). A missing font stack makes MapLibre
   drop whole tiles, not just their labels.
+- Faint straight lines about 2 km apart show in the hillshade. They are in grid 50+ itself
+  and are probably the edges of production blocks, not tile seams. Smoothing them, or using
+  the 1 m elevation model from Lantmäteriet's STAC API instead, is open.
 - Contours on the web: Topografi 50 vectors (as on the device) or generated from the
   elevation model. This is open in the website's ADR-0001 too.
