@@ -24,6 +24,10 @@
   railways and borders had holes below z12 (27 % of the motorway length in Stockholm County
   at z8). Every line is now kept and joined per tile. The county file shrinks from 56.6 to
   55.7 MB. Rebuild `vector.pmtiles` to get it.
+- **Swedish and Sami names side by side on the web** (#146): names are placed by Lantmäteriet's
+  `textlage` instead of centred on the point. Hemavan/Bïerke and Stor-Laisan/Stoere Laajsere
+  collided, and only one of the two was drawn. Rebuild `vector.pmtiles` to get it; the new
+  style still works with older tiles.
 - **Web terrain tiles** (#148, ADR-0012): `build --products terrain --dem-dir <grid 50+>` (or
   `--web` with `--dem-dir`) writes `<out>/web/terrain.pmtiles`, Markhöjdmodell grid 50+ as
   Mapbox-encoded lossless WebP tiles, z0–z11, for MapLibre's hillshade. The PMTiles archive
