@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import itertools
 import json
+import struct
+import zlib
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -164,13 +167,21 @@ def test_build_schema_adds_one_osm_source(tmp_path):
     assert data["sources"] == {"lm": {"type": "osm", "local_path": str(osm.resolve())}}
 
 
+def _looks():
+    return webgen.load_look(TOPO50 / webgen.LOOK_FILE)
+
+
 def _style():
-    return webgen.style(stylegen.load(TOPO50 / "mapping.csv"), "topo50")
+    return webgen.style(stylegen.load(TOPO50 / "mapping.csv"), _looks(), "topo50")
+
+
+def _layer(id_: str) -> dict:
+    return next(layer for layer in _style()["layers"] if layer["id"] == id_)
 
 
 def test_style_is_up_to_date():
     text = (TOPO50 / webgen.STYLE_FILE).read_text(encoding="utf-8")
-    expected = webgen.render_style(stylegen.load(TOPO50 / "mapping.csv"), "topo50")
+    expected = webgen.render_style(stylegen.load(TOPO50 / "mapping.csv"), _looks(), "topo50")
     assert text == expected, (
         "styles/topo50/maplibre.json is stale – run `allemanskartan style generate`"
     )
@@ -199,21 +210,93 @@ def test_style_matches_the_schema():
             assert (layer["source-layer"], f[2]) in written, layer["id"]
 
 
-def test_style_uses_the_device_colours():
+def test_look_does_not_come_from_the_garmin_style():
+    """Both maps imitate Karta 1:50 000; changing the device's look must not change the web."""
     rules = stylegen.load(TOPO50 / "mapping.csv")
-    look = stylegen.typ_rules(rules)
-    layers = {layer["id"]: layer for layer in _style()["layers"]}
-    assert layers["water-0x3c"]["paint"]["fill-color"] == look[("polygon", "0x3c")].colour
-    assert layers["roads-0x01"]["paint"]["line-color"] == look[("line", "0x01")].colour
-    assert layers["roads-0x01-casing"]["paint"]["line-color"] == look[("line", "0x01")].colour2
+    other = [replace(r, colour="#123456", colour2="", width="9", pattern="dots") for r in rules]
+    assert webgen.style(other, _looks(), "topo50") == _style()
+
+
+def test_look_is_the_raster_maps():
+    assert _layer("landcover-0x10f01")["paint"]["fill-color"] == "#E3F7C7"  # Lövskog
+    assert _layer("landcover-0x51")["paint"]["fill-pattern"] == "marsh"
+    path = _layer("paths-0x16")  # Gångstig: grey dots
+    assert path["paint"]["line-color"] == "#666666"
+    assert path["paint"]["line-dasharray"][0] == 0 and path["layout"]["line-cap"] == "round"
+    # Huvudgata and Landsväg liten share a Garmin type but not a look.
+    main_street, road = _layer("roads-0x04-1809"), _layer("roads-0x04-1805")
+    assert main_street["paint"]["line-color"] != road["paint"]["line-color"]
+    assert main_street["filter"][-1] == ["==", ["get", "t"], "1809"]
+
+
+def test_every_type_in_the_tiles_has_a_look():
+    rules, looks = stylegen.load(TOPO50 / "mapping.csv"), _looks()
+    without = [x for x in looks if x.type != "0x16"]  # Gångstig, Nationalpark
+    with pytest.raises(ValueError, match="no look"):
+        webgen.style(rules, without, "topo50")
+    unknown = [*looks, replace(looks[0], type="0x77")]
+    with pytest.raises(ValueError, match="not in the tiles"):
+        webgen.style(rules, unknown, "topo50")
+
+
+def test_object_types_in_web_csv_exist():
+    """A wrong `t` would silently draw nothing."""
+    rules = stylegen.load(TOPO50 / "mapping.csv")
+    for look in _looks():
+        if look.t:
+            types = {r.t for r in rules if r.kind == "line" and r.type == look.type and r.web}
+            assert look.t in types or "" in types, look
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        "dot,0x01,,,#000000,,1,,,,,,50k",  # unknown kind
+        "line,0x01,,,#000000,,,,,,,,50k",  # no width
+        "fill,0x01,,,#000000,,1,,,,,,50k",  # a fill with a width
+        "fill,0x01,,,,,,,,,,,50k",  # neither colour nor pattern
+        "fill,0x01,,,,,,,,,,tartan,50k",  # unknown pattern
+        "fill,0x01,,,#000000,,,,,,,,guess",  # unknown source
+    ],
+)
+def test_bad_look_row(tmp_path, row):
+    header = "kind,type,t,name,colour,opacity,width,dash,offset,gap,cap,pattern,source"
+    path = tmp_path / "web.csv"
+    path.write_text(f"{header}\n{row}\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        webgen.load_look(path)
+
+
+def test_sprites_are_up_to_date():
+    """Compared by pixels: zlib versions compress the same image to different bytes."""
+    for ratio, suffix in ((1, ""), (2, "@2x")):
+        width, height, rgba, index = webgen.sprite_sheet(ratio)
+        meta = json.loads((TOPO50 / f"sprite{suffix}.json").read_text(encoding="utf-8"))
+        assert meta == index
+        data = (TOPO50 / f"sprite{suffix}.png").read_bytes()
+        assert struct.unpack(">2I", data[16:24]) == (width, height)
+        size = struct.unpack(">I", data[33:37])[0]
+        rows = zlib.decompress(data[41 : 41 + size])
+        line = width * 4 + 1
+        assert b"".join(rows[y * line + 1 : (y + 1) * line] for y in range(height)) == rgba
+    used = {layer["paint"].get("fill-pattern") for layer in _style()["layers"] if "paint" in layer}
+    assert used - {None} == set(index)
+
+
+def test_names_are_coloured_by_category():
+    paint = _layer("places-0x2800")["paint"]["text-color"]
+    by_class = dict(zip(paint[2:-1:2], paint[3:-1:2], strict=True))
+    assert by_class["Hydrografi"] == "#0080E6" and by_class["Bebyggelse"] == "#000000"
+    font = _layer("places-0x2800")["layout"]["text-font"]
+    assert font[-1] == ["literal", webgen.FONT_ITALIC]
 
 
 def test_style_draw_order():
     ids = [layer["id"] for layer in _style()["layers"]]
-    # Land cover below water, casings below every road, main roads on top, labels last.
+    # Land cover below water, road bands below every centre line, main roads on top, labels last.
     assert ids.index("landcover-0x50") < ids.index("water-0x3c")
-    assert max(i for i, x in enumerate(ids) if x.endswith("-casing")) < ids.index("roads-0x06")
-    assert ids.index("roads-0x06") < ids.index("roads-0x01")
+    assert ids.index("roads-0x06-1811") < ids.index("roads-0x04-1809") < ids.index("roads-0x01")
+    assert ids.index("roads-0x01") < ids.index("roads-0x03-1804-2")
     assert ids.index("roads-0x01") < ids.index("roads-label") < ids.index("places-0x0400")
 
 
@@ -244,19 +327,21 @@ def test_names_follow_textlage():
 
 def test_protected_areas_are_outlines():
     layers = {layer["id"]: layer for layer in _style()["layers"]}
-    park = layers["boundaries-0x16-outline"]
-    assert park["type"] == "line" and park["source-layer"] == "boundaries"
+    edge, band = layers["boundaries-0x16-outline"], layers["boundaries-0x16-outline-2"]
+    assert edge["type"] == "line" and edge["source-layer"] == "boundaries"
+    assert "line-offset" not in edge["paint"] and "line-offset" in band["paint"]  # inside the edge
     assert "boundaries-0x16" not in layers
     ids = list(layers)
-    assert ids.index("boundaries-0x1e") < ids.index("paths-0x16") < ids.index("roads-0x06")
+    assert ids.index("boundaries-0x1e") < ids.index("paths-0x16") < ids.index("roads-0x05")
 
 
-def test_line_width_grows_past_max_zoom():
-    width = webgen._width("4", 8)
+def test_symbols_have_the_rasters_size_at_zoom_13():
+    """1 raster pixel is 1 CSS px at about z12.7, and 1:10 000 looks the same at z15."""
+    width = webgen._scaled(4)
     stops = dict(zip(width[3::2], width[4::2], strict=True))
-    assert stops[8] < stops[14] < stops[18]
-    casing = dict(zip(*[iter(webgen._width("4", 8, casing=True)[3:])] * 2, strict=True))
-    assert all(casing[z] > stops[z] for z in stops)
+    assert stops[13] == 4
+    assert stops[8] < stops[13] < stops[18]
+    assert stops[15] < 1.25 * stops[13]
 
 
 def test_overview_polygons_are_simplified_more():
@@ -279,9 +364,3 @@ def test_short_line_segments_are_kept_and_joined():
         assert ("tile_post_process" in layer) == bool(lines), layer["id"]
         if lines:
             assert layer["tile_post_process"]["merge_line_strings"]["min_length"] == 0
-
-
-def test_patterned_areas_are_translucent():
-    layers = {layer["id"]: layer for layer in _style()["layers"]}
-    assert layers["landcover-0x51"]["paint"]["fill-opacity"] < 1  # wetland, striped
-    assert "fill-opacity" not in layers["landcover-0x50"]["paint"]  # forest, solid

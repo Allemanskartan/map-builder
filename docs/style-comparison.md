@@ -79,3 +79,25 @@ not changed.
 `render` decodes the whole `.img`, which is impractically slow on the Sweden map; use the
 fixture builds or a dev map. It now skips one-point lines, which NVDB maps can hold and which
 stopped it (`GEOSException: point array must contain 0 or >1 elements`).
+
+## Measured again for the web (2026-12-02)
+
+For the web look (`styles/topo50/web.csv`, ADR-0012) the colours in the raster were sampled along
+the vectors and inside the polygons of each type. Some findings above were wrong, and they concern
+the Garmin style too. **The Garmin style has not been changed.**
+
+| Feature | Karta 1:50 000 | Garmin style |
+|---|---|---|
+| `Gångstig` (1624) | grey dots `#666666` | brown dashes `#A05828` |
+| `Cykelväg` (1623), `Parkväg` (1842) | brown dashes `#A65B29` | brown dashes `#8A6A3A` |
+| `Lövskog` (2646) | `#E3F7C7` | `#C7D9B3` |
+| `Berg i dagen` (1571) | a translucent grey over the land cover; over forest it gives `#C7D9B3` | `#B4B4B4` solid |
+| `Sluten bebyggelse` (2636) | `#D99461` | `#D58B5B` |
+| `Industri- och handelsbebyggelse` (2639) | `#F0F0F0` | `#E0E0E0` |
+| `Byggnad` | `#7F7F7F` | `#464646` |
+| Facility areas (2831–2833) | a thin dashed edge, no fill | hatched fill |
+| `Vattendrag` (1581), shore lines | `#00A6FF`, `#40BAFF` | `#0080E6` (the colour of water names) |
+
+The brown dashes that the first comparison read as footpaths are cycle paths, and `#C7D9B3`, read
+as deciduous forest, is bare rock over coniferous forest. That is why deciduous forest had 0 %
+overlap.

@@ -1,0 +1,115 @@
+# Look of the web map (ADR-0012), measured in Lantmäteriet's raster map Karta 1:50 000 – never
+# taken from the Garmin look in mapping.csv. mapping.csv decides which objects are written to the
+# tiles and from which zoom; this file decides how they are drawn.
+#
+# One row per stroke or fill, drawn in file order (first = bottom). A type can have several rows.
+#   kind     fill | outline (the edge of a polygon) | line
+#   type, t  Garmin type of the mapping.csv rows; t limits the row to one objekttypnr
+#   name     legend text (Swedish); rows without it are extra strokes of the same symbol
+#   width, dash, offset, gap   pixels of the 1:50 000 raster (1 px = 0.1 mm on paper = 5 m)
+#            dash "0 6.8" with cap=round is a row of dots; offset > 0 is inside an outline;
+#            gap draws two lines with that space between them
+#   pattern  sprite image of a fill (webgen.PATTERNS)
+#   source   50k = measured in the raster; est = the symbol was not found in the two sheets
+#            at hand (65_6_55, 72_5_50), so it is an estimate in the same manner
+kind,type,t,name,colour,opacity,width,dash,offset,gap,cap,pattern,source
+# Land cover
+fill,0x10f03,,Öppen mark,#FFFFEA,,,,,,,,50k
+fill,0x52,,Kalfjäll,#FFFFF2,,,,,,,,50k
+fill,0x10f0a,,Ej karterat område,#FFFFFF,,,,,,,,est
+fill,0x50,,Barr- och blandskog,#D4EEB7,,,,,,,,50k
+fill,0x10f01,,Lövskog,#E3F7C7,,,,,,,,50k
+fill,0x10f02,,Fjällbjörkskog,#DFF5D9,,,,,,,,50k
+fill,0x4e,,Åker,#FFF7A6,,,,,,,,50k
+fill,0x10f08,,Fruktodling,#FFF7A6,,,,,,,,est
+fill,0x03,,Låg bebyggelse,#F2CF9B,,,,,,,,50k
+fill,0x02,,Hög bebyggelse,#E6B28C,,,,,,,,50k
+fill,0x01,,Sluten bebyggelse,#D99461,,,,,,,,50k
+fill,0x0c,,Industri- och handelsbebyggelse,#F0F0F0,,,,,,,,50k
+fill,0x07,,Flygplatsområde,#FFFFEA,,,,,,,,50k
+fill,0x10f06,,Tät vegetation,,,,,,,,thicket,50k
+fill,0x10f05,,Berg i dagen,#A09AA7,0.25,,,,,,,50k
+fill,0x10f07,,Blockig mark,,,,,,,,boulders,est
+fill,0x51,,Sankmark fast,,,,,,,,marsh,50k
+fill,0x10f04,,Sankmark våt,,,,,,,,marsh-wet,50k
+# Water
+fill,0x28,,Hav,#CBEAFF,,,,,,,,50k
+fill,0x3c,,Sjö,#CBEAFF,,,,,,,,50k
+fill,0x48,,Vattendragsyta,#CBEAFF,,,,,,,,50k
+fill,0x3f,,Anlagt vatten,#CBEAFF,,,,,,,,50k
+fill,0x4d,,Glaciär,#F4FAFF,,,,,,,,est
+fill,0x0e,,Start- och landningsbana,#FFDDBB,,,,,,,,50k
+fill,0x13,,Byggnad,#7F7F7F,,,,,,,,50k
+# Water lines
+line,0x18,,Vattendrag,#00A6FF,,1.3,,,,,,50k
+line,0x10e17,,Strandlinje,#40BAFF,,1.5,,,,,,50k
+# Facility areas have no fill on the raster map, only a thin dashed edge
+outline,0x10f10,,Industriområde,#464646,,0.9,9 3,,,butt,,50k
+outline,0x10f11,,Samhällsfunktion,#464646,,0.9,9 3,,,butt,,50k
+outline,0x10f12,,Rekreation,#464646,,0.9,9 3,,,butt,,50k
+outline,0x10f13,,Civilt skjutfält,#464646,,0.9,9 3,,,butt,,est
+outline,0x10f14,,Transformatorområde,#464646,,0.9,,,,,,50k
+outline,0x07,,,#464646,,0.9,,,,,,50k
+outline,0x0e,,,#161616,,1,,,,,,50k
+# Boundaries
+line,0x10e19,,Odlingsgräns,#7F7F7F,,1.5,14 6 2 6,,,butt,,est
+line,0x10d01,,Norra polcirkeln,#464646,,1,14 6,,,butt,,est
+line,0x1d,,Kommungräns,#C2B1FF,0.8,8,,,,,,50k
+line,0x1c,,Länsgräns,#C2B1FF,0.9,10,,,,,,est
+line,0x10e18,,Sjöterritoriets gräns,#C2B1FF,0.9,6,16 8,,,butt,,est
+line,0x1e,,Riksgräns,#B59CFF,0.9,12,,,,,,est
+outline,0x10f15,,Skyddad natur,#82D75C,0.9,4,,,,,,50k
+outline,0x10f15,,,#AEE4BF,0.8,4,,4,,,,50k
+outline,0x16,,Nationalpark,#82D75C,0.9,5,,,,,,est
+outline,0x16,,,#AEE4BF,0.8,5,,5,,,,est
+line,0x10d00,,Naturreservat linje,#82D75C,0.9,4,,,,,,est
+line,0x10d04,5602,Förbud mot terrängfordon,#C44982,0.6,7,,,,butt,,50k
+line,0x10d04,5611,"Förbud mot terrängfordon, del av året",#C44982,0.6,7,38 20,,,butt,,50k
+line,0x10d04,5609,Tält- och eldningsförbud,#C44982,0.6,4,10 10,,,butt,,est
+line,0x10d04,5610,Eldningsförbud,#C44982,0.6,4,10 10,,,butt,,est
+outline,0x04,,Militärt område,#C44982,0.6,5,,,,,,est
+# Paths
+line,0x0a,,Traktorväg,#7F7F7F,,1.8,12 4,,,butt,,50k
+line,0x11,,Cykelväg,#A65B29,,2,14 4,,,butt,,50k
+line,0x0d,,Parkväg,#A65B29,,2,14 4,,,butt,,50k
+line,0x0f,,Vandringsled,#C44982,0.28,5.5,,,,,,50k
+line,0x0f,,,#8F6F80,,3.2,0 6.8,,,round,,50k
+line,0x0e,,Elljusspår,#FFFF70,,5,,,,,,50k
+line,0x0e,,,#666666,,3.2,0 6.8,,,round,,50k
+line,0x16,,Gångstig,#666666,,2.8,0 6.8,,,round,,50k
+line,0x10e0b,,Svårorienterad gångstig,#666666,,2.8,0 11,,,round,,est
+line,0x10e08,,Rennäringsled,#666666,,1.5,8 5,,,butt,,est
+line,0x10e06,,Skidspår,#F55C8C,,1.1,,,2.4,,,50k
+line,0x10e07,,Lämplig färdväg,#C44982,,1.5,6 6,,,butt,,est
+line,0x10e09,,Fångstarm till led,#C44982,,1.5,,,,,,est
+line,0x10e0c,,Båtdrag,#C44982,,2,6 6,,,butt,,est
+line,0x10e0a,,Roddled,#C44982,,2,6 6,,,butt,,est
+line,0x10e0d,,Trafikerad båtled,#C44982,,2,14 7,,,butt,,50k
+line,0x10e05,,Vinterled,#C44982,,3,40 15,,,butt,,50k
+line,0x10,,Vandrings- och vinterled,#C44982,,3,,,,,,50k
+# Roads: first the minor ones, then the bands of the main roads, then their centre lines
+line,0x1b,,Färjeled,#D06444,,1,20 13,,,butt,,50k
+line,0x06,1811,Lokalgata liten,#7F7F7F,,1.6,,,,,,50k
+line,0x07,,Småväg enkel standard,#878787,,1.8,,,,,,50k
+line,0x06,1810,Lokalgata stor,#737373,,2.4,,,,,,50k
+line,0x05,,Småväg,#737373,,2.6,,,,,,50k
+line,0x0b,,Övergripande länk,#F57F3F,,5,,,,,,50k
+line,0x04,1809,Huvudgata,#DD7355,,5,,,,,,50k
+line,0x04,1805,Landsväg liten,#EB875C,,5.5,,,,,,50k
+line,0x03,1804,Landsväg,#F36C46,,6,,,,,,50k
+line,0x03,1803,Mötesfri väg,#F36C46,,7,,,,,,50k
+line,0x02,,Motortrafikled,#F36C46,,8,,,,,,50k
+line,0x01,,Motorväg,#F36C46,,9,,,,,,50k
+line,0x02,,,#F58B69,,5.5,,,,,,50k
+line,0x01,,,#F58B69,,6.5,,,,,,50k
+line,0x0b,,,#8C6C5C,,1,,,,,,50k
+line,0x04,1805,,#666666,,1,,,,,,50k
+line,0x03,1804,,#666666,,1.8,,,,,,50k
+line,0x03,1803,,#666666,,1.8,,,,,,50k
+line,0x02,,,#666666,,1.2,,,,,,50k
+line,0x01,,,#666666,,1.2,,,,,,50k
+# Railways: a line with ties
+line,0x10e0e,,Museijärnväg,#666666,,2,,,,,,est
+line,0x10e0e,,,#666666,,9,2.5 40,,,butt,,est
+line,0x14,,Järnväg,#666666,,3.3,,,,,,50k
+line,0x14,,,#666666,,16,4 54,,,butt,,50k

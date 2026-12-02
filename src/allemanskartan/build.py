@@ -702,12 +702,16 @@ def build(
             outputs["vector"] = {"file": f"{WEB_DIR}/{dest.name}", "bytes": size}
             # The MapLibre style next to the tiles (#146); `pmtiles://vector.pmtiles` is relative.
             style_path = out_dir / WEB_DIR / "style.json"
+            style_dir = PRODUCTS["topo50"].style_dir
             style_path.write_text(
                 webgen.render_style(
-                    stylegen.load(PRODUCTS["topo50"].style_dir / "mapping.csv"), "topo50"
+                    stylegen.load(style_dir / "mapping.csv"),
+                    webgen.load_look(style_dir / webgen.LOOK_FILE),
+                    "topo50",
                 ),
                 encoding="utf-8",
             )
+            webgen.write_sprites(dest.parent)
             outputs["style"] = {"file": f"{WEB_DIR}/{style_path.name}"}
             log(f"vector: {dest} ({size / 1e6:.1f} MB) in {steps[-1].seconds}s")
 

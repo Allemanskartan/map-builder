@@ -9,6 +9,7 @@
 *.tfw
 *.tab
 *.png
+!styles/*/sprite*.png
 *.osm
 *.osm.pbf
 *.pbf

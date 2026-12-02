@@ -11,21 +11,28 @@ mkgmap applies the first matching rule per object (unless the rule says `continu
 Planetiler emits every matching feature. Each web feature therefore excludes the objects an
 earlier rule for the same table and object type already took.
 
-Every feature carries `type`, the Garmin type of its row. The TYP draws by type, so the
-MapLibre style can draw by it too.
+Every feature carries `type`, the Garmin type of its row; the MapLibre style selects features
+by it and, for lines, by `t`, the objekttypnr. How they look comes from `web.csv`.
 """
 
 from __future__ import annotations
 
+import csv
 import json
+import math
 import re
+import struct
+import zlib
+from dataclasses import dataclass
 from pathlib import Path
 
-from .stylegen import HEADER, ROADS, Rule, load, typ_rules
+from .stylegen import HEADER, Rule, load
 
 MAX_ZOOM = 14
 SCHEMA_FILE = "planetiler.yml"
 STYLE_FILE = "maplibre.json"
+LOOK_FILE = "web.csv"
+TILES_URL = "pmtiles://vector.pmtiles"
 SOURCE = "allemanskartan"
 ATTRIBUTION = (
     '<a href="https://www.lantmateriet.se/">Lantmäteriet</a> Topografi 50 (CC0), '
@@ -179,12 +186,15 @@ def _attributes(rule: Rule, layer: str = "") -> list[dict]:
             {"key": "name", "tag_value": "name"},
             {"key": "size", "tag_value": "lm:textstorleksklass", "type": "integer"},
             {"key": "pos", "tag_value": "lm:textlage", "type": "integer"},
+            {"key": "class", "tag_value": "lm:textkategori"},
         ]
     elif rule.kind == "line":
         attrs += [
             {"key": "name", "coalesce": [{"tag_value": "name"}, {"tag_value": "lm:gatunamn_nvdb"}]},
             {"key": "ref", "tag_value": "ref"},
         ]
+        # The web look can differ within a Garmin type (Huvudgata and Landsväg liten are both 0x04).
+        attrs.append({"key": "t", "value": rule.t} if rule.t else {"key": "t", "tag_value": "lm:t"})
     else:
         attrs.append({"key": "name", "tag_value": "name"})
     return attrs
@@ -238,24 +248,83 @@ def render_schema(rules: list[Rule], name: str) -> str:
     return HEADER + json.dumps(schema(rules, name), ensure_ascii=False, indent=1) + "\n"
 
 
-# MapLibre style (#146). The look comes from the TYP rule of each type, the one the device
-# draws (`typ_rules`), so both show the same colours. A TYP pixel on the Montana 700 is about
-# 0.13 mm, a CSS pixel about 0.26 mm: a line is drawn at half its TYP width at zoom 14 and
-# thinner further out, but never under half a pixel.
+# MapLibre style (#146). Both the Garmin map and the web map imitate Lantmäteriet's raster map
+# Karta 1:50 000, each directly: the web look is measured there and kept in `web.csv`, and
+# nothing is taken from the TYP. One raster pixel (5 m) is one CSS pixel at about zoom 12.7 in
+# Sweden, so symbols have the raster's size there. Karta 1:10 000 draws symbols at about the same
+# pixel size at zoom 15, so they hardly grow in between.
 STYLE_BACKGROUND = "#FFFFEA"  # Öppen mark: land without a land-cover polygon
-TEXT_COLOUR = "#1A1A1A"
+WIDTH_SCALE = ((6, 0.2), (8, 0.3), (10, 0.5), (12, 0.85), (13, 1), (15, 1.15), (18, 2.5))
+MIN_WIDTH = 0.5  # px
 HALO_COLOUR = "#FFFFFF"
 # Inter, the website's UI font (allemanskartan.se design system); the website serves the
 # glyph PBFs next to the style, so the URL is relative.
 FONT = ["Inter Regular"]
 FONT_BOLD = ["Inter SemiBold"]
+FONT_ITALIC = ["Inter Italic"]
 GLYPHS = "glyphs/{fontstack}/{range}.pbf"
-PATTERN_OPACITY = 0.35
-MIN_WIDTH = 1.25  # px at zoom 14: thinner dashed paths vanish on a screen
-DASH = {"dash": [3, 2], "dash-long": [6, 2], "dot": [1, 2]}
-# Label size (px) per city type; the device picks the size by type too.
-PLACE_SIZE = {"0x0400": 18, "0x0800": 15, "0x0a00": 13, "0x0c00": 11}
-PLACE_SIZE_DEFAULT = 11
+SPRITE = "sprite"
+# Text colours by `textkategori`; settlement names are upright, all others italic.
+TEXT_COLOURS = {
+    "Tätort": "#000000",
+    "Bebyggelse": "#000000",
+    "Kyrka": "#000000",
+    "Hydrografi": "#0080E6",
+    "Skyddad natur": "#3F9A2B",
+}
+TEXT_COLOUR = "#464646"
+UPRIGHT = ["Tätort", "Bebyggelse", "Kyrka"]
+# The raster's text (`textstorleksklass` 2 is about 22 px high) is too big for a screen full of
+# names; the web uses about 65 % of it and keeps the proportions between the classes.
+TEXT_SIZE = (10, 2.2)  # px at zoom 13: base + step per size class
+TEXT_SCALE = ((5, 0.6), (9, 0.7), (13, 1), (17, 1.2))
+
+KINDS = ("fill", "outline", "line")
+
+
+@dataclass(frozen=True)
+class Look:
+    """One fill or stroke of the web map: a row of `web.csv`."""
+
+    kind: str
+    type: str
+    t: str
+    name: str
+    colour: str
+    opacity: str
+    width: str
+    dash: str
+    offset: str
+    gap: str
+    cap: str
+    pattern: str
+    source: str
+
+
+def load_look(path: Path) -> list[Look]:
+    lines = [
+        ln
+        for ln in path.read_text(encoding="utf-8").splitlines()
+        if ln.strip() and not ln.startswith("#")
+    ]
+    looks = []
+    for row in csv.DictReader(lines):
+        look = Look(**{k: (v or "").strip() for k, v in row.items()})
+        where = f"{path.name}: {look.kind} {look.type} {look.t}".rstrip()
+        if look.kind not in KINDS:
+            raise ValueError(f"{where}: unknown kind")
+        if look.source not in ("50k", "est"):
+            raise ValueError(f"{where}: source must be 50k or est")
+        if look.pattern and look.pattern not in PATTERNS:
+            raise ValueError(f"{where}: unknown pattern {look.pattern!r}")
+        if bool(look.colour) == bool(look.pattern):
+            raise ValueError(f"{where}: needs a colour or a pattern")
+        if (look.kind == "fill") == bool(look.width):
+            raise ValueError(f"{where}: strokes need a width, fills have none")
+        looks.append(look)
+    return looks
+
+
 # `textlage` says which part of the text sits on the point, numbered like a numeric keypad: 1 is
 # the lower left corner, 9 the upper right. Places with a Swedish and a Sami name have two points
 # a few pixels apart, one name above (1–3) and one below (7–9); centred, they collide and only
@@ -273,20 +342,94 @@ ANCHORS = {
 # Below this zoom the text is far larger than the place, so only above/below is used and the
 # name stays centred on it.
 ANCHOR_ZOOM = 12
-NAME_GAP = 0.2  # em between the point and the text, so a pair clears MapLibre's collision padding
-# Line layers bottom to top; protected and restricted areas are drawn as outlines, not fills.
-LINE_ORDER = {"water": 0, "boundaries": 1, "paths": 2, "roads": 3}
-OUTLINED = {"boundaries"}
+NAME_GAP = 0.05  # em between the point and the text, so a pair clears the collision padding
 
 
-def _width(typ_width: str, min_zoom: int, casing: bool = False) -> list:
-    """Line width: half the TYP width at zoom 14, growing past it as the map overzooms."""
-    w = max(int(typ_width or 1) / 2, MIN_WIDTH)
-    extra = (1.5, 1.5, 3) if casing else (0, 0, 0)
-    stops = [(min_zoom, max(w / 4, 0.5)), (14, w), (18, w * 4)]
-    out: list = ["interpolate", ["exponential", 1.5], ["zoom"]]
-    for (zoom, width), add in zip(stops, extra, strict=True):
-        out += [zoom, round(width + add, 2)]
+def _scaled(value: float, floor: float = 0) -> list:
+    """A length in raster pixels as a zoom expression."""
+    out: list = ["interpolate", ["linear"], ["zoom"]]
+    for zoom, scale in WIDTH_SCALE:
+        out += [zoom, round(max(value * scale, floor), 2)]
+    return out
+
+
+# Fill patterns of the raster map, drawn here and written as a MapLibre sprite sheet:
+# (width, height, colour, how). `line` is one horizontal line per tile, `blots` irregular spots
+# covering a quarter of the area, and a number is the radius of scattered stones.
+PATTERNS: dict[str, tuple[int, int, str, str | float]] = {
+    "marsh": (16, 5, "#D06A08", "line"),
+    "marsh-wet": (16, 4, "#00A6FF", "line"),
+    "thicket": (64, 64, "#B6E7A5", "blots"),
+    "boulders": (24, 24, "#7F7F7F", 0.9),
+}
+STONES = ((4, 5), (14, 3), (20, 12), (8, 15), (15, 20))
+# Waves (cycles per tile in x and y, phase) whose sum makes the blots; whole cycles tile seamlessly.
+WAVES = ((3, 5, 0.4), (-5, 4, 2.1), (7, 2, 4.4), (-2, 8, 1.3), (6, -7, 5.2), (9, 5, 3.0))
+BLOT_LEVEL = 1.15  # sum of the waves above which a point is inside a blot
+
+
+def _pattern_rgba(name: str, ratio: int) -> tuple[int, int, bytes]:
+    """Pixels of a pattern at a pixel ratio, antialiased by 4 x 4 samples."""
+    w, h, colour, how = PATTERNS[name]
+
+    def inside(x: float, y: float) -> bool:
+        if how == "line":
+            return y < 1
+        if how == "blots":
+            turn = 2 * math.pi
+            waves = (math.sin(turn * (a * x / w + b * y / h) + p) for a, b, p in WAVES)
+            return sum(waves) > BLOT_LEVEL
+        return any((x - a) ** 2 + (y - b) ** 2 <= how**2 for a, b in STONES)
+
+    rgb, out = bytes.fromhex(colour[1:]), bytearray()
+    for y in range(h * ratio):
+        for x in range(w * ratio):
+            hits = sum(
+                inside((x + (i % 4 + 0.5) / 4) / ratio, (y + (i // 4 + 0.5) / 4) / ratio)
+                for i in range(16)
+            )
+            out += rgb + bytes([round(hits * 255 / 16)])
+    return w * ratio, h * ratio, bytes(out)
+
+
+def sprite_sheet(ratio: int) -> tuple[int, int, bytes, dict]:
+    """All patterns under each other: width, height, RGBA pixels and the MapLibre index."""
+    images = {name: _pattern_rgba(name, ratio) for name in PATTERNS}
+    width = max(w for w, _, _ in images.values())
+    pixels, index, top = bytearray(), {}, 0
+    for name, (w, h, data) in images.items():
+        index[name] = {"x": 0, "y": top, "width": w, "height": h, "pixelRatio": ratio}
+        for y in range(h):
+            pixels += data[y * w * 4 : (y + 1) * w * 4] + bytes((width - w) * 4)
+        top += h
+    return width, top, bytes(pixels), index
+
+
+def png(width: int, height: int, rgba: bytes) -> bytes:
+    """A minimal RGBA PNG."""
+
+    def chunk(tag: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
+
+    rows = b"".join(b"\0" + rgba[y * width * 4 : (y + 1) * width * 4] for y in range(height))
+    head = struct.pack(">2I5B", width, height, 8, 6, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", head)
+        + chunk(b"IDAT", zlib.compress(rows, 9))
+        + chunk(b"IEND", b"")
+    )
+
+
+def write_sprites(dest: Path) -> list[Path]:
+    """Write `sprite.png`/`.json` and the `@2x` pair; MapLibre picks by screen density."""
+    out = []
+    for ratio, suffix in ((1, ""), (2, "@2x")):
+        width, height, rgba, index = sprite_sheet(ratio)
+        image, meta = dest / f"{SPRITE}{suffix}.png", dest / f"{SPRITE}{suffix}.json"
+        image.write_bytes(png(width, height, rgba))
+        meta.write_text(json.dumps(index, indent=1) + "\n", encoding="utf-8")
+        out += [image, meta]
     return out
 
 
@@ -301,9 +444,44 @@ def _web_types(rules: list[Rule]) -> dict[tuple[str, str, str], int]:
     return out
 
 
-def _filter(kind: str, type_: str) -> list:
-    geometry = {"polygon": "Polygon", "line": "LineString", "point": "Point"}[kind]
-    return ["all", ["==", ["geometry-type"], geometry], ["==", ["get", "type"], type_]]
+def _filter(geometry: str, look: Look) -> list:
+    out = ["all", ["==", ["geometry-type"], geometry], ["==", ["get", "type"], look.type]]
+    return [*out, ["==", ["get", "t"], look.t]] if look.t else out
+
+
+def _look_layer(look: Look, layer: str, min_zoom: int, id_: str) -> dict:
+    """The MapLibre layer of one row of `web.csv`."""
+    polygon = look.kind != "line"
+    out: dict = {
+        "id": id_,
+        "type": "fill" if look.kind == "fill" else "line",
+        "source": SOURCE,
+        "source-layer": layer,
+        "minzoom": min_zoom,
+        "filter": _filter("Polygon" if polygon else "LineString", look),
+    }
+    if look.name:
+        out["metadata"] = {"name": look.name}
+    opacity = float(look.opacity or 1)
+    if look.kind == "fill":
+        paint: dict = {"fill-antialias": False}
+        paint |= {"fill-pattern": look.pattern} if look.pattern else {"fill-color": look.colour}
+        if opacity < 1:
+            paint["fill-opacity"] = opacity
+        return {**out, "paint": paint}
+    width = float(look.width)
+    out["layout"] = {"line-cap": look.cap or "round", "line-join": "round"}
+    paint = {"line-color": look.colour, "line-width": _scaled(width, MIN_WIDTH)}
+    if opacity < 1:
+        paint["line-opacity"] = opacity
+        out["layout"]["line-cap"] = look.cap or "butt"  # round caps overlap and show as spots
+    if look.dash:  # in line widths, so dashes scale with the symbol
+        paint["line-dasharray"] = [round(float(v) / width, 2) for v in look.dash.split()]
+    if look.offset:
+        paint["line-offset"] = _scaled(float(look.offset))
+    if look.gap:
+        paint["line-gap-width"] = _scaled(float(look.gap))
+    return {**out, "paint": paint}
 
 
 def _name_position() -> dict:
@@ -334,86 +512,42 @@ def _name_position() -> dict:
     }
 
 
-def style(rules: list[Rule], name: str, url: str = "pmtiles://vector.pmtiles") -> dict:
-    """MapLibre GL style for `vector.pmtiles`, from the same rows as the schema and the TYP."""
-    look = typ_rules(rules)
+def _text_size() -> list:
+    base, step = TEXT_SIZE
+    size = ["+", base, ["*", step, ["coalesce", ["get", "size"], 2]]]
+    out: list = ["interpolate", ["linear"], ["zoom"]]
+    for zoom, scale in TEXT_SCALE:
+        out += [zoom, ["max", 10, ["*", scale, size]]]
+    return out
+
+
+def style(rules: list[Rule], looks: list[Look], name: str, url: str = TILES_URL) -> dict:
+    """MapLibre GL style for `vector.pmtiles`: what the tiles hold, drawn as `web.csv` says."""
     types = _web_types(rules)
+    kind_of = {"fill": "polygon", "outline": "polygon", "line": "line"}
     layers: list[dict] = [
         {"id": "background", "type": "background", "paint": {"background-color": STYLE_BACKGROUND}}
     ]
-    polygons = sorted(
-        (k for k in types if k[1] == "polygon" and k[0] not in OUTLINED),
-        key=lambda k: int(look[k[1:]].order or 0),
-    )
-    for layer, kind, type_ in polygons:
-        r = look[(kind, type_)]
-        layers.append(
-            {
-                "id": f"{layer}-{type_}",
-                "type": "fill",
-                "source": SOURCE,
-                "source-layer": layer,
-                "minzoom": types[(layer, kind, type_)],
-                "filter": _filter(kind, type_),
-                "paint": {
-                    "fill-color": r.colour,
-                    "fill-antialias": False,
-                    # Patterns (stripes, dots, hatching) wait for sprites: a translucent fill
-                    # keeps a wetland or facility from hiding what lies under it.
-                    **({} if r.pattern in ("", "solid") else {"fill-opacity": PATTERN_OPACITY}),
-                },
-            }
-        )
-    for layer, kind, type_ in sorted(k for k in types if k[1] == "polygon" and k[0] in OUTLINED):
-        r = look[(kind, type_)]
-        min_zoom = types[(layer, kind, type_)]
-        layers.append(
-            {
-                "id": f"{layer}-{type_}-outline",
-                "type": "line",
-                "source": SOURCE,
-                "source-layer": layer,
-                "minzoom": min_zoom,
-                "filter": _filter(kind, type_),
-                "layout": {"line-join": "round"},
-                "paint": {
-                    "line-color": r.colour,
-                    "line-width": _width("3", min_zoom),
-                    "line-dasharray": DASH["dash-long"],
-                },
-            }
-        )
-    # Lines: water, boundaries, paths, then roads from the lowest road class up, so main
-    # roads lie on top; every casing (colour2) below every line fill.
-    lines = sorted(
-        (k for k in types if k[1] == "line"),
-        key=lambda k: (LINE_ORDER.get(k[0], 1), ROADS.get(k[2], (0, 0))[0], k[2]),
-    )
-    for casing in (True, False):
-        for layer, kind, type_ in lines:
-            r = look[(kind, type_)]
-            if casing and not r.colour2:
-                continue
-            min_zoom = types[(layer, kind, type_)]
-            paint = {
-                "line-color": r.colour2 if casing else r.colour,
-                "line-width": _width(r.width, min_zoom, casing),
-            }
-            if not casing and r.pattern in DASH:
-                paint["line-dasharray"] = DASH[r.pattern]
-            layers.append(
-                {
-                    "id": f"{layer}-{type_}" + ("-casing" if casing else ""),
-                    "type": "line",
-                    "source": SOURCE,
-                    "source-layer": layer,
-                    "minzoom": min_zoom,
-                    "filter": _filter(kind, type_),
-                    "layout": {"line-cap": "round", "line-join": "round"},
-                    "paint": paint,
-                }
-            )
-    if "roads" in {k[0] for k in lines}:
+    drawn: set[tuple[str, str, str]] = set()
+    ids: set[str] = set()
+    for kinds in (("fill",), ("outline", "line")):
+        for look in (x for x in looks if x.kind in kinds):
+            keys = [k for k in types if k[1:] == (kind_of[look.kind], look.type)]
+            if not keys:
+                raise ValueError(f"web.csv: {look.kind} {look.type} is not in the tiles")
+            for key in keys:
+                base = "-".join(x for x in (key[0], look.type, look.t) if x)
+                if look.kind == "outline":
+                    base += "-outline"
+                id_, n = base, 2
+                while id_ in ids:
+                    id_, n = f"{base}-{n}", n + 1
+                ids.add(id_)
+                drawn.add(key)
+                layers.append(_look_layer(look, key[0], types[key], id_))
+    if missing := sorted(k for k in types if k[1] != "point" and k not in drawn):
+        raise ValueError(f"web.csv has no look for {missing}")
+    if "roads" in {k[0] for k in types}:
         layers.append(
             {
                 "id": "roads-label",
@@ -429,18 +563,23 @@ def style(rules: list[Rule], name: str, url: str = "pmtiles://vector.pmtiles") -
                     "text-size": 11,
                 },
                 "paint": {
-                    "text-color": TEXT_COLOUR,
+                    "text-color": "#000000",
                     "text-halo-color": HALO_COLOUR,
                     "text-halo-width": 1.5,
                 },
             }
         )
     # Places: the biggest names first, so they win label collisions.
-    points = sorted(
-        (k for k in types if k[1] == "point"),
-        key=lambda k: -PLACE_SIZE.get(k[2], PLACE_SIZE_DEFAULT),
-    )
-    for layer, kind, type_ in points:
+    category = ["coalesce", ["get", "class"], ""]
+    colours: list = ["match", category]
+    for key, colour in TEXT_COLOURS.items():
+        colours += [key, colour]
+    for layer, kind, type_ in sorted(k for k in types if k[1] == "point"):
+        font = (
+            FONT_BOLD
+            if type_ in ("0x0400", "0x0800")
+            else ["match", category, UPRIGHT, ["literal", FONT], ["literal", FONT_ITALIC]]
+        )
         layers.append(
             {
                 "id": f"{layer}-{type_}",
@@ -448,26 +587,32 @@ def style(rules: list[Rule], name: str, url: str = "pmtiles://vector.pmtiles") -
                 "source": SOURCE,
                 "source-layer": layer,
                 "minzoom": types[(layer, kind, type_)],
-                "filter": _filter(kind, type_),
+                "filter": [
+                    "all",
+                    ["==", ["geometry-type"], "Point"],
+                    ["==", ["get", "type"], type_],
+                ],
                 "layout": {
                     "text-field": ["get", "name"],
-                    "text-font": FONT_BOLD if type_ in ("0x0400", "0x0800") else FONT,
-                    "text-size": PLACE_SIZE.get(type_, PLACE_SIZE_DEFAULT),
+                    "text-font": font,
+                    "text-size": _text_size(),
                     "text-max-width": 8,
+                    "text-padding": 0,  # the raster map sets names close, and pairs must fit
                     **_name_position(),
                     "symbol-sort-key": ["-", 0, ["coalesce", ["get", "size"], 0]],
                 },
                 "paint": {
-                    "text-color": TEXT_COLOUR,
+                    "text-color": [*colours, TEXT_COLOUR],
                     "text-halo-color": HALO_COLOUR,
-                    "text-halo-width": 1.5,
+                    "text-halo-width": 1,
                 },
             }
         )
     return {
         "version": 8,
         "name": f"Allemanskartan {name}",
-        "metadata": {"generator": "allemanskartan style generate (mapping.csv)"},
+        "metadata": {"generator": "allemanskartan style generate (mapping.csv, web.csv)"},
+        "sprite": SPRITE,
         "glyphs": GLYPHS,
         "sources": {
             SOURCE: {"type": "vector", "url": url, "attribution": ATTRIBUTION},
@@ -476,9 +621,9 @@ def style(rules: list[Rule], name: str, url: str = "pmtiles://vector.pmtiles") -
     }
 
 
-def render_style(rules: list[Rule], name: str) -> str:
+def render_style(rules: list[Rule], looks: list[Look], name: str) -> str:
     """The style as JSON. JSON has no comments, so the generated-file note is in metadata."""
-    return json.dumps(style(rules, name), ensure_ascii=False, indent=1) + "\n"
+    return json.dumps(style(rules, looks, name), ensure_ascii=False, indent=1) + "\n"
 
 
 def generate(style_dir: Path) -> list[Path]:
@@ -489,8 +634,9 @@ def generate(style_dir: Path) -> list[Path]:
     schema_file = style_dir / SCHEMA_FILE
     schema_file.write_text(render_schema(rules, style_dir.name), encoding="utf-8")
     style_file = style_dir / STYLE_FILE
-    style_file.write_text(render_style(rules, style_dir.name), encoding="utf-8")
-    return [schema_file, style_file]
+    looks = load_look(style_dir / LOOK_FILE)
+    style_file.write_text(render_style(rules, looks, style_dir.name), encoding="utf-8")
+    return [schema_file, style_file, *write_sprites(style_dir)]
 
 
 def bounds_wgs84(bboxes: list[tuple[float, float, float, float]]) -> tuple[float, ...]:

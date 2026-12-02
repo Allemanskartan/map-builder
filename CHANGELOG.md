@@ -28,6 +28,13 @@
   `textlage` instead of centred on the point. Hemavan/Bïerke and Stor-Laisan/Stoere Laajsere
   collided, and only one of the two was drawn. Rebuild `vector.pmtiles` to get it; the new
   style still works with older tiles.
+- **The web map imitates Karta 1:50 000 directly** (#146, ADR-0012) instead of the Garmin style.
+  The look is in a new file, `styles/topo50/web.csv`, measured in Lantmäteriet's raster map: marsh
+  lines, dotted footpaths, lit tracks and trails, roads with centre lines, railways with ties,
+  green reserve edges, shore lines, and names coloured by category. Patterns are a generated
+  sprite sheet. Minor roads, buildings and small names come in from z11–12 and main roads
+  (Landsväg) from z8. Rebuild `vector.pmtiles`: the tiles carry new attributes (`t`, `class`).
+  The Garmin style is unchanged; docs/style-comparison.md lists where it differs from the raster.
 - **Web terrain tiles** (#148, ADR-0012): `build --products terrain --dem-dir <grid 50+>` (or
   `--web` with `--dem-dir`) writes `<out>/web/terrain.pmtiles`, Markhöjdmodell grid 50+ as
   Mapbox-encoded lossless WebP tiles, z0–z11, for MapLibre's hillshade. The PMTiles archive
