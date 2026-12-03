@@ -14,7 +14,7 @@ polygon,mark,2638,,0x03,20,,Låg bebyggelse,#F2CF9B,,,solid,2,,landcover:10
 polygon,mark,2639,,0x0c,20,,Industri- och handelsbebyggelse,#E0E0E0,,,solid,2,,landcover:10
 polygon,mark,2640,,0x10f03,20,,Öppen mark,#FFFFEA,,,solid,1,,landcover
 polygon,mark,2642,,0x4e,20,,Åker,#FFF7A6,,,solid,2,,landcover:10
-polygon,mark,2643,,0x10f08,22,,Fruktodling,#FFF7A6,#9A9A40,,dots,2,,landcover
+polygon,mark,2643,,0x10f08,22,,Fruktodling,#FFF7A6,#9A9A40,,dots,2,,landcover:10
 polygon,mark,2644,,0x52,18,,Kalfjäll,#FFFFF2,,,solid,1,,landcover:10
 polygon,mark,2645,lm:ov=detail,0x50,18-18,,Barr- och blandskog,#D4EEB7,,,solid,1,continue
 polygon,mark,2645,lm:ov=detail,0x50,21,,Barr- och blandskog,#D4EEB7,,,solid,1,,landcover:10
@@ -35,7 +35,7 @@ polygon,byggnad,,,0x13,23,,Byggnad,#464646,,,solid,6,,buildings:12
 polygon,anlaggningsomrade,2831,,0x10f10,22,,Industriområde,#9A9A9A,,,hatch,5,,landcover:12
 polygon,anlaggningsomrade,2832,,0x10f11,22,,Samhällsfunktion,#B07A50,,,hatch,5,,landcover:12
 polygon,anlaggningsomrade,2833,,0x10f12,22,,Rekreation,#6AA84F,,,hatch,5,,landcover:12
-polygon,anlaggningsomrade,2834,,0x10f13,22,,Civilt skjutfält,#C04040,,,hatch,5,,landcover:12
+polygon,anlaggningsomrade,2834,,0x10f13,22,,Civilt skjutfält,#C04040,,,hatch,5,,boundaries:12
 polygon,flygplatsomrade,2854,,0x07,20,,Flygplatsområde,#D9D9D9,,,solid,2,,landcover:10
 polygon,start_landningsbana,2853,,0x0e,22,,Start- och landningsbana,#F5D2B0,,,solid,6,,landcover:11
 polygon,transformatoromrade,1741,,0x10f14,22,,Transformatorområde,#808080,,,hatch,5,,landcover:13
@@ -160,7 +160,7 @@ line,administrativ_grans,1561,,0x10e18,18,,Sjöterritoriets gräns,#C080E0,,2,da
 line,administrativ_grans,1562,,0x1e,14,,Riksgräns,#C080E0,,4,solid,,,boundaries:8
 line,administrativ_grans,1563,,0x1c,18,,Länsgräns,#D4B0F0,,3,solid,,,boundaries:8
 line,administrativ_grans,1564,,0x1d,20,,Kommungräns,#D4B0F0,,2,solid,,,boundaries:8
-line,administrativ_grans,1565,,0x10e19,20,,Odlingsgräns,#8A6A3A,,1,dash,,,boundaries:8
+line,administrativ_grans,1565,,0x10e19,20,,Odlingsgräns,#8A6A3A,,1,dash,,,
 line,byggnadsanlaggningslinje,1978,,0x10e1a,21,,Lintrafik,#333333,,1,solid,,,structures:11
 line,byggnadsanlaggningslinje,1980,,0x10e1b,22,,Renstängsel,#333333,,1,dash,,,structures:12
 line,kultur_lamning_linje,,,0x10e1c,22,,Kulturhistorisk lämning,#9A3A3A,,1,dash,,,structures:12

@@ -51,6 +51,14 @@
 - **Topografi 1M at zoom 0–7 on the web** (#155): `--topo1m-dir` gives the low zooms simplified land
   cover, roads from zoom 5, railways, borders, rivers and the names of big lakes, seas and islands.
   It replaces Topografi 250 there, which now only gives the town names. The Garmin map is unchanged.
+- **The last estimated symbols are measured** (#155) in ten more sheets of Karta 1:50 000: borders,
+  military areas (blue, not purple), restriction areas, mountain trails, glaciers, boulders, orchards and
+  about ten point symbols. *Odlingsgräns*, *Minnessten* and *Övrig kulturhistorisk lämning* have no symbol
+  in the raster map and are no longer drawn on the web. The pale band of nature reserves moved to the
+  outside of the edge, orchards show from zoom 10, and dashes and marsh lines are no longer too long and
+  sparse between whole zooms. Winter trails have the orange snowmobile routes beside them and shorter
+  dashes over lakes, trails that follow a road are drawn beside it, and animal sanctuaries and culture
+  reserves have a thin dashed edge instead of the green one. Rebuild `vector.pmtiles`. The Garmin map is unchanged.
 - **No double names** (#155): 30 names printed as two texts without part numbers appeared twice, for
   example Täby prästgårds naturreservat, on the web and on the device. Tag schema 9; the next build
   converts again.

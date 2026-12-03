@@ -44,6 +44,13 @@ LINE_NAMES = "line_names"  # the tile layer of the names along a line
 # The tag written as `t`, the value that tells objects of one Garmin type apart in `web.csv`,
 # where it is not the objekttypnr.
 T_TAGS = {"hojdlinje": "lm:i_glaciar", "anlaggningsomradespunkt": "lm:andamal"}
+# More that the raster map draws differently within a type: `web.csv` can ask for these attributes.
+TRAILS = ("1846", "1847", "1848")  # Vandringsled, Vandrings- och vinterled, Vinterled
+TRAIL_ATTRIBUTES = {
+    "skoter": "lm:skoterkorning_tillaten",
+    "side": "lm:alternativt_maner",  # Ja: the trail follows a road and is drawn beside it
+    "rusk": "lm:ruskmarkering",  # Ja: marked with brushwood over a lake
+}
 ATTRIBUTION = (
     '<a href="https://www.lantmateriet.se/">Lantmäteriet</a> Topografi 50 (CC0), '
     '<a href="https://www.trafikverket.se/">Trafikverket</a> NVDB (CC0)'
@@ -192,6 +199,11 @@ MERGE_LINES = {"merge_line_strings": {"min_length": 0, "buffer": 4}}
 LINE_NAME_BUFFER = 256  # px
 
 
+# Polygons are cut this far outside the tile, and the cut gets an outline too. The widest band
+# inside an edge (Civilt skjutfält, 16.5 px) must not reach into the tile.
+BOUNDARY_BUFFER = 10  # px of 256
+
+
 def _web_kind(rule: Rule) -> tuple[str, str] | None:
     """Geometry and type of a rule in the tiles, or None if the web does not have it.
 
@@ -200,6 +212,8 @@ def _web_kind(rule: Rule) -> tuple[str, str] | None:
     """
     if not rule.web:
         return None
+    if "outline" in rule.options.split():
+        return ("polygon", rule.type)  # a side of the edge can only be told on a polygon
     if rule.kind != "drop":
         return (rule.kind, rule.type)
     if rule.layer.startswith(("mark", "sankmark")):
@@ -256,16 +270,21 @@ def _attributes(rule: Rule, layer: str = "") -> list[dict]:
         ]
         # The web look can differ within a Garmin type (Huvudgata and Landsväg liten are both 0x04).
         attrs.append(_t_attribute(rule))
+        if rule.layer == "ovrig_vag" and rule.t in TRAILS:
+            attrs += [{"key": k, "tag_value": tag} for k, tag in TRAIL_ATTRIBUTES.items()]
     else:
         attrs.append({"key": "name", "tag_value": "name"})
+        if layer == "boundaries":  # the raster has one look per kind of restriction
+            attrs.append(_t_attribute(rule))
     return attrs
 
 
 def _line_handling(layer: str, features: list[dict]) -> dict:
     if layer == LINE_NAMES:
         return {"buffer": LINE_NAME_BUFFER}
+    buffer = {"buffer": BOUNDARY_BUFFER} if layer == "boundaries" else {}
     if any(f["geometry"] == "line" for f in features):
-        return {"tile_post_process": MERGE_LINES}
+        return {"tile_post_process": MERGE_LINES, **buffer}
     return {}
 
 
@@ -371,6 +390,24 @@ class Look:
     source: str
 
 
+_TEST = re.compile(r"(\w+)(!?=)(.+)")
+
+
+def _tests(t: str) -> list[tuple[str, str, list[str]]]:
+    """The `t` column as (attribute, operator, values): `5606|5607` or `side!=Ja&skoter=Ja`."""
+    if not t:
+        return []
+    if "=" not in t:
+        return [("t", "=", t.split("|"))]
+    out = []
+    for part in t.split("&"):
+        m = _TEST.fullmatch(part)
+        if not m or m[1] not in TRAIL_ATTRIBUTES:
+            raise ValueError(f"bad test {part!r} in t")
+        out.append((m[1], m[2], m[3].split("|")))
+    return out
+
+
 def load_look(path: Path) -> list[Look]:
     lines = [
         ln
@@ -395,6 +432,9 @@ def load_look(path: Path) -> list[Look]:
             raise ValueError(f"{where}: needs a spacing in dash")
         if (look.kind in ("fill", "along", "icon")) == bool(look.width):
             raise ValueError(f"{where}: strokes need a width, fills have none")
+        if look.kind == "icon" and set(look.t) & set("=|"):
+            raise ValueError(f"{where}: an icon takes one value in t")
+        _tests(look.t)
         looks.append(look)
     return looks
 
@@ -419,7 +459,7 @@ ANCHOR_ZOOM = 12
 NAME_GAP = 0.05  # em between the point and the text, so a pair clears the collision padding
 
 
-def _scaled(value: float, floor: float = 0) -> list:
+def _scaled(value: float, floor: float = -math.inf) -> list:
     """A length in raster pixels as a zoom expression."""
     out: list = ["interpolate", ["linear"], ["zoom"]]
     for zoom, scale in WIDTH_SCALE:
@@ -440,7 +480,13 @@ def _web_types(rules: list[Rule]) -> dict[tuple[str, str, str], int]:
 
 def _filter(geometry: str, look: Look) -> list:
     out = ["all", ["==", ["geometry-type"], geometry], ["==", ["get", "type"], look.type]]
-    return [*out, ["==", ["get", "t"], look.t]] if look.t else out
+    for key, operator, values in _tests(look.t):
+        if len(values) == 1:
+            test: list = ["==", ["get", key], values[0]]
+        else:
+            test = ["in", ["get", key], ["literal", values]]
+        out.append(test if operator == "=" else ["!", test])
+    return out
 
 
 def _icon_layer(looks: list[Look], layer: str, min_zoom: int) -> dict:
@@ -580,7 +626,10 @@ def _look_layer(look: Look, layer: str, min_zoom: int, id_: str) -> dict:
         paint["line-opacity"] = opacity
         out["layout"]["line-cap"] = look.cap or "butt"  # round caps overlap and show as spots
     if look.dash:  # in line widths, so dashes scale with the symbol
-        paint["line-dasharray"] = [round(float(v) / width, 2) for v in look.dash.split()]
+        dash = [float(v) / width for v in look.dash.split()]
+        # Dashes too stretch up to the next whole zoom. So do dots, which then need their distance.
+        stretch = TILE_SPACING if dash[0] else 1
+        paint["line-dasharray"] = [round(v * stretch, 2) for v in dash]
     if look.offset:
         paint["line-offset"] = _scaled(float(look.offset))
     if look.gap:
@@ -687,7 +736,9 @@ def style(rules: list[Rule], looks: list[Look], name: str, url: str = TILES_URL)
             if not keys:
                 raise ValueError(f"web.csv: {look.kind} {look.type} is not in the tiles")
             for key in keys:
-                base = "-".join(x for x in (key[0], look.type, look.t) if x).replace(", ", "-")
+                base = "-".join(x for x in (key[0], look.type, look.t) if x)
+                base = re.sub(r"!=", "-not-", base)
+                base = re.sub(r"[^\w-]+", "-", base)
                 if look.kind == "outline":
                     base += "-outline"
                 id_, n = base, 2

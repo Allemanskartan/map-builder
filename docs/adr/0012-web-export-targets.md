@@ -155,18 +155,37 @@ adapted to the device: translation LM → Garmin → web, with a loss at each st
 - **Values are measured in the raster**, in its pixels (5 m, 0.1 mm on paper). For each line type,
   the colours along the vectors were compared with those 10–14 pixels away; for each polygon type,
   the colours inside it were counted. The sheets were 65_6_55 (Stockholm) and 72_5_50 (Tärnaby).
-  Rows marked `est` are symbols that were not found there.
+  Ten more sheets (61_4_55, 63_3_50, 64_5_50, 67_4_50, 69_3_05, 70_3_05, 73_6_55, 74_6_50, 75_6_00,
+  75_7_50) were chosen for the symbols the first two lack. Only *Ej karterat område* is still `est`:
+  the raster has no data there.
 - **Scale.** One raster pixel is one CSS pixel at about z12.7, and symbols have the raster's size
   there. Karta 1:10 000 has about the same pixel size at z15, so they hardly grow in between.
   Text is about 65 % of the raster's, because a screen at that size would be all names.
 - **Several strokes per symbol:** a band with dots on it (Elljusspår, Vandringsled), a road with a
-  centre line, a railway with ties, an edge with a paler band inside it (Skyddad natur).
+  centre line, a railway with ties, an edge with a paler band beside it (Skyddad natur).
 - **Patterns** (marsh lines, thicket) are a sprite sheet drawn by `webgen` without new
   dependencies, committed as `styles/topo50/sprite*.png` and written next to `style.json`.
 - **Lines carry `t`**, the objekttypnr, because one Garmin type can hold objects the raster map
   draws differently (Huvudgata and Landsväg liten are both 0x04). Names carry `class`
   (`textkategori`): water names are blue, terrain names grey and nature reserves green, all italic.
 - **Legend names** are in the style as `metadata.name`.
+- **Bands beside an edge.** The raster draws some bands on one side: the pale green one outside nature
+  reserves and national parks, the pale blue one inside firing ranges, the vehicle ban inside its area
+  and the seasonal and fire bans outside theirs. Only a polygon knows its inside, so
+  `restriktionsomrade` is polygons in the web tiles and lines on the device. Polygons are cut at the
+  tile's buffer and the cut gets an outline too, so the `boundaries` layer has a buffer of 10 px;
+  with 4 px, the band of *Civilt skjutfält* appeared along the tile edges.
+- **Dashes and patterns grow** to twice their length between two whole zooms in MapLibre. Dashes are
+  therefore written at 3/4 of the raster's length, and line and triangle patterns at 2/3 to 3/4.
+- **Known differences:** the raster does not draw one of the civil firing ranges at Esrange, and
+  nothing in the data tells it apart.
+- **Trails** have three more attributes in the tiles, because the raster draws them differently:
+  `skoter` (an orange line to the left of a winter trail, dashed if snowmobiles are allowed and solid
+  if they must keep to it), `side` (the trail follows a road and is drawn beside it) and `rusk` (shorter
+  dashes over lakes). `t` in `web.csv` can test them. Left is the direction of the line in the data. The
+  device keeps snowmobile status in its own overlay (`styles/skoter`).
+- **What is drawn at which scale** is in Lantmäteriet's legend for its topographic web map
+  (`tf-twk.pdf`). Colours and sizes still come from the raster.
 
 - **Contours** are the Topografi 50 vectors, the same as on the device: index contours from z11,
   all contours from z12. They match the raster map line by line. Generating them from the elevation
@@ -188,7 +207,7 @@ adapted to the device: translation LM → Garmin → web, with a loss at each st
   in `web.csv` is the drawing order.
 - **What `t` is.** Normally the objekttypnr. For facility points it is the purpose (`andamal`), because
   the raster has a symbol for each, and for contours it tells if they are on a glacier. Glacier contours
-  are blue; that is an estimate, no glacier is in the two sheets.
+  are blue, but *gropkurvor* are brown and dashed there too.
 - **Road numbers** stand on blue shields, European roads on green ones. Street names are left out of the
   tiles below z13, where they are not drawn, so that roads join into lines long enough for a shield.
 - **Who gives way:** big towns win over smaller places, then come road numbers, other names, heights,

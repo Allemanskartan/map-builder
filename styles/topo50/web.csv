@@ -6,14 +6,16 @@
 #   kind     fill | outline (the edge of a polygon) | line | icon
 #            along: a symbol repeated along a line, with the spacing in dash
 #   type, t  Garmin type of the mapping.csv rows; t limits the row to one objekttypnr, for
-#            facility points to one purpose (`andamal`), and for contours to Ja/Nej: on a glacier
+#            facility points to one purpose (`andamal`), and for contours to Ja/Nej: on a glacier.
+#            5604|5605 is either of them. Trails have attributes instead: skoter (Ja, Påbjuden, Nej),
+#            side=Ja beside a road, rusk=Ja over a lake; != is "not", and & joins several
 #   name     legend text (Swedish); rows without it are extra strokes of the same symbol
 #   width, dash, offset, gap   pixels of the 1:50 000 raster (1 px = 0.1 mm on paper = 5 m)
-#            dash "0 6.8" with cap=round is a row of dots; offset > 0 is inside an outline;
+#            dash "0 6.8" with cap=round is a row of dots; offset > 0 is inside an outline, < 0 outside;
 #            gap draws two lines with that space between them
 #   pattern  sprite image of a fill or the symbol of an icon (websymbols.py)
-#   source   50k = measured in the raster; est = the symbol was not found in the two sheets
-#            at hand (65_6_55, 72_5_50), so it is an estimate in the same manner
+#   source   50k = measured in the raster; est = an estimate, because the symbol is not in the
+#            twelve sheets that were measured (ADR-0012)
 kind,type,t,name,colour,opacity,width,dash,offset,gap,cap,pattern,source
 # Land cover
 fill,0x10f0a,,Ej karterat område,#FFFFFF,,,,,,,,est
@@ -23,7 +25,8 @@ fill,0x50,,Barr- och blandskog,#D4EEB7,,,,,,,,50k
 fill,0x10f01,,Lövskog,#E3F7C7,,,,,,,,50k
 fill,0x10f02,,Fjällbjörkskog,#DFF5D9,,,,,,,,50k
 fill,0x4e,,Åker,#FFF7A6,,,,,,,,50k
-fill,0x10f08,,Fruktodling,#FFF7A6,,,,,,,,est
+fill,0x10f08,,Fruktodling,#FFF7A6,,,,,,,,50k
+fill,0x10f08,,,,,,,,,,orchard,50k
 fill,0x03,,Låg bebyggelse,#F2CF9B,,,,,,,,50k
 fill,0x02,,Hög bebyggelse,#E6B28C,,,,,,,,50k
 fill,0x01,,Sluten bebyggelse,#D99461,,,,,,,,50k
@@ -31,7 +34,7 @@ fill,0x0c,,Industri- och handelsbebyggelse,#F0F0F0,,,,,,,,50k
 fill,0x07,,Flygplatsområde,#FFFFEA,,,,,,,,50k
 fill,0x10f06,,Tät vegetation,,,,,,,,thicket,50k
 fill,0x10f05,,Berg i dagen,#A09AA7,0.25,,,,,,,50k
-fill,0x10f07,,Blockig mark,,,,,,,,boulders,est
+fill,0x10f07,,Blockig mark,,,,,,,,boulders,50k
 fill,0x51,,Sankmark fast,,,,,,,,marsh,50k
 fill,0x10f04,,Sankmark våt,,,,,,,,marsh-wet,50k
 # Water
@@ -39,29 +42,27 @@ fill,0x28,,Hav,#CBEAFF,,,,,,,,50k
 fill,0x3c,,Sjö,#CBEAFF,,,,,,,,50k
 fill,0x48,,Vattendragsyta,#CBEAFF,,,,,,,,50k
 fill,0x3f,,Anlagt vatten,#CBEAFF,,,,,,,,50k
-fill,0x4d,,Glaciär,#F4FAFF,,,,,,,,est
+fill,0x4d,,Glaciär,#FFFFFF,,,,,,,,50k
 fill,0x0e,,Start- och landningsbana,#FFDDBB,,,,,,,,50k
 fill,0x13,,Byggnad,#7F7F7F,,,,,,,,50k
 # Contours. The raster's thin lines blend with the ground, the index contours almost cover it
 line,0x20,Nej,Höjdkurva,#A48061,0.35,1.2,,,,round,,50k
-line,0x21,Nej,Gropkurva,#A48061,0.35,1.2,,,,round,,est
+line,0x21,,Gropkurva,#A48061,0.35,1.2,7.5 3.5,,,butt,,50k
 line,0x22,Nej,Stödkurva,#A48061,0.93,1.4,,,,round,,50k
-line,0x20,Ja,Höjdkurva på glaciär,#0080E6,0.35,1.2,,,,round,,est
-line,0x21,Ja,,#0080E6,0.35,1.2,,,,round,,est
-line,0x22,Ja,,#0080E6,0.93,1.4,,,,round,,est
+line,0x20,Ja,Höjdkurva på glaciär,#00A6FF,0.35,1.2,,,,round,,50k
+line,0x22,Ja,,#00A6FF,0.93,1.4,,,,round,,50k
 # Water lines
 line,0x18,,Vattendrag,#00A6FF,,1.3,,,,,,50k
 line,0x10e17,,Strandlinje,#40BAFF,,1.5,,,,,,50k
-line,0x10d03,,Glaciärgräns,#40BAFF,,1.5,6 4,,,butt,,est
+line,0x10d03,,Glaciärgräns,#00A6FF,,1.8,22 13.5,,,butt,,50k
 line,0x10e10,,Fors,#40BAFF,,1.1,1.1 1.1,,,butt,,50k
-line,0x10e11,,Vattenfall,#0080E6,,2,,,,,,est
+line,0x10e11,,Vattenfall,#00A6FF,,4,,,,,,50k
 line,0x10e15,,Vattentub eller vattenränna,#00A6FF,,1.3,,,,,,50k
-line,0x10e16,,Akvedukt,#00A6FF,,1.3,,,,,,est
+line,0x10e16,,Akvedukt,#00A6FF,,4,,,,butt,,50k
 # Facility areas have no fill on the raster map, only a thin dashed edge
 outline,0x10f10,,Industriområde,#464646,,0.9,9 3,,,butt,,50k
 outline,0x10f11,,Samhällsfunktion,#464646,,0.9,9 3,,,butt,,50k
 outline,0x10f12,,Rekreation,#464646,,0.9,9 3,,,butt,,50k
-outline,0x10f13,,Civilt skjutfält,#464646,,0.9,9 3,,,butt,,est
 outline,0x10f14,,Transformatorområde,#464646,,0.9,,,,,,50k
 outline,0x07,,,#464646,,0.9,,,,,,50k
 outline,0x0e,,,#161616,,1,,,,,,50k
@@ -71,41 +72,64 @@ line,0x10e14,,Pir,#000000,,2,,,,butt,,50k
 line,0x10e13,,Dammbyggnad,#323232,,1.2,,,,butt,,50k
 line,0x10e1c,,Kulturhistorisk lämning,#323232,,1.8,8 2.5,,,butt,,50k
 # Boundaries
-line,0x10e19,,Odlingsgräns,#7F7F7F,,1.5,14 6 2 6,,,butt,,est
-line,0x10d01,,Norra polcirkeln,#464646,,1,14 6,,,butt,,est
-line,0x1d,,Kommungräns,#C2B1FF,0.8,8,,,,,,50k
-line,0x1c,,Länsgräns,#C2B1FF,0.9,10,,,,,,est
-line,0x10e18,,Sjöterritoriets gräns,#C2B1FF,0.9,6,16 8,,,butt,,est
-line,0x1e,,Riksgräns,#B59CFF,0.9,12,,,,,,est
-outline,0x10f15,,Skyddad natur,#82D75C,0.9,4,,,,,,50k
-outline,0x10f15,,,#AEE4BF,0.8,4,,4,,,,50k
-outline,0x16,,Nationalpark,#82D75C,0.9,5,,,,,,est
-outline,0x16,,,#AEE4BF,0.8,5,,5,,,,est
-line,0x10d00,,Naturreservat linje,#82D75C,0.9,4,,,,,,est
-line,0x10d04,5602,Förbud mot terrängfordon,#C44982,0.6,7,,,,butt,,50k
-line,0x10d04,5611,"Förbud mot terrängfordon, del av året",#C44982,0.6,7,38 20,,,butt,,50k
-line,0x10d04,5609,Tält- och eldningsförbud,#C44982,0.6,4,10 10,,,butt,,est
-line,0x10d04,5610,Eldningsförbud,#C44982,0.6,4,10 10,,,butt,,est
-outline,0x04,,Militärt område,#C44982,0.6,5,,,,,,est
+line,0x10d01,,Norra polcirkeln,#464646,,2,25 11,,,butt,,50k
+line,0x1d,,Kommungräns,#BE99FF,0.7,9,,,,,,50k
+line,0x1c,,Länsgräns,#BE99FF,0.7,13,,,,,,50k
+line,0x10e18,,Sjöterritoriets gräns,#BC58BC,0.69,13.5,54 17,,,butt,,50k
+line,0x1e,,Riksgräns,#BC58BC,0.69,18,,,,,,50k
+# Bands along the edges, with green on top as in the raster. The pale band is inside the edge of
+# firing ranges and outside the edge of nature reserves
+outline,0x10f13,,Civilt skjutfält,#00A5E5,0.65,11,,,,,,50k
+outline,0x10f13,,,#75D9FF,0.64,11,,11,,,,50k
+outline,0x04,5501,Militärt övningsfält,#00A5E5,0.65,5,32 11,,,butt,,50k
+outline,0x04,5503,Militärt skjutfält,#00A5E5,0.65,5,,,,,,50k
+outline,0x04,5503,,#75D9FF,0.64,5,,5.5,,,,50k
+outline,0x10d04,5602,Förbud mot terrängfordon,#C44982,0.65,7,,3.5,,butt,,50k
+outline,0x10d04,5611,"Förbud mot terrängfordon, del av året",#C44982,0.65,7,38 20,-3.5,,butt,,50k
+outline,0x10d04,5609,Tält- och eldningsförbud,#C44982,0.65,7,21 21,-3.5,,butt,,50k
+outline,0x10d04,5610,Eldningsförbud,#C44982,0.65,7,21 21,-3.5,,butt,,50k
+outline,0x10f15,5606|5607,"Djurskyddsområde, kulturreservat",#323232,,1.1,11.5 6.5,,,butt,,50k
+outline,0x10f15,5604|5605|5608,Skyddad natur,#56CB2C,0.65,5,,,,,,50k
+outline,0x10f15,5604|5605|5608,,#9DDF9A,0.64,5,,-5,,,,50k
+outline,0x16,,Nationalpark,#56CB2C,0.65,5,,,,,,50k
+outline,0x16,,,#9DDF9A,0.64,5,,-5,,,,50k
+line,0x10d00,,Naturreservat linje,#56CB2C,0.65,5,,,,,,50k
 # Paths
 line,0x0a,,Traktorväg,#7F7F7F,,1.8,12 4,,,butt,,50k
 line,0x11,,Cykelväg,#A65B29,,2,14 4,,,butt,,50k
 line,0x0d,,Parkväg,#A65B29,,2,14 4,,,butt,,50k
-line,0x0f,,Vandringsled,#C44982,0.28,5.5,,,,,,50k
-line,0x0f,,,#8F6F80,,3.2,0 6.8,,,round,,50k
+# A trail that follows a road is a band beside it, to the left of the line
+line,0x0f,side!=Ja,Vandringsled,#C44982,0.28,5.5,,,,,,50k
+line,0x0f,side!=Ja,,#8F6F80,,3.2,0 6.8,,,round,,50k
+line,0x0f,side=Ja,,#C44982,0.28,5.5,,-5.2,,,,50k
 line,0x0e,,Elljusspår,#FFFF70,,5,,,,,,50k
 line,0x0e,,,#666666,,3.2,0 6.8,,,round,,50k
 line,0x16,,Gångstig,#666666,,2.8,0 6.8,,,round,,50k
-line,0x10e0b,,Svårorienterad gångstig,#666666,,2.8,0 11,,,round,,est
-line,0x10e08,,Rennäringsled,#666666,,1.5,8 5,,,butt,,est
+line,0x10e0b,,Svårorienterad gångstig,#666666,,3.2,0 8 0 8 0 15,,,round,,50k
+line,0x10e08,,Rennäringsled,#666666,,2.2,26 18,,,butt,,50k
 line,0x10e06,,Skidspår,#F55C8C,,1.1,,,2.4,,,50k
-line,0x10e07,,Lämplig färdväg,#C44982,,1.5,6 6,,,butt,,est
-line,0x10e09,,Fångstarm till led,#C44982,,1.5,,,,,,est
-line,0x10e0c,,Båtdrag,#C44982,,2,6 6,,,butt,,est
-line,0x10e0a,,Roddled,#C44982,,2,6 6,,,butt,,est
-line,0x10e0d,,Trafikerad båtled,#C44982,,2,14 7,,,butt,,50k
-line,0x10e05,,Vinterled,#C44982,,3,40 15,,,butt,,50k
-line,0x10,,Vandrings- och vinterled,#C44982,,3,,,,,,50k
+along,0x10e07,,Lämplig färdväg,,,,21.2,,,,route-dot,50k
+line,0x10e09,,Fångstarm till led,#C44982,,5,,,,,,50k
+line,0x10e0c,,Båtdrag,#C44982,,3.5,,,7,butt,,50k
+line,0x10e0c,,,#FFFFFF,,7,,,,butt,,50k
+line,0x10e0a,,Roddled,#C44982,,4.5,21 14,,,butt,,50k
+line,0x10e0d,,Trafikerad båtled,#C44982,,3.3,21 14,,,butt,,50k
+# Snowmobile routes are an orange line to the left of the trail, and further out beside a road
+line,0x10e05,skoter=Ja&side!=Ja,Färdväg vid skoteråkning,#FF9600,,3.3,53 18,-5.3,,butt,,50k
+line,0x10e05,skoter=Ja&side=Ja,,#FF9600,,3.3,53 18,-8.7,,butt,,50k
+line,0x10e05,skoter=Påbjuden&side!=Ja,Påbjuden färdväg vid skoteråkning,#FF9600,,3.3,,-5.3,,,,50k
+line,0x10e05,skoter=Påbjuden&side=Ja,,#FF9600,,3.3,,-8.7,,,,50k
+line,0x10,skoter=Ja&side!=Ja,,#FF9600,,3.3,53 18,-5.3,,butt,,50k
+line,0x10,skoter=Ja&side=Ja,,#FF9600,,3.3,53 18,-8.7,,butt,,50k
+line,0x10,skoter=Påbjuden&side!=Ja,,#FF9600,,3.3,,-5.3,,,,50k
+line,0x10,skoter=Påbjuden&side=Ja,,#FF9600,,3.3,,-8.7,,,,50k
+line,0x10e05,rusk=Ja,Ruskmarkerad vinterled,#C44982,,3.2,21 14,,,butt,,50k
+line,0x10e05,rusk!=Ja&side!=Ja,Vinterled,#C44982,,3,53 18,,,butt,,50k
+# Without a snowmobile route it stays on the road
+line,0x10e05,rusk!=Ja&side=Ja&skoter!=Ja|Påbjuden,,#C44982,,3,53 18,,,butt,,50k
+line,0x10e05,rusk!=Ja&side=Ja&skoter=Ja|Påbjuden,,#C44982,,3,53 18,-5.3,,butt,,50k
+line,0x10,side!=Ja,Vandrings- och vinterled,#C44982,,3,,,,,,50k
+line,0x10,side=Ja,,#C44982,,3,,-5.3,,,,50k
 # Lifts and fences: a thin line with ticks
 line,0x10e1b,,Renstängsel,#464646,,1,,,,,,50k
 along,0x10e1b,,,,,,35.4,,,,fence,50k
@@ -133,13 +157,14 @@ line,0x03,1803,,#666666,,1.8,,,,,,50k
 line,0x02,,,#666666,,1.2,,,,,,50k
 line,0x01,,,#666666,,1.2,,,,,,50k
 # Railways: a line with ties
-line,0x10e0e,,Museijärnväg,#666666,,2,,,,,,est
-line,0x10e0e,,,#666666,,9,2.5 40,,,butt,,est
+line,0x10e0e,,Museijärnväg,#666666,,2.5,,,,,,50k
+line,0x10e0e,,,#666666,,10.5,2.5 25.7,,,butt,,50k
 line,0x14,,Järnväg,#666666,,3.3,,,,,,50k
 line,0x14,,,#666666,,16,4 54,,,butt,,50k
 # Power lines lie over everything: a thin line with pylon dots, bigger and wider apart the higher
 # the voltage
-line,0x10e1f,,Telefonledning,#505050,0.5,1.2,14 6,,,butt,,est
+line,0x10e1f,,Telefonledning,#505050,0.5,1.4,,,,,,50k
+along,0x10e1f,,,,0.5,,35.3,,,,pole,50k
 line,0x10e1e,,"Kraftledning, fördelning",#505050,0.5,1.2,,,,,,50k
 along,0x10e1e,,,,0.5,,53,,,,pylon,50k
 line,0x10e1d,,"Kraftledning, region",#505050,0.5,1.2,,,,,,50k
@@ -157,17 +182,15 @@ icon,0x11709,,Damm,,,,,,,,dam,50k
 icon,0x1151c,,Vändplats,,,,,,,,turning-place,50k
 icon,0x1151b,,Vägbom eller grind,,,,,,,,barrier,50k
 icon,0x1151a,,Transformatorstation,,,,,,,,transformer,50k
-icon,0x1151d,,Rastplats,,,,,,,,rest-area,est
-icon,0x1170b,,Gruvhål,,,,,,,,mine,est
+icon,0x1151d,,Rastplats,,,,,,,,rest-area,50k
+icon,0x1170b,,Gruvhål,,,,,,,,mine,50k
 icon,0x1170a,,Milstolpe,,,,,,,,milestone,50k
 icon,0x1170d,2511,Fornlämning,,,,,,,,ancient-monument,50k
 icon,0x1170d,2512,"Fornlämning, mindre",,,,,,,,ancient-monument-small,50k
-icon,0x1170d,2515,Minnessten,,,,,,,,ancient-monument-small,est
-icon,0x1170d,2516,Övrig kulturhistorisk lämning,,,,,,,,ancient-monument-small,est
 icon,0x1170c,,Ruin,,,,,,,,ruin,50k
 icon,0x1170e,5804,Naturminne,,,,,,,,natural-monument,50k
 icon,0x1170e,5803,Övrigt naturobjekt,,,,,,,,natural-object,50k
-icon,0x11500,,Riksröse,,,,,,,,border-cairn,est
+icon,0x11500,,Riksröse,,,,,,,,border-cairn,50k
 icon,0x2800,,Höjdpunkt,,,,,,,,spot-height,50k
 icon,0x6616,,Triangelpunkt,,,,,,,,trig-point,50k
 icon,0x11518,Fotbollsplan,Bollplan,,,,,,,,pitch,50k
@@ -185,10 +208,10 @@ icon,0x11517,,Skorsten,,,,,,,,chimney,50k
 icon,0x11516,,Mast,,,,,,,,mast,50k
 icon,0x11510,,Torn,,,,,,,,tower,50k
 icon,0x11511,,Väderkvarn,,,,,,,,windmill,50k
-icon,0x11512,,Vindkraftverk,,,,,,,,wind-turbine,est
-icon,0x11513,,Kärnkraftverk,,,,,,,,nuclear,est
-icon,0x11514,,Fyr,,,,,,,,lighthouse,est
-icon,0x11515,,Skyddsvärn,,,,,,,,cabin,est
+icon,0x11512,,Vindkraftverk,,,,,,,,wind-turbine,50k
+icon,0x11513,,Kärnkraftverk,,,,,,,,nuclear,50k
+icon,0x11514,,Fyr,,,,,,,,lighthouse,50k
+icon,0x11515,,Skyddsvärn,,,,,,,,fort,50k
 icon,0x11504,,Klockstapel,,,,,,,,belfry,50k
 icon,0x6404,,Kyrka,,,,,,,,church,50k
 icon,0x11503,,Religiös byggnad,,,,,,,,temple,50k
@@ -196,13 +219,13 @@ icon,0x1150e,,Herrgård,,,,,,,,manor,50k
 icon,0x1150f,,Slott,,,,,,,,castle,50k
 icon,0x1150b,,Forskningsstation,,,,,,,,house,50k
 icon,0x1150c,,Hembygdsgård,,,,,,,,house,50k
-icon,0x1150d,,Naturum,,,,,,,,house,est
+icon,0x1150d,,Naturum,,,,,,,,house,50k
 icon,0x11700,,Vad,,,,,,,,ford,50k
 icon,0x11706,,Gångbro,,,,,,,,footbridge,50k
-icon,0x11701,,Hjälptelefon,,,,,,,,emergency-phone,est
+icon,0x11701,,Hjälptelefon,,,,,,,,emergency-phone,50k
 icon,0x11702,,Parkering vid led,,,,,,,,trail-parking,50k
-icon,0x11703,,Stormklocka,,,,,,,,trail-mark,est
-icon,0x11705,,Blinkfyr,,,,,,,,trail-mark,est
+icon,0x11703,,Stormklocka,,,,,,,,storm-bell,50k
+icon,0x11705,,Blinkfyr,,,,,,,,beacon,50k
 icon,0x11704,,Påbjuden färdväg för skoter,,,,,,,,snowmobile,50k
 icon,0x11505,,Kåta,,,,,,,,goahti,50k
 icon,0x11508,,Enslig stuga i fjällen,,,,,,,,cabin,50k
