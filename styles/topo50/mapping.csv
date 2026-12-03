@@ -65,7 +65,7 @@ line,hojdlinje,2404,,0x20,23,,Höjdkurva 10 m,#A89274,,1,solid,,,contours:12
 # a number is emitted unlabelled up to resolution 22 and again with its name from 23.
 line,vaglinje,1801,,0x01,16,${ref|highway-symbol:hbox},Motorväg,#C0392B,#7A1F15,7,solid,,route access=none,roads
 line,vaglinje,1802,,0x02,16,${ref|highway-symbol:hbox},Motortrafikled,#C0392B,#7A1F15,6,solid,,route access=none,roads
-line,vaglinje,1803,,0x03,17,${ref|highway-symbol:hbox},Mötesfri väg,#D35A3A,#7A1F15,6,solid,,"route access=foot,bicycle",roads
+line,vaglinje,1803,,0x03,17,${ref|highway-symbol:hbox},Mötesfri väg,#D35A3A,#7A1F15,6,solid,,"route access=foot,bicycle",roads:8
 line,vaglinje,1804,ref=*,0x03,18,${ref|highway-symbol:hbox},Landsväg,#E07850,#8A3A20,5,solid,,"route access=foot,bicycle",roads:8
 line,vaglinje,1804,,0x03,18-22,,Landsväg,#E07850,#8A3A20,5,solid,,continue,roads:8
 line,vaglinje,1804,,0x03,23,${lm:gatunamn_nvdb},Landsväg (namn),#E07850,#8A3A20,5,solid,,"font=small road route access=foot,bicycle"
@@ -156,9 +156,9 @@ line,markkantlinje,2615,,0x10e17,22,,Strandlinje anlagt vatten,#0080E6,,1,solid,
 line,markkantlinje,2618,,0x10d03,22,,Glaciärgräns,#0080E6,,1,dash,,,water:11
 # Boundaries and other lines
 line,restriktionsomrade,,,0x10d04,20,,Gräns för restriktionsområde (terrängfordon/eld),#B16F9A,,3,dash,,outline,boundaries:10
-line,administrativ_grans,1561,,0x10e18,18,,Sjöterritoriets gräns,#C080E0,,2,dash,,,boundaries:6
-line,administrativ_grans,1562,,0x1e,14,,Riksgräns,#C080E0,,4,solid,,,boundaries:0
-line,administrativ_grans,1563,,0x1c,18,,Länsgräns,#D4B0F0,,3,solid,,,boundaries:5
+line,administrativ_grans,1561,,0x10e18,18,,Sjöterritoriets gräns,#C080E0,,2,dash,,,boundaries:8
+line,administrativ_grans,1562,,0x1e,14,,Riksgräns,#C080E0,,4,solid,,,boundaries:8
+line,administrativ_grans,1563,,0x1c,18,,Länsgräns,#D4B0F0,,3,solid,,,boundaries:8
 line,administrativ_grans,1564,,0x1d,20,,Kommungräns,#D4B0F0,,2,solid,,,boundaries:8
 line,administrativ_grans,1565,,0x10e19,20,,Odlingsgräns,#8A6A3A,,1,dash,,,boundaries:8
 line,byggnadsanlaggningslinje,1978,,0x10e1a,21,,Lintrafik,#333333,,1,solid,,,structures:11
@@ -261,11 +261,11 @@ point,kultur_lamning_punkt,,,0x1170d,22,,Fornlämning/minnessten,#9A3A3A,,5,icon
 point,naturvardspunkt,,,0x1170e,22,,Naturminne/naturobjekt,#5AB032,,5,icon,,,symbols:12
 # Intentionally not drawn (kept out of the map, not silently dropped)
 drop,hojdkurvstext,,,,,,Contour labels come from ele on the contours; the web uses these points,,,,,,,contours:12
-drop,textpunkt250,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=9,,,,Towns of Topografi 250 by text size; only for the web below zoom 10,,,,,,,places:4-9
-drop,textpunkt250,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=8,,,,Towns of Topografi 250 by text size; only for the web below zoom 10,,,,,,,places:5-9
-drop,textpunkt250,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=7,,,,Towns of Topografi 250 by text size; only for the web below zoom 10,,,,,,,places:5-9
-drop,textpunkt250,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=6,,,,Towns of Topografi 250 by text size; only for the web below zoom 10,,,,,,,places:6-9
-drop,textpunkt250,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=4,,,,Towns of Topografi 250 by text size; only for the web below zoom 10,,,,,,,places:8-9
+drop,textpunkt250,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=9,0x0400,,,Towns of Topografi 250 by text size; only for the web below zoom 10,,,,,,,places:4-9
+drop,textpunkt250,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=8,0x0400,,,Towns of Topografi 250 by text size; only for the web below zoom 10,,,,,,,places:5-9
+drop,textpunkt250,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=7,0x0400,,,Towns of Topografi 250 by text size; only for the web below zoom 10,,,,,,,places:5-9
+drop,textpunkt250,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=6,0x0400,,,Towns of Topografi 250 by text size; only for the web below zoom 10,,,,,,,places:6-9
+drop,textpunkt250,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=4,0x0400,,,Towns of Topografi 250 by text size; only for the web below zoom 10,,,,,,,places:8-9
 drop,markkantlinje,2611,,,,,Boundary towards unmapped area – implied by the polygons,,,,,
 drop,markkantlinje,2616,,,,,Closing line sea/lake – not drawn in Karta 1:50 000,,,,,
 drop,markkantlinje,2617,,,,,Closing line lake/watercourse – not drawn,,,,,
@@ -275,26 +275,60 @@ drop,markkantlinje,2621,,,,,Land cover boundary – implied by the polygons,,,,,
 drop,markkantlinje,2622,,,,,Land cover boundary – implied by the polygons,,,,,
 drop,markkantlinje,2623,,,,,Land cover boundary – implied by the polygons,,,,,
 # Optional official overview polygons. Keep the same TYP as the base map.
-polygon,mark100,2631,,0x28,20-20,,Hav,#CBEAFF,,,solid,3,,water:7-9
-polygon,mark100,2632,,0x3c,20-20,,Sjö,#CBEAFF,,,solid,3,,water:7-9
-polygon,mark100,2633,,0x48,20-20,,Vattendragsyta,#CBEAFF,,,solid,3,,water:7-9
-polygon,mark100,2634,,0x3f,20-20,,Anlagt vatten,#CBEAFF,,,solid,3,,water:7-9
-polygon,mark100,2635,,0x4d,20-20,,Glaciär,#F4FAFF,,,solid,3,,water:7-9
-polygon,mark100,2640,,0x10f03,20-20,,Öppen mark,#FFFFEA,,,solid,1,,landcover:7-9
-polygon,mark100,2644,,0x52,20-20,,Kalfjäll,#FFFFF2,,,solid,1,,landcover:7-9
-polygon,mark100,2647,,0x10f02,20-20,,Fjällbjörkskog,#DFF5D9,,,solid,1,,landcover:7-9
-polygon,mark100,2648,,0x10f0a,20-20,,Ej karterat område,#F0F0F0,,,solid,1,,landcover:7-9
-polygon,mark100,2649,,0x03,20-20,,Låg bebyggelse,#F2CF9B,,,solid,2,,landcover:7-9
-polygon,mark100,2650,,0x50,20-20,,Barr- och blandskog,#D4EEB7,,,solid,1,,landcover:7-9
-polygon,sankmark100,2651,,0x51,20-20,,Sankmark fast,#E88A2E,,,stripe,4,,landcover:7-9
-polygon,sankmark100,2652,,0x10f04,20-20,,Sankmark våt,#40BAFF,,,stripe,4,,landcover:7-9
-polygon,mark250,2631,,0x28,18-18,,Hav,#CBEAFF,,,solid,3,,water:0-6
-polygon,mark250,2632,,0x3c,18-18,,Sjö,#CBEAFF,,,solid,3,,water:0-6
-polygon,mark250,2633,,0x48,18-18,,Vattendragsyta,#CBEAFF,,,solid,3,,water:0-6
-polygon,mark250,2635,,0x4d,18-18,,Glaciär,#F4FAFF,,,solid,3,,water:0-6
-polygon,mark250,2640,,0x10f03,18-18,,Öppen mark,#FFFFEA,,,solid,1,,landcover:0-6
-polygon,mark250,2644,,0x52,18-18,,Kalfjäll,#FFFFF2,,,solid,1,,landcover:0-6
-polygon,mark250,2648,,0x10f0a,18-18,,Ej karterat område,#F0F0F0,,,solid,1,,landcover:0-6
-polygon,mark250,2649,,0x03,18-18,,Låg bebyggelse,#F2CF9B,,,solid,2,,landcover:0-6
-polygon,mark250,2650,,0x50,18-18,,Barr- och blandskog,#D4EEB7,,,solid,1,,landcover:0-6
-polygon,sankmark250,2653,,0x51,18-18,,Sankmark fast,#E88A2E,,,stripe,4,,landcover:0-6
+polygon,mark100,2631,,0x28,20-20,,Hav,#CBEAFF,,,solid,3,,water:8-9
+polygon,mark100,2632,,0x3c,20-20,,Sjö,#CBEAFF,,,solid,3,,water:8-9
+polygon,mark100,2633,,0x48,20-20,,Vattendragsyta,#CBEAFF,,,solid,3,,water:8-9
+polygon,mark100,2634,,0x3f,20-20,,Anlagt vatten,#CBEAFF,,,solid,3,,water:8-9
+polygon,mark100,2635,,0x4d,20-20,,Glaciär,#F4FAFF,,,solid,3,,water:8-9
+polygon,mark100,2640,,0x10f03,20-20,,Öppen mark,#FFFFEA,,,solid,1,,landcover:8-9
+polygon,mark100,2644,,0x52,20-20,,Kalfjäll,#FFFFF2,,,solid,1,,landcover:8-9
+polygon,mark100,2647,,0x10f02,20-20,,Fjällbjörkskog,#DFF5D9,,,solid,1,,landcover:8-9
+polygon,mark100,2648,,0x10f0a,20-20,,Ej karterat område,#F0F0F0,,,solid,1,,landcover:8-9
+polygon,mark100,2649,,0x03,20-20,,Låg bebyggelse,#F2CF9B,,,solid,2,,landcover:8-9
+polygon,mark100,2650,,0x50,20-20,,Barr- och blandskog,#D4EEB7,,,solid,1,,landcover:8-9
+polygon,sankmark100,2651,,0x51,20-20,,Sankmark fast,#E88A2E,,,stripe,4,,landcover:8-9
+polygon,sankmark100,2652,,0x10f04,20-20,,Sankmark våt,#40BAFF,,,stripe,4,,landcover:8-9
+polygon,mark250,2631,,0x28,18-18,,Hav,#CBEAFF,,,solid,3,,
+polygon,mark250,2632,,0x3c,18-18,,Sjö,#CBEAFF,,,solid,3,,
+polygon,mark250,2633,,0x48,18-18,,Vattendragsyta,#CBEAFF,,,solid,3,,
+polygon,mark250,2635,,0x4d,18-18,,Glaciär,#F4FAFF,,,solid,3,,
+polygon,mark250,2640,,0x10f03,18-18,,Öppen mark,#FFFFEA,,,solid,1,,
+polygon,mark250,2644,,0x52,18-18,,Kalfjäll,#FFFFF2,,,solid,1,,
+polygon,mark250,2648,,0x10f0a,18-18,,Ej karterat område,#F0F0F0,,,solid,1,,
+polygon,mark250,2649,,0x03,18-18,,Låg bebyggelse,#F2CF9B,,,solid,2,,
+polygon,mark250,2650,,0x50,18-18,,Barr- och blandskog,#D4EEB7,,,solid,1,,
+polygon,sankmark250,2653,,0x51,18-18,,Sankmark fast,#E88A2E,,,stripe,4,,
+# Topografi 1M: only for the web, the whole map at zoom 0–7 and rivers and names up to zoom 10.
+# `type` is the type whose look in web.csv they share.
+drop,mark1000,2631,,0x28,,,Hav,,,,,,,water:0-7
+drop,mark1000,2654,,0x3c,,,Vattenyta,,,,,,,water:0-7
+drop,mark1000,2635,,0x4d,,,Glaciär,,,,,,,water:0-7
+drop,mark1000,2640,,0x10f03,,,Öppen mark,,,,,,,landcover:0-7
+drop,mark1000,2644,,0x52,,,Kalfjäll,,,,,,,landcover:0-7
+drop,mark1000,2648,,0x10f0a,,,Ej karterat område,,,,,,,landcover:0-7
+drop,mark1000,2649,,0x03,,,Bebyggelse,,,,,,,landcover:0-7
+drop,mark1000,2650,,0x50,,,Skog,,,,,,,landcover:0-7
+drop,sankmark1000,2653,,0x51,,,Sankmark,,,,,,,landcover:0-7
+drop,vaglinje1000,1801,,0x01,,,Motorväg,,,,,,,roads:5-7
+drop,vaglinje1000,1802,,0x02,,,Motortrafikled,,,,,,,roads:5-7
+drop,vaglinje1000,1803,,0x03,,,Mötesfri väg,,,,,,,roads:5-7
+drop,vaglinje1000,1804,,0x03,,,Landsväg,,,,,,,roads:6-7
+drop,vaglinje1000,1805,,,,,Landsväg liten – from Topografi 50 at higher zooms,,,,,,,
+drop,vaglinje1000,1806,,,,,Småväg – from Topografi 50 at higher zooms,,,,,,,
+drop,ralstrafik1000,1861,,0x14,,,Järnväg,,,,,,,roads:6-7
+drop,farjeled1000,1891,,0x1b,,,Färjeled,,,,,,,roads:7-7
+drop,hydrolinje1000,1581,lm:storleksklass=5,0x18,,,Vattendrag by size class; Topografi 50 from zoom 11,,,,,,,water:5-10
+drop,hydrolinje1000,1581,lm:storleksklass=4,0x18,,,Vattendrag by size class; Topografi 50 from zoom 11,,,,,,,water:6-10
+drop,hydrolinje1000,1581,lm:storleksklass=3,0x18,,,Vattendrag by size class; Topografi 50 from zoom 11,,,,,,,water:7-10
+drop,hydrolinje1000,1581,lm:storleksklass=2,0x18,,,Vattendrag by size class; Topografi 50 from zoom 11,,,,,,,water:8-10
+drop,hydrolinje1000,1581,,0x18,,,Vattendrag by size class; Topografi 50 from zoom 11,,,,,,,water:9-10
+drop,administrativ_grans1000,1561,,0x10e18,,,Sjöterritoriets gräns,,,,,,,boundaries:5-7
+drop,administrativ_grans1000,1562,,0x1e,,,Riksgräns,,,,,,,boundaries:0-7
+drop,administrativ_grans1000,1563,,0x1c,,,Länsgräns,,,,,,,boundaries:5-7
+drop,administrativ_grans1000,1564,,,,,Kommungräns – from Topografi 50 at zoom 8,,,,,,,
+drop,administrativ_grans1000,1565,,,,,Odlingsgräns – from Topografi 50 at zoom 8,,,,,,,
+drop,textpunkt1000,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=10,0x2800,,,Names of waters and land by text size; Topografi 50 from zoom 11,,,,,,,places:4-10
+drop,textpunkt1000,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=5,0x2800,,,Names of waters and land by text size; Topografi 50 from zoom 11,,,,,,,places:6-10
+drop,textpunkt1000,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=4,0x2800,,,Names of waters and land by text size; Topografi 50 from zoom 11,,,,,,,places:7-10
+drop,textpunkt1000,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=3,0x2800,,,Names of waters and land by text size; Topografi 50 from zoom 11,,,,,,,places:8-10
+drop,textpunkt1000,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=2,0x2800,,,Names of waters and land by text size; Topografi 50 from zoom 11,,,,,,,places:9-10

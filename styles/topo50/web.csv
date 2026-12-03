@@ -16,9 +16,9 @@
 #            at hand (65_6_55, 72_5_50), so it is an estimate in the same manner
 kind,type,t,name,colour,opacity,width,dash,offset,gap,cap,pattern,source
 # Land cover
+fill,0x10f0a,,Ej karterat område,#FFFFFF,,,,,,,,est
 fill,0x10f03,,Öppen mark,#FFFFEA,,,,,,,,50k
 fill,0x52,,Kalfjäll,#FFFFF2,,,,,,,,50k
-fill,0x10f0a,,Ej karterat område,#FFFFFF,,,,,,,,est
 fill,0x50,,Barr- och blandskog,#D4EEB7,,,,,,,,50k
 fill,0x10f01,,Lövskog,#E3F7C7,,,,,,,,50k
 fill,0x10f02,,Fjällbjörkskog,#DFF5D9,,,,,,,,50k

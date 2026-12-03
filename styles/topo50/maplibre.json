@@ -22,6 +22,38 @@
    }
   },
   {
+   "id": "landcover-0x10f0a",
+   "type": "fill",
+   "source": "allemanskartan",
+   "source-layer": "landcover",
+   "minzoom": 0,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10f0a"
+    ]
+   ],
+   "metadata": {
+    "name": "Ej karterat område"
+   },
+   "paint": {
+    "fill-antialias": false,
+    "fill-color": "#FFFFFF"
+   }
+  },
+  {
    "id": "landcover-0x10f03",
    "type": "fill",
    "source": "allemanskartan",
@@ -83,38 +115,6 @@
    "paint": {
     "fill-antialias": false,
     "fill-color": "#FFFFF2"
-   }
-  },
-  {
-   "id": "landcover-0x10f0a",
-   "type": "fill",
-   "source": "allemanskartan",
-   "source-layer": "landcover",
-   "minzoom": 0,
-   "filter": [
-    "all",
-    [
-     "==",
-     [
-      "geometry-type"
-     ],
-     "Polygon"
-    ],
-    [
-     "==",
-     [
-      "get",
-      "type"
-     ],
-     "0x10f0a"
-    ]
-   ],
-   "metadata": {
-    "name": "Ej karterat område"
-   },
-   "paint": {
-    "fill-antialias": false,
-    "fill-color": "#FFFFFF"
    }
   },
   {
@@ -186,7 +186,7 @@
    "type": "fill",
    "source": "allemanskartan",
    "source-layer": "landcover",
-   "minzoom": 7,
+   "minzoom": 8,
    "filter": [
     "all",
     [
@@ -571,7 +571,7 @@
    "type": "fill",
    "source": "allemanskartan",
    "source-layer": "landcover",
-   "minzoom": 7,
+   "minzoom": 8,
    "filter": [
     "all",
     [
@@ -667,7 +667,7 @@
    "type": "fill",
    "source": "allemanskartan",
    "source-layer": "water",
-   "minzoom": 0,
+   "minzoom": 8,
    "filter": [
     "all",
     [
@@ -699,7 +699,7 @@
    "type": "fill",
    "source": "allemanskartan",
    "source-layer": "water",
-   "minzoom": 7,
+   "minzoom": 8,
    "filter": [
     "all",
     [
@@ -1223,7 +1223,7 @@
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "water",
-   "minzoom": 11,
+   "minzoom": 5,
    "filter": [
     "all",
     [
@@ -2533,7 +2533,7 @@
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "boundaries",
-   "minzoom": 6,
+   "minzoom": 5,
    "filter": [
     "all",
     [
@@ -4676,7 +4676,7 @@
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "roads",
-   "minzoom": 8,
+   "minzoom": 7,
    "filter": [
     "all",
     [
@@ -5176,7 +5176,7 @@
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "roads",
-   "minzoom": 8,
+   "minzoom": 5,
    "filter": [
     "all",
     [
@@ -5242,7 +5242,7 @@
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "roads",
-   "minzoom": 8,
+   "minzoom": 5,
    "filter": [
     "all",
     [
@@ -5308,7 +5308,7 @@
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "roads",
-   "minzoom": 8,
+   "minzoom": 5,
    "filter": [
     "all",
     [
@@ -5366,7 +5366,7 @@
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "roads",
-   "minzoom": 8,
+   "minzoom": 5,
    "filter": [
     "all",
     [
@@ -5424,7 +5424,7 @@
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "roads",
-   "minzoom": 8,
+   "minzoom": 5,
    "filter": [
     "all",
     [
@@ -5479,7 +5479,7 @@
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "roads",
-   "minzoom": 8,
+   "minzoom": 5,
    "filter": [
     "all",
     [
@@ -5652,7 +5652,7 @@
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "roads",
-   "minzoom": 8,
+   "minzoom": 5,
    "filter": [
     "all",
     [
@@ -5715,7 +5715,7 @@
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "roads",
-   "minzoom": 8,
+   "minzoom": 5,
    "filter": [
     "all",
     [
@@ -5778,7 +5778,7 @@
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "roads",
-   "minzoom": 8,
+   "minzoom": 5,
    "filter": [
     "all",
     [
@@ -5833,7 +5833,7 @@
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "roads",
-   "minzoom": 8,
+   "minzoom": 5,
    "filter": [
     "all",
     [
@@ -6005,7 +6005,7 @@
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "roads",
-   "minzoom": 8,
+   "minzoom": 6,
    "filter": [
     "all",
     [
@@ -6063,7 +6063,7 @@
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "roads",
-   "minzoom": 8,
+   "minzoom": 6,
    "filter": [
     "all",
     [
@@ -7564,7 +7564,7 @@
    "type": "symbol",
    "source": "allemanskartan",
    "source-layer": "places",
-   "minzoom": 11,
+   "minzoom": 4,
    "filter": [
     "all",
     [
@@ -7899,7 +7899,7 @@
    "type": "symbol",
    "source": "allemanskartan",
    "source-layer": "places",
-   "minzoom": 11,
+   "minzoom": 4,
    "filter": [
     "all",
     [
@@ -8582,7 +8582,7 @@
    "type": "symbol",
    "source": "allemanskartan",
    "source-layer": "roads",
-   "minzoom": 8,
+   "minzoom": 5,
    "filter": [
     "all",
     [

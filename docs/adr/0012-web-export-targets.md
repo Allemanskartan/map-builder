@@ -98,10 +98,17 @@ does not draw. The mkgmap resolution stays the default for the zoom range.
 The value is `layer`, `layer:min` or `layer:min-max`. #147 step 3 (2026-12-02) uses it as
 follows:
 
-- **Low zooms.** Topografi 250 is used on z0–6 and Topografi 100 on z7–9 (`mark250`,
-  `mark100` and the `sankmark` tables). Topografi 50 water and land cover start at z10. The
-  vector stage reads the same overview PBF as the `.img` (`--topo100-dir`, `--topo250-dir`).
-  Without it, the tiles are empty below z10.
+- **Low zooms.** Topografi 1M is used on z0–7 and Topografi 100 on z8–9 (`mark100`,
+  `sankmark100`). Topografi 50 land cover starts at z10, its main roads, railways and borders at z8.
+  Until 2026-12-03 Topografi 250 filled z0–6. For the same content on z0–9, Topografi 1M gave 5.4 MB
+  and Topografi 250 17.9 MB, and its simplified forest and shores are clearer up to z7.
+  - Topografi 1M gives land cover, roads (motorways from z5, other main roads from z6), railways,
+    ferries, borders, rivers, and the names of waters and land. Rivers and names stay up to z10,
+    because Topografi 50 has them from z11.
+  - It is for the web only. `--topo1m-dir` writes it to a PBF of its own, and its `mapping.csv` rows
+    are `drop` rows whose type names the look they share.
+  - Without `--topo1m-dir` the map is empty below z8, without `--topo100-dir` there is no land
+    cover on z8–9, and without `--topo250-dir` there are no town names below z10.
 - **Town names below z10** come from Topografi 250 (`textpunkt250`, written with the overview
   polygons): text sizes 8 and 7 from z5, 6 from z6 and 4 from z8.
   Stockholm, Göteborg and Malmö get size 9 and come from z4, because size 8 holds seven towns and
