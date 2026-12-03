@@ -10,9 +10,10 @@ from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
+import osmium
 import pytest
 
-from allemanskartan import stylegen, webgen, websymbols
+from allemanskartan import convert, stylegen, webgen, websymbols
 
 ROOT = Path(__file__).resolve().parents[2]
 TOPO50 = ROOT / "styles" / "topo50"
@@ -641,3 +642,61 @@ def test_no_road_class_disappears_between_the_sources():
 def _flat(terms):
     for x in terms:
         yield from _flat(x["__all__"]) if "__all__" in x else [x]
+
+
+def _region_pbfs(folder: Path, y: float, nodes: int) -> list[Path]:
+    """Two theme files as convert writes them: the second uses a node of the first (#113)."""
+    folder.mkdir()
+    box = (14.0, y, 15.0, y + 1)
+    paths = [folder / "kommunikation.osm.pbf", folder / "nvdb_vagnat.osm.pbf"]
+    a = convert.OsmSink(paths[0], convert.id_base("kommunikation"), box)
+    a.way(np.array([[14 + i / 100, y] for i in range(nodes)]), {"lm:y": str(y)})
+    shared = a.last_node
+    a.polygon([np.array([[14, y], [15, y], [15, y + 1], [14, y]])] * 2, {"lm:y": str(y)})
+    a.close()
+    b = convert.OsmSink(paths[1], convert.id_base(convert.NVDB_THEME), box)
+    b.way_of([*b.node_ids(np.array([[14.0, y]])), shared], {"lm:y": str(y)})
+    b.close()
+    return paths
+
+
+def test_regions_keep_their_objects_when_merged(tmp_path):
+    """Each region's conversion starts at the same ids; the web tiles need them all."""
+    ys, sizes = (56.0, 60.0, 64.0), (5, 3, 9)
+    regions = [_region_pbfs(tmp_path / str(y), y, n) for y, n in zip(ys, sizes, strict=True)]
+    before = [p.read_bytes() for r in regions for p in r]
+    merged = webgen.merge_pbf(regions, tmp_path / "merged.osm.pbf")
+
+    nodes, ways, relations = {}, {}, {}
+    for o in osmium.FileProcessor(str(merged)):
+        if o.is_node():
+            nodes[o.id] = o.location.lat
+        elif o.is_way():
+            ways[o.id] = (o.tags.get("lm:y"), [n.ref for n in o.nodes])
+        else:
+            relations[o.id] = (o.tags["lm:y"], [m.ref for m in o.members])
+    assert len(ways) == 4 * len(ys) and len(relations) == len(ys)
+    for y, refs in ways.values():
+        lats = [nodes[r] for r in refs]
+        assert max(lats) - min(lats) <= 1
+        assert y is None or lats[0] == float(y)
+    for y, refs in relations.values():
+        assert [nodes[ways[r][1][0]] for r in refs] == [float(y)] * 2
+    # Every id stays in its theme's range, below Planetiler's limit.
+    themes = {i // convert.ID_STRIDE for i in [*nodes, *ways, *relations]}
+    assert themes == {
+        convert.id_base(t) // convert.ID_STRIDE for t in ("kommunikation", convert.NVDB_THEME)
+    }
+    assert [p.read_bytes() for r in regions for p in r] == before  # the .img build reads them
+
+
+def test_too_many_objects_for_the_id_range_is_an_error(tmp_path):
+    regions = []
+    for name in ("a", "b"):
+        path = tmp_path / f"{name}.osm.pbf"
+        sink = convert.OsmSink(path, int(1.6 * convert.ID_STRIDE), (14, 56, 15, 57))  # 60 % full
+        sink.point(14.5, 56.5, {"lm:l": "textpunkt"})
+        sink.close()
+        regions.append([path])
+    with pytest.raises(ValueError, match="fewer or smaller regions"):
+        webgen.merge_pbf(regions, tmp_path / "merged.osm.pbf")

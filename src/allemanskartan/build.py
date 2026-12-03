@@ -201,17 +201,21 @@ IGNORED = re.compile(r"Turn restriction .*?restriction ignored because (.+?)\s*$
 
 def vector_tiles(
     java: str,
-    pbfs: list[Path],
+    regions: list[list[Path]],
     dest: Path,
     bounds: tuple[float, float, float, float],
     java_mem: str,
     jobs: int,
 ) -> Step:
-    """Planetiler: the converted PBFs → `vector.pmtiles` with the generated schema (ADR-0012)."""
+    """Planetiler: the converted PBFs of each region → `vector.pmtiles` with the generated
+    schema (ADR-0012)."""
     t0 = time.monotonic()
     work = dest / "work"
     work.mkdir()
-    merged = webgen.merge_pbf(pbfs, work / "merged.osm.pbf")
+    try:
+        merged = webgen.merge_pbf(regions, work / "merged.osm.pbf", jobs)
+    except ValueError as e:
+        raise BuildError(f"vector: {e}") from e
     schema = webgen.build_schema(PRODUCTS["topo50"].style_dir, merged, work / "schema.yml")
     jar = tools.fetch(tools.TOOLS["planetiler"])
     cmd = [
@@ -673,15 +677,16 @@ def build(
             log(f"{k}: {dest} ({size / 1e6:.1f} MB) in {steps[-1].seconds}s")
 
         if "vector" in web_keys:
-            lm_pbfs = [
-                lm.path / name for lm in converted if lm for name in lm.record["detail"]["pbf"]
+            lm_pbfs = [  # per region: their object ids overlap
+                [lm.path / name for name in lm.record["detail"]["pbf"]] if lm else []
+                for lm in converted
             ]
-            if not lm_pbfs:
+            if not any(lm_pbfs):
                 raise BuildError(f"vector: no data in {build_id}")
             # Topografi 1M fills zoom 0–7, Topografi 100 the land cover of zoom 8–9, and
             # Topografi 250 gives the town names below zoom 10 (mapping.csv `web` ranges).
             overview_keys = []
-            for reg, lm in zip(regions, converted, strict=True):
+            for reg, lm, pbfs in zip(regions, converted, lm_pbfs, strict=True):
                 if not (sources and lm):
                     continue
                 extract = run(
@@ -691,9 +696,9 @@ def build(
                     f"extract:topo50:{reg.id}",
                 )
                 if extract.record["detail"]["objects"]:
-                    lm_pbfs.append(extract.path / "extract.osm.pbf")
+                    pbfs.append(extract.path / "extract.osm.pbf")
                     overview_keys.append(extract.key)
-            for reg in regions if topo1m_dir is not None else ():
+            for reg, pbfs in zip(regions, lm_pbfs, strict=True) if topo1m_dir is not None else ():
 
                 def small_scale_stage(dest, reg=reg):
                     t0 = time.monotonic()
@@ -723,7 +728,7 @@ def build(
                     small_scale_stage,
                     f"extract:topo1m:{reg.id}",
                 )
-                lm_pbfs.append(extract.path / "extract.osm.pbf")
+                pbfs.append(extract.path / "extract.osm.pbf")
                 overview_keys.append(extract.key)
             for option, folder, effect in (
                 ("--topo1m-dir", topo1m_dir, "the map is empty below zoom 8"),

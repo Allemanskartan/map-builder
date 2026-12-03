@@ -19,6 +19,10 @@
   dashes over lakes, trails that follow a road are drawn beside it, and animal sanctuaries and culture
   reserves have a thin dashed edge instead of the green one. Rebuild `vector.pmtiles`. The Garmin map
   is unchanged.
+- **Several regions in one web build**: `build --products vector` with more than one `--area`,
+  `--bbox` or `--municipality` lost objects and drew lines between the regions, because every
+  region's conversion starts at the same OSM ids. The vector stage now renumbers the later
+  regions before it merges them. Builds of one region and the Garmin maps are unchanged.
 
 ## v0.8.0 – 2026-12-03
 
