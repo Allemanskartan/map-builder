@@ -207,58 +207,58 @@ point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=4,0x2
 point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=3,0x2800,22,${name},Namn,,,,none,,,places:11
 point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=2,0x2800,23,${name},Namn litet,,,,none,,,places:12
 point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3,0x2800,24,${name},Namn minsta,,,,none,,,places:12
-point,hojdpunkt,2412,,0x6616,21,${ele},Triangelpunkt/Planpunkt,#000000,,5,icon,
-point,hojdpunkt,,,0x2800,23,${ele},Höjdvärde,,,,none,
-point,riksrose,5121,,0x11500,20,,Riksröse,#C080E0,,5,icon,
+point,hojdpunkt,2412,,0x6616,21,${ele},Triangelpunkt/Planpunkt,#000000,,5,icon,,,symbols:12
+point,hojdpunkt,,,0x2800,23,${ele},Höjdvärde,,,,none,,,symbols:12
+point,riksrose,5121,,0x11500,20,,Riksröse,#C080E0,,5,icon,,,symbols:12
 # Points – buildings and facilities (icons are placeholders until M2)
-point,byggnadspunkt,2045,,0x6402,23,,Byggnad,#464646,,3,icon,
-point,byggnadspunkt,2046,,0x11501,22,,Byggnad större,#464646,,5,icon,
-point,byggnadspunkt,2047,,0x11502,22,,Byggnad störst,#464646,,7,icon,
-point,byggnadspunkt,1042,,0x6404,21,,Kyrka,#000000,,7,icon,
-point,byggnadspunkt,2037,,0x11503,21,,Religiös byggnad,#000000,,6,icon,
-point,byggnadspunkt,2016,,0x11504,22,,Klockstapel,#000000,,4,icon,
-point,byggnadspunkt,1044,,0x11505,21,,Kåta,#C0392B,,6,icon,
-point,byggnadspunkt,1046,,0x11506,21,,Vindskydd,#C0392B,,6,icon,
-point,byggnadspunkt,1050,,0x11507,21,,Raststuga,#C0392B,,6,icon,
-point,byggnadspunkt,2032,,0x11508,21,,Enslig stuga i fjällen,#C0392B,,6,icon,
-point,byggnadspunkt,2033,,0x11509,19,,Fjällstation,#C0392B,,8,icon,
-point,byggnadspunkt,2041,,0x1150a,20,,Turiststuga,#C0392B,,7,icon,
-point,byggnadspunkt,2048,,0x1150b,21,,Forskningsstation,#333333,,6,icon,
-point,byggnadspunkt,2049,,0x1150c,22,,Hembygdsgård,#333333,,6,icon,
-point,byggnadspunkt,2050,,0x1150d,21,,Naturum,#5AB032,,6,icon,
-point,byggnadspunkt,2034,,0x1150e,21,,Herrgård,#333333,,6,icon,
-point,byggnadspunkt,2038,,0x1150f,20,,Slott,#333333,,7,icon,
-point,byggnadspunkt,1045,,0x11510,21,,Torn,#333333,,5,icon,
-point,byggnadspunkt,1047,,0x11511,22,,Väderkvarn,#333333,,5,icon,
-point,byggnadspunkt,2025,,0x11512,21,,Vindkraftverk,#333333,,5,icon,
-point,byggnadspunkt,2035,,0x11513,19,,Kärnkraftverk,#C8B400,,8,icon,
-point,byggnadspunkt,1051,,0x11514,21,,Fyrbyggnad,#333333,,6,icon,
-point,byggnadspunkt,1052,,0x11515,22,,Skyddsvärn,#333333,,5,icon,
-point,byggnadsanlaggningspunkt,2019,,0x11516,21,,Mast,#333333,,5,icon,
-point,byggnadsanlaggningspunkt,2022,,0x11517,22,,Skorsten,#333333,,4,icon,
-point,anlaggningsomradespunkt,,,0x11518,22,,Anläggning,#555555,,4,icon,
-point,flygplatspunkt,2852,,0x11519,21,,Helikopterplats,#333333,,6,icon,
-point,transformatoromradespunkt,1742,,0x1151a,22,,Transformator,#333333,,4,icon,
-point,vagpunkt,2203,,0x1151b,22,,Väghinder,#333333,,4,icon,
-point,vagpunkt,2205,,0x1151c,23,,Vändmöjlighet,#808080,,4,icon,
-point,vagpunkt,2207,,0x1151d,21,,Rastplats,#2060C0,,6,icon,
+point,byggnadspunkt,2045,,0x6402,23,,Byggnad,#464646,,3,icon,,,buildings:12
+point,byggnadspunkt,2046,,0x11501,22,,Byggnad större,#464646,,5,icon,,,buildings:12
+point,byggnadspunkt,2047,,0x11502,22,,Byggnad störst,#464646,,7,icon,,,buildings:12
+point,byggnadspunkt,1042,,0x6404,21,,Kyrka,#000000,,7,icon,,,symbols:12
+point,byggnadspunkt,2037,,0x11503,21,,Religiös byggnad,#000000,,6,icon,,,symbols:12
+point,byggnadspunkt,2016,,0x11504,22,,Klockstapel,#000000,,4,icon,,,symbols:12
+point,byggnadspunkt,1044,,0x11505,21,,Kåta,#C0392B,,6,icon,,,symbols:12
+point,byggnadspunkt,1046,,0x11506,21,,Vindskydd,#C0392B,,6,icon,,,symbols:12
+point,byggnadspunkt,1050,,0x11507,21,,Raststuga,#C0392B,,6,icon,,,symbols:12
+point,byggnadspunkt,2032,,0x11508,21,,Enslig stuga i fjällen,#C0392B,,6,icon,,,symbols:12
+point,byggnadspunkt,2033,,0x11509,19,,Fjällstation,#C0392B,,8,icon,,,symbols:11
+point,byggnadspunkt,2041,,0x1150a,20,,Turiststuga,#C0392B,,7,icon,,,symbols:11
+point,byggnadspunkt,2048,,0x1150b,21,,Forskningsstation,#333333,,6,icon,,,symbols:12
+point,byggnadspunkt,2049,,0x1150c,22,,Hembygdsgård,#333333,,6,icon,,,symbols:12
+point,byggnadspunkt,2050,,0x1150d,21,,Naturum,#5AB032,,6,icon,,,symbols:12
+point,byggnadspunkt,2034,,0x1150e,21,,Herrgård,#333333,,6,icon,,,symbols:12
+point,byggnadspunkt,2038,,0x1150f,20,,Slott,#333333,,7,icon,,,symbols:12
+point,byggnadspunkt,1045,,0x11510,21,,Torn,#333333,,5,icon,,,symbols:12
+point,byggnadspunkt,1047,,0x11511,22,,Väderkvarn,#333333,,5,icon,,,symbols:12
+point,byggnadspunkt,2025,,0x11512,21,,Vindkraftverk,#333333,,5,icon,,,symbols:12
+point,byggnadspunkt,2035,,0x11513,19,,Kärnkraftverk,#C8B400,,8,icon,,,symbols:12
+point,byggnadspunkt,1051,,0x11514,21,,Fyrbyggnad,#333333,,6,icon,,,symbols:12
+point,byggnadspunkt,1052,,0x11515,22,,Skyddsvärn,#333333,,5,icon,,,symbols:12
+point,byggnadsanlaggningspunkt,2019,,0x11516,21,,Mast,#333333,,5,icon,,,symbols:12
+point,byggnadsanlaggningspunkt,2022,,0x11517,22,,Skorsten,#333333,,4,icon,,,symbols:12
+point,anlaggningsomradespunkt,,,0x11518,22,,Anläggning,#555555,,4,icon,,,symbols:12
+point,flygplatspunkt,2852,,0x11519,21,,Helikopterplats,#333333,,6,icon,,,symbols:11
+point,transformatoromradespunkt,1742,,0x1151a,22,,Transformator,#333333,,4,icon,,,symbols:13
+point,vagpunkt,2203,,0x1151b,22,,Väghinder,#333333,,4,icon,,,symbols:13
+point,vagpunkt,2205,,0x1151c,23,,Vändmöjlighet,#808080,,4,icon,,,symbols:13
+point,vagpunkt,2207,,0x1151d,21,,Rastplats,#2060C0,,6,icon,,,symbols:13
 point,vagpunkt,2209,,0x1151e,22,,Trafikplats,#808080,,4,icon,
-point,ralstrafikstation,1871,,0x1151f,19,,Järnvägsstation,#333333,,6,icon,
-point,ledintressepunkt_fjall,1832,,0x11700,22,,Vad,#0080E6,,5,icon,
-point,ledintressepunkt_fjall,1833,,0x11701,21,,Hjälptelefon,#C0392B,,6,icon,
-point,ledintressepunkt_fjall,1834,,0x11702,21,,Parkering,#2060C0,,6,icon,
-point,ledintressepunkt_fjall,1835,,0x11703,21,,Stormklocka,#C0392B,,6,icon,
-point,ledintressepunkt_fjall,1836,,0x11704,21,,Påbjuden färdväg vid skoteråkning,#F57C00,,6,icon,
-point,ledintressepunkt_fjall,1837,,0x11705,21,,Blinkfyr,#333333,,5,icon,
-point,ledintressepunkt_fjall,1838,,0x11706,22,,Gångbro,#333333,,5,icon,
-point,hydropunkt,,,0x11707,23,,Strömriktningspil,#0080E6,,4,icon,
-point,hydroanlaggningspunkt,1922,,0x11708,22,,Slussport,#333333,,4,icon,
-point,hydroanlaggningspunkt,1923,,0x11709,22,,Dammbyggnad punkt,#333333,,4,icon,
-point,kultur_lamning_punkt,2513,,0x1170a,22,,Milstolpe,#333333,,4,icon,
-point,kultur_lamning_punkt,2517,,0x1170b,22,,Gruvhål,#333333,,4,icon,
-point,kultur_lamning_punkt,2514,,0x1170c,22,,Ruin,#9A3A3A,,5,icon,
-point,kultur_lamning_punkt,,,0x1170d,22,,Fornlämning/minnessten,#9A3A3A,,5,icon,
-point,naturvardspunkt,,,0x1170e,22,,Naturminne/naturobjekt,#5AB032,,5,icon,
+point,ralstrafikstation,1871,,0x1151f,19,,Järnvägsstation,#333333,,6,icon,,,symbols:11
+point,ledintressepunkt_fjall,1832,,0x11700,22,,Vad,#0080E6,,5,icon,,,symbols:12
+point,ledintressepunkt_fjall,1833,,0x11701,21,,Hjälptelefon,#C0392B,,6,icon,,,symbols:12
+point,ledintressepunkt_fjall,1834,,0x11702,21,,Parkering,#2060C0,,6,icon,,,symbols:12
+point,ledintressepunkt_fjall,1835,,0x11703,21,,Stormklocka,#C0392B,,6,icon,,,symbols:12
+point,ledintressepunkt_fjall,1836,,0x11704,21,,Påbjuden färdväg vid skoteråkning,#F57C00,,6,icon,,,symbols:12
+point,ledintressepunkt_fjall,1837,,0x11705,21,,Blinkfyr,#333333,,5,icon,,,symbols:12
+point,ledintressepunkt_fjall,1838,,0x11706,22,,Gångbro,#333333,,5,icon,,,symbols:12
+point,hydropunkt,,,0x11707,23,,Strömriktningspil,#0080E6,,4,icon,,,symbols:13
+point,hydroanlaggningspunkt,1922,,0x11708,22,,Slussport,#333333,,4,icon,,,symbols:13
+point,hydroanlaggningspunkt,1923,,0x11709,22,,Dammbyggnad punkt,#333333,,4,icon,,,symbols:13
+point,kultur_lamning_punkt,2513,,0x1170a,22,,Milstolpe,#333333,,4,icon,,,symbols:12
+point,kultur_lamning_punkt,2517,,0x1170b,22,,Gruvhål,#333333,,4,icon,,,symbols:12
+point,kultur_lamning_punkt,2514,,0x1170c,22,,Ruin,#9A3A3A,,5,icon,,,symbols:12
+point,kultur_lamning_punkt,,,0x1170d,22,,Fornlämning/minnessten,#9A3A3A,,5,icon,,,symbols:12
+point,naturvardspunkt,,,0x1170e,22,,Naturminne/naturobjekt,#5AB032,,5,icon,,,symbols:12
 # Intentionally not drawn (kept out of the map, not silently dropped)
 drop,hojdkurvstext,,,,,,Contour labels come from ele on the contours; the web uses these points,,,,,,,contours:12
 drop,markkantlinje,2611,,,,,Boundary towards unmapped area – implied by the polygons,,,,,

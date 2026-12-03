@@ -1,30 +1,436 @@
 {
+ "ancient-monument": {
+  "x": 145,
+  "y": 0,
+  "width": 36,
+  "height": 36,
+  "pixelRatio": 1
+ },
+ "ancient-monument-small": {
+  "x": 228,
+  "y": 138,
+  "width": 6,
+  "height": 6,
+  "pixelRatio": 1
+ },
+ "barrier": {
+  "x": 84,
+  "y": 117,
+  "width": 18,
+  "height": 18,
+  "pixelRatio": 1
+ },
+ "bathing": {
+  "x": 69,
+  "y": 94,
+  "width": 20,
+  "height": 20,
+  "pixelRatio": 1
+ },
+ "belfry": {
+  "x": 192,
+  "y": 138,
+  "width": 8,
+  "height": 8,
+  "pixelRatio": 1
+ },
+ "boat-harbour": {
+  "x": 90,
+  "y": 94,
+  "width": 20,
+  "height": 20,
+  "pixelRatio": 1
+ },
+ "border-cairn": {
+  "x": 201,
+  "y": 138,
+  "width": 8,
+  "height": 8,
+  "pixelRatio": 1
+ },
+ "boulders": {
+  "x": 166,
+  "y": 65,
+  "width": 24,
+  "height": 24,
+  "pixelRatio": 1
+ },
+ "cabin": {
+  "x": 210,
+  "y": 138,
+  "width": 8,
+  "height": 8,
+  "pixelRatio": 1
+ },
+ "camping": {
+  "x": 179,
+  "y": 117,
+  "width": 16,
+  "height": 16,
+  "pixelRatio": 1
+ },
+ "castle": {
+  "x": 111,
+  "y": 94,
+  "width": 20,
+  "height": 20,
+  "pixelRatio": 1
+ },
+ "chimney": {
+  "x": 62,
+  "y": 138,
+  "width": 12,
+  "height": 12,
+  "pixelRatio": 1
+ },
+ "church": {
+  "x": 191,
+  "y": 65,
+  "width": 22,
+  "height": 22,
+  "pixelRatio": 1
+ },
+ "dam": {
+  "x": 132,
+  "y": 94,
+  "width": 20,
+  "height": 20,
+  "pixelRatio": 1
+ },
+ "emergency-phone": {
+  "x": 153,
+  "y": 94,
+  "width": 20,
+  "height": 20,
+  "pixelRatio": 1
+ },
+ "flow": {
+  "x": 148,
+  "y": 138,
+  "width": 10,
+  "height": 10,
+  "pixelRatio": 1
+ },
+ "flow-large": {
+  "x": 174,
+  "y": 94,
+  "width": 20,
+  "height": 20,
+  "pixelRatio": 1
+ },
+ "footbridge": {
+  "x": 58,
+  "y": 65,
+  "width": 26,
+  "height": 26,
+  "pixelRatio": 1
+ },
+ "ford": {
+  "x": 85,
+  "y": 65,
+  "width": 26,
+  "height": 26,
+  "pixelRatio": 1
+ },
+ "goahti": {
+  "x": 17,
+  "y": 138,
+  "width": 14,
+  "height": 14,
+  "pixelRatio": 1
+ },
+ "guest-harbour": {
+  "x": 103,
+  "y": 117,
+  "width": 18,
+  "height": 18,
+  "pixelRatio": 1
+ },
+ "harbour": {
+  "x": 214,
+  "y": 65,
+  "width": 22,
+  "height": 22,
+  "pixelRatio": 1
+ },
+ "heliport": {
+  "x": 215,
+  "y": 0,
+  "width": 28,
+  "height": 28,
+  "pixelRatio": 1
+ },
+ "house": {
+  "x": 235,
+  "y": 138,
+  "width": 6,
+  "height": 6,
+  "pixelRatio": 1
+ },
+ "house-large": {
+  "x": 159,
+  "y": 138,
+  "width": 10,
+  "height": 10,
+  "pixelRatio": 1
+ },
+ "house-largest": {
+  "x": 196,
+  "y": 117,
+  "width": 16,
+  "height": 16,
+  "pixelRatio": 1
+ },
+ "lighthouse": {
+  "x": 122,
+  "y": 117,
+  "width": 18,
+  "height": 18,
+  "pixelRatio": 1
+ },
+ "lock": {
+  "x": 32,
+  "y": 138,
+  "width": 14,
+  "height": 14,
+  "pixelRatio": 1
+ },
+ "manor": {
+  "x": 47,
+  "y": 138,
+  "width": 14,
+  "height": 14,
+  "pixelRatio": 1
+ },
  "marsh": {
   "x": 0,
-  "y": 0,
+  "y": 155,
   "width": 16,
   "height": 5,
   "pixelRatio": 1
  },
  "marsh-wet": {
-  "x": 0,
-  "y": 5,
+  "x": 17,
+  "y": 155,
   "width": 16,
   "height": 4,
   "pixelRatio": 1
  },
+ "mast": {
+  "x": 213,
+  "y": 117,
+  "width": 16,
+  "height": 16,
+  "pixelRatio": 1
+ },
+ "milestone": {
+  "x": 0,
+  "y": 65,
+  "width": 28,
+  "height": 28,
+  "pixelRatio": 1
+ },
+ "mine": {
+  "x": 170,
+  "y": 138,
+  "width": 10,
+  "height": 10,
+  "pixelRatio": 1
+ },
+ "mountain-station": {
+  "x": 195,
+  "y": 94,
+  "width": 20,
+  "height": 20,
+  "pixelRatio": 1
+ },
+ "natural-monument": {
+  "x": 230,
+  "y": 117,
+  "width": 16,
+  "height": 16,
+  "pixelRatio": 1
+ },
+ "natural-object": {
+  "x": 0,
+  "y": 138,
+  "width": 16,
+  "height": 16,
+  "pixelRatio": 1
+ },
+ "nuclear": {
+  "x": 75,
+  "y": 138,
+  "width": 12,
+  "height": 12,
+  "pixelRatio": 1
+ },
+ "overnight-hut": {
+  "x": 88,
+  "y": 138,
+  "width": 12,
+  "height": 12,
+  "pixelRatio": 1
+ },
+ "pitch": {
+  "x": 0,
+  "y": 94,
+  "width": 22,
+  "height": 22,
+  "pixelRatio": 1
+ },
+ "rest-area": {
+  "x": 141,
+  "y": 117,
+  "width": 18,
+  "height": 18,
+  "pixelRatio": 1
+ },
+ "rest-hut": {
+  "x": 112,
+  "y": 65,
+  "width": 26,
+  "height": 26,
+  "pixelRatio": 1
+ },
+ "ruin": {
+  "x": 182,
+  "y": 0,
+  "width": 32,
+  "height": 32,
+  "pixelRatio": 1
+ },
+ "sea-rescue": {
+  "x": 216,
+  "y": 94,
+  "width": 20,
+  "height": 20,
+  "pixelRatio": 1
+ },
+ "shelter": {
+  "x": 0,
+  "y": 117,
+  "width": 20,
+  "height": 20,
+  "pixelRatio": 1
+ },
+ "shield": {
+  "x": 101,
+  "y": 138,
+  "width": 16,
+  "height": 12,
+  "pixelRatio": 1
+ },
+ "shield-e": {
+  "x": 118,
+  "y": 138,
+  "width": 16,
+  "height": 12,
+  "pixelRatio": 1
+ },
+ "shooting-range": {
+  "x": 65,
+  "y": 0,
+  "width": 40,
+  "height": 40,
+  "pixelRatio": 1
+ },
+ "snowmobile": {
+  "x": 106,
+  "y": 0,
+  "width": 38,
+  "height": 38,
+  "pixelRatio": 1
+ },
+ "sports": {
+  "x": 139,
+  "y": 65,
+  "width": 26,
+  "height": 26,
+  "pixelRatio": 1
+ },
+ "spot-height": {
+  "x": 34,
+  "y": 155,
+  "width": 4,
+  "height": 4,
+  "pixelRatio": 1
+ },
+ "station": {
+  "x": 29,
+  "y": 65,
+  "width": 28,
+  "height": 28,
+  "pixelRatio": 1
+ },
+ "temple": {
+  "x": 23,
+  "y": 94,
+  "width": 22,
+  "height": 22,
+  "pixelRatio": 1
+ },
  "thicket": {
   "x": 0,
-  "y": 9,
+  "y": 0,
   "width": 64,
   "height": 64,
   "pixelRatio": 1
  },
- "boulders": {
-  "x": 0,
-  "y": 73,
-  "width": 24,
-  "height": 24,
+ "tower": {
+  "x": 21,
+  "y": 117,
+  "width": 20,
+  "height": 20,
+  "pixelRatio": 1
+ },
+ "trail-mark": {
+  "x": 219,
+  "y": 138,
+  "width": 8,
+  "height": 8,
+  "pixelRatio": 1
+ },
+ "trail-parking": {
+  "x": 42,
+  "y": 117,
+  "width": 20,
+  "height": 20,
+  "pixelRatio": 1
+ },
+ "transformer": {
+  "x": 181,
+  "y": 138,
+  "width": 10,
+  "height": 10,
+  "pixelRatio": 1
+ },
+ "trig-point": {
+  "x": 160,
+  "y": 117,
+  "width": 18,
+  "height": 18,
+  "pixelRatio": 1
+ },
+ "turning-place": {
+  "x": 135,
+  "y": 138,
+  "width": 12,
+  "height": 12,
+  "pixelRatio": 1
+ },
+ "wind-turbine": {
+  "x": 46,
+  "y": 94,
+  "width": 22,
+  "height": 22,
+  "pixelRatio": 1
+ },
+ "windmill": {
+  "x": 63,
+  "y": 117,
+  "width": 20,
+  "height": 20,
   "pixelRatio": 1
  }
 }
