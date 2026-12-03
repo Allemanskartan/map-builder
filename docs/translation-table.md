@@ -246,7 +246,7 @@ and object types.
 | `kultur_lamning_punkt` | `2514` | Ruin | — | point | `0x1170c` | 24, 23, 22 | icon, `#9A3A3A`, 5×5 px | — |
 | `kultur_lamning_punkt` | Any | Fornlämning/minnessten | — | point | `0x1170d` | 24, 23, 22 | icon, `#9A3A3A`, 5×5 px | — |
 | `naturvardspunkt` | Any | Naturminne/naturobjekt | — | point | `0x1170e` | 24, 23, 22 | icon, `#5AB032`, 5×5 px | — |
-| `hojdkurvstext` | Any | Contour labels come from ele on the contours | — | drop | — | — | — | — |
+| `hojdkurvstext` | Any | Contour labels come from ele on the contours; the web uses these points | — | drop | — | — | — | — |
 | `markkantlinje` | `2611` | Boundary towards unmapped area – implied by the polygons | — | drop | — | — | — | — |
 | `markkantlinje` | `2616` | Closing line sea/lake – not drawn in Karta 1:50 000 | — | drop | — | — | — | — |
 | `markkantlinje` | `2617` | Closing line lake/watercourse – not drawn | — | drop | — | — | — | — |

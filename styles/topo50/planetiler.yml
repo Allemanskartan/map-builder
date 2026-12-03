@@ -1916,6 +1916,283 @@
    }
   },
   {
+   "id": "contours",
+   "features": [
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hojdlinje"
+       },
+       {
+        "lm:t": "2402"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x21"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "2402"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hojdlinje"
+       },
+       {
+        "lm:t": "2405"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x21"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "2405"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hojdlinje"
+       },
+       {
+        "lm:stodkurva": "Ja"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x22"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "tag_value": "lm:t"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "hojdlinje"
+         },
+         {
+          "lm:t": "2402"
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "hojdlinje"
+         },
+         {
+          "lm:t": "2405"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hojdlinje"
+       },
+       {
+        "lm:t": "2401"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x20"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "2401"
+      }
+     ],
+     "exclude_when": {
+      "__all__": [
+       {
+        "lm:l": "hojdlinje"
+       },
+       {
+        "lm:stodkurva": "Ja"
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hojdlinje"
+       },
+       {
+        "lm:t": "2404"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x20"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ]
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "2404"
+      }
+     ],
+     "exclude_when": {
+      "__all__": [
+       {
+        "lm:l": "hojdlinje"
+       },
+       {
+        "lm:stodkurva": "Ja"
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "lm:l": "hojdkurvstext"
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "hojdkurvstext"
+      },
+      {
+       "key": "ele",
+       "tag_value": "lm:karttext"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ]
+    }
+   ],
+   "tile_post_process": {
+    "merge_line_strings": {
+     "min_length": 0,
+     "buffer": 4
+    }
+   }
+  },
+  {
    "id": "roads",
    "features": [
     {

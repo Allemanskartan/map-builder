@@ -823,6 +823,183 @@
    }
   },
   {
+   "id": "contours-0x20",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "contours",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x20"
+    ]
+   ],
+   "metadata": {
+    "name": "Höjdkurva"
+   },
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#A48061",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     8,
+     0.5,
+     10,
+     0.6,
+     12,
+     1.02,
+     13,
+     1.2,
+     15,
+     1.38,
+     18,
+     3.0
+    ],
+    "line-opacity": 0.35
+   }
+  },
+  {
+   "id": "contours-0x21",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "contours",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x21"
+    ]
+   ],
+   "metadata": {
+    "name": "Gropkurva"
+   },
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#A48061",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     8,
+     0.5,
+     10,
+     0.6,
+     12,
+     1.02,
+     13,
+     1.2,
+     15,
+     1.38,
+     18,
+     3.0
+    ],
+    "line-opacity": 0.35
+   }
+  },
+  {
+   "id": "contours-0x22",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "contours",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x22"
+    ]
+   ],
+   "metadata": {
+    "name": "Stödkurva"
+   },
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#A48061",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     8,
+     0.5,
+     10,
+     0.7,
+     12,
+     1.19,
+     13,
+     1.4,
+     15,
+     1.61,
+     18,
+     3.5
+    ],
+    "line-opacity": 0.93
+   }
+  },
+  {
    "id": "water-0x18",
    "type": "line",
    "source": "allemanskartan",
@@ -4952,6 +5129,50 @@
      0.25,
      3.38
     ]
+   }
+  },
+  {
+   "id": "contours-label",
+   "type": "symbol",
+   "source": "allemanskartan",
+   "source-layer": "contours",
+   "minzoom": 12,
+   "filter": [
+    "==",
+    [
+     "get",
+     "type"
+    ],
+    "hojdkurvstext"
+   ],
+   "layout": {
+    "text-field": [
+     "get",
+     "ele"
+    ],
+    "text-font": [
+     "Inter Regular"
+    ],
+    "text-size": 12,
+    "text-rotate": [
+     "-",
+     90,
+     [
+      "coalesce",
+      [
+       "get",
+       "rot"
+      ],
+      90
+     ]
+    ],
+    "text-rotation-alignment": "map",
+    "text-padding": 0
+   },
+   "paint": {
+    "text-color": "#A48061",
+    "text-halo-color": "rgba(255, 255, 255, 0.7)",
+    "text-halo-width": 1.5
    }
   },
   {

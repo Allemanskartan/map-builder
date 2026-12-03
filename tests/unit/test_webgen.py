@@ -283,6 +283,41 @@ def test_sprites_are_up_to_date():
     assert used - {None} == set(index)
 
 
+def test_contours():
+    rules = stylegen.load(TOPO50 / "mapping.csv")
+    data = webgen.schema(rules, "topo50")
+    contours = next(layer for layer in data["layers"] if layer["id"] == "contours")
+    by_type = {f["attributes"][0]["value"]: f for f in contours["features"]}
+    # Index contours come first when zooming in, and are not also drawn as ordinary ones.
+    assert by_type["0x22"]["min_zoom"] < by_type["0x20"]["min_zoom"]
+    assert {"lm:stodkurva": "Ja"} in by_type["0x22"]["include_when"]["__all__"]
+    assert "lm:stodkurva" in json.dumps(by_type["0x20"]["exclude_when"])
+
+
+def test_contour_labels_are_lantmateriets_own_points():
+    """`hojdkurvstext` is not on the device (`drop`), but the web draws it."""
+    rules = stylegen.load(TOPO50 / "mapping.csv")
+    row = next(r for r in rules if r.layer == webgen.CONTOUR_LABELS)
+    assert row.kind == "drop" and row.web
+    data = webgen.schema(rules, "topo50")
+    contours = next(layer for layer in data["layers"] if layer["id"] == "contours")
+    label = next(f for f in contours["features"] if f["geometry"] == "point")
+    assert {a["key"]: a.get("tag_value") for a in label["attributes"]} == {
+        "type": None,
+        "ele": "lm:karttext",
+        "rot": "lm:textriktning",
+    }
+    layer = _layer("contours-label")
+    # 90° is an upright figure on an east-west contour.
+    assert layer["layout"]["text-rotate"] == ["-", 90, ["coalesce", ["get", "rot"], 90]]
+    assert "contours-hojdkurvstext" not in {x["id"] for x in _style()["layers"]}
+
+
+def test_drop_rows_without_a_web_value_are_nowhere():
+    data = webgen.schema([rule(kind="drop", type="", web=""), rule()], "t")
+    assert len(data["layers"][0]["features"]) == 1
+
+
 def test_names_are_coloured_by_category():
     paint = _layer("places-0x2800")["paint"]["text-color"]
     by_class = dict(zip(paint[2:-1:2], paint[3:-1:2], strict=True))
