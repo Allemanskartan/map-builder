@@ -34,6 +34,7 @@ STYLE_FILE = "maplibre.json"
 LOOK_FILE = "web.csv"
 TILES_URL = "pmtiles://vector.pmtiles"
 SOURCE = "allemanskartan"
+CONTOUR_LABELS = "hojdkurvstext"
 ATTRIBUTION = (
     '<a href="https://www.lantmateriet.se/">Lantmäteriet</a> Topografi 50 (CC0), '
     '<a href="https://www.trafikverket.se/">Trafikverket</a> NVDB (CC0)'
@@ -177,7 +178,24 @@ LINE_MIN_SIZE = 0  # px
 MERGE_LINES = {"merge_line_strings": {"min_length": 0, "buffer": 4}}
 
 
+def _web_kind(rule: Rule) -> tuple[str, str] | None:
+    """Geometry and type of a rule in the tiles, or None if the web does not have it.
+
+    A `drop` row with a `web` value is a point that only the web draws, such as the contour
+    labels. It has no Garmin type, so its type is the Lantmäteriet layer.
+    """
+    if not rule.web:
+        return None
+    return ("point", rule.layer) if rule.kind == "drop" else (rule.kind, rule.type)
+
+
 def _attributes(rule: Rule, layer: str = "") -> list[dict]:
+    if rule.layer == CONTOUR_LABELS:
+        return [
+            {"key": "type", "value": rule.layer},
+            {"key": "ele", "tag_value": "lm:karttext"},
+            {"key": "rot", "tag_value": "lm:textriktning", "type": "double"},
+        ]
     attrs = [{"key": "type", "value": rule.type}]
     if layer == "landcover":
         return attrs  # the style draws no land-cover names
@@ -204,11 +222,11 @@ def schema(rules: list[Rule], name: str) -> dict:
     """The Planetiler custom-map schema, without `sources` (they are set per build)."""
     layers: dict[str, list] = {}
     for i, rule in enumerate(rules):
-        if not rule.web or rule.kind == "drop":
+        if not (web := _web_kind(rule)):
             continue
         layer, min_zoom, max_zoom = zooms(rule)
         feature = {
-            "geometry": GEOMETRY[rule.kind],
+            "geometry": GEOMETRY[web[0]],
             "min_zoom": min_zoom,
             **({"max_zoom": max_zoom} if max_zoom < MAX_ZOOM else {}),
             **(
@@ -273,6 +291,8 @@ TEXT_COLOURS = {
     "Skyddad natur": "#3F9A2B",
 }
 TEXT_COLOUR = "#464646"
+CONTOUR_COLOUR = "#A48061"
+CONTOUR_TEXT_SIZE = 12  # px
 UPRIGHT = ["Tätort", "Bebyggelse", "Kyrka"]
 # The raster's text (`textstorleksklass` 2 is about 22 px high) is too big for a screen full of
 # names; the web uses about 65 % of it and keeps the proportions between the classes.
@@ -437,9 +457,9 @@ def _web_types(rules: list[Rule]) -> dict[tuple[str, str, str], int]:
     """(tile layer, kind, Garmin type) → lowest zoom of any web row, in mapping.csv order."""
     out: dict[tuple[str, str, str], int] = {}
     for r in rules:
-        if r.web and r.kind != "drop":
+        if web := _web_kind(r):
             layer, zoom, _ = zooms(r)
-            key = (layer, r.kind, r.type)
+            key = (layer, *web)
             out[key] = min(out.get(key, zoom), zoom)
     return out
 
@@ -547,6 +567,32 @@ def style(rules: list[Rule], looks: list[Look], name: str, url: str = TILES_URL)
                 layers.append(_look_layer(look, key[0], types[key], id_))
     if missing := sorted(k for k in types if k[1] != "point" and k not in drawn):
         raise ValueError(f"web.csv has no look for {missing}")
+    if key := next((k for k in types if k[2] == CONTOUR_LABELS), None):
+        layers.append(
+            {
+                "id": "contours-label",
+                "type": "symbol",
+                "source": SOURCE,
+                "source-layer": key[0],
+                "minzoom": types[key],
+                "filter": ["==", ["get", "type"], CONTOUR_LABELS],
+                "layout": {
+                    "text-field": ["get", "ele"],
+                    "text-font": FONT,
+                    "text-size": CONTOUR_TEXT_SIZE,
+                    # `textriktning` is the direction of the top of the figures, counter-clockwise
+                    # from east; MapLibre turns the text clockwise from its upright position.
+                    "text-rotate": ["-", 90, ["coalesce", ["get", "rot"], 90]],
+                    "text-rotation-alignment": "map",
+                    "text-padding": 0,
+                },
+                "paint": {
+                    "text-color": CONTOUR_COLOUR,
+                    "text-halo-color": "rgba(255, 255, 255, 0.7)",
+                    "text-halo-width": 1.5,
+                },
+            }
+        )
     if "roads" in {k[0] for k in types}:
         layers.append(
             {
@@ -574,7 +620,9 @@ def style(rules: list[Rule], looks: list[Look], name: str, url: str = TILES_URL)
     colours: list = ["match", category]
     for key, colour in TEXT_COLOURS.items():
         colours += [key, colour]
-    for layer, kind, type_ in sorted(k for k in types if k[1] == "point"):
+    for layer, kind, type_ in sorted(
+        k for k in types if k[1] == "point" and k[2] != CONTOUR_LABELS
+    ):
         font = (
             FONT_BOLD
             if type_ in ("0x0400", "0x0800")

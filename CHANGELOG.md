@@ -35,6 +35,9 @@
   sprite sheet. Minor roads, buildings and small names come in from z11–12 and main roads
   (Landsväg) from z8. Rebuild `vector.pmtiles`: the tiles carry new attributes (`t`, `class`).
   The Garmin style is unchanged; docs/style-comparison.md lists where it differs from the raster.
+- **Contours on the web** (#155): the Topografi 50 contours, index contours from z11 and all from
+  z12, with Lantmäteriet's own label points, drawn as in Karta 1:50 000. The tiles grow: Storuman
+  37 → 71 MB, Stockholm County 63 → 101 MB.
 - **Web terrain tiles** (#148, ADR-0012): `build --products terrain --dem-dir <grid 50+>` (or
   `--web` with `--dem-dir`) writes `<out>/web/terrain.pmtiles`, Markhöjdmodell grid 50+ as
   Mapbox-encoded lossless WebP tiles, z0–z11, for MapLibre's hillshade. The PMTiles archive

@@ -131,7 +131,6 @@ follows:
   and a Sami name, the upper name has 1–3 and the lower 7–9, so both fit. Below z12 only
   above/below is used, which keeps the name centred on the place.
 - **Left out for now:**
-  - `contours` (open, see below);
   - point symbols, which wait for sprites;
   - power lines, shore lines, hydro structures, and the names along lines.
 
@@ -160,7 +159,17 @@ adapted to the device: translation LM → Garmin → web, with a loss at each st
   (`textkategori`): water names are blue, terrain names grey and nature reserves green, all italic.
 - **Legend names** are in the style as `metadata.name`.
 
-Not there yet, though Karta 1:50 000 has them: contours, road number shields, point symbols, small
+- **Contours** are the Topografi 50 vectors, the same as on the device: index contours from z11,
+  all contours from z12. They match the raster map line by line. Generating them from the elevation
+  model was not tried: the result would differ from the raster, and the vectors are already there.
+- **Contour labels** are Lantmäteriet's own points (`hojdkurvstext`), which the device does not
+  use. They lie on the contours (475 of 475 checked) and `textriktning` is the direction of the top
+  of the figures, so the labels stand where the raster map has them. The `drop` row of the layer
+  has a `web` value, which makes it a point in the web tiles only.
+- **What contours cost:** Storuman 37 → 71 MB, Stockholm County 63 → 101 MB. The biggest tile from
+  z11 up grows from 80 to 103 kB gzipped. Sweden is estimated at 4–5 GB, which is not built yet.
+
+Not there yet, though Karta 1:50 000 has them: road number shields, point symbols, small
 houses (points in Topografi 50), power lines, and names along watercourses.
 
 ### Planetiler as a pinned tool
@@ -239,5 +248,3 @@ directory. ADR-0002 still holds: Java is used only as an external tool.
 - Faint straight lines about 2 km apart show in the hillshade. They are in grid 50+ itself
   and are probably the edges of production blocks, not tile seams. Smoothing them, or using
   the 1 m elevation model from Lantmäteriet's STAC API instead, is open.
-- Contours on the web: Topografi 50 vectors (as on the device) or generated from the
-  elevation model. This is open in the website's ADR-0001 too.
