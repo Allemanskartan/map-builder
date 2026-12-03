@@ -38,6 +38,10 @@
 - **Contours on the web** (#155): the Topografi 50 contours, index contours from z11 and all from
   z12, with Lantmäteriet's own label points, drawn as in Karta 1:50 000. The tiles grow: Storuman
   37 → 71 MB, Stockholm County 63 → 101 MB.
+- **Houses, symbols and road numbers on the web** (#155): the small houses, about 50 map symbols
+  redrawn from Karta 1:50 000 (huts, churches, masts, ancient monuments, bathing places, …), heights
+  of trig points and spot heights, blue and green road number shields, and blue contours on glaciers.
+  The tiles have a new layer, `symbols`. Rebuild `vector.pmtiles`.
 - **Web terrain tiles** (#148, ADR-0012): `build --products terrain --dem-dir <grid 50+>` (or
   `--web` with `--dem-dir`) writes `<out>/web/terrain.pmtiles`, Markhöjdmodell grid 50+ as
   Mapbox-encoded lossless WebP tiles, z0–z11, for MapLibre's hillshade. The PMTiles archive

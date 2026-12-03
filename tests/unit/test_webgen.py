@@ -9,13 +9,23 @@ import zlib
 from dataclasses import replace
 from pathlib import Path
 
+import numpy as np
 import pytest
 
-from allemanskartan import stylegen, webgen
+from allemanskartan import stylegen, webgen, websymbols
 
 ROOT = Path(__file__).resolve().parents[2]
 TOPO50 = ROOT / "styles" / "topo50"
-LAYERS = {"water", "landcover", "roads", "paths", "places", "contours", "buildings", "boundaries"}
+LAYERS = {
+    "water",
+    "landcover",
+    "roads",
+    "paths",
+    "places",
+    "contours",
+    "buildings",
+    "boundaries",
+} | {"symbols"}
 
 
 def rule(**kw) -> stylegen.Rule:
@@ -205,7 +215,11 @@ def test_style_matches_the_schema():
         if layer["type"] == "background":
             continue
         assert layer["source"] == webgen.SOURCE
-        type_filter = [f for f in layer.get("filter", [])[1:] if f[1] == ["get", "type"]]
+        type_filter = [
+            f
+            for f in layer.get("filter", [])[1:]
+            if isinstance(f, list) and len(f) == 3 and f[1] == ["get", "type"]
+        ]
         for f in type_filter:
             assert (layer["source-layer"], f[2]) in written, layer["id"]
 
@@ -243,8 +257,10 @@ def test_object_types_in_web_csv_exist():
     """A wrong `t` would silently draw nothing."""
     rules = stylegen.load(TOPO50 / "mapping.csv")
     for look in _looks():
-        if look.t:
-            types = {r.t for r in rules if r.kind == "line" and r.type == look.type and r.web}
+        kind = {"icon": "point", "line": "line"}.get(look.kind)
+        rows = [r for r in rules if (r.kind, r.type) == (kind, look.type) and r.web]
+        if look.t and not any(r.layer in webgen.T_TAGS for r in rows):
+            types = {r.t for r in rows}
             assert look.t in types or "" in types, look
 
 
@@ -268,19 +284,76 @@ def test_bad_look_row(tmp_path, row):
 
 
 def test_sprites_are_up_to_date():
-    """Compared by pixels: zlib versions compress the same image to different bytes."""
+    """Compared by pixels: zlib versions compress the same image to different bytes, and a sample
+    on the edge of a shape may fall on either side on another machine."""
     for ratio, suffix in ((1, ""), (2, "@2x")):
-        width, height, rgba, index = webgen.sprite_sheet(ratio)
+        sheet, index = websymbols.sprite_sheet(ratio)
+        height, width = sheet.shape[:2]
         meta = json.loads((TOPO50 / f"sprite{suffix}.json").read_text(encoding="utf-8"))
         assert meta == index
         data = (TOPO50 / f"sprite{suffix}.png").read_bytes()
         assert struct.unpack(">2I", data[16:24]) == (width, height)
         size = struct.unpack(">I", data[33:37])[0]
-        rows = zlib.decompress(data[41 : 41 + size])
-        line = width * 4 + 1
-        assert b"".join(rows[y * line + 1 : (y + 1) * line] for y in range(height)) == rgba
-    used = {layer["paint"].get("fill-pattern") for layer in _style()["layers"] if "paint" in layer}
-    assert used - {None} == set(index)
+        rows = np.frombuffer(zlib.decompress(data[41 : 41 + size]), np.uint8)
+        stored = rows.reshape(height, width * 4 + 1)[:, 1:].reshape(height, width, 4)
+        assert np.abs(stored.astype(int) - sheet).mean() < 0.05
+
+
+def test_every_image_is_used_and_exists():
+    looks = _looks()
+    icons = {x.pattern for x in looks if x.kind == "icon"}
+    assert icons | {"shield", "shield-e"} == set(websymbols.SYMBOLS)
+    assert {x.pattern for x in looks if x.kind == "fill" and x.pattern} == set(websymbols.PATTERNS)
+
+
+def test_symbols_are_centred_on_the_point():
+    """MapLibre puts the middle of the image on the point and turns it around that."""
+    for name in websymbols.SYMBOLS:
+        height, width = websymbols.symbol(name, 1).shape[:2]
+        assert height == width or name.startswith("shield")
+        assert height % 2 == 0
+    house = websymbols.symbol("house", 2)
+    assert (house == house[::-1, ::-1]).all()
+
+
+def _evaluate(match: list, **properties):
+    """A `match` on `type` and `t`, as MapLibre evaluates it."""
+    while isinstance(match, list) and match[0] == "match":
+        value = properties.get(match[1][1])
+        cases = dict(zip(match[2:-1:2], match[3:-1:2], strict=True))
+        match = cases.get(value, match[-1])
+    return match
+
+
+def test_symbol_layer_picks_the_image():
+    layout = _layer("symbols-icon")["layout"]
+    image = layout["icon-image"]
+    assert _evaluate(image, type="0x6404", t="1042") == "church"
+    assert _evaluate(image, type="0x11518", t="Badplats") == "bathing"
+    assert _evaluate(image, type="0x11518", t="Travbana") == ""  # not drawn in the raster map
+    assert _evaluate(image, type="0x1170d", t="2511") == "ancient-monument"
+    order = layout["symbol-sort-key"]
+    assert _evaluate(order, type="0x11507") > _evaluate(
+        order, type="0x1151c"
+    )  # hut over turning place
+    houses = _layer("buildings-icon")["layout"]["icon-image"]
+    assert _evaluate(houses, type="0x6402", t="2045") == "house"
+
+
+def test_road_numbers():
+    green, blue = _layer("roads-shield-e"), _layer("roads-shield")
+    assert green["layout"]["icon-image"] == "shield-e"
+    assert blue["filter"][-1] == ["!", green["filter"][-1]]
+    assert green["minzoom"] < blue["minzoom"]
+    data = webgen.schema(stylegen.load(TOPO50 / "mapping.csv"), "topo50")
+    roads = next(layer for layer in data["layers"] if layer["id"] == "roads")
+    attrs = {a["key"]: a for a in roads["features"][0]["attributes"]}
+    assert "min_zoom" not in attrs["ref"]
+    assert attrs["name"]["min_zoom"] == _layer("roads-label")["minzoom"]
+
+
+def test_glacier_contours_are_told_apart():
+    assert _layer("contours-0x22-Ja")["paint"] != _layer("contours-0x22-Nej")["paint"]
 
 
 def test_contours():
@@ -332,7 +405,12 @@ def test_style_draw_order():
     assert ids.index("landcover-0x50") < ids.index("water-0x3c")
     assert ids.index("roads-0x06-1811") < ids.index("roads-0x04-1809") < ids.index("roads-0x01")
     assert ids.index("roads-0x01") < ids.index("roads-0x03-1804-2")
-    assert ids.index("roads-0x01") < ids.index("roads-label") < ids.index("places-0x0400")
+    # MapLibre places the labels of the last layers first: big towns win over everything.
+    labels = ["roads-0x01", "contours-label", "roads-label", "symbols-height", "places-0x2800"]
+    labels += ["places-0x0c00", "roads-shield", "roads-shield-e", "places-0x0a00"]
+    labels += ["places-0x0800", "places-0x0400"]
+    assert sorted(labels, key=ids.index) == labels
+    assert ids[-1] == "places-0x0400"
 
 
 def test_style_source_and_attribution():

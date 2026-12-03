@@ -169,8 +169,26 @@ adapted to the device: translation LM → Garmin → web, with a loss at each st
 - **What contours cost:** Storuman 37 → 71 MB, Stockholm County 63 → 101 MB. The biggest tile from
   z11 up grows from 80 to 103 kB gzipped. Sweden is estimated at 4–5 GB, which is not built yet.
 
-Not there yet, though Karta 1:50 000 has them: road number shields, point symbols, small
-houses (points in Topografi 50), power lines, and names along watercourses.
+- **Symbols and houses** are points: the tile layer `symbols`, and `buildings` for the small houses,
+  which Topografi 50 has as points. The symbols are redrawn in `websymbols.py`. For each point type
+  the raster was cut out around every point in the two sheets, turned by its `rotation`, and the
+  median taken, which leaves the symbol without its surroundings. The shapes trace that picture.
+  They are in the same sprite sheet as the patterns, at 1x and 2x, and have the raster's size at z13.
+- **One map layer per tile layer** draws all symbols, with an expression that picks the image, instead
+  of about 65 layers. Symbols never give way to each other or to names, as in the raster map. The order
+  in `web.csv` is the drawing order.
+- **What `t` is.** Normally the objekttypnr. For facility points it is the purpose (`andamal`), because
+  the raster has a symbol for each, and for contours it tells if they are on a glacier. Glacier contours
+  are blue; that is an estimate, no glacier is in the two sheets.
+- **Road numbers** stand on blue shields, European roads on green ones. Street names are left out of the
+  tiles below z13, where they are not drawn, so that roads join into lines long enough for a shield.
+- **Who gives way:** big towns win over smaller places, then come road numbers, other names, heights,
+  street names and contour labels. MapLibre places the last layer first, so the style lists them in the
+  opposite order. Until now small names could push out big ones.
+- **Cost:** Storuman 71 → 72 MB, Stockholm County 101 → 107 MB.
+
+Not there yet, though Karta 1:50 000 has them: power lines, ski lifts, names along watercourses and
+trails, and rotated names.
 
 ### Planetiler as a pinned tool
 Planetiler joins `TOOLS` in `tools.py` and is fetched by `allemanskartan tools fetch`:
@@ -241,7 +259,7 @@ directory. ADR-0002 still holds: Java is used only as an external tool.
 - Whether the generated schema will be enough. If Planetiler's YAML schema cannot express
   what the style needs, such as merging small polygons at low zoom or a label grid, the
   profile moves to Java and is still generated from the same rows.
-- Sprites for the point symbols. Labels use Inter Regular, Inter SemiBold and Inter Italic, the
+- Labels use Inter Regular, Inter SemiBold and Inter Italic, the
   website's UI font. The website serves their glyph PBFs
   next to the style (`glyphs/{fontstack}/{range}.pbf`). A missing font stack makes MapLibre
   drop whole tiles, not just their labels.

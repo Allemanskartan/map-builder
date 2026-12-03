@@ -3,13 +3,14 @@
 # tiles and from which zoom; this file decides how they are drawn.
 #
 # One row per stroke or fill, drawn in file order (first = bottom). A type can have several rows.
-#   kind     fill | outline (the edge of a polygon) | line
-#   type, t  Garmin type of the mapping.csv rows; t limits the row to one objekttypnr
+#   kind     fill | outline (the edge of a polygon) | line | icon
+#   type, t  Garmin type of the mapping.csv rows; t limits the row to one objekttypnr, for
+#            facility points to one purpose (`andamal`), and for contours to Ja/Nej: on a glacier
 #   name     legend text (Swedish); rows without it are extra strokes of the same symbol
 #   width, dash, offset, gap   pixels of the 1:50 000 raster (1 px = 0.1 mm on paper = 5 m)
 #            dash "0 6.8" with cap=round is a row of dots; offset > 0 is inside an outline;
 #            gap draws two lines with that space between them
-#   pattern  sprite image of a fill (webgen.PATTERNS)
+#   pattern  sprite image of a fill or the symbol of an icon (websymbols.py)
 #   source   50k = measured in the raster; est = the symbol was not found in the two sheets
 #            at hand (65_6_55, 72_5_50), so it is an estimate in the same manner
 kind,type,t,name,colour,opacity,width,dash,offset,gap,cap,pattern,source
@@ -41,9 +42,12 @@ fill,0x4d,,Glaciär,#F4FAFF,,,,,,,,est
 fill,0x0e,,Start- och landningsbana,#FFDDBB,,,,,,,,50k
 fill,0x13,,Byggnad,#7F7F7F,,,,,,,,50k
 # Contours. The raster's thin lines blend with the ground, the index contours almost cover it
-line,0x20,,Höjdkurva,#A48061,0.35,1.2,,,,round,,50k
-line,0x21,,Gropkurva,#A48061,0.35,1.2,,,,round,,est
-line,0x22,,Stödkurva,#A48061,0.93,1.4,,,,round,,50k
+line,0x20,Nej,Höjdkurva,#A48061,0.35,1.2,,,,round,,50k
+line,0x21,Nej,Gropkurva,#A48061,0.35,1.2,,,,round,,est
+line,0x22,Nej,Stödkurva,#A48061,0.93,1.4,,,,round,,50k
+line,0x20,Ja,Höjdkurva på glaciär,#0080E6,0.35,1.2,,,,round,,est
+line,0x21,Ja,,#0080E6,0.35,1.2,,,,round,,est
+line,0x22,Ja,,#0080E6,0.93,1.4,,,,round,,est
 # Water lines
 line,0x18,,Vattendrag,#00A6FF,,1.3,,,,,,50k
 line,0x10e17,,Strandlinje,#40BAFF,,1.5,,,,,,50k
@@ -117,3 +121,69 @@ line,0x10e0e,,Museijärnväg,#666666,,2,,,,,,est
 line,0x10e0e,,,#666666,,9,2.5 40,,,butt,,est
 line,0x14,,Järnväg,#666666,,3.3,,,,,,50k
 line,0x14,,,#666666,,16,4 54,,,butt,,50k
+# Points. Symbols are drawn in websymbols.py from the median of the raster at every point
+icon,0x6402,,Byggnad,,,,,,,,house,50k
+icon,0x11501,,Byggnad större,,,,,,,,house-large,50k
+icon,0x11502,,Byggnad störst,,,,,,,,house-largest,50k
+icon,0x11707,1596,Strömriktning,,,,,,,,flow,50k
+icon,0x11707,1597,,,,,,,,,flow-large,50k
+icon,0x11708,,Sluss,,,,,,,,lock,50k
+icon,0x11709,,Damm,,,,,,,,dam,50k
+icon,0x1151c,,Vändplats,,,,,,,,turning-place,50k
+icon,0x1151b,,Vägbom eller grind,,,,,,,,barrier,50k
+icon,0x1151a,,Transformatorstation,,,,,,,,transformer,50k
+icon,0x1151d,,Rastplats,,,,,,,,rest-area,est
+icon,0x1170b,,Gruvhål,,,,,,,,mine,est
+icon,0x1170a,,Milstolpe,,,,,,,,milestone,50k
+icon,0x1170d,2511,Fornlämning,,,,,,,,ancient-monument,50k
+icon,0x1170d,2512,"Fornlämning, mindre",,,,,,,,ancient-monument-small,50k
+icon,0x1170d,2515,Minnessten,,,,,,,,ancient-monument-small,est
+icon,0x1170d,2516,Övrig kulturhistorisk lämning,,,,,,,,ancient-monument-small,est
+icon,0x1170c,,Ruin,,,,,,,,ruin,50k
+icon,0x1170e,5804,Naturminne,,,,,,,,natural-monument,50k
+icon,0x1170e,5803,Övrigt naturobjekt,,,,,,,,natural-object,50k
+icon,0x11500,,Riksröse,,,,,,,,border-cairn,est
+icon,0x2800,,Höjdpunkt,,,,,,,,spot-height,50k
+icon,0x6616,,Triangelpunkt,,,,,,,,trig-point,50k
+icon,0x11518,Fotbollsplan,Bollplan,,,,,,,,pitch,50k
+icon,0x11518,Bollplan,,,,,,,,,pitch,50k
+icon,0x11518,Skjutbana,Skjutbana,,,,,,,,shooting-range,50k
+icon,0x11518,"Skjutbana, mindre",,,,,,,,,shooting-range,50k
+icon,0x11518,Idrottsanläggning,Idrottsanläggning,,,,,,,,sports,50k
+icon,0x11518,Badplats,Badplats,,,,,,,,bathing,50k
+icon,0x11518,Campingplats,Campingplats,,,,,,,,camping,50k
+icon,0x11518,Småbåtshamn,Småbåtshamn,,,,,,,,boat-harbour,50k
+icon,0x11518,Gästhamn,Gästhamn,,,,,,,,guest-harbour,50k
+icon,0x11518,Hamn,Hamn,,,,,,,,harbour,50k
+icon,0x11518,Sjöräddningsstation,Sjöräddningsstation,,,,,,,,sea-rescue,50k
+icon,0x11517,,Skorsten,,,,,,,,chimney,50k
+icon,0x11516,,Mast,,,,,,,,mast,50k
+icon,0x11510,,Torn,,,,,,,,tower,50k
+icon,0x11511,,Väderkvarn,,,,,,,,windmill,50k
+icon,0x11512,,Vindkraftverk,,,,,,,,wind-turbine,est
+icon,0x11513,,Kärnkraftverk,,,,,,,,nuclear,est
+icon,0x11514,,Fyr,,,,,,,,lighthouse,est
+icon,0x11515,,Skyddsvärn,,,,,,,,cabin,est
+icon,0x11504,,Klockstapel,,,,,,,,belfry,50k
+icon,0x6404,,Kyrka,,,,,,,,church,50k
+icon,0x11503,,Religiös byggnad,,,,,,,,temple,50k
+icon,0x1150e,,Herrgård,,,,,,,,manor,50k
+icon,0x1150f,,Slott,,,,,,,,castle,50k
+icon,0x1150b,,Forskningsstation,,,,,,,,house,50k
+icon,0x1150c,,Hembygdsgård,,,,,,,,house,50k
+icon,0x1150d,,Naturum,,,,,,,,house,est
+icon,0x11700,,Vad,,,,,,,,ford,50k
+icon,0x11706,,Gångbro,,,,,,,,footbridge,50k
+icon,0x11701,,Hjälptelefon,,,,,,,,emergency-phone,est
+icon,0x11702,,Parkering vid led,,,,,,,,trail-parking,50k
+icon,0x11703,,Stormklocka,,,,,,,,trail-mark,est
+icon,0x11705,,Blinkfyr,,,,,,,,trail-mark,est
+icon,0x11704,,Påbjuden färdväg för skoter,,,,,,,,snowmobile,50k
+icon,0x11505,,Kåta,,,,,,,,goahti,50k
+icon,0x11508,,Enslig stuga i fjällen,,,,,,,,cabin,50k
+icon,0x11506,,Vindskydd,,,,,,,,shelter,50k
+icon,0x11507,,Raststuga,,,,,,,,rest-hut,50k
+icon,0x1150a,,Övernattningsstuga,,,,,,,,overnight-hut,50k
+icon,0x11509,,Fjällstation,,,,,,,,mountain-station,50k
+icon,0x11519,,Helikopterplats,,,,,,,,heliport,50k
+icon,0x1151f,,Järnvägsstation,,,,,,,,station,50k

@@ -21,7 +21,17 @@ from pathlib import Path
 
 import osmium
 
-from . import __version__, memory, nvdb_network, overview, street_names, stylegen, tools, webgen
+from . import (
+    __version__,
+    memory,
+    nvdb_network,
+    overview,
+    street_names,
+    stylegen,
+    tools,
+    webgen,
+    websymbols,
+)
 from . import convert as convert_mod
 from . import dem as dem_mod
 from . import terrain as terrain_mod
@@ -711,7 +721,7 @@ def build(
                 ),
                 encoding="utf-8",
             )
-            webgen.write_sprites(dest.parent)
+            websymbols.write_sprites(dest.parent)
             outputs["style"] = {"file": f"{WEB_DIR}/{style_path.name}"}
             log(f"vector: {dest} ({size / 1e6:.1f} MB) in {steps[-1].seconds}s")
 

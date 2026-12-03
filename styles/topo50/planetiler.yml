@@ -215,7 +215,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -255,7 +256,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -295,7 +297,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -335,7 +338,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -375,7 +379,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -1520,6 +1525,93 @@
        "tag_value": "name"
       }
      ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "2045"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x6402"
+      },
+      {
+       "key": "t",
+       "value": "2045"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "2046"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11501"
+      },
+      {
+       "key": "t",
+       "value": "2046"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "2047"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11502"
+      },
+      {
+       "key": "t",
+       "value": "2047"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
     }
    ]
   },
@@ -1615,7 +1707,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -1655,7 +1748,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -1695,7 +1789,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -1735,7 +1830,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -1775,7 +1871,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -1815,7 +1912,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -1855,7 +1953,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -1895,7 +1994,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -1946,7 +2046,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -1954,7 +2055,7 @@
       },
       {
        "key": "t",
-       "value": "2402"
+       "tag_value": "lm:i_glaciar"
       }
      ]
     },
@@ -1986,7 +2087,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -1994,7 +2096,7 @@
       },
       {
        "key": "t",
-       "value": "2405"
+       "tag_value": "lm:i_glaciar"
       }
      ]
     },
@@ -2026,7 +2128,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -2034,7 +2137,7 @@
       },
       {
        "key": "t",
-       "tag_value": "lm:t"
+       "tag_value": "lm:i_glaciar"
       }
      ],
      "exclude_when": {
@@ -2090,7 +2193,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -2098,7 +2202,7 @@
       },
       {
        "key": "t",
-       "value": "2401"
+       "tag_value": "lm:i_glaciar"
       }
      ],
      "exclude_when": {
@@ -2140,7 +2244,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -2148,7 +2253,7 @@
       },
       {
        "key": "t",
-       "value": "2404"
+       "tag_value": "lm:i_glaciar"
       }
      ],
      "exclude_when": {
@@ -2223,7 +2328,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -2263,7 +2369,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -2303,7 +2410,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -2346,7 +2454,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -2386,7 +2495,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -2442,7 +2552,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -2482,7 +2593,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -2538,7 +2650,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -2578,7 +2691,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -2634,7 +2748,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -2674,7 +2789,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -2730,7 +2846,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -2770,7 +2887,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -2826,7 +2944,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -2866,7 +2985,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -2922,7 +3042,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -2962,7 +3083,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3018,7 +3140,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3058,7 +3181,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3111,7 +3235,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3151,7 +3276,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3191,7 +3317,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3242,7 +3369,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3282,7 +3410,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3322,7 +3451,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3362,7 +3492,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3402,7 +3533,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3442,7 +3574,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3482,7 +3615,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3522,7 +3656,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3562,7 +3697,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3602,7 +3738,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3642,7 +3779,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3682,7 +3820,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3722,7 +3861,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3762,7 +3902,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3802,7 +3943,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3842,7 +3984,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -3882,7 +4025,8 @@
         {
          "tag_value": "lm:gatunamn_nvdb"
         }
-       ]
+       ],
+       "min_zoom": 13
       },
       {
        "key": "ref",
@@ -9029,6 +9173,1391 @@
        }
       ]
      }
+    }
+   ]
+  },
+  {
+   "id": "symbols",
+   "features": [
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hojdpunkt"
+       },
+       {
+        "lm:t": "2412"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x6616"
+      },
+      {
+       "key": "t",
+       "value": "2412"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      },
+      {
+       "key": "ele",
+       "tag_value": "ele"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "lm:l": "hojdpunkt"
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "t",
+       "tag_value": "lm:t"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      },
+      {
+       "key": "ele",
+       "tag_value": "ele"
+      }
+     ],
+     "exclude_when": {
+      "__all__": [
+       {
+        "lm:l": "hojdpunkt"
+       },
+       {
+        "lm:t": "2412"
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "riksrose"
+       },
+       {
+        "lm:t": "5121"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11500"
+      },
+      {
+       "key": "t",
+       "value": "5121"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "1042"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x6404"
+      },
+      {
+       "key": "t",
+       "value": "1042"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "2037"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11503"
+      },
+      {
+       "key": "t",
+       "value": "2037"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "2016"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11504"
+      },
+      {
+       "key": "t",
+       "value": "2016"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "1044"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11505"
+      },
+      {
+       "key": "t",
+       "value": "1044"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "1046"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11506"
+      },
+      {
+       "key": "t",
+       "value": "1046"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "1050"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11507"
+      },
+      {
+       "key": "t",
+       "value": "1050"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "2032"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11508"
+      },
+      {
+       "key": "t",
+       "value": "2032"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "2033"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11509"
+      },
+      {
+       "key": "t",
+       "value": "2033"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "2041"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1150a"
+      },
+      {
+       "key": "t",
+       "value": "2041"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "2048"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1150b"
+      },
+      {
+       "key": "t",
+       "value": "2048"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "2049"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1150c"
+      },
+      {
+       "key": "t",
+       "value": "2049"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "2050"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1150d"
+      },
+      {
+       "key": "t",
+       "value": "2050"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "2034"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1150e"
+      },
+      {
+       "key": "t",
+       "value": "2034"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "2038"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1150f"
+      },
+      {
+       "key": "t",
+       "value": "2038"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "1045"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11510"
+      },
+      {
+       "key": "t",
+       "value": "1045"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "1047"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11511"
+      },
+      {
+       "key": "t",
+       "value": "1047"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "2025"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11512"
+      },
+      {
+       "key": "t",
+       "value": "2025"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "2035"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11513"
+      },
+      {
+       "key": "t",
+       "value": "2035"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "1051"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11514"
+      },
+      {
+       "key": "t",
+       "value": "1051"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadspunkt"
+       },
+       {
+        "lm:t": "1052"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11515"
+      },
+      {
+       "key": "t",
+       "value": "1052"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadsanlaggningspunkt"
+       },
+       {
+        "lm:t": "2019"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11516"
+      },
+      {
+       "key": "t",
+       "value": "2019"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadsanlaggningspunkt"
+       },
+       {
+        "lm:t": "2022"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11517"
+      },
+      {
+       "key": "t",
+       "value": "2022"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "lm:l": "anlaggningsomradespunkt"
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11518"
+      },
+      {
+       "key": "t",
+       "tag_value": "lm:andamal"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "flygplatspunkt"
+       },
+       {
+        "lm:t": "2852"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11519"
+      },
+      {
+       "key": "t",
+       "value": "2852"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 13,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "transformatoromradespunkt"
+       },
+       {
+        "lm:t": "1742"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1151a"
+      },
+      {
+       "key": "t",
+       "value": "1742"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 13,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vagpunkt"
+       },
+       {
+        "lm:t": "2203"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1151b"
+      },
+      {
+       "key": "t",
+       "value": "2203"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 13,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vagpunkt"
+       },
+       {
+        "lm:t": "2205"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1151c"
+      },
+      {
+       "key": "t",
+       "value": "2205"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 13,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vagpunkt"
+       },
+       {
+        "lm:t": "2207"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1151d"
+      },
+      {
+       "key": "t",
+       "value": "2207"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ralstrafikstation"
+       },
+       {
+        "lm:t": "1871"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1151f"
+      },
+      {
+       "key": "t",
+       "value": "1871"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ledintressepunkt_fjall"
+       },
+       {
+        "lm:t": "1832"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11700"
+      },
+      {
+       "key": "t",
+       "value": "1832"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ledintressepunkt_fjall"
+       },
+       {
+        "lm:t": "1833"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11701"
+      },
+      {
+       "key": "t",
+       "value": "1833"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ledintressepunkt_fjall"
+       },
+       {
+        "lm:t": "1834"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11702"
+      },
+      {
+       "key": "t",
+       "value": "1834"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ledintressepunkt_fjall"
+       },
+       {
+        "lm:t": "1835"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11703"
+      },
+      {
+       "key": "t",
+       "value": "1835"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ledintressepunkt_fjall"
+       },
+       {
+        "lm:t": "1836"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11704"
+      },
+      {
+       "key": "t",
+       "value": "1836"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ledintressepunkt_fjall"
+       },
+       {
+        "lm:t": "1837"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11705"
+      },
+      {
+       "key": "t",
+       "value": "1837"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ledintressepunkt_fjall"
+       },
+       {
+        "lm:t": "1838"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11706"
+      },
+      {
+       "key": "t",
+       "value": "1838"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 13,
+     "include_when": {
+      "lm:l": "hydropunkt"
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11707"
+      },
+      {
+       "key": "t",
+       "tag_value": "lm:t"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 13,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hydroanlaggningspunkt"
+       },
+       {
+        "lm:t": "1922"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11708"
+      },
+      {
+       "key": "t",
+       "value": "1922"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 13,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hydroanlaggningspunkt"
+       },
+       {
+        "lm:t": "1923"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x11709"
+      },
+      {
+       "key": "t",
+       "value": "1923"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "kultur_lamning_punkt"
+       },
+       {
+        "lm:t": "2513"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1170a"
+      },
+      {
+       "key": "t",
+       "value": "2513"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "kultur_lamning_punkt"
+       },
+       {
+        "lm:t": "2517"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1170b"
+      },
+      {
+       "key": "t",
+       "value": "2517"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "kultur_lamning_punkt"
+       },
+       {
+        "lm:t": "2514"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1170c"
+      },
+      {
+       "key": "t",
+       "value": "2514"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "lm:l": "kultur_lamning_punkt"
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1170d"
+      },
+      {
+       "key": "t",
+       "tag_value": "lm:t"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "kultur_lamning_punkt"
+         },
+         {
+          "lm:t": "2513"
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "kultur_lamning_punkt"
+         },
+         {
+          "lm:t": "2517"
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "kultur_lamning_punkt"
+         },
+         {
+          "lm:t": "2514"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 12,
+     "include_when": {
+      "lm:l": "naturvardspunkt"
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1170e"
+      },
+      {
+       "key": "t",
+       "tag_value": "lm:t"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      }
+     ]
     }
    ]
   }

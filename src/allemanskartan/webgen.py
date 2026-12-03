@@ -21,12 +21,11 @@ import csv
 import json
 import math
 import re
-import struct
-import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
 from .stylegen import HEADER, Rule, load
+from .websymbols import PATTERNS, SPRITE, SYMBOLS, write_sprites
 
 MAX_ZOOM = 14
 SCHEMA_FILE = "planetiler.yml"
@@ -35,6 +34,13 @@ LOOK_FILE = "web.csv"
 TILES_URL = "pmtiles://vector.pmtiles"
 SOURCE = "allemanskartan"
 CONTOUR_LABELS = "hojdkurvstext"
+LINE_NAME_ZOOM = 13  # street names
+TEXT_POINTS = "textpunkt"
+ROAD_NUMBERS_BEFORE = "0x0a00"  # Bebyggelse stor
+TEXT_LAYER = "places"  # the tile layer of the names
+# The tag written as `t`, the value that tells objects of one Garmin type apart in `web.csv`,
+# where it is not the objekttypnr.
+T_TAGS = {"hojdlinje": "lm:i_glaciar", "anlaggningsomradespunkt": "lm:andamal"}
 ATTRIBUTION = (
     '<a href="https://www.lantmateriet.se/">Lantmäteriet</a> Topografi 50 (CC0), '
     '<a href="https://www.trafikverket.se/">Trafikverket</a> NVDB (CC0)'
@@ -189,6 +195,12 @@ def _web_kind(rule: Rule) -> tuple[str, str] | None:
     return ("point", rule.layer) if rule.kind == "drop" else (rule.kind, rule.type)
 
 
+def _t_attribute(rule: Rule) -> dict:
+    if tag := T_TAGS.get(rule.layer):
+        return {"key": "t", "tag_value": tag}
+    return {"key": "t", "value": rule.t} if rule.t else {"key": "t", "tag_value": "lm:t"}
+
+
 def _attributes(rule: Rule, layer: str = "") -> list[dict]:
     if rule.layer == CONTOUR_LABELS:
         return [
@@ -199,7 +211,11 @@ def _attributes(rule: Rule, layer: str = "") -> list[dict]:
     attrs = [{"key": "type", "value": rule.type}]
     if layer == "landcover":
         return attrs  # the style draws no land-cover names
-    if rule.kind == "point":
+    if rule.kind == "point" and rule.layer != TEXT_POINTS:
+        attrs += [_t_attribute(rule), {"key": "rot", "tag_value": "lm:rotation", "type": "integer"}]
+        if rule.layer == "hojdpunkt":
+            attrs.append({"key": "ele", "tag_value": "ele"})
+    elif rule.kind == "point":
         attrs += [
             {"key": "name", "tag_value": "name"},
             {"key": "size", "tag_value": "lm:textstorleksklass", "type": "integer"},
@@ -208,11 +224,16 @@ def _attributes(rule: Rule, layer: str = "") -> list[dict]:
         ]
     elif rule.kind == "line":
         attrs += [
-            {"key": "name", "coalesce": [{"tag_value": "name"}, {"tag_value": "lm:gatunamn_nvdb"}]},
+            {
+                "key": "name",
+                "coalesce": [{"tag_value": "name"}, {"tag_value": "lm:gatunamn_nvdb"}],
+                # Without names, roads join into longer lines, with room for the road number.
+                "min_zoom": LINE_NAME_ZOOM,
+            },
             {"key": "ref", "tag_value": "ref"},
         ]
         # The web look can differ within a Garmin type (Huvudgata and Landsväg liten are both 0x04).
-        attrs.append({"key": "t", "value": rule.t} if rule.t else {"key": "t", "tag_value": "lm:t"})
+        attrs.append(_t_attribute(rule))
     else:
         attrs.append({"key": "name", "tag_value": "name"})
     return attrs
@@ -281,7 +302,6 @@ FONT = ["Inter Regular"]
 FONT_BOLD = ["Inter SemiBold"]
 FONT_ITALIC = ["Inter Italic"]
 GLYPHS = "glyphs/{fontstack}/{range}.pbf"
-SPRITE = "sprite"
 # Text colours by `textkategori`; settlement names are upright, all others italic.
 TEXT_COLOURS = {
     "Tätort": "#000000",
@@ -299,7 +319,7 @@ UPRIGHT = ["Tätort", "Bebyggelse", "Kyrka"]
 TEXT_SIZE = (10, 2.2)  # px at zoom 13: base + step per size class
 TEXT_SCALE = ((5, 0.6), (9, 0.7), (13, 1), (17, 1.2))
 
-KINDS = ("fill", "outline", "line")
+KINDS = ("fill", "outline", "line", "icon")
 
 
 @dataclass(frozen=True)
@@ -335,11 +355,11 @@ def load_look(path: Path) -> list[Look]:
             raise ValueError(f"{where}: unknown kind")
         if look.source not in ("50k", "est"):
             raise ValueError(f"{where}: source must be 50k or est")
-        if look.pattern and look.pattern not in PATTERNS:
+        if look.pattern and look.pattern not in (SYMBOLS if look.kind == "icon" else PATTERNS):
             raise ValueError(f"{where}: unknown pattern {look.pattern!r}")
         if bool(look.colour) == bool(look.pattern):
             raise ValueError(f"{where}: needs a colour or a pattern")
-        if (look.kind == "fill") == bool(look.width):
+        if (look.kind in ("fill", "icon")) == bool(look.width):
             raise ValueError(f"{where}: strokes need a width, fills have none")
         looks.append(look)
     return looks
@@ -373,86 +393,6 @@ def _scaled(value: float, floor: float = 0) -> list:
     return out
 
 
-# Fill patterns of the raster map, drawn here and written as a MapLibre sprite sheet:
-# (width, height, colour, how). `line` is one horizontal line per tile, `blots` irregular spots
-# covering a quarter of the area, and a number is the radius of scattered stones.
-PATTERNS: dict[str, tuple[int, int, str, str | float]] = {
-    "marsh": (16, 5, "#D06A08", "line"),
-    "marsh-wet": (16, 4, "#00A6FF", "line"),
-    "thicket": (64, 64, "#B6E7A5", "blots"),
-    "boulders": (24, 24, "#7F7F7F", 0.9),
-}
-STONES = ((4, 5), (14, 3), (20, 12), (8, 15), (15, 20))
-# Waves (cycles per tile in x and y, phase) whose sum makes the blots; whole cycles tile seamlessly.
-WAVES = ((3, 5, 0.4), (-5, 4, 2.1), (7, 2, 4.4), (-2, 8, 1.3), (6, -7, 5.2), (9, 5, 3.0))
-BLOT_LEVEL = 1.15  # sum of the waves above which a point is inside a blot
-
-
-def _pattern_rgba(name: str, ratio: int) -> tuple[int, int, bytes]:
-    """Pixels of a pattern at a pixel ratio, antialiased by 4 x 4 samples."""
-    w, h, colour, how = PATTERNS[name]
-
-    def inside(x: float, y: float) -> bool:
-        if how == "line":
-            return y < 1
-        if how == "blots":
-            turn = 2 * math.pi
-            waves = (math.sin(turn * (a * x / w + b * y / h) + p) for a, b, p in WAVES)
-            return sum(waves) > BLOT_LEVEL
-        return any((x - a) ** 2 + (y - b) ** 2 <= how**2 for a, b in STONES)
-
-    rgb, out = bytes.fromhex(colour[1:]), bytearray()
-    for y in range(h * ratio):
-        for x in range(w * ratio):
-            hits = sum(
-                inside((x + (i % 4 + 0.5) / 4) / ratio, (y + (i // 4 + 0.5) / 4) / ratio)
-                for i in range(16)
-            )
-            out += rgb + bytes([round(hits * 255 / 16)])
-    return w * ratio, h * ratio, bytes(out)
-
-
-def sprite_sheet(ratio: int) -> tuple[int, int, bytes, dict]:
-    """All patterns under each other: width, height, RGBA pixels and the MapLibre index."""
-    images = {name: _pattern_rgba(name, ratio) for name in PATTERNS}
-    width = max(w for w, _, _ in images.values())
-    pixels, index, top = bytearray(), {}, 0
-    for name, (w, h, data) in images.items():
-        index[name] = {"x": 0, "y": top, "width": w, "height": h, "pixelRatio": ratio}
-        for y in range(h):
-            pixels += data[y * w * 4 : (y + 1) * w * 4] + bytes((width - w) * 4)
-        top += h
-    return width, top, bytes(pixels), index
-
-
-def png(width: int, height: int, rgba: bytes) -> bytes:
-    """A minimal RGBA PNG."""
-
-    def chunk(tag: bytes, data: bytes) -> bytes:
-        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
-
-    rows = b"".join(b"\0" + rgba[y * width * 4 : (y + 1) * width * 4] for y in range(height))
-    head = struct.pack(">2I5B", width, height, 8, 6, 0, 0, 0)
-    return (
-        b"\x89PNG\r\n\x1a\n"
-        + chunk(b"IHDR", head)
-        + chunk(b"IDAT", zlib.compress(rows, 9))
-        + chunk(b"IEND", b"")
-    )
-
-
-def write_sprites(dest: Path) -> list[Path]:
-    """Write `sprite.png`/`.json` and the `@2x` pair; MapLibre picks by screen density."""
-    out = []
-    for ratio, suffix in ((1, ""), (2, "@2x")):
-        width, height, rgba, index = sprite_sheet(ratio)
-        image, meta = dest / f"{SPRITE}{suffix}.png", dest / f"{SPRITE}{suffix}.json"
-        image.write_bytes(png(width, height, rgba))
-        meta.write_text(json.dumps(index, indent=1) + "\n", encoding="utf-8")
-        out += [image, meta]
-    return out
-
-
 def _web_types(rules: list[Rule]) -> dict[tuple[str, str, str], int]:
     """(tile layer, kind, Garmin type) → lowest zoom of any web row, in mapping.csv order."""
     out: dict[tuple[str, str, str], int] = {}
@@ -467,6 +407,104 @@ def _web_types(rules: list[Rule]) -> dict[tuple[str, str, str], int]:
 def _filter(geometry: str, look: Look) -> list:
     out = ["all", ["==", ["geometry-type"], geometry], ["==", ["get", "type"], look.type]]
     return [*out, ["==", ["get", "t"], look.t]] if look.t else out
+
+
+def _icon_layer(looks: list[Look], layer: str, min_zoom: int) -> dict:
+    """One MapLibre layer for all point symbols of a tile layer, drawn in the order of `looks`.
+
+    Like in the raster map, symbols never give way to each other or to names.
+    """
+
+    def pick(value) -> list:
+        """A `match` on type, and on `t` where a type has several symbols."""
+        by_type: dict[str, list[tuple[str, object]]] = {}
+        for i, look in enumerate(looks):
+            by_type.setdefault(look.type, []).append((look.t, value(i, look)))
+        none = value(0, None)
+        out: list = ["match", ["get", "type"]]
+        for type_, cases in by_type.items():
+            rest = next((v for t, v in cases if not t), none)
+            named = [x for t, v in cases if t for x in (t, v)]
+            out += [type_, ["match", ["get", "t"], *named, rest] if named else rest]
+        return [*out, none]
+
+    return {
+        "id": f"{layer}-icon",
+        "type": "symbol",
+        "source": SOURCE,
+        "source-layer": layer,
+        "minzoom": min_zoom,
+        "filter": ["==", ["geometry-type"], "Point"],
+        "metadata": {"icons": [{"name": x.name, "image": x.pattern} for x in looks if x.name]},
+        "layout": {
+            "icon-image": pick(lambda _, look: look.pattern if look else ""),
+            "symbol-sort-key": pick(lambda i, _: i),
+            "icon-size": _scaled(1),
+            # `rotation` is counter-clockwise, MapLibre turns clockwise.
+            "icon-rotate": ["-", 0, ["coalesce", ["get", "rot"], 0]],
+            "icon-rotation-alignment": "map",
+            "icon-allow-overlap": True,
+            "icon-ignore-placement": True,
+        },
+    }
+
+
+def _height_layer(layer: str, min_zoom: int) -> dict:
+    """The heights of trig points and spot heights, to the lower right of their symbols."""
+    return {
+        "id": f"{layer}-height",
+        "type": "symbol",
+        "source": SOURCE,
+        "source-layer": layer,
+        "minzoom": min_zoom,
+        "filter": ["has", "ele"],
+        "layout": {
+            "text-field": ["get", "ele"],
+            "text-font": FONT_ITALIC,
+            "text-size": 12,
+            "text-anchor": "top-left",
+            "text-offset": [0.5, 0.2],
+        },
+        "paint": {
+            "text-color": TEXT_COLOUR,
+            "text-halo-color": HALO_COLOUR,
+            "text-halo-width": 1,
+        },
+    }
+
+
+def _shield_layers(min_zoom: int) -> list[dict]:
+    """Road numbers on blue shields, European roads (E4) on green ones."""
+    european = ["==", ["slice", ["get", "ref"], 0, 1], "E"]
+    return [
+        {
+            "id": id_,
+            "type": "symbol",
+            "source": SOURCE,
+            "source-layer": "roads",
+            "minzoom": zoom,
+            "filter": ["all", ["has", "ref"], condition],
+            "layout": {
+                "symbol-placement": "line",
+                "symbol-spacing": 250,
+                "icon-image": image,
+                "icon-text-fit": "both",
+                "icon-text-fit-padding": [1, 4, 1, 4],
+                "icon-rotation-alignment": "viewport",
+                "text-rotation-alignment": "viewport",
+                "text-field": ["get", "ref"],
+                "text-font": FONT,
+                "text-size": 11,
+                "text-padding": 8,
+                "text-max-angle": 180,  # the shield stands upright, so a bend does not matter
+            },
+            "paint": {"text-color": "#FFFFFF"},
+        }
+        for id_, image, zoom, condition in (
+            ("roads-shield", "shield", max(min_zoom, 10), ["!", european]),
+            ("roads-shield-e", "shield-e", min_zoom, european),
+        )
+    ]
 
 
 def _look_layer(look: Look, layer: str, min_zoom: int, id_: str) -> dict:
@@ -544,7 +582,7 @@ def _text_size() -> list:
 def style(rules: list[Rule], looks: list[Look], name: str, url: str = TILES_URL) -> dict:
     """MapLibre GL style for `vector.pmtiles`: what the tiles hold, drawn as `web.csv` says."""
     types = _web_types(rules)
-    kind_of = {"fill": "polygon", "outline": "polygon", "line": "line"}
+    kind_of = {"fill": "polygon", "outline": "polygon", "line": "line", "icon": "point"}
     layers: list[dict] = [
         {"id": "background", "type": "background", "paint": {"background-color": STYLE_BACKGROUND}}
     ]
@@ -552,11 +590,13 @@ def style(rules: list[Rule], looks: list[Look], name: str, url: str = TILES_URL)
     ids: set[str] = set()
     for kinds in (("fill",), ("outline", "line")):
         for look in (x for x in looks if x.kind in kinds):
-            keys = [k for k in types if k[1:] == (kind_of[look.kind], look.type)]
+            keys = [
+                k for k in types if k[1:] == (kind_of[look.kind], look.type) and k[0] != TEXT_LAYER
+            ]
             if not keys:
                 raise ValueError(f"web.csv: {look.kind} {look.type} is not in the tiles")
             for key in keys:
-                base = "-".join(x for x in (key[0], look.type, look.t) if x)
+                base = "-".join(x for x in (key[0], look.type, look.t) if x).replace(", ", "-")
                 if look.kind == "outline":
                     base += "-outline"
                 id_, n = base, 2
@@ -565,7 +605,19 @@ def style(rules: list[Rule], looks: list[Look], name: str, url: str = TILES_URL)
                 ids.add(id_)
                 drawn.add(key)
                 layers.append(_look_layer(look, key[0], types[key], id_))
-    if missing := sorted(k for k in types if k[1] != "point" and k not in drawn):
+    icons: dict[str, list[Look]] = {}
+    for look in (x for x in looks if x.kind == "icon"):
+        keys = [k for k in types if k[1:] == ("point", look.type) and k[0] != TEXT_LAYER]
+        if not keys:
+            raise ValueError(f"web.csv: icon {look.type} is not in the tiles")
+        for key in keys:
+            drawn.add(key)
+            icons.setdefault(key[0], []).append(look)
+    for layer, symbols in icons.items():
+        min_zoom = min(z for k, z in types.items() if k[0] == layer and k[1] == "point")
+        layers.append(_icon_layer(symbols, layer, min_zoom))
+    undrawn = (k for k in types if k not in drawn)
+    if missing := sorted(k for k in undrawn if k[0] != TEXT_LAYER and k[2] != CONTOUR_LABELS):
         raise ValueError(f"web.csv has no look for {missing}")
     if key := next((k for k in types if k[2] == CONTOUR_LABELS), None):
         layers.append(
@@ -600,7 +652,7 @@ def style(rules: list[Rule], looks: list[Look], name: str, url: str = TILES_URL)
                 "type": "symbol",
                 "source": SOURCE,
                 "source-layer": "roads",
-                "minzoom": 13,
+                "minzoom": LINE_NAME_ZOOM,
                 "filter": ["has", "name"],
                 "layout": {
                     "symbol-placement": "line",
@@ -615,14 +667,18 @@ def style(rules: list[Rule], looks: list[Look], name: str, url: str = TILES_URL)
                 },
             }
         )
-    # Places: the biggest names first, so they win label collisions.
+    # MapLibre places the labels of the last layer first, so what comes last wins: the big towns,
+    # then the smaller places, the road numbers, other names, heights and street names.
     category = ["coalesce", ["get", "class"], ""]
     colours: list = ["match", category]
     for key, colour in TEXT_COLOURS.items():
         colours += [key, colour]
-    for layer, kind, type_ in sorted(
-        k for k in types if k[1] == "point" and k[2] != CONTOUR_LABELS
-    ):
+    if "symbols" in icons:
+        layers.append(_height_layer("symbols", 12))
+    names = sorted((k for k in types if k[0] == TEXT_LAYER), key=lambda k: -int(k[2], 16))
+    for layer, kind, type_ in names:
+        if type_ == ROAD_NUMBERS_BEFORE and "roads" in {k[0] for k in types}:
+            layers += _shield_layers(min(z for k, z in types.items() if k[0] == "roads"))
         font = (
             FONT_BOLD
             if type_ in ("0x0400", "0x0800")
@@ -689,7 +745,6 @@ def generate(style_dir: Path) -> list[Path]:
 
 def bounds_wgs84(bboxes: list[tuple[float, float, float, float]]) -> tuple[float, ...]:
     """Union of SWEREF 99 TM boxes as lon/lat bounds for Planetiler, rounded outwards."""
-    import math
 
     from pyproj import Transformer
 
