@@ -46,6 +46,11 @@
   lifts, reindeer fences, piers, dams, rapids and historical walls, in a new tile layer, `structures`.
   Names along watercourses and trails follow the line (Bränningeån, Sörmlandsleden), and tilted names
   (Simaskalbäcken) have Lantmäteriet's direction. Rebuild `vector.pmtiles`.
+- **The biggest towns from zoom 4 on the web** (#155): below zoom 10 the town names come from
+  Topografi 250, whose text sizes rank the towns for that scale. Needs `--topo250-dir`.
+- **No double names** (#155): 30 names printed as two texts without part numbers appeared twice, for
+  example Täby prästgårds naturreservat, on the web and on the device. Tag schema 9; the next build
+  converts again.
 - **Web terrain tiles** (#148, ADR-0012): `build --products terrain --dem-dir <grid 50+>` (or
   `--web` with `--dem-dir`) writes `<out>/web/terrain.pmtiles`, Markhöjdmodell grid 50+ as
   Mapbox-encoded lossless WebP tiles, z0–z11, for MapLibre's hillshade. The PMTiles archive

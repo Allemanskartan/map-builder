@@ -9207,7 +9207,7 @@
    "type": "symbol",
    "source": "allemanskartan",
    "source-layer": "places",
-   "minzoom": 7,
+   "minzoom": 4,
    "filter": [
     "all",
     [

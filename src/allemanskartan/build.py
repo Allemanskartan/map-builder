@@ -432,7 +432,12 @@ def build(
         java_input = [stage_cache.fingerprint(path) for path in java_paths if path.is_file()]
         tool_inputs = {name: tools.TOOLS[name].sha256 for name in tools.GARMIN_TOOLS}
         overview_inputs = {
-            scale: stage_cache.fingerprint(source) for scale, source in sources.items()
+            scale: [
+                stage_cache.fingerprint(file)
+                for file in (source, overview.text_file(source))
+                if file.is_file()
+            ]
+            for scale, source in sources.items()
         }
         osm_input = stage_cache.fingerprint(osm) if osm is not None else None
 

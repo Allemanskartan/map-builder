@@ -247,6 +247,11 @@ and object types.
 | `kultur_lamning_punkt` | Any | Fornlämning/minnessten | — | point | `0x1170d` | 24, 23, 22 | icon, `#9A3A3A`, 5×5 px | — |
 | `naturvardspunkt` | Any | Naturminne/naturobjekt | — | point | `0x1170e` | 24, 23, 22 | icon, `#5AB032`, 5×5 px | — |
 | `hojdkurvstext` | Any | Contour labels come from ele on the contours; the web uses these points | — | drop | — | — | — | — |
+| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=9` | drop | — | — | — | — |
+| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=8` | drop | — | — | — | — |
+| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=7` | drop | — | — | — | — |
+| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=6` | drop | — | — | — | — |
+| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=4` | drop | — | — | — | — |
 | `markkantlinje` | `2611` | Boundary towards unmapped area – implied by the polygons | — | drop | — | — | — | — |
 | `markkantlinje` | `2616` | Closing line sea/lake – not drawn in Karta 1:50 000 | — | drop | — | — | — | — |
 | `markkantlinje` | `2617` | Closing line lake/watercourse – not drawn | — | drop | — | — | — | — |

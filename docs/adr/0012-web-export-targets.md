@@ -102,6 +102,11 @@ follows:
   `mark100` and the `sankmark` tables). Topografi 50 water and land cover start at z10. The
   vector stage reads the same overview PBF as the `.img` (`--topo100-dir`, `--topo250-dir`).
   Without it, the tiles are empty below z10.
+- **Town names below z10** come from Topografi 250 (`textpunkt250`, written with the overview
+  polygons): text sizes 8 and 7 from z5, 6 from z6 and 4 from z8.
+  Stockholm, Göteborg and Malmö get size 9 and come from z4, because size 8 holds seven towns and
+  Uppsala and Västerås pushed out Stockholm. These sizes rank the towns for a
+  small scale. Topografi 50's sizes do not: there Arjeplog has the same size as Stockholm.
 - **New layers:**
   - `paths`: trails, cycle paths, ski and mountain routes;
   - `boundaries`: national, county and municipal borders, the territorial sea, the Arctic

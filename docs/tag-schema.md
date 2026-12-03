@@ -1,4 +1,4 @@
-# Tag schema (version 7)
+# Tag schema (version 9)
 
 The converter (stage S1, `allemanskartan.convert`) writes Topografi 50 as OSM PBF. The OSM tags
 only re-encode Lantmäteriet's own data ([ADR-0003](adr/0003-style-independent-intermediate-and-cache.md));
@@ -41,6 +41,7 @@ selected by the GeoPackage R-tree; geometries are **not** clipped to the region.
 | `ref` | `vardvagnummer` | road number |
 | `lm:kommun`, `lm:lan` | Municipality and county of the street (only with `--nvdb-dir` and an `nvdb extract` with KommunLanReg) | on named `vaglinje` pieces, from the nearest NVDB name line of that name. The style sets `mkgmap:city`/`mkgmap:region` from them for the address search (#72). |
 | `lm:gatunamn_nvdb` | Trafikverket NVDB street name (only with `--nvdb-dir`) | on `vaglinje` ways matched to an NVDB name line ([street names](street-names.md#implementation-issue-60)). Not a Lantmäteriet attribute. A road segment where the name changes is split into one way per name; the pieces keep all other tags. |
+| `lm:textdelnr` | `textdelnr`, corrected | `2` on the second half of a split name that Lantmäteriet left unnumbered (30 names in Sweden: "Täby prästgårds" and "naturreservat" both have part 0 and the full name). |
 | `lm:i_bebyggelse` | derived: the point lies in built-up land cover (`mark` 2636–2639) | `yes` on `textpunkt` inside sluten, hög, låg or industri- och handelsbebyggelse in the same region. Lets styles thin place names in towns harder than in the countryside (#16). |
 | `lm:route` | derived: replaced by the NVDB road network (#113, only with `--nvdb-dir` and the network) | `no` on Topografi 50 roads that NVDB covers and on cycle and park paths along NVDB's cycle and foot networks: drawn as before, not routable. See [joins](#joins-to-the-topografi-50-paths). |
 | `lm:ov` | derived overview geometry | `yes` on the merged shape and `detail` on the source fragments it replaces at overview resolution. Untagged features use their source geometry at every supported level. |

@@ -24,6 +24,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from .overview import TOWNS
 from .stylegen import HEADER, Rule, load
 from .websymbols import PATTERNS, SPRITE, SYMBOLS, write_sprites
 
@@ -35,7 +36,8 @@ TILES_URL = "pmtiles://vector.pmtiles"
 SOURCE = "allemanskartan"
 CONTOUR_LABELS = "hojdkurvstext"
 LINE_NAME_ZOOM = 13  # street names
-TEXT_POINTS = "textpunkt"
+TEXT_POINTS = ("textpunkt", TOWNS)
+TOWN_TYPE = "0x0400"  # Tätort stor
 ROAD_NUMBERS_BEFORE = "0x0a00"  # Bebyggelse stor
 TEXT_LAYER = "places"  # the tile layer of the names
 TEXT_LINES = "textlinje"
@@ -195,11 +197,14 @@ def _web_kind(rule: Rule) -> tuple[str, str] | None:
     """Geometry and type of a rule in the tiles, or None if the web does not have it.
 
     A `drop` row with a `web` value is a point that only the web draws, such as the contour
-    labels. It has no Garmin type, so its type is the Lantmäteriet layer.
+    labels. It has no Garmin type, so its type is the Lantmäteriet layer, except for the towns of
+    Topografi 250, which the style draws like the big towns they stand in for.
     """
     if not rule.web:
         return None
-    return ("point", rule.layer) if rule.kind == "drop" else (rule.kind, rule.type)
+    if rule.kind == "drop":
+        return ("point", TOWN_TYPE if rule.layer == TOWNS else rule.layer)
+    return (rule.kind, rule.type)
 
 
 def _t_attribute(rule: Rule) -> dict:
@@ -215,7 +220,7 @@ def _attributes(rule: Rule, layer: str = "") -> list[dict]:
             {"key": "ele", "tag_value": "lm:karttext"},
             {"key": "rot", "tag_value": "lm:textriktning", "type": "double"},
         ]
-    attrs = [{"key": "type", "value": rule.type}]
+    attrs = [{"key": "type", "value": TOWN_TYPE if rule.layer == TOWNS else rule.type}]
     text = [
         {"key": "size", "tag_value": "lm:textstorleksklass", "type": "integer"},
         {"key": "pos", "tag_value": "lm:textlage", "type": "integer"},
@@ -226,11 +231,11 @@ def _attributes(rule: Rule, layer: str = "") -> list[dict]:
         return [*attrs, {"key": "name", "tag_value": "lm:karttext"}, *text]
     if layer == "landcover":
         return attrs  # the style draws no land-cover names
-    if rule.kind == "point" and rule.layer != TEXT_POINTS:
+    if rule.kind == "point" and rule.layer not in TEXT_POINTS:
         attrs += [_t_attribute(rule), {"key": "rot", "tag_value": "lm:rotation", "type": "integer"}]
         if rule.layer == "hojdpunkt":
             attrs.append({"key": "ele", "tag_value": "ele"})
-    elif rule.kind == "point":
+    elif rule.layer in TEXT_POINTS:
         attrs += [
             {"key": "name", "tag_value": "name"},
             *text,

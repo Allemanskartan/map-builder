@@ -50,6 +50,14 @@ def test_official_polygons_replace_only_the_selected_levels(tmp_path, scales):
         textkategori="Tätort",
         textstorleksklass="8",
     )
+    write_layer(  # only the web has the towns of Topografi 250
+        folders[250] / "text_sverige.gpkg",
+        "textpunkt",
+        Point(524000, 7285000),
+        textstrang="Topografi 250 town",
+        textkategori="Tätort",
+        textstorleksklass="8",
+    )
     out = tmp_path / "out"
     build(
         folders[50],

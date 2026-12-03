@@ -1,17 +1,51 @@
-"""Prepare build-only polygons from the nationwide Topografi 100 and 250 deliveries."""
+"""Prepare build-only polygons and town names from the nationwide Topografi 100 and 250."""
 
 from pathlib import Path
 
 import pyogrio
+import pyogrio.raw
 import shapely
 from pyproj import Transformer
 from shapely.geometry import box
 
 from .convert import BATCH_SIZE, ID_STRIDE, THEMES, OsmSink, _to_wgs84
 from .region import Region
+from .tags import feature_tags, read_columns
 
 RESOLUTIONS = {100: 20, 250: 18}
 LAYERS = ("mark", "sankmark")
+# The towns of Topografi 250, for the web's low zooms (#155). Its text sizes rank the towns for a
+# small scale; Topografi 50 gives Arjeplog the same size as Stockholm.
+TOWNS = "textpunkt250"
+TOWN_SCALE = 250
+# The biggest size, 8, has seven towns, and at zoom 4–5 Uppsala and Västerås pushed out Stockholm.
+METROPOLISES = {"Stockholm", "Göteborg", "Malmö"}
+METROPOLIS_SIZE = "9"
+
+
+def text_file(source: Path) -> Path:
+    """The text theme next to a scale's land-cover theme."""
+    return source.with_name("text_sverige.gpkg")
+
+
+def _write_towns(path: Path, region: Region, extent, project, sink: OsmSink) -> None:
+    meta, _, geometry, fields = pyogrio.raw.read(
+        path, layer="textpunkt", bbox=region.bbox, where="textkategori = 'Tätort'"
+    )
+    if meta["crs"] != "EPSG:3006":
+        raise ValueError(f"{path}:textpunkt must use SWEREF 99 TM (EPSG:3006)")
+    names = list(meta["fields"])
+    columns = read_columns(names)
+    points = shapely.from_wkb(geometry)
+    inside = shapely.intersects(points, extent)
+    for i in inside.nonzero()[0]:
+        values = (fields[names.index(c)][i] for c in columns)
+        row = tuple(None if v != v else v for v in values)  # NaN: no value
+        x, y = project.transform(points[i].x, points[i].y)
+        tags = feature_tags(TOWNS, columns, row)
+        if tags.get("name") in METROPOLISES:
+            tags["lm:textstorleksklass"] = METROPOLIS_SIZE
+        sink.point(x, y, tags)
 
 
 def _polygons(geometry):
@@ -74,6 +108,8 @@ def write_polygons(
                                 counts[scale] += 1
             if not counts[scale]:
                 raise ValueError(f"{path} has no overview polygons in {region.id}")
+            if scale == TOWN_SCALE and text_file(path).is_file():
+                _write_towns(text_file(path), region, extent, project, sink)
     finally:
         sink.close()
     return counts
