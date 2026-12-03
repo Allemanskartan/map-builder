@@ -1,7 +1,12 @@
-"""Prepare build-only polygons and town names from the nationwide Topografi 100 and 250."""
+"""Prepare build-only overview data from the nationwide Topografi 100, 250 and 1M.
+
+Topografi 100 and 250 give the land cover of the Garmin overview levels and the web's middle zooms.
+Topografi 1M is only for the web: the whole map at zoom 0–7, with lines and names.
+"""
 
 from pathlib import Path
 
+import numpy as np
 import pyogrio
 import pyogrio.raw
 import shapely
@@ -22,30 +27,48 @@ TOWN_SCALE = 250
 METROPOLISES = {"Stockholm", "Göteborg", "Malmö"}
 METROPOLIS_SIZE = "9"
 
+# Topografi 1M (scale 1000) is written to a PBF of its own, because the Garmin map does not use it.
+SMALL_SCALE = 1000
+SMALL_SCALE_LINES = {  # theme file → layers
+    "kommunikation": ("vaglinje", "ralstrafik", "farjeled"),
+    "hydrografi": ("hydrolinje",),
+    "administrativindelning": ("administrativ_grans",),
+}
+# Lines are cut this far outside the region, so that a border along its edge is kept: Topografi 1M
+# draws it up to some hundred metres from where Topografi 50 has it.
+SMALL_SCALE_MARGIN = 1000  # m
+SMALL_SCALE_NAMES = ("Hydrografi", "Terrängnamn")
+
+
+def small_scale_files(folder: Path) -> list[Path]:
+    """The theme files of Topografi 1M that the web uses."""
+    return [folder / f"{theme}_sverige.gpkg" for theme in ("mark", *SMALL_SCALE_LINES, "text")]
+
 
 def text_file(source: Path) -> Path:
     """The text theme next to a scale's land-cover theme."""
     return source.with_name("text_sverige.gpkg")
 
 
-def _write_towns(path: Path, region: Region, extent, project, sink: OsmSink) -> None:
-    meta, _, geometry, fields = pyogrio.raw.read(
-        path, layer="textpunkt", bbox=region.bbox, where="textkategori = 'Tätort'"
-    )
+def _read(path: Path, layer: str, region: Region, extent, where: str | None = None):
+    """(geometry, columns, values) of the features of a layer that reach into the region."""
+    meta, _, geometry, fields = pyogrio.raw.read(path, layer=layer, bbox=region.bbox, where=where)
     if meta["crs"] != "EPSG:3006":
-        raise ValueError(f"{path}:textpunkt must use SWEREF 99 TM (EPSG:3006)")
+        raise ValueError(f"{path}:{layer} must use SWEREF 99 TM (EPSG:3006)")
     names = list(meta["fields"])
     columns = read_columns(names)
-    points = shapely.from_wkb(geometry)
-    inside = shapely.intersects(points, extent)
-    for i in inside.nonzero()[0]:
+    geometries = shapely.from_wkb(geometry)
+    for i in shapely.intersects(geometries, extent).nonzero()[0]:
         values = (fields[names.index(c)][i] for c in columns)
-        row = tuple(None if v != v else v for v in values)  # NaN: no value
-        x, y = project.transform(points[i].x, points[i].y)
+        yield geometries[i], columns, tuple(None if v != v else v for v in values)  # NaN: no value
+
+
+def _write_towns(path: Path, region: Region, extent, project, sink: OsmSink) -> None:
+    for point, columns, row in _read(path, "textpunkt", region, extent, "textkategori = 'Tätort'"):
         tags = feature_tags(TOWNS, columns, row)
         if tags.get("name") in METROPOLISES:
             tags["lm:textstorleksklass"] = METROPOLIS_SIZE
-        sink.point(x, y, tags)
+        sink.point(*project.transform(point.x, point.y), tags)
 
 
 def _polygons(geometry):
@@ -58,6 +81,50 @@ def _polygons(geometry):
             yield from _polygons(part)
 
 
+def _write_land_cover(
+    path: Path, scale: int, region: Region, extent, project, sink: OsmSink, mapped
+) -> int:
+    """Write the land cover and wetland of one scale, clipped to the region; the polygon count."""
+    count = 0
+    for layer in LAYERS:
+        tagged_layer = f"{layer}{scale}"
+        with pyogrio.open_arrow(
+            path,
+            layer=layer,
+            columns=["objekttypnr"],
+            bbox=region.bbox,
+            batch_size=BATCH_SIZE,
+            use_pyarrow=True,
+            IMMUTABLE="YES",
+        ) as (meta, reader):
+            if meta["crs"] != "EPSG:3006":
+                raise ValueError(f"{path}:{layer} must use SWEREF 99 TM (EPSG:3006)")
+            geom_column = meta["geometry_name"] or "wkb_geometry"
+            for batch in reader:
+                geom = shapely.from_wkb(batch.column(geom_column).to_numpy(zero_copy_only=False))
+                clipped = shapely.intersection(shapely.make_valid(geom), extent)
+                for geometry, code in zip(
+                    _to_wgs84(clipped, project),
+                    batch.column("objekttypnr").to_pylist(),
+                    strict=True,
+                ):
+                    for polygon in _polygons(geometry):
+                        _check_mapped(path, layer, str(code), mapped[tagged_layer])
+                        sink.polygon(
+                            [shapely.get_coordinates(r) for r in shapely.get_rings(polygon)],
+                            {"lm:l": tagged_layer, "lm:t": str(code)},
+                        )
+                        count += 1
+    if not count:
+        raise ValueError(f"{path} has no overview polygons in {region.id}")
+    return count
+
+
+def _check_mapped(path: Path, layer: str, code: str, codes: set[str]) -> None:
+    if code not in codes:
+        raise ValueError(f"{path}:{layer} has unmapped object type {code}")
+
+
 def write_polygons(
     sources: dict[int, Path], region: Region, dest: Path, mapped: dict[str, set[str]]
 ) -> dict[int, int]:
@@ -66,50 +133,45 @@ def write_polygons(
     project = Transformer.from_crs(3006, 4326, always_xy=True)
     extent = region.geometry if region.geometry is not None else box(*region.bbox)
     sink = OsmSink(dest, (len(THEMES) + 1) * ID_STRIDE, project.transform_bounds(*region.bbox))
-    counts = dict.fromkeys(sources, 0)
+    counts = {}
     try:
         for scale, path in sources.items():
-            for layer in LAYERS:
-                tagged_layer = f"{layer}{scale}"
-                with pyogrio.open_arrow(
-                    path,
-                    layer=layer,
-                    columns=["objekttypnr"],
-                    bbox=region.bbox,
-                    batch_size=BATCH_SIZE,
-                    use_pyarrow=True,
-                    IMMUTABLE="YES",
-                ) as (meta, reader):
-                    if meta["crs"] != "EPSG:3006":
-                        raise ValueError(f"{path}:{layer} must use SWEREF 99 TM (EPSG:3006)")
-                    geom_column = meta["geometry_name"] or "wkb_geometry"
-                    for batch in reader:
-                        geom = shapely.from_wkb(
-                            batch.column(geom_column).to_numpy(zero_copy_only=False)
-                        )
-                        clipped = shapely.intersection(shapely.make_valid(geom), extent)
-                        for geometry, code in zip(
-                            _to_wgs84(clipped, project),
-                            batch.column("objekttypnr").to_pylist(),
-                            strict=True,
-                        ):
-                            for polygon in _polygons(geometry):
-                                if str(code) not in mapped[tagged_layer]:
-                                    raise ValueError(
-                                        f"{path}:{layer} has unmapped object type {code}"
-                                    )
-                                sink.polygon(
-                                    [
-                                        shapely.get_coordinates(r)
-                                        for r in shapely.get_rings(polygon)
-                                    ],
-                                    {"lm:l": tagged_layer, "lm:t": str(code)},
-                                )
-                                counts[scale] += 1
-            if not counts[scale]:
-                raise ValueError(f"{path} has no overview polygons in {region.id}")
+            counts[scale] = _write_land_cover(path, scale, region, extent, project, sink, mapped)
             if scale == TOWN_SCALE and text_file(path).is_file():
                 _write_towns(text_file(path), region, extent, project, sink)
     finally:
         sink.close()
     return counts
+
+
+def write_small_scale(folder: Path, region: Region, dest: Path, mapped: dict[str, set[str]]) -> int:
+    """Write Topografi 1M for the web's low zooms: land cover, lines and names; the object count."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    project = Transformer.from_crs(3006, 4326, always_xy=True)
+    extent = region.geometry if region.geometry is not None else box(*region.bbox)
+    near = shapely.buffer(extent, SMALL_SCALE_MARGIN)
+    sink = OsmSink(dest, (len(THEMES) + 2) * ID_STRIDE, project.transform_bounds(*region.bbox))
+    try:
+        land = folder / "mark_sverige.gpkg"
+        count = _write_land_cover(land, SMALL_SCALE, region, extent, project, sink, mapped)
+        for theme, layers in SMALL_SCALE_LINES.items():
+            path = folder / f"{theme}_sverige.gpkg"
+            for layer in layers:
+                tagged_layer = f"{layer}{SMALL_SCALE}"
+                for geometry, columns, row in _read(path, layer, region, extent):
+                    tags = feature_tags(tagged_layer, columns, row)
+                    _check_mapped(path, layer, tags["lm:t"], mapped[tagged_layer])
+                    cut = shapely.intersection(shapely.force_2d(geometry), near)
+                    for part in shapely.get_parts(_to_wgs84(np.array([cut]), project)[0]):
+                        if part.geom_type == "LineString":  # not a point where it touches
+                            sink.way(shapely.get_coordinates(part), tags)
+                            count += 1
+        where = f"textkategori IN {SMALL_SCALE_NAMES}"
+        path = folder / "text_sverige.gpkg"
+        for point, columns, row in _read(path, "textpunkt", region, extent, where):
+            tags = feature_tags(f"textpunkt{SMALL_SCALE}", columns, row)
+            sink.point(*project.transform(point.x, point.y), tags)
+            count += 1
+    finally:
+        sink.close()
+    return count
