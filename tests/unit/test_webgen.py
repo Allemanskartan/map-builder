@@ -260,11 +260,16 @@ def test_object_types_in_web_csv_exist():
     """A wrong `t` would silently draw nothing."""
     rules = stylegen.load(TOPO50 / "mapping.csv")
     for look in _looks():
-        kind = {"icon": "point", "line": "line"}.get(look.kind)
-        rows = [r for r in rules if (r.kind, r.type) == (kind, look.type) and r.web]
-        if look.t and not any(r.layer in webgen.T_TAGS for r in rows):
-            types = {r.t for r in rows}
-            assert look.t in types or "" in types, look
+        kind = {"icon": "point", "line": "line"}.get(look.kind, "polygon")
+        rows = [r for r in rules if webgen._web_kind(r) == (kind, look.type)]
+        if any(r.layer in webgen.T_TAGS for r in rows):
+            continue
+        types = {r.t for r in rows}
+        for key, _, values in webgen._tests(look.t):
+            if key == "t":
+                assert "" in types or set(values) <= types, look
+            else:  # the attribute must be in the tiles
+                assert types <= set(webgen.TRAILS), look
 
 
 @pytest.mark.parametrize(
@@ -276,6 +281,9 @@ def test_object_types_in_web_csv_exist():
         "fill,0x01,,,,,,,,,,,50k",  # neither colour nor pattern
         "fill,0x01,,,,,,,,,,tartan,50k",  # unknown pattern
         "fill,0x01,,,#000000,,,,,,,,guess",  # unknown source
+        "line,0x01,colour=Ja,,#000000,,1,,,,,,50k",  # not an attribute of the tiles
+        "line,0x01,side=Ja&,,#000000,,1,,,,,,50k",  # half a test
+        "icon,0x01,1|2,,,,,,,,,lighthouse,50k",  # an icon has one value
     ],
 )
 def test_bad_look_row(tmp_path, row):
@@ -445,10 +453,84 @@ def test_protected_areas_are_outlines():
     layers = {layer["id"]: layer for layer in _style()["layers"]}
     edge, band = layers["boundaries-0x16-outline"], layers["boundaries-0x16-outline-2"]
     assert edge["type"] == "line" and edge["source-layer"] == "boundaries"
-    assert "line-offset" not in edge["paint"] and "line-offset" in band["paint"]  # inside the edge
+    assert "line-offset" not in edge["paint"]
+    assert band["paint"]["line-offset"][-1] < 0  # the pale band is outside the edge
     assert "boundaries-0x16" not in layers
     ids = list(layers)
     assert ids.index("boundaries-0x1e") < ids.index("paths-0x16") < ids.index("roads-0x05")
+
+
+def test_animal_and_culture_reserves_have_a_thin_edge():
+    layers = {layer["id"]: layer for layer in _style()["layers"]}
+    thin = layers["boundaries-0x10f15-5606-5607-outline"]
+    assert thin["filter"][-1] == ["in", ["get", "t"], ["literal", ["5606", "5607"]]]
+    assert thin["paint"]["line-color"] == "#323232" and "line-dasharray" in thin["paint"]
+    green = layers["boundaries-0x10f15-5604-5605-5608-outline"]
+    assert green["paint"]["line-color"] == "#56CB2C"
+
+
+def _drawn(type_: str, **attributes) -> list[tuple[str, float, bool]]:
+    """(colour, offset at z13, dashed) of the strokes the style draws on a trail."""
+
+    def holds(test: list) -> bool:
+        if test[0] == "!":
+            return not holds(test[1])
+        value = attributes.get(test[1][1])
+        return value in test[2][1] if test[0] == "in" else value == test[2]
+
+    out = []
+    for layer in _style()["layers"]:
+        f = layer.get("filter", [])
+        if layer.get("source-layer") != "paths" or f[2][2] != type_ or not all(map(holds, f[3:])):
+            continue
+        paint = layer["paint"]
+        offset = paint.get("line-offset")
+        shift = offset[offset.index(13) + 1] if offset else 0
+        out.append((paint["line-color"], shift, "line-dasharray" in paint))
+    return out
+
+
+def test_snowmobile_routes_lie_beside_the_winter_trail():
+    orange, magenta = "#FF9600", "#C44982"
+    no = {"side": "Nej", "rusk": "Nej"}
+    assert _drawn("0x10e05", skoter="Ja", **no) == [(orange, -5.3, True), (magenta, 0, True)]
+    assert _drawn("0x10e05", skoter="Påbjuden", **no) == [(orange, -5.3, False), (magenta, 0, True)]
+    assert _drawn("0x10e05", skoter="Nej", **no) == [(magenta, 0, True)]
+    assert _drawn("0x10", skoter="Ja", **no) == [(orange, -5.3, True), (magenta, 0, False)]
+    # Beside a road, both make room for it.
+    assert _drawn("0x10e05", skoter="Ja", side="Ja") == [
+        (orange, -8.7, True),
+        (magenta, -5.3, True),
+    ]
+    assert _drawn("0x10e05", skoter="Nej", side="Ja") == [(magenta, 0, True)]
+    assert _drawn("0x10", skoter="Nej", side="Ja") == [(magenta, -5.3, False)]
+    # Data without the attributes still has the trails.
+    assert _drawn("0x10e05") == [(magenta, 0, True)] and len(_drawn("0x0f")) == 2
+
+
+def test_trails_over_lakes_have_shorter_dashes():
+    ids = {layer["id"]: layer["paint"] for layer in _style()["layers"] if "paint" in layer}
+    lake, land = ids["paths-0x10e05-rusk-Ja"], ids["paths-0x10e05-rusk-not-Ja-side-not-Ja"]
+    assert lake["line-dasharray"][0] < land["line-dasharray"][0] / 2
+    assert len(_drawn("0x10e05", rusk="Ja", side="Nej", skoter="Ingen information")) == 1
+
+
+def test_restriction_areas_are_polygons_on_the_web():
+    """The band lies on one side of the edge, which a line does not know; the device has lines."""
+    layers = {layer["id"]: layer for layer in _style()["layers"]}
+    all_year = layers["boundaries-0x10d04-5602-outline"]
+    part_of_year = layers["boundaries-0x10d04-5611-outline"]
+    assert all_year["filter"][1] == ["==", ["geometry-type"], "Polygon"]
+    assert all_year["paint"]["line-offset"][-1] > 0 > part_of_year["paint"]["line-offset"][-1]
+    rule = next(r for r in stylegen.load(TOPO50 / "mapping.csv") if r.layer == "restriktionsomrade")
+    assert rule.kind == "line" and webgen._web_kind(rule) == ("polygon", "0x10d04")
+
+
+def test_patterns_continue_in_the_next_tile():
+    """A triangle over the right or bottom edge goes on at the left or top."""
+    tile = websymbols.pattern("boulders", 1)
+    assert tile.shape == (36, 36, 4)
+    assert tile[:, 0, 3].any() and tile[:, -1, 3].any() and tile[0, :, 3].any()
 
 
 def test_symbols_have_the_rasters_size_at_zoom_13():

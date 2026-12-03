@@ -4,8 +4,6 @@ The symbols are redrawn from Karta 1:50 000. For each point type, the raster was
 every point (turned by its `rotation`) and the median taken, which leaves the symbol without its
 surroundings. The shapes below trace that picture, in raster pixels (0.1 mm on paper) from the
 point: x to the right, y down. They are painted in order, so a later shape covers an earlier one.
-
-`est` symbols were not found in the two sheets at hand and are drawn in the same manner.
 """
 
 from __future__ import annotations
@@ -25,6 +23,7 @@ DARK = "#4E4E4E"
 BLACK = "#323232"
 GREY = "#7F7F7F"
 MAGENTA = "#C44982"
+REST = "#A92667"
 WHITE = "#FFFFFF"
 WATER = "#00A6FF"
 SPORT = "#D0F2D0"
@@ -74,6 +73,19 @@ def star(colour: str) -> list[tuple]:
     return [line(colour, 2.5, (x, y), (-x, -y)) for x, y in ends]
 
 
+def pentagram(colour: str, outer: float, inner: float) -> list[tuple]:
+    """A five-pointed star, one point up."""
+    return [
+        poly(
+            colour,
+            *(
+                (r * math.sin(i * math.pi / 5), -r * math.cos(i * math.pi / 5))
+                for i, r in enumerate((outer, inner) * 5)
+            ),
+        )
+    ]
+
+
 def field() -> list[tuple]:
     return [rect(DARK, -10.2, -7.3, 10.2, 7.3), rect(SPORT, -8.6, -5.7, 8.6, 5.7)]
 
@@ -86,6 +98,8 @@ SHOOTING_RANGE = [
 
 SYMBOLS: dict[str, list[tuple]] = {
     # Along lines: pylons of power lines and the leaning ticks of reindeer fences
+    "route-dot": [disc(MAGENTA, 0, 0, 2.75)],
+    "pole": [disc("#505050", 0, 0, 2)],
     "pylon": [disc("#505050", 0, 0, 3.5)],
     "pylon-large": [disc("#505050", 0, 0, 4.5)],
     "pylon-largest": [disc("#505050", 0, 0, 6)],
@@ -135,26 +149,24 @@ SYMBOLS: dict[str, list[tuple]] = {
         line(DARK, 1.1, (-4.2, 9), (4.2, -9)),
         disc(DARK, -1.4, 0, 1.9),
     ],
-    "wind-turbine": [  # est
-        line(DARK, 1.3, (0, 0), (0, 9.5)),
-        *(
-            line(DARK, 1.5, (0, 0), (7.5 * math.sin(a), -7.5 * math.cos(a)))
-            for a in (0.35, 0.35 + 2 * math.pi / 3, 0.35 + 4 * math.pi / 3)
-        ),
-        disc(DARK, 0, 0, 1.6),
+    "wind-turbine": [
+        line(DARK, 2.2, (-6.3, 0), (-2, 0)),
+        line(DARK, 2.2, (3.3, -3), (5.6, -7)),
+        line(DARK, 2.2, (3.3, 3), (5.6, 7)),
+        disc(DARK, 1.3, 0, 0.9),
     ],
-    "nuclear": [disc(DARK, 0, 0, 6), disc("#FFFF70", 0, 0, 4.6), disc(DARK, 0, 0, 1.6)],  # est
-    "lighthouse": [  # est
-        disc(DARK, 0, 0, 2.6),
-        *(
-            line(
-                DARK,
-                1.2,
-                (4.4 * math.cos(a), 4.4 * math.sin(a)),
-                (8 * math.cos(a), 8 * math.sin(a)),
-            )
-            for a in (i * math.pi / 4 for i in range(8))
-        ),
+    "nuclear": [
+        disc(DARK, 0, 0, 10.2),
+        disc("#FFFF73", 0, 0, 8.5),
+        poly(DARK, (-5.2, -6), (-3.2, -6), (-1.7, -0.8), (-7, -0.8)),
+        poly(DARK, (5.2, -6), (3.2, -6), (1.7, -0.8), (7, -0.8)),
+        poly(DARK, (-1.7, 2.4), (1.7, 2.4), (3, 6.4), (-3, 6.4)),
+        disc(DARK, 0, -0.2, 1.1),
+    ],
+    "lighthouse": [*pentagram(DARK, 11, 4.4), disc(WHITE, 0, 0, 3.8)],
+    "fort": [
+        line(DARK, 2.8, (-8.8, 5.8), (-5.5, -5), (5.5, -5), (8.8, 5.8), cap="butt"),
+        poly(DARK, (-4, 5.8), (-4, 3.6), (-1.6, -0.8), (1.6, -0.8), (4, 3.6), (4, 5.8)),
     ],
     # Mountain huts and trails
     "goahti": [poly(DARK, (0, -6.5), (-4.2, 3.8), (4.2, 3.8))],
@@ -176,13 +188,14 @@ SYMBOLS: dict[str, list[tuple]] = {
         line(MAGENTA, 2.4, (-3, 7), (-3, -5.6), (1, -5.6), (3.3, -4.2), (3.6, -2.2), (3.3, -0.4)),
         line(MAGENTA, 2.4, (3.3, -0.4), (1, 1), (-3, 1)),
     ),
-    "emergency-phone": box(  # est
-        MAGENTA,
-        10,
-        line(MAGENTA, 2.2, (-5, -1.6), (-5, -4), (5, -4), (5, -1.6)),
-        poly(MAGENTA, (-2.6, -2), (2.6, -2), (5.4, 6), (-5.4, 6)),
-    ),
-    "trail-mark": [disc(MAGENTA, 0, 0, 3.4)],  # est: storm bell, beacon
+    "emergency-phone": [
+        line(MAGENTA, 1.9, (-9.8, -9.8), (9.8, -9.8), (9.8, 9.8), (-9.8, 9.8), (-9.8, -9.8)),
+        line(MAGENTA, 3, (-3.6, -6), (-1, -5.6), (2, -2.4), (4.2, 1.6), (4.2, 4.6), (3, 6)),
+        disc(MAGENTA, -3.9, -5.4, 2.3),
+        disc(MAGENTA, 2.5, 5.7, 2.3),
+    ],
+    "storm-bell": [disc(MAGENTA, 0, 0, 6)],
+    "beacon": [*pentagram(MAGENTA, 8, 3.6), disc(WHITE, 0, 0, 2.4)],
     "snowmobile": [
         disc("#FFFFF2", 0, 0, 17.5),
         ring("#FF9600", 0, 0, 17.6, 2),
@@ -293,21 +306,13 @@ SYMBOLS: dict[str, list[tuple]] = {
         disc(DARK, 5.9, 0, 2.2),
     ],
     "turning-place": [disc(WHITE, 0, 0, 5), ring("#464646", 0, 0, 5, 1.3)],
-    "rest-area": box(  # est
-        "#464646",
-        9,
-        line(
-            "#464646",
-            2.2,
-            (-2.6, 6),
-            (-2.6, -5),
-            (1, -5),
-            (3, -3.6),
-            (3, -1),
-            (1, 0.6),
-            (-2.6, 0.6),
-        ),
-    ),
+    "rest-area": [
+        poly(REST, (3, -11.8), (6.6, -2.7), (7.2, -1.8), (-1.2, -1.8), (-0.6, -2.7)),
+        rect(REST, 2.5, -2, 3.5, 3.5),
+        rect(REST, -7.5, -0.5, -1.3, 0.9),
+        rect(REST, -5.8, 0.5, -3, 3.5),
+        rect(REST, -7.5, 2.7, 7.5, 4.2),
+    ],
     "transformer": [disc(WHITE, 0, 0, 4), ring(DARK, 0, 0, 3.9, 1.4), disc(DARK, 0, 0, 1)],
     # Water
     "flow": [line(WATER, 1, (-2.4, -4), (2.6, 0), (-2.4, 4))],
@@ -346,7 +351,7 @@ SYMBOLS: dict[str, list[tuple]] = {
             cap="butt",
         )
     ],
-    "mine": [ring(BLACK, 0, 0, 3.4, 1.4)],  # est
+    "mine": [line(BLACK, 2.7, (-6.2, -18.2), (0, -3), (6.2, -18.2), cap="butt")],
     "natural-monument": star("#87CE5A"),
     "natural-object": star("#969696"),
     "trig-point": [
@@ -354,21 +359,44 @@ SYMBOLS: dict[str, list[tuple]] = {
         disc(DARK, 0, 0, 1.4),
     ],
     "spot-height": [disc("#464646", 0, 0, 1.9)],
-    "border-cairn": [disc("#B59CFF", 0, 0, 3.4), disc(BLACK, 0, 0, 1.4)],  # est
+    "border-cairn": [disc(WHITE, 0, 0, 7), ring(DARK, 0, 0, 7, 2), disc(DARK, 0, 0, 1.9)],
     # Road shields; MapLibre stretches them to the number
     "shield": [rect("#40A8D9", -8, -6, 8, 6)],
     "shield-e": [rect("#419821", -8, -6, 8, 6)],
 }
 
 # Fill patterns: (width, height, colour, how). `line` is one horizontal line per tile, `blots`
-# irregular spots covering a quarter of the area, and a number is the radius of scattered stones.
+# irregular spots covering a quarter of the area, `triangles` the outlines in BOULDERS and a
+# number is the radius of a dot in the middle. MapLibre lets a pattern grow to twice its size
+# between two whole zooms, so all but the thicket are drawn at 2/3 to 3/4 of the raster's size.
 PATTERNS: dict[str, tuple[int, int, str, str | float]] = {
-    "marsh": (16, 5, "#D06A08", "line"),
-    "marsh-wet": (16, 4, "#00A6FF", "line"),
+    "marsh": (16, 4, "#D06A08", "line"),
+    "marsh-wet": (16, 3, "#00A6FF", "line"),
     "thicket": (64, 64, "#B6E7A5", "blots"),
-    "boulders": (24, 24, "#7F7F7F", 0.9),
+    "boulders": (36, 36, DARK, "triangles"),
+    "orchard": (8, 8, "#009240", 1.3),
 }
-STONES = ((4, 5), (14, 3), (20, 12), (8, 15), (15, 20))
+# The triangles of Blockig mark, which the raster map repeats every 54 x 53 px
+BOULDERS_SIZE = (54, 53)
+BOULDERS = (
+    ((8.8, 4.3), (16, 0.6), (18.5, 3.7)),
+    ((3.7, 5.8), (0.6, 9), (6.3, 15.3)),
+    ((13.6, 11.3), (17.5, 12.3), (17.3, 19)),
+    ((25.5, 5.7), (30.8, 9.6), (27.6, 14)),
+    ((33.3, 50.8), (31.7, 54.4), (39, 56.7)),
+    ((38.6, 7.7), (43.3, 9.7), (42.3, 18.5)),
+    ((49.6, 21.2), (53, 18.8), (53, 26.5)),
+    ((11, 22.8), (5, 28.5), (10, 31)),
+    ((20.5, 24.6), (25.4, 30.2), (21.5, 31.6)),
+    ((35.2, 20.6), (38.8, 24.6), (31, 28.2)),
+    ((46.4, 27.6), (48.4, 35.6), (43.8, 36.4)),
+    ((52.4, 34), (53.6, 39.8), (59, 39.9)),
+    ((16, 37.2), (15.5, 45.4), (11, 45)),
+    ((22.8, 41.2), (23.6, 49.6), (28, 48.5)),
+    ((30.8, 37), (38.3, 40.6), (35.5, 43.5)),
+    ((43.3, 45.2), (46.2, 44.8), (45.3, 53)),
+    ((53.7, 47.2), (59, 47.4), (51.8, 53.6)),
+)
 # Waves (cycles per tile in x and y, phase) whose sum makes the blots; whole cycles tile seamlessly.
 WAVES = ((3, 5, 0.4), (-5, 4, 2.1), (7, 2, 4.4), (-2, 8, 1.3), (6, -7, 5.2), (9, 5, 3.0))
 BLOT_LEVEL = 1.15  # sum of the waves above which a point is inside a blot
@@ -465,14 +493,19 @@ def pattern(name: str, ratio: int):
     w, h, colour, how = PATTERNS[name]
     x, y = _grid(0, 0, w, h, ratio)
     if how == "line":
-        filled = y < 1
+        filled = y < 0.75
     elif how == "blots":
         turn = 2 * np.pi
         filled = sum(np.sin(turn * (a * x / w + b * y / h) + p) for a, b, p in WAVES) > BLOT_LEVEL
-    else:
+    elif how == "triangles":
         filled = np.zeros(x.shape, bool)
-        for a, b in STONES:
-            filled |= (x - a) ** 2 + (y - b) ** 2 <= how**2
+        dw, dh = BOULDERS_SIZE
+        x, y = x * dw / w, y * dh / h
+        for corners in BOULDERS:  # those over the edge go on at the other side
+            for dx, dy in ((0, 0), (dw, 0), (0, dh), (dw, dh)):
+                filled |= _inside_line(x + dx, y + dy, 1.1, (*corners, corners[0]), "round")
+    else:
+        filled = (x - w / 2) ** 2 + (y - h / 2) ** 2 <= how**2
     paint = np.broadcast_to(np.array(_rgb(colour), float), (*x.shape, 3))
     return _reduce(paint, filled, h * ratio, w * ratio)
 

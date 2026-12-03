@@ -1310,7 +1310,7 @@
     },
     {
      "geometry": "polygon",
-     "min_zoom": 14,
+     "min_zoom": 10,
      "include_when": {
       "__all__": [
        {
@@ -1641,26 +1641,6 @@
       {
        "key": "type",
        "value": "0x10f12"
-      }
-     ]
-    },
-    {
-     "geometry": "polygon",
-     "min_zoom": 12,
-     "include_when": {
-      "__all__": [
-       {
-        "lm:l": "anlaggningsomrade"
-       },
-       {
-        "lm:t": "2834"
-       }
-      ]
-     },
-     "attributes": [
-      {
-       "key": "type",
-       "value": "0x10f13"
       }
      ]
     },
@@ -2162,6 +2142,34 @@
    "features": [
     {
      "geometry": "polygon",
+     "min_zoom": 12,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "anlaggningsomrade"
+       },
+       {
+        "lm:t": "2834"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10f13"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "t",
+       "value": "2834"
+      }
+     ]
+    },
+    {
+     "geometry": "polygon",
      "min_zoom": 8,
      "include_when": {
       "lm:l": "militart_omrade"
@@ -2174,6 +2182,10 @@
       {
        "key": "name",
        "tag_value": "name"
+      },
+      {
+       "key": "t",
+       "tag_value": "lm:t"
       }
      ]
     },
@@ -2198,6 +2210,10 @@
       {
        "key": "name",
        "tag_value": "name"
+      },
+      {
+       "key": "t",
+       "value": "5603"
       }
      ]
     },
@@ -2215,6 +2231,10 @@
       {
        "key": "name",
        "tag_value": "name"
+      },
+      {
+       "key": "t",
+       "tag_value": "lm:t"
       }
      ],
      "exclude_when": {
@@ -2229,9 +2249,8 @@
      }
     },
     {
-     "geometry": "line",
+     "geometry": "polygon",
      "min_zoom": 10,
-     "min_size": 0,
      "include_when": {
       "lm:l": "restriktionsomrade"
      },
@@ -2242,19 +2261,7 @@
       },
       {
        "key": "name",
-       "coalesce": [
-        {
-         "tag_value": "name"
-        },
-        {
-         "tag_value": "lm:gatunamn_nvdb"
-        }
-       ],
-       "min_zoom": 13
-      },
-      {
-       "key": "ref",
-       "tag_value": "ref"
+       "tag_value": "name"
       },
       {
        "key": "t",
@@ -2423,47 +2430,6 @@
       {
        "key": "t",
        "value": "1564"
-      }
-     ]
-    },
-    {
-     "geometry": "line",
-     "min_zoom": 8,
-     "min_size": 0,
-     "include_when": {
-      "__all__": [
-       {
-        "lm:l": "administrativ_grans"
-       },
-       {
-        "lm:t": "1565"
-       }
-      ]
-     },
-     "attributes": [
-      {
-       "key": "type",
-       "value": "0x10e19"
-      },
-      {
-       "key": "name",
-       "coalesce": [
-        {
-         "tag_value": "name"
-        },
-        {
-         "tag_value": "lm:gatunamn_nvdb"
-        }
-       ],
-       "min_zoom": 13
-      },
-      {
-       "key": "ref",
-       "tag_value": "ref"
-      },
-      {
-       "key": "t",
-       "value": "1565"
       }
      ]
     },
@@ -2681,7 +2647,8 @@
      "min_length": 0,
      "buffer": 4
     }
-   }
+   },
+   "buffer": 10
   },
   {
    "id": "contours",
@@ -4545,6 +4512,18 @@
       {
        "key": "t",
        "value": "1846"
+      },
+      {
+       "key": "skoter",
+       "tag_value": "lm:skoterkorning_tillaten"
+      },
+      {
+       "key": "side",
+       "tag_value": "lm:alternativt_maner"
+      },
+      {
+       "key": "rusk",
+       "tag_value": "lm:ruskmarkering"
       }
      ]
     },
@@ -4586,6 +4565,18 @@
       {
        "key": "t",
        "value": "1847"
+      },
+      {
+       "key": "skoter",
+       "tag_value": "lm:skoterkorning_tillaten"
+      },
+      {
+       "key": "side",
+       "tag_value": "lm:alternativt_maner"
+      },
+      {
+       "key": "rusk",
+       "tag_value": "lm:ruskmarkering"
       }
      ]
     },
@@ -4627,6 +4618,18 @@
       {
        "key": "t",
        "value": "1848"
+      },
+      {
+       "key": "skoter",
+       "tag_value": "lm:skoterkorning_tillaten"
+      },
+      {
+       "key": "side",
+       "tag_value": "lm:alternativt_maner"
+      },
+      {
+       "key": "rusk",
+       "tag_value": "lm:ruskmarkering"
       }
      ]
     },

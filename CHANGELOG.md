@@ -10,6 +10,15 @@
 - **No double names** (#155): 30 names printed as two texts without part numbers appeared twice, for
   example Täby prästgårds naturreservat, on the web and on the device. Tag schema 9; the next build
   converts again.
+- **The last estimated symbols are measured** (#155) in ten more sheets of Karta 1:50 000: borders,
+  military areas (blue, not purple), restriction areas, mountain trails, glaciers, boulders, orchards and
+  about ten point symbols. *Odlingsgräns*, *Minnessten* and *Övrig kulturhistorisk lämning* have no symbol
+  in the raster map and are no longer drawn on the web. The pale band of nature reserves moved to the
+  outside of the edge, orchards show from zoom 10, and dashes and marsh lines are no longer too long and
+  sparse between whole zooms. Winter trails have the orange snowmobile routes beside them and shorter
+  dashes over lakes, trails that follow a road are drawn beside it, and animal sanctuaries and culture
+  reserves have a thin dashed edge instead of the green one. Rebuild `vector.pmtiles`. The Garmin map
+  is unchanged.
 - **Several regions in one web build**: `build --products vector` with more than one `--area`,
   `--bbox` or `--municipality` lost objects and drew lines between the regions, because every
   region's conversion starts at the same OSM ids. The vector stage now renumbers the later

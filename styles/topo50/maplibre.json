@@ -250,7 +250,7 @@
    "type": "fill",
    "source": "allemanskartan",
    "source-layer": "landcover",
-   "minzoom": 14,
+   "minzoom": 10,
    "filter": [
     "all",
     [
@@ -275,6 +275,35 @@
    "paint": {
     "fill-antialias": false,
     "fill-color": "#FFF7A6"
+   }
+  },
+  {
+   "id": "landcover-0x10f08-2",
+   "type": "fill",
+   "source": "allemanskartan",
+   "source-layer": "landcover",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10f08"
+    ]
+   ],
+   "paint": {
+    "fill-antialias": false,
+    "fill-pattern": "orchard"
    }
   },
   {
@@ -755,7 +784,7 @@
    },
    "paint": {
     "fill-antialias": false,
-    "fill-color": "#F4FAFF"
+    "fill-color": "#FFFFFF"
    }
   },
   {
@@ -890,7 +919,7 @@
    }
   },
   {
-   "id": "contours-0x21-Nej",
+   "id": "contours-0x21",
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "contours",
@@ -911,21 +940,13 @@
       "type"
      ],
      "0x21"
-    ],
-    [
-     "==",
-     [
-      "get",
-      "t"
-     ],
-     "Nej"
     ]
    ],
    "metadata": {
     "name": "Gropkurva"
    },
    "layout": {
-    "line-cap": "round",
+    "line-cap": "butt",
     "line-join": "round"
    },
    "paint": {
@@ -953,7 +974,11 @@
      18,
      3.0
     ],
-    "line-opacity": 0.35
+    "line-opacity": 0.35,
+    "line-dasharray": [
+     4.69,
+     2.19
+    ]
    }
   },
   {
@@ -1063,71 +1088,7 @@
     "line-join": "round"
    },
    "paint": {
-    "line-color": "#0080E6",
-    "line-width": [
-     "interpolate",
-     [
-      "linear"
-     ],
-     [
-      "zoom"
-     ],
-     6,
-     0.5,
-     8,
-     0.5,
-     10,
-     0.6,
-     12,
-     1.02,
-     13,
-     1.2,
-     15,
-     1.38,
-     18,
-     3.0
-    ],
-    "line-opacity": 0.35
-   }
-  },
-  {
-   "id": "contours-0x21-Ja",
-   "type": "line",
-   "source": "allemanskartan",
-   "source-layer": "contours",
-   "minzoom": 12,
-   "filter": [
-    "all",
-    [
-     "==",
-     [
-      "geometry-type"
-     ],
-     "LineString"
-    ],
-    [
-     "==",
-     [
-      "get",
-      "type"
-     ],
-     "0x21"
-    ],
-    [
-     "==",
-     [
-      "get",
-      "t"
-     ],
-     "Ja"
-    ]
-   ],
-   "layout": {
-    "line-cap": "round",
-    "line-join": "round"
-   },
-   "paint": {
-    "line-color": "#0080E6",
+    "line-color": "#00A6FF",
     "line-width": [
      "interpolate",
      [
@@ -1191,7 +1152,7 @@
     "line-join": "round"
    },
    "paint": {
-    "line-color": "#0080E6",
+    "line-color": "#00A6FF",
     "line-width": [
      "interpolate",
      [
@@ -1366,7 +1327,7 @@
     "line-join": "round"
    },
    "paint": {
-    "line-color": "#40BAFF",
+    "line-color": "#00A6FF",
     "line-width": [
      "interpolate",
      [
@@ -1378,21 +1339,21 @@
      6,
      0.5,
      8,
-     0.5,
+     0.54,
      10,
-     0.75,
+     0.9,
      12,
-     1.27,
+     1.53,
      13,
-     1.5,
+     1.8,
      15,
-     1.72,
+     2.07,
      18,
-     3.75
+     4.5
     ],
     "line-dasharray": [
-     4.0,
-     2.67
+     9.17,
+     5.62
     ]
    }
   },
@@ -1453,8 +1414,8 @@
      2.75
     ],
     "line-dasharray": [
-     1.0,
-     1.0
+     0.75,
+     0.75
     ]
    }
   },
@@ -1490,7 +1451,7 @@
     "line-join": "round"
    },
    "paint": {
-    "line-color": "#0080E6",
+    "line-color": "#00A6FF",
     "line-width": [
      "interpolate",
      [
@@ -1500,19 +1461,19 @@
       "zoom"
      ],
      6,
-     0.5,
+     0.8,
      8,
-     0.6,
+     1.2,
      10,
-     1.0,
-     12,
-     1.7,
-     13,
      2.0,
+     12,
+     3.4,
+     13,
+     4.0,
      15,
-     2.3,
+     4.6,
      18,
-     5.0
+     10.0
     ]
    }
   },
@@ -1602,7 +1563,7 @@
     "name": "Akvedukt"
    },
    "layout": {
-    "line-cap": "round",
+    "line-cap": "butt",
     "line-join": "round"
    },
    "paint": {
@@ -1616,19 +1577,19 @@
       "zoom"
      ],
      6,
-     0.5,
+     0.8,
      8,
-     0.5,
+     1.2,
      10,
-     0.65,
+     2.0,
      12,
-     1.1,
+     3.4,
      13,
-     1.3,
+     4.0,
      15,
-     1.49,
+     4.6,
      18,
-     3.25
+     10.0
     ]
    }
   },
@@ -1689,8 +1650,8 @@
      2.25
     ],
     "line-dasharray": [
-     10.0,
-     3.33
+     7.5,
+     2.5
     ]
    }
   },
@@ -1751,8 +1712,8 @@
      2.25
     ],
     "line-dasharray": [
-     10.0,
-     3.33
+     7.5,
+     2.5
     ]
    }
   },
@@ -1813,70 +1774,8 @@
      2.25
     ],
     "line-dasharray": [
-     10.0,
-     3.33
-    ]
-   }
-  },
-  {
-   "id": "landcover-0x10f13-outline",
-   "type": "line",
-   "source": "allemanskartan",
-   "source-layer": "landcover",
-   "minzoom": 12,
-   "filter": [
-    "all",
-    [
-     "==",
-     [
-      "geometry-type"
-     ],
-     "Polygon"
-    ],
-    [
-     "==",
-     [
-      "get",
-      "type"
-     ],
-     "0x10f13"
-    ]
-   ],
-   "metadata": {
-    "name": "Civilt skjutfält"
-   },
-   "layout": {
-    "line-cap": "butt",
-    "line-join": "round"
-   },
-   "paint": {
-    "line-color": "#464646",
-    "line-width": [
-     "interpolate",
-     [
-      "linear"
-     ],
-     [
-      "zoom"
-     ],
-     6,
-     0.5,
-     8,
-     0.5,
-     10,
-     0.5,
-     12,
-     0.77,
-     13,
-     0.9,
-     15,
-     1.03,
-     18,
-     2.25
-    ],
-    "line-dasharray": [
-     10.0,
-     3.33
+     7.5,
+     2.5
     ]
    }
   },
@@ -2279,72 +2178,8 @@
      4.5
     ],
     "line-dasharray": [
-     4.44,
-     1.39
-    ]
-   }
-  },
-  {
-   "id": "boundaries-0x10e19",
-   "type": "line",
-   "source": "allemanskartan",
-   "source-layer": "boundaries",
-   "minzoom": 8,
-   "filter": [
-    "all",
-    [
-     "==",
-     [
-      "geometry-type"
-     ],
-     "LineString"
-    ],
-    [
-     "==",
-     [
-      "get",
-      "type"
-     ],
-     "0x10e19"
-    ]
-   ],
-   "metadata": {
-    "name": "Odlingsgräns"
-   },
-   "layout": {
-    "line-cap": "butt",
-    "line-join": "round"
-   },
-   "paint": {
-    "line-color": "#7F7F7F",
-    "line-width": [
-     "interpolate",
-     [
-      "linear"
-     ],
-     [
-      "zoom"
-     ],
-     6,
-     0.5,
-     8,
-     0.5,
-     10,
-     0.75,
-     12,
-     1.27,
-     13,
-     1.5,
-     15,
-     1.72,
-     18,
-     3.75
-    ],
-    "line-dasharray": [
-     9.33,
-     4.0,
-     1.33,
-     4.0
+     3.33,
+     1.04
     ]
    }
   },
@@ -2392,21 +2227,21 @@
      6,
      0.5,
      8,
-     0.5,
+     0.6,
      10,
-     0.5,
-     12,
-     0.85,
-     13,
      1.0,
+     12,
+     1.7,
+     13,
+     2.0,
      15,
-     1.15,
+     2.3,
      18,
-     2.5
+     5.0
     ],
     "line-dasharray": [
-     14.0,
-     6.0
+     9.38,
+     4.12
     ]
    }
   },
@@ -2442,7 +2277,7 @@
     "line-join": "round"
    },
    "paint": {
-    "line-color": "#C2B1FF",
+    "line-color": "#BE99FF",
     "line-width": [
      "interpolate",
      [
@@ -2452,21 +2287,21 @@
       "zoom"
      ],
      6,
-     1.6,
+     1.8,
      8,
-     2.4,
+     2.7,
      10,
-     4.0,
+     4.5,
      12,
-     6.8,
+     7.65,
      13,
-     8.0,
+     9.0,
      15,
-     9.2,
+     10.35,
      18,
-     20.0
+     22.5
     ],
-    "line-opacity": 0.8
+    "line-opacity": 0.7
    }
   },
   {
@@ -2501,7 +2336,7 @@
     "line-join": "round"
    },
    "paint": {
-    "line-color": "#C2B1FF",
+    "line-color": "#BE99FF",
     "line-width": [
      "interpolate",
      [
@@ -2511,21 +2346,21 @@
       "zoom"
      ],
      6,
-     2.0,
+     2.6,
      8,
-     3.0,
+     3.9,
      10,
-     5.0,
+     6.5,
      12,
-     8.5,
+     11.05,
      13,
-     10.0,
+     13.0,
      15,
-     11.5,
+     14.95,
      18,
-     25.0
+     32.5
     ],
-    "line-opacity": 0.9
+    "line-opacity": 0.7
    }
   },
   {
@@ -2560,7 +2395,7 @@
     "line-join": "round"
    },
    "paint": {
-    "line-color": "#C2B1FF",
+    "line-color": "#BC58BC",
     "line-width": [
      "interpolate",
      [
@@ -2570,24 +2405,24 @@
       "zoom"
      ],
      6,
-     1.2,
+     2.7,
      8,
-     1.8,
+     4.05,
      10,
-     3.0,
+     6.75,
      12,
-     5.1,
+     11.47,
      13,
-     6.0,
+     13.5,
      15,
-     6.9,
+     15.52,
      18,
-     15.0
+     33.75
     ],
-    "line-opacity": 0.9,
+    "line-opacity": 0.69,
     "line-dasharray": [
-     2.67,
-     1.33
+     3.0,
+     0.94
     ]
    }
   },
@@ -2623,7 +2458,7 @@
     "line-join": "round"
    },
    "paint": {
-    "line-color": "#B59CFF",
+    "line-color": "#BC58BC",
     "line-width": [
      "interpolate",
      [
@@ -2633,29 +2468,29 @@
       "zoom"
      ],
      6,
-     2.4,
-     8,
      3.6,
+     8,
+     5.4,
      10,
-     6.0,
+     9.0,
      12,
-     10.2,
+     15.3,
      13,
-     12.0,
+     18.0,
      15,
-     13.8,
+     20.7,
      18,
-     30.0
+     45.0
     ],
-    "line-opacity": 0.9
+    "line-opacity": 0.69
    }
   },
   {
-   "id": "boundaries-0x10f15-outline",
+   "id": "boundaries-0x10f13-outline",
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "boundaries",
-   "minzoom": 9,
+   "minzoom": 12,
    "filter": [
     "all",
     [
@@ -2671,18 +2506,18 @@
       "get",
       "type"
      ],
-     "0x10f15"
+     "0x10f13"
     ]
    ],
    "metadata": {
-    "name": "Skyddad natur"
+    "name": "Civilt skjutfält"
    },
    "layout": {
     "line-cap": "butt",
     "line-join": "round"
    },
    "paint": {
-    "line-color": "#82D75C",
+    "line-color": "#00A5E5",
     "line-width": [
      "interpolate",
      [
@@ -2692,29 +2527,29 @@
       "zoom"
      ],
      6,
-     0.8,
+     2.2,
      8,
-     1.2,
+     3.3,
      10,
-     2.0,
+     5.5,
      12,
-     3.4,
+     9.35,
      13,
-     4.0,
+     11.0,
      15,
-     4.6,
+     12.65,
      18,
-     10.0
+     27.5
     ],
-    "line-opacity": 0.9
+    "line-opacity": 0.65
    }
   },
   {
-   "id": "boundaries-0x10f15-outline-2",
+   "id": "boundaries-0x10f13-outline-2",
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "boundaries",
-   "minzoom": 9,
+   "minzoom": 12,
    "filter": [
     "all",
     [
@@ -2730,7 +2565,7 @@
       "get",
       "type"
      ],
-     "0x10f15"
+     "0x10f13"
     ]
    ],
    "layout": {
@@ -2738,7 +2573,7 @@
     "line-join": "round"
    },
    "paint": {
-    "line-color": "#AEE4BF",
+    "line-color": "#75D9FF",
     "line-width": [
      "interpolate",
      [
@@ -2748,21 +2583,21 @@
       "zoom"
      ],
      6,
-     0.8,
+     2.2,
      8,
-     1.2,
+     3.3,
      10,
-     2.0,
+     5.5,
      12,
-     3.4,
+     9.35,
      13,
-     4.0,
+     11.0,
      15,
-     4.6,
+     12.65,
      18,
-     10.0
+     27.5
     ],
-    "line-opacity": 0.8,
+    "line-opacity": 0.64,
     "line-offset": [
      "interpolate",
      [
@@ -2772,28 +2607,28 @@
       "zoom"
      ],
      6,
-     0.8,
+     2.2,
      8,
-     1.2,
+     3.3,
      10,
-     2.0,
+     5.5,
      12,
-     3.4,
+     9.35,
      13,
-     4.0,
+     11.0,
      15,
-     4.6,
+     12.65,
      18,
-     10.0
+     27.5
     ]
    }
   },
   {
-   "id": "boundaries-0x16-outline",
+   "id": "boundaries-0x04-5501-outline",
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "boundaries",
-   "minzoom": 6,
+   "minzoom": 8,
    "filter": [
     "all",
     [
@@ -2809,18 +2644,26 @@
       "get",
       "type"
      ],
-     "0x16"
+     "0x04"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "t"
+     ],
+     "5501"
     ]
    ],
    "metadata": {
-    "name": "Nationalpark"
+    "name": "Militärt övningsfält"
    },
    "layout": {
     "line-cap": "butt",
     "line-join": "round"
    },
    "paint": {
-    "line-color": "#82D75C",
+    "line-color": "#00A5E5",
     "line-width": [
      "interpolate",
      [
@@ -2844,15 +2687,19 @@
      18,
      12.5
     ],
-    "line-opacity": 0.9
+    "line-opacity": 0.65,
+    "line-dasharray": [
+     4.8,
+     1.65
+    ]
    }
   },
   {
-   "id": "boundaries-0x16-outline-2",
+   "id": "boundaries-0x04-5503-outline",
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "boundaries",
-   "minzoom": 6,
+   "minzoom": 8,
    "filter": [
     "all",
     [
@@ -2868,15 +2715,26 @@
       "get",
       "type"
      ],
-     "0x16"
+     "0x04"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "t"
+     ],
+     "5503"
     ]
    ],
+   "metadata": {
+    "name": "Militärt skjutfält"
+   },
    "layout": {
     "line-cap": "butt",
     "line-join": "round"
    },
    "paint": {
-    "line-color": "#AEE4BF",
+    "line-color": "#00A5E5",
     "line-width": [
      "interpolate",
      [
@@ -2900,7 +2758,71 @@
      18,
      12.5
     ],
-    "line-opacity": 0.8,
+    "line-opacity": 0.65
+   }
+  },
+  {
+   "id": "boundaries-0x04-5503-outline-2",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "boundaries",
+   "minzoom": 8,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x04"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "t"
+     ],
+     "5503"
+    ]
+   ],
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#75D9FF",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     1.0,
+     8,
+     1.5,
+     10,
+     2.5,
+     12,
+     4.25,
+     13,
+     5.0,
+     15,
+     5.75,
+     18,
+     12.5
+    ],
+    "line-opacity": 0.64,
     "line-offset": [
      "interpolate",
      [
@@ -2910,24 +2832,24 @@
       "zoom"
      ],
      6,
-     1.0,
+     1.1,
      8,
-     1.5,
+     1.65,
      10,
-     2.5,
+     2.75,
      12,
-     4.25,
+     4.67,
      13,
-     5.0,
+     5.5,
      15,
-     5.75,
+     6.32,
      18,
-     12.5
+     13.75
     ]
    }
   },
   {
-   "id": "boundaries-0x10d00",
+   "id": "boundaries-0x10d04-5602-outline",
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "boundaries",
@@ -2939,66 +2861,7 @@
      [
       "geometry-type"
      ],
-     "LineString"
-    ],
-    [
-     "==",
-     [
-      "get",
-      "type"
-     ],
-     "0x10d00"
-    ]
-   ],
-   "metadata": {
-    "name": "Naturreservat linje"
-   },
-   "layout": {
-    "line-cap": "butt",
-    "line-join": "round"
-   },
-   "paint": {
-    "line-color": "#82D75C",
-    "line-width": [
-     "interpolate",
-     [
-      "linear"
-     ],
-     [
-      "zoom"
-     ],
-     6,
-     0.8,
-     8,
-     1.2,
-     10,
-     2.0,
-     12,
-     3.4,
-     13,
-     4.0,
-     15,
-     4.6,
-     18,
-     10.0
-    ],
-    "line-opacity": 0.9
-   }
-  },
-  {
-   "id": "boundaries-0x10d04-5602",
-   "type": "line",
-   "source": "allemanskartan",
-   "source-layer": "boundaries",
-   "minzoom": 10,
-   "filter": [
-    "all",
-    [
-     "==",
-     [
-      "geometry-type"
-     ],
-     "LineString"
+     "Polygon"
     ],
     [
      "==",
@@ -3049,11 +2912,34 @@
      18,
      17.5
     ],
-    "line-opacity": 0.6
+    "line-opacity": 0.65,
+    "line-offset": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.7,
+     8,
+     1.05,
+     10,
+     1.75,
+     12,
+     2.98,
+     13,
+     3.5,
+     15,
+     4.02,
+     18,
+     8.75
+    ]
    }
   },
   {
-   "id": "boundaries-0x10d04-5611",
+   "id": "boundaries-0x10d04-5611-outline",
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "boundaries",
@@ -3065,7 +2951,7 @@
      [
       "geometry-type"
      ],
-     "LineString"
+     "Polygon"
     ],
     [
      "==",
@@ -3116,15 +3002,38 @@
      18,
      17.5
     ],
-    "line-opacity": 0.6,
+    "line-opacity": 0.65,
     "line-dasharray": [
-     5.43,
-     2.86
+     4.07,
+     2.14
+    ],
+    "line-offset": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     -0.7,
+     8,
+     -1.05,
+     10,
+     -1.75,
+     12,
+     -2.98,
+     13,
+     -3.5,
+     15,
+     -4.02,
+     18,
+     -8.75
     ]
    }
   },
   {
-   "id": "boundaries-0x10d04-5609",
+   "id": "boundaries-0x10d04-5609-outline",
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "boundaries",
@@ -3136,7 +3045,7 @@
      [
       "geometry-type"
      ],
-     "LineString"
+     "Polygon"
     ],
     [
      "==",
@@ -3173,29 +3082,52 @@
       "zoom"
      ],
      6,
-     0.8,
+     1.4,
      8,
-     1.2,
+     2.1,
      10,
-     2.0,
+     3.5,
      12,
-     3.4,
+     5.95,
      13,
-     4.0,
+     7.0,
      15,
-     4.6,
+     8.05,
      18,
-     10.0
+     17.5
     ],
-    "line-opacity": 0.6,
+    "line-opacity": 0.65,
     "line-dasharray": [
-     2.5,
-     2.5
+     2.25,
+     2.25
+    ],
+    "line-offset": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     -0.7,
+     8,
+     -1.05,
+     10,
+     -1.75,
+     12,
+     -2.98,
+     13,
+     -3.5,
+     15,
+     -4.02,
+     18,
+     -8.75
     ]
    }
   },
   {
-   "id": "boundaries-0x10d04-5610",
+   "id": "boundaries-0x10d04-5610-outline",
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "boundaries",
@@ -3207,7 +3139,7 @@
      [
       "geometry-type"
      ],
-     "LineString"
+     "Polygon"
     ],
     [
      "==",
@@ -3244,33 +3176,56 @@
       "zoom"
      ],
      6,
-     0.8,
+     1.4,
      8,
-     1.2,
+     2.1,
      10,
-     2.0,
+     3.5,
      12,
-     3.4,
+     5.95,
      13,
-     4.0,
+     7.0,
      15,
-     4.6,
+     8.05,
      18,
-     10.0
+     17.5
     ],
-    "line-opacity": 0.6,
+    "line-opacity": 0.65,
     "line-dasharray": [
-     2.5,
-     2.5
+     2.25,
+     2.25
+    ],
+    "line-offset": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     -0.7,
+     8,
+     -1.05,
+     10,
+     -1.75,
+     12,
+     -2.98,
+     13,
+     -3.5,
+     15,
+     -4.02,
+     18,
+     -8.75
     ]
    }
   },
   {
-   "id": "boundaries-0x04-outline",
+   "id": "boundaries-0x10f15-5606-5607-outline",
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "boundaries",
-   "minzoom": 8,
+   "minzoom": 9,
    "filter": [
     "all",
     [
@@ -3286,18 +3241,109 @@
       "get",
       "type"
      ],
-     "0x04"
+     "0x10f15"
+    ],
+    [
+     "in",
+     [
+      "get",
+      "t"
+     ],
+     [
+      "literal",
+      [
+       "5606",
+       "5607"
+      ]
+     ]
     ]
    ],
    "metadata": {
-    "name": "Militärt område"
+    "name": "Djurskyddsområde, kulturreservat"
    },
    "layout": {
     "line-cap": "butt",
     "line-join": "round"
    },
    "paint": {
-    "line-color": "#C44982",
+    "line-color": "#323232",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     8,
+     0.5,
+     10,
+     0.55,
+     12,
+     0.94,
+     13,
+     1.1,
+     15,
+     1.26,
+     18,
+     2.75
+    ],
+    "line-dasharray": [
+     7.84,
+     4.43
+    ]
+   }
+  },
+  {
+   "id": "boundaries-0x10f15-5604-5605-5608-outline",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "boundaries",
+   "minzoom": 9,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10f15"
+    ],
+    [
+     "in",
+     [
+      "get",
+      "t"
+     ],
+     [
+      "literal",
+      [
+       "5604",
+       "5605",
+       "5608"
+      ]
+     ]
+    ]
+   ],
+   "metadata": {
+    "name": "Skyddad natur"
+   },
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#56CB2C",
     "line-width": [
      "interpolate",
      [
@@ -3321,7 +3367,298 @@
      18,
      12.5
     ],
-    "line-opacity": 0.6
+    "line-opacity": 0.65
+   }
+  },
+  {
+   "id": "boundaries-0x10f15-5604-5605-5608-outline-2",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "boundaries",
+   "minzoom": 9,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10f15"
+    ],
+    [
+     "in",
+     [
+      "get",
+      "t"
+     ],
+     [
+      "literal",
+      [
+       "5604",
+       "5605",
+       "5608"
+      ]
+     ]
+    ]
+   ],
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#9DDF9A",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     1.0,
+     8,
+     1.5,
+     10,
+     2.5,
+     12,
+     4.25,
+     13,
+     5.0,
+     15,
+     5.75,
+     18,
+     12.5
+    ],
+    "line-opacity": 0.64,
+    "line-offset": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     -1.0,
+     8,
+     -1.5,
+     10,
+     -2.5,
+     12,
+     -4.25,
+     13,
+     -5.0,
+     15,
+     -5.75,
+     18,
+     -12.5
+    ]
+   }
+  },
+  {
+   "id": "boundaries-0x16-outline",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "boundaries",
+   "minzoom": 6,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x16"
+    ]
+   ],
+   "metadata": {
+    "name": "Nationalpark"
+   },
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#56CB2C",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     1.0,
+     8,
+     1.5,
+     10,
+     2.5,
+     12,
+     4.25,
+     13,
+     5.0,
+     15,
+     5.75,
+     18,
+     12.5
+    ],
+    "line-opacity": 0.65
+   }
+  },
+  {
+   "id": "boundaries-0x16-outline-2",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "boundaries",
+   "minzoom": 6,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x16"
+    ]
+   ],
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#9DDF9A",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     1.0,
+     8,
+     1.5,
+     10,
+     2.5,
+     12,
+     4.25,
+     13,
+     5.0,
+     15,
+     5.75,
+     18,
+     12.5
+    ],
+    "line-opacity": 0.64,
+    "line-offset": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     -1.0,
+     8,
+     -1.5,
+     10,
+     -2.5,
+     12,
+     -4.25,
+     13,
+     -5.0,
+     15,
+     -5.75,
+     18,
+     -12.5
+    ]
+   }
+  },
+  {
+   "id": "boundaries-0x10d00",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "boundaries",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10d00"
+    ]
+   ],
+   "metadata": {
+    "name": "Naturreservat linje"
+   },
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#56CB2C",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     1.0,
+     8,
+     1.5,
+     10,
+     2.5,
+     12,
+     4.25,
+     13,
+     5.0,
+     15,
+     5.75,
+     18,
+     12.5
+    ],
+    "line-opacity": 0.65
    }
   },
   {
@@ -3381,8 +3718,8 @@
      4.5
     ],
     "line-dasharray": [
-     6.67,
-     2.22
+     5.0,
+     1.67
     ]
    }
   },
@@ -3443,8 +3780,8 @@
      5.0
     ],
     "line-dasharray": [
-     7.0,
-     2.0
+     5.25,
+     1.5
     ]
    }
   },
@@ -3505,13 +3842,13 @@
      5.0
     ],
     "line-dasharray": [
-     7.0,
-     2.0
+     5.25,
+     1.5
     ]
    }
   },
   {
-   "id": "paths-0x0f",
+   "id": "paths-0x0f-side-not-Ja",
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "paths",
@@ -3532,6 +3869,17 @@
       "type"
      ],
      "0x0f"
+    ],
+    [
+     "!",
+     [
+      "==",
+      [
+       "get",
+       "side"
+      ],
+      "Ja"
+     ]
     ]
    ],
    "metadata": {
@@ -3570,7 +3918,7 @@
    }
   },
   {
-   "id": "paths-0x0f-2",
+   "id": "paths-0x0f-side-not-Ja-2",
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "paths",
@@ -3591,6 +3939,17 @@
       "type"
      ],
      "0x0f"
+    ],
+    [
+     "!",
+     [
+      "==",
+      [
+       "get",
+       "side"
+      ],
+      "Ja"
+     ]
     ]
    ],
    "layout": {
@@ -3625,6 +3984,93 @@
     "line-dasharray": [
      0.0,
      2.12
+    ]
+   }
+  },
+  {
+   "id": "paths-0x0f-side-Ja",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x0f"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "side"
+     ],
+     "Ja"
+    ]
+   ],
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#C44982",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     1.1,
+     8,
+     1.65,
+     10,
+     2.75,
+     12,
+     4.67,
+     13,
+     5.5,
+     15,
+     6.32,
+     18,
+     13.75
+    ],
+    "line-opacity": 0.28,
+    "line-offset": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     -1.04,
+     8,
+     -1.56,
+     10,
+     -2.6,
+     12,
+     -4.42,
+     13,
+     -5.2,
+     15,
+     -5.98,
+     18,
+     -13.0
     ]
    }
   },
@@ -3849,23 +4295,27 @@
       "zoom"
      ],
      6,
-     0.56,
+     0.64,
      8,
-     0.84,
+     0.96,
      10,
-     1.4,
+     1.6,
      12,
-     2.38,
+     2.72,
      13,
-     2.8,
+     3.2,
      15,
-     3.22,
+     3.68,
      18,
-     7.0
+     8.0
     ],
     "line-dasharray": [
      0.0,
-     3.93
+     2.5,
+     0.0,
+     2.5,
+     0.0,
+     4.69
     ]
    }
   },
@@ -3913,21 +4363,21 @@
      6,
      0.5,
      8,
-     0.5,
+     0.66,
      10,
-     0.75,
+     1.1,
      12,
-     1.27,
+     1.87,
      13,
-     1.5,
+     2.2,
      15,
-     1.72,
+     2.53,
      18,
-     3.75
+     5.5
     ],
     "line-dasharray": [
-     5.33,
-     3.33
+     8.86,
+     6.14
     ]
    }
   },
@@ -4014,7 +4464,7 @@
   },
   {
    "id": "paths-0x10e07",
-   "type": "line",
+   "type": "symbol",
    "source": "allemanskartan",
    "source-layer": "paths",
    "minzoom": 11,
@@ -4040,12 +4490,10 @@
     "name": "Lämplig färdväg"
    },
    "layout": {
-    "line-cap": "butt",
-    "line-join": "round"
-   },
-   "paint": {
-    "line-color": "#C44982",
-    "line-width": [
+    "symbol-placement": "line",
+    "symbol-spacing": 16,
+    "icon-image": "route-dot",
+    "icon-size": [
      "interpolate",
      [
       "linear"
@@ -4054,24 +4502,25 @@
       "zoom"
      ],
      6,
-     0.5,
+     0.2,
      8,
-     0.5,
+     0.3,
      10,
-     0.75,
+     0.5,
      12,
-     1.27,
+     0.85,
      13,
-     1.5,
+     1,
      15,
-     1.72,
+     1.15,
      18,
-     3.75
+     2.5
     ],
-    "line-dasharray": [
-     4.0,
-     4.0
-    ]
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true
+   },
+   "paint": {
+    "icon-opacity": 1.0
    }
   },
   {
@@ -4116,19 +4565,19 @@
       "zoom"
      ],
      6,
-     0.5,
+     1.0,
      8,
-     0.5,
-     10,
-     0.75,
-     12,
-     1.27,
-     13,
      1.5,
+     10,
+     2.5,
+     12,
+     4.25,
+     13,
+     5.0,
      15,
-     1.72,
+     5.75,
      18,
-     3.75
+     12.5
     ]
    }
   },
@@ -4174,23 +4623,97 @@
       "zoom"
      ],
      6,
-     0.5,
+     0.7,
      8,
-     0.6,
+     1.05,
      10,
-     1.0,
+     1.75,
      12,
-     1.7,
+     2.98,
      13,
-     2.0,
+     3.5,
      15,
-     2.3,
+     4.02,
      18,
-     5.0
+     8.75
     ],
-    "line-dasharray": [
-     3.0,
-     3.0
+    "line-gap-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     1.4,
+     8,
+     2.1,
+     10,
+     3.5,
+     12,
+     5.95,
+     13,
+     7.0,
+     15,
+     8.05,
+     18,
+     17.5
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10e0c-2",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e0c"
+    ]
+   ],
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#FFFFFF",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     1.4,
+     8,
+     2.1,
+     10,
+     3.5,
+     12,
+     5.95,
+     13,
+     7.0,
+     15,
+     8.05,
+     18,
+     17.5
     ]
    }
   },
@@ -4236,23 +4759,23 @@
       "zoom"
      ],
      6,
-     0.5,
+     0.9,
      8,
-     0.6,
+     1.35,
      10,
-     1.0,
+     2.25,
      12,
-     1.7,
+     3.82,
      13,
-     2.0,
+     4.5,
      15,
-     2.3,
+     5.17,
      18,
-     5.0
+     11.25
     ],
     "line-dasharray": [
-     3.0,
-     3.0
+     3.5,
+     2.33
     ]
    }
   },
@@ -4298,28 +4821,28 @@
       "zoom"
      ],
      6,
-     0.5,
+     0.66,
      8,
-     0.6,
+     0.99,
      10,
-     1.0,
+     1.65,
      12,
-     1.7,
+     2.8,
      13,
-     2.0,
+     3.3,
      15,
-     2.3,
+     3.79,
      18,
-     5.0
+     8.25
     ],
     "line-dasharray": [
-     7.0,
-     3.5
+     4.77,
+     3.18
     ]
    }
   },
   {
-   "id": "paths-0x10e05",
+   "id": "paths-0x10e05-skoter-Ja-side-not-Ja",
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "paths",
@@ -4340,6 +4863,884 @@
       "type"
      ],
      "0x10e05"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "skoter"
+     ],
+     "Ja"
+    ],
+    [
+     "!",
+     [
+      "==",
+      [
+       "get",
+       "side"
+      ],
+      "Ja"
+     ]
+    ]
+   ],
+   "metadata": {
+    "name": "Färdväg vid skoteråkning"
+   },
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#FF9600",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.66,
+     8,
+     0.99,
+     10,
+     1.65,
+     12,
+     2.8,
+     13,
+     3.3,
+     15,
+     3.79,
+     18,
+     8.25
+    ],
+    "line-dasharray": [
+     12.05,
+     4.09
+    ],
+    "line-offset": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     -1.06,
+     8,
+     -1.59,
+     10,
+     -2.65,
+     12,
+     -4.5,
+     13,
+     -5.3,
+     15,
+     -6.09,
+     18,
+     -13.25
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10e05-skoter-Ja-side-Ja",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e05"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "skoter"
+     ],
+     "Ja"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "side"
+     ],
+     "Ja"
+    ]
+   ],
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#FF9600",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.66,
+     8,
+     0.99,
+     10,
+     1.65,
+     12,
+     2.8,
+     13,
+     3.3,
+     15,
+     3.79,
+     18,
+     8.25
+    ],
+    "line-dasharray": [
+     12.05,
+     4.09
+    ],
+    "line-offset": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     -1.74,
+     8,
+     -2.61,
+     10,
+     -4.35,
+     12,
+     -7.39,
+     13,
+     -8.7,
+     15,
+     -10.0,
+     18,
+     -21.75
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10e05-skoter-Påbjuden-side-not-Ja",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e05"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "skoter"
+     ],
+     "Påbjuden"
+    ],
+    [
+     "!",
+     [
+      "==",
+      [
+       "get",
+       "side"
+      ],
+      "Ja"
+     ]
+    ]
+   ],
+   "metadata": {
+    "name": "Påbjuden färdväg vid skoteråkning"
+   },
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#FF9600",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.66,
+     8,
+     0.99,
+     10,
+     1.65,
+     12,
+     2.8,
+     13,
+     3.3,
+     15,
+     3.79,
+     18,
+     8.25
+    ],
+    "line-offset": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     -1.06,
+     8,
+     -1.59,
+     10,
+     -2.65,
+     12,
+     -4.5,
+     13,
+     -5.3,
+     15,
+     -6.09,
+     18,
+     -13.25
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10e05-skoter-Påbjuden-side-Ja",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e05"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "skoter"
+     ],
+     "Påbjuden"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "side"
+     ],
+     "Ja"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#FF9600",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.66,
+     8,
+     0.99,
+     10,
+     1.65,
+     12,
+     2.8,
+     13,
+     3.3,
+     15,
+     3.79,
+     18,
+     8.25
+    ],
+    "line-offset": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     -1.74,
+     8,
+     -2.61,
+     10,
+     -4.35,
+     12,
+     -7.39,
+     13,
+     -8.7,
+     15,
+     -10.0,
+     18,
+     -21.75
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10-skoter-Ja-side-not-Ja",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "skoter"
+     ],
+     "Ja"
+    ],
+    [
+     "!",
+     [
+      "==",
+      [
+       "get",
+       "side"
+      ],
+      "Ja"
+     ]
+    ]
+   ],
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#FF9600",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.66,
+     8,
+     0.99,
+     10,
+     1.65,
+     12,
+     2.8,
+     13,
+     3.3,
+     15,
+     3.79,
+     18,
+     8.25
+    ],
+    "line-dasharray": [
+     12.05,
+     4.09
+    ],
+    "line-offset": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     -1.06,
+     8,
+     -1.59,
+     10,
+     -2.65,
+     12,
+     -4.5,
+     13,
+     -5.3,
+     15,
+     -6.09,
+     18,
+     -13.25
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10-skoter-Ja-side-Ja",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "skoter"
+     ],
+     "Ja"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "side"
+     ],
+     "Ja"
+    ]
+   ],
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#FF9600",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.66,
+     8,
+     0.99,
+     10,
+     1.65,
+     12,
+     2.8,
+     13,
+     3.3,
+     15,
+     3.79,
+     18,
+     8.25
+    ],
+    "line-dasharray": [
+     12.05,
+     4.09
+    ],
+    "line-offset": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     -1.74,
+     8,
+     -2.61,
+     10,
+     -4.35,
+     12,
+     -7.39,
+     13,
+     -8.7,
+     15,
+     -10.0,
+     18,
+     -21.75
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10-skoter-Påbjuden-side-not-Ja",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "skoter"
+     ],
+     "Påbjuden"
+    ],
+    [
+     "!",
+     [
+      "==",
+      [
+       "get",
+       "side"
+      ],
+      "Ja"
+     ]
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#FF9600",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.66,
+     8,
+     0.99,
+     10,
+     1.65,
+     12,
+     2.8,
+     13,
+     3.3,
+     15,
+     3.79,
+     18,
+     8.25
+    ],
+    "line-offset": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     -1.06,
+     8,
+     -1.59,
+     10,
+     -2.65,
+     12,
+     -4.5,
+     13,
+     -5.3,
+     15,
+     -6.09,
+     18,
+     -13.25
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10-skoter-Påbjuden-side-Ja",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "skoter"
+     ],
+     "Påbjuden"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "side"
+     ],
+     "Ja"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#FF9600",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.66,
+     8,
+     0.99,
+     10,
+     1.65,
+     12,
+     2.8,
+     13,
+     3.3,
+     15,
+     3.79,
+     18,
+     8.25
+    ],
+    "line-offset": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     -1.74,
+     8,
+     -2.61,
+     10,
+     -4.35,
+     12,
+     -7.39,
+     13,
+     -8.7,
+     15,
+     -10.0,
+     18,
+     -21.75
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10e05-rusk-Ja",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e05"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "rusk"
+     ],
+     "Ja"
+    ]
+   ],
+   "metadata": {
+    "name": "Ruskmarkerad vinterled"
+   },
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#C44982",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.64,
+     8,
+     0.96,
+     10,
+     1.6,
+     12,
+     2.72,
+     13,
+     3.2,
+     15,
+     3.68,
+     18,
+     8.0
+    ],
+    "line-dasharray": [
+     4.92,
+     3.28
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10e05-rusk-not-Ja-side-not-Ja",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e05"
+    ],
+    [
+     "!",
+     [
+      "==",
+      [
+       "get",
+       "rusk"
+      ],
+      "Ja"
+     ]
+    ],
+    [
+     "!",
+     [
+      "==",
+      [
+       "get",
+       "side"
+      ],
+      "Ja"
+     ]
     ]
    ],
    "metadata": {
@@ -4375,13 +5776,223 @@
      7.5
     ],
     "line-dasharray": [
-     13.33,
-     5.0
+     13.25,
+     4.5
     ]
    }
   },
   {
-   "id": "paths-0x10",
+   "id": "paths-0x10e05-rusk-not-Ja-side-Ja-skoter-not-Ja-Påbjuden",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e05"
+    ],
+    [
+     "!",
+     [
+      "==",
+      [
+       "get",
+       "rusk"
+      ],
+      "Ja"
+     ]
+    ],
+    [
+     "==",
+     [
+      "get",
+      "side"
+     ],
+     "Ja"
+    ],
+    [
+     "!",
+     [
+      "in",
+      [
+       "get",
+       "skoter"
+      ],
+      [
+       "literal",
+       [
+        "Ja",
+        "Påbjuden"
+       ]
+      ]
+     ]
+    ]
+   ],
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#C44982",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.6,
+     8,
+     0.9,
+     10,
+     1.5,
+     12,
+     2.55,
+     13,
+     3.0,
+     15,
+     3.45,
+     18,
+     7.5
+    ],
+    "line-dasharray": [
+     13.25,
+     4.5
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10e05-rusk-not-Ja-side-Ja-skoter-Ja-Påbjuden",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e05"
+    ],
+    [
+     "!",
+     [
+      "==",
+      [
+       "get",
+       "rusk"
+      ],
+      "Ja"
+     ]
+    ],
+    [
+     "==",
+     [
+      "get",
+      "side"
+     ],
+     "Ja"
+    ],
+    [
+     "in",
+     [
+      "get",
+      "skoter"
+     ],
+     [
+      "literal",
+      [
+       "Ja",
+       "Påbjuden"
+      ]
+     ]
+    ]
+   ],
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#C44982",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.6,
+     8,
+     0.9,
+     10,
+     1.5,
+     12,
+     2.55,
+     13,
+     3.0,
+     15,
+     3.45,
+     18,
+     7.5
+    ],
+    "line-dasharray": [
+     13.25,
+     4.5
+    ],
+    "line-offset": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     -1.06,
+     8,
+     -1.59,
+     10,
+     -2.65,
+     12,
+     -4.5,
+     13,
+     -5.3,
+     15,
+     -6.09,
+     18,
+     -13.25
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10-side-not-Ja",
    "type": "line",
    "source": "allemanskartan",
    "source-layer": "paths",
@@ -4402,6 +6013,17 @@
       "type"
      ],
      "0x10"
+    ],
+    [
+     "!",
+     [
+      "==",
+      [
+       "get",
+       "side"
+      ],
+      "Ja"
+     ]
     ]
    ],
    "metadata": {
@@ -4435,6 +6057,92 @@
      3.45,
      18,
      7.5
+    ]
+   }
+  },
+  {
+   "id": "paths-0x10-side-Ja",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "paths",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "side"
+     ],
+     "Ja"
+    ]
+   ],
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#C44982",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.6,
+     8,
+     0.9,
+     10,
+     1.5,
+     12,
+     2.55,
+     13,
+     3.0,
+     15,
+     3.45,
+     18,
+     7.5
+    ],
+    "line-offset": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     -1.06,
+     8,
+     -1.59,
+     10,
+     -2.65,
+     12,
+     -4.5,
+     13,
+     -5.3,
+     15,
+     -6.09,
+     18,
+     -13.25
     ]
    }
   },
@@ -4666,8 +6374,8 @@
      26.25
     ],
     "line-dasharray": [
-     0.11,
-     1.23
+     0.09,
+     0.92
     ]
    }
   },
@@ -4728,8 +6436,8 @@
      2.5
     ],
     "line-dasharray": [
-     20.0,
-     13.0
+     15.0,
+     9.75
     ]
    }
   },
@@ -5927,17 +7635,17 @@
      6,
      0.5,
      8,
-     0.6,
+     0.75,
      10,
-     1.0,
+     1.25,
      12,
-     1.7,
+     2.12,
      13,
-     2.0,
+     2.5,
      15,
-     2.3,
+     2.88,
      18,
-     5.0
+     6.25
     ]
    }
   },
@@ -5980,23 +7688,23 @@
       "zoom"
      ],
      6,
-     1.8,
+     2.1,
      8,
-     2.7,
+     3.15,
      10,
-     4.5,
+     5.25,
      12,
-     7.65,
+     8.92,
      13,
-     9.0,
+     10.5,
      15,
-     10.35,
+     12.07,
      18,
-     22.5
+     26.25
     ],
     "line-dasharray": [
-     0.28,
-     4.44
+     0.18,
+     1.84
     ]
    }
   },
@@ -6112,8 +7820,8 @@
      40.0
     ],
     "line-dasharray": [
-     0.25,
-     3.38
+     0.19,
+     2.53
     ]
    }
   },
@@ -6163,21 +7871,75 @@
      8,
      0.5,
      10,
-     0.6,
+     0.7,
      12,
-     1.02,
+     1.19,
      13,
-     1.2,
+     1.4,
      15,
-     1.38,
+     1.61,
      18,
-     3.0
+     3.5
     ],
-    "line-opacity": 0.5,
-    "line-dasharray": [
-     11.67,
-     5.0
+    "line-opacity": 0.5
+   }
+  },
+  {
+   "id": "structures-0x10e1f-2",
+   "type": "symbol",
+   "source": "allemanskartan",
+   "source-layer": "structures",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e1f"
     ]
+   ],
+   "layout": {
+    "symbol-placement": "line",
+    "symbol-spacing": 26,
+    "icon-image": "pole",
+    "icon-size": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.2,
+     8,
+     0.3,
+     10,
+     0.5,
+     12,
+     0.85,
+     13,
+     1,
+     15,
+     1.15,
+     18,
+     2.5
+    ],
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true
+   },
+   "paint": {
+    "icon-opacity": 0.5
    }
   },
   {
@@ -6689,14 +8451,6 @@
       "image": "ancient-monument-small"
      },
      {
-      "name": "Minnessten",
-      "image": "ancient-monument-small"
-     },
-     {
-      "name": "Övrig kulturhistorisk lämning",
-      "image": "ancient-monument-small"
-     },
-     {
       "name": "Ruin",
       "image": "ruin"
      },
@@ -6786,7 +8540,7 @@
      },
      {
       "name": "Skyddsvärn",
-      "image": "cabin"
+      "image": "fort"
      },
      {
       "name": "Klockstapel",
@@ -6838,11 +8592,11 @@
      },
      {
       "name": "Stormklocka",
-      "image": "trail-mark"
+      "image": "storm-bell"
      },
      {
       "name": "Blinkfyr",
-      "image": "trail-mark"
+      "image": "beacon"
      },
      {
       "name": "Påbjuden färdväg för skoter",
@@ -6929,10 +8683,6 @@
       "ancient-monument",
       "2512",
       "ancient-monument-small",
-      "2515",
-      "ancient-monument-small",
-      "2516",
-      "ancient-monument-small",
       ""
      ],
      "0x1170c",
@@ -7002,7 +8752,7 @@
      "0x11514",
      "lighthouse",
      "0x11515",
-     "cabin",
+     "fort",
      "0x11504",
      "belfry",
      "0x6404",
@@ -7028,9 +8778,9 @@
      "0x11702",
      "trail-parking",
      "0x11703",
-     "trail-mark",
+     "storm-bell",
      "0x11705",
-     "trail-mark",
+     "beacon",
      "0x11704",
      "snowmobile",
      "0x11505",
@@ -7097,14 +8847,10 @@
       10,
       "2512",
       11,
-      "2515",
-      12,
-      "2516",
-      13,
       0
      ],
      "0x1170c",
-     14,
+     12,
      "0x1170e",
      [
       "match",
@@ -7113,17 +8859,17 @@
        "t"
       ],
       "5804",
-      15,
+      13,
       "5803",
-      16,
+      14,
       0
      ],
      "0x11500",
-     17,
+     15,
      "0x2800",
-     18,
+     16,
      "0x6616",
-     19,
+     17,
      "0x11518",
      [
       "match",
@@ -7132,91 +8878,91 @@
        "t"
       ],
       "Fotbollsplan",
-      20,
+      18,
       "Bollplan",
-      21,
+      19,
       "Skjutbana",
-      22,
+      20,
       "Skjutbana, mindre",
-      23,
+      21,
       "Idrottsanläggning",
-      24,
+      22,
       "Badplats",
-      25,
+      23,
       "Campingplats",
-      26,
+      24,
       "Småbåtshamn",
-      27,
+      25,
       "Gästhamn",
-      28,
+      26,
       "Hamn",
-      29,
+      27,
       "Sjöräddningsstation",
-      30,
+      28,
       0
      ],
      "0x11517",
-     31,
+     29,
      "0x11516",
-     32,
+     30,
      "0x11510",
-     33,
+     31,
      "0x11511",
-     34,
+     32,
      "0x11512",
-     35,
+     33,
      "0x11513",
-     36,
+     34,
      "0x11514",
-     37,
+     35,
      "0x11515",
-     38,
+     36,
      "0x11504",
-     39,
+     37,
      "0x6404",
-     40,
+     38,
      "0x11503",
-     41,
+     39,
      "0x1150e",
-     42,
+     40,
      "0x1150f",
-     43,
+     41,
      "0x1150b",
-     44,
+     42,
      "0x1150c",
-     45,
+     43,
      "0x1150d",
-     46,
+     44,
      "0x11700",
-     47,
+     45,
      "0x11706",
-     48,
+     46,
      "0x11701",
-     49,
+     47,
      "0x11702",
-     50,
+     48,
      "0x11703",
-     51,
+     49,
      "0x11705",
-     52,
+     50,
      "0x11704",
-     53,
+     51,
      "0x11505",
-     54,
+     52,
      "0x11508",
-     55,
+     53,
      "0x11506",
-     56,
+     54,
      "0x11507",
-     57,
+     55,
      "0x1150a",
-     58,
+     56,
      "0x11509",
-     59,
+     57,
      "0x11519",
-     60,
+     58,
      "0x1151f",
-     61,
+     59,
      0
     ],
     "icon-size": [
