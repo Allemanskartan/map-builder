@@ -12,7 +12,9 @@ the PBF header as `lm:tag-schema`.
 - Ids are positive and ascending per object type. Theme number *i* (0-based, fixed order)
   uses ids in `[(i + 1)·10⁹, (i + 2)·10⁹)` (10¹⁰ before v0.8; Planetiler needs ids below
   2·10¹⁰), so all theme files can be given to splitter
-  together without collisions.
+  together without collisions. Every region starts at the same ids: a build of several regions
+  splits each on its own, and the web vector stage moves the later regions' ids up within their
+  ranges before it merges them (`webgen.merge_pbf`).
 - Order inside a file: all nodes, then ways, then relations.
 - Nodes are not shared between features (no topology). Routing will need node sharing for
   road layers (issue #28).

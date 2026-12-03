@@ -21,9 +21,12 @@ import csv
 import json
 import math
 import re
+import shutil
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
+from .convert import ID_STRIDE
 from .overview import SMALL_SCALE, TOWNS
 from .stylegen import HEADER, Rule, load
 from .websymbols import PATTERNS, SPRITE, SYMBOLS, write_sprites
@@ -871,22 +874,89 @@ def bounds_wgs84(bboxes: list[tuple[float, float, float, float]]) -> tuple[float
     )
 
 
-def merge_pbf(inputs: list[Path], out: Path) -> Path:
-    """Merge the theme PBFs into one file: Planetiler reads a single OSM input.
+def merge_pbf(regions: list[list[Path]], out: Path, jobs: int | None = None) -> Path:
+    """Merge the PBFs of all regions into one file: Planetiler reads a single OSM input.
 
-    The themes use disjoint id ranges (docs/tag-schema.md), so nothing collides.
+    The files of one region use disjoint id ranges (docs/tag-schema.md), but every region starts
+    at the same ids, so the later regions are renumbered first.
     """
     import osmium
 
+    renumbered = out.with_suffix(".regions")
     reader = osmium.MergeInputReader()
-    for path in inputs:
+    files = _distinct_ids(regions, renumbered, jobs) if len(regions) > 1 else regions[0]
+    for path in files:
         reader.add_file(str(path))
     writer = osmium.SimpleWriter(str(out), overwrite=True)
     try:
         reader.apply(writer, simplify=True)
     finally:
         writer.close()
+    shutil.rmtree(renumbered, ignore_errors=True)
     return out
+
+
+def _distinct_ids(regions: list[list[Path]], work: Path, jobs: int | None) -> list[Path]:
+    """The files with every region's ids moved past those of the regions before it.
+
+    An id moves within its own range of ID_STRIDE, so all ids stay below Planetiler's limit and a
+    file may still use the nodes of another file of its region. The first region is not changed;
+    the others are copied to `work`.
+    """
+    work.mkdir()
+    with ProcessPoolExecutor(max_workers=jobs) as ex:
+        last_ids = ex.map(_last_id, [path for paths in regions for path in paths])
+        shift: dict[int, int] = {}  # id range → ids taken by the regions before
+        files: list[Path] = []
+        copies = []
+        for i, paths in enumerate(regions):
+            for k, path in enumerate(paths):
+                if i == 0:
+                    files.append(path)
+                    continue
+                files.append(work / f"{i}-{k}.osm.pbf")
+                copies.append(ex.submit(_shift_ids, path, files[-1], dict(shift)))
+            for path in paths:
+                id_range, offset = divmod(next(last_ids), ID_STRIDE)
+                shift[id_range] = shift.get(id_range, 0) + offset + 1
+                if shift[id_range] > ID_STRIDE:
+                    ex.shutdown(cancel_futures=True)
+                    raise ValueError(
+                        f"the regions have too many objects together ({path.name}): "
+                        "build fewer or smaller regions"
+                    )
+        for copy in copies:
+            copy.result()
+    return files
+
+
+def _last_id(path: Path) -> int:
+    """The highest object id in a converted file; all its ids are in one range of ID_STRIDE."""
+    import osmium
+
+    return max((o.id for o in osmium.FileProcessor(str(path))), default=0)
+
+
+def _shift_ids(path: Path, out: Path, shift: dict[int, int]) -> None:
+    """Copy a converted file with `shift[id range]` added to every id and reference."""
+    import osmium
+
+    def moved(ref: int) -> int:
+        return ref + shift.get(ref // ID_STRIDE, 0)
+
+    Node = osmium.osm.mutable.Node
+    writer = osmium.SimpleWriter(str(out))
+    try:
+        for o in osmium.FileProcessor(str(path)):
+            if o.is_node():
+                writer.add_node(Node(id=moved(o.id), location=o.location, tags=o.tags or None))
+            elif o.is_way():
+                writer.add_way(o.replace(id=moved(o.id), nodes=[moved(n.ref) for n in o.nodes]))
+            else:
+                members = [(m.type, moved(m.ref), m.role) for m in o.members]
+                writer.add_relation(o.replace(id=moved(o.id), members=members))
+    finally:
+        writer.close()
 
 
 def build_schema(style_dir: Path, osm: Path, out: Path) -> Path:

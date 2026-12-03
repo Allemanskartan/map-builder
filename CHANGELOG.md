@@ -10,6 +10,10 @@
 - **No double names** (#155): 30 names printed as two texts without part numbers appeared twice, for
   example Täby prästgårds naturreservat, on the web and on the device. Tag schema 9; the next build
   converts again.
+- **Several regions in one web build**: `build --products vector` with more than one `--area`,
+  `--bbox` or `--municipality` lost objects and drew lines between the regions, because every
+  region's conversion starts at the same OSM ids. The vector stage now renumbers the later
+  regions before it merges them. Builds of one region and the Garmin maps are unchanged.
 
 ## v0.8.0 – 2026-12-03
 
