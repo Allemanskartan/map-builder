@@ -230,6 +230,170 @@
     },
     {
      "geometry": "line",
+     "min_zoom": 12,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hydrografiskt_intressant_plats"
+       },
+       {
+        "lm:t": "1583"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e10"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1583"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hydrografiskt_intressant_plats"
+       },
+       {
+        "lm:t": "1584"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e11"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1584"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hydroanlaggningslinje"
+       },
+       {
+        "lm:t": "1910"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e15"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1910"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hydroanlaggningslinje"
+       },
+       {
+        "lm:t": "1911"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e16"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1911"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
      "min_zoom": 11,
      "min_size": 0,
      "include_when": {
@@ -389,6 +553,47 @@
       {
        "key": "t",
        "value": "2615"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "markkantlinje"
+       },
+       {
+        "lm:t": "2618"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10d03"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "2618"
       }
      ]
     },
@@ -4047,6 +4252,458 @@
    }
   },
   {
+   "id": "structures",
+   "features": [
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hydroanlaggningslinje"
+       },
+       {
+        "lm:t": "1902"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e12"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1902"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hydroanlaggningslinje"
+       },
+       {
+        "lm:t": "1903"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e13"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1903"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hydroanlaggningslinje"
+       },
+       {
+        "lm:t": "1907"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e14"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1907"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadsanlaggningslinje"
+       },
+       {
+        "lm:t": "1978"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e1a"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1978"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "byggnadsanlaggningslinje"
+       },
+       {
+        "lm:t": "1980"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e1b"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1980"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "min_size": 0,
+     "include_when": {
+      "lm:l": "kultur_lamning_linje"
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e1c"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "tag_value": "lm:t"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 10,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ledningslinje"
+       },
+       {
+        "lm:t": "1702"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x29"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1702"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 11,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ledningslinje"
+       },
+       {
+        "lm:t": "1703"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e1d"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1703"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ledningslinje"
+       },
+       {
+        "lm:t": "1704"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e1e"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1704"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 12,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ledningslinje"
+       },
+       {
+        "lm:t": "1707"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e1f"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1707"
+      }
+     ]
+    }
+   ],
+   "tile_post_process": {
+    "merge_line_strings": {
+     "min_length": 0,
+     "buffer": 4
+    }
+   }
+  },
+  {
+   "id": "line_names",
+   "features": [
+    {
+     "geometry": "line",
+     "min_zoom": 10,
+     "min_size": 0,
+     "include_when": {
+      "lm:l": "textlinje"
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10d02"
+      },
+      {
+       "key": "name",
+       "tag_value": "lm:karttext"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      }
+     ]
+    }
+   ],
+   "buffer": 256
+  },
+  {
    "id": "places",
    "features": [
     {
@@ -4106,6 +4763,11 @@
       {
        "key": "class",
        "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
       }
      ]
     },
@@ -4158,6 +4820,11 @@
       {
        "key": "class",
        "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
       }
      ],
      "exclude_when": {
@@ -4253,6 +4920,11 @@
       {
        "key": "class",
        "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
       }
      ],
      "exclude_when": {
@@ -4376,6 +5048,11 @@
       {
        "key": "class",
        "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
       }
      ],
      "exclude_when": {
@@ -4534,6 +5211,11 @@
       {
        "key": "class",
        "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
       }
      ],
      "exclude_when": {
@@ -4719,6 +5401,11 @@
       {
        "key": "class",
        "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
       }
      ],
      "exclude_when": {
@@ -4944,6 +5631,11 @@
       {
        "key": "class",
        "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
       }
      ],
      "exclude_when": {
@@ -5196,6 +5888,11 @@
       {
        "key": "class",
        "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
       }
      ],
      "exclude_when": {
@@ -5472,6 +6169,11 @@
       {
        "key": "class",
        "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
       }
      ],
      "exclude_when": {
@@ -5783,6 +6485,11 @@
       {
        "key": "class",
        "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
       }
      ],
      "exclude_when": {
@@ -6122,6 +6829,11 @@
       {
        "key": "class",
        "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
       }
      ],
      "exclude_when": {
@@ -6481,6 +7193,11 @@
       {
        "key": "class",
        "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
       }
      ],
      "exclude_when": {
@@ -6871,6 +7588,11 @@
       {
        "key": "class",
        "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
       }
      ],
      "exclude_when": {
@@ -7290,6 +8012,11 @@
       {
        "key": "class",
        "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
       }
      ],
      "exclude_when": {
@@ -7733,6 +8460,11 @@
       {
        "key": "class",
        "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
       }
      ],
      "exclude_when": {
@@ -8205,6 +8937,11 @@
       {
        "key": "class",
        "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
       }
      ],
      "exclude_when": {
@@ -8698,6 +9435,11 @@
       {
        "key": "class",
        "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
       }
      ],
      "exclude_when": {

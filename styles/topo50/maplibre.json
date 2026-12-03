@@ -1335,6 +1335,304 @@
    }
   },
   {
+   "id": "water-0x10d03",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "water",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10d03"
+    ]
+   ],
+   "metadata": {
+    "name": "Glaciärgräns"
+   },
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#40BAFF",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     8,
+     0.5,
+     10,
+     0.75,
+     12,
+     1.27,
+     13,
+     1.5,
+     15,
+     1.72,
+     18,
+     3.75
+    ],
+    "line-dasharray": [
+     4.0,
+     2.67
+    ]
+   }
+  },
+  {
+   "id": "water-0x10e10",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "water",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e10"
+    ]
+   ],
+   "metadata": {
+    "name": "Fors"
+   },
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#40BAFF",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     8,
+     0.5,
+     10,
+     0.55,
+     12,
+     0.94,
+     13,
+     1.1,
+     15,
+     1.26,
+     18,
+     2.75
+    ],
+    "line-dasharray": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  {
+   "id": "water-0x10e11",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "water",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e11"
+    ]
+   ],
+   "metadata": {
+    "name": "Vattenfall"
+   },
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#0080E6",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     8,
+     0.6,
+     10,
+     1.0,
+     12,
+     1.7,
+     13,
+     2.0,
+     15,
+     2.3,
+     18,
+     5.0
+    ]
+   }
+  },
+  {
+   "id": "water-0x10e15",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "water",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e15"
+    ]
+   ],
+   "metadata": {
+    "name": "Vattentub eller vattenränna"
+   },
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#00A6FF",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     8,
+     0.5,
+     10,
+     0.65,
+     12,
+     1.1,
+     13,
+     1.3,
+     15,
+     1.49,
+     18,
+     3.25
+    ]
+   }
+  },
+  {
+   "id": "water-0x10e16",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "water",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e16"
+    ]
+   ],
+   "metadata": {
+    "name": "Akvedukt"
+   },
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#00A6FF",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     8,
+     0.5,
+     10,
+     0.65,
+     12,
+     1.1,
+     13,
+     1.3,
+     15,
+     1.49,
+     18,
+     3.25
+    ]
+   }
+  },
+  {
    "id": "landcover-0x10f10-outline",
    "type": "line",
    "source": "allemanskartan",
@@ -1747,6 +2045,242 @@
      1.15,
      18,
      2.5
+    ]
+   }
+  },
+  {
+   "id": "structures-0x10e12",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "structures",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e12"
+    ]
+   ],
+   "metadata": {
+    "name": "Brygga"
+   },
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#000000",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     8,
+     0.6,
+     10,
+     1.0,
+     12,
+     1.7,
+     13,
+     2.0,
+     15,
+     2.3,
+     18,
+     5.0
+    ]
+   }
+  },
+  {
+   "id": "structures-0x10e14",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "structures",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e14"
+    ]
+   ],
+   "metadata": {
+    "name": "Pir"
+   },
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#000000",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     8,
+     0.6,
+     10,
+     1.0,
+     12,
+     1.7,
+     13,
+     2.0,
+     15,
+     2.3,
+     18,
+     5.0
+    ]
+   }
+  },
+  {
+   "id": "structures-0x10e13",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "structures",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e13"
+    ]
+   ],
+   "metadata": {
+    "name": "Dammbyggnad"
+   },
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#323232",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     8,
+     0.5,
+     10,
+     0.6,
+     12,
+     1.02,
+     13,
+     1.2,
+     15,
+     1.38,
+     18,
+     3.0
+    ]
+   }
+  },
+  {
+   "id": "structures-0x10e1c",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "structures",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e1c"
+    ]
+   ],
+   "metadata": {
+    "name": "Kulturhistorisk lämning"
+   },
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#323232",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     8,
+     0.54,
+     10,
+     0.9,
+     12,
+     1.53,
+     13,
+     1.8,
+     15,
+     2.07,
+     18,
+     4.5
+    ],
+    "line-dasharray": [
+     4.44,
+     1.39
     ]
    }
   },
@@ -3905,6 +4439,239 @@
    }
   },
   {
+   "id": "structures-0x10e1b",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "structures",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e1b"
+    ]
+   ],
+   "metadata": {
+    "name": "Renstängsel"
+   },
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#464646",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     8,
+     0.5,
+     10,
+     0.5,
+     12,
+     0.85,
+     13,
+     1.0,
+     15,
+     1.15,
+     18,
+     2.5
+    ]
+   }
+  },
+  {
+   "id": "structures-0x10e1b-2",
+   "type": "symbol",
+   "source": "allemanskartan",
+   "source-layer": "structures",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e1b"
+    ]
+   ],
+   "layout": {
+    "symbol-placement": "line",
+    "symbol-spacing": 27,
+    "icon-image": "fence",
+    "icon-size": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.2,
+     8,
+     0.3,
+     10,
+     0.5,
+     12,
+     0.85,
+     13,
+     1,
+     15,
+     1.15,
+     18,
+     2.5
+    ],
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true
+   },
+   "paint": {
+    "icon-opacity": 1.0
+   }
+  },
+  {
+   "id": "structures-0x10e1a",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "structures",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e1a"
+    ]
+   ],
+   "metadata": {
+    "name": "Lift eller linbana"
+   },
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#464646",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     8,
+     0.5,
+     10,
+     0.6,
+     12,
+     1.02,
+     13,
+     1.2,
+     15,
+     1.38,
+     18,
+     3.0
+    ]
+   }
+  },
+  {
+   "id": "structures-0x10e1a-2",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "structures",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e1a"
+    ]
+   ],
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#464646",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     2.1,
+     8,
+     3.15,
+     10,
+     5.25,
+     12,
+     8.92,
+     13,
+     10.5,
+     15,
+     12.07,
+     18,
+     26.25
+    ],
+    "line-dasharray": [
+     0.11,
+     1.23
+    ]
+   }
+  },
+  {
    "id": "roads-0x1b",
    "type": "line",
    "source": "allemanskartan",
@@ -5351,6 +6118,420 @@
    }
   },
   {
+   "id": "structures-0x10e1f",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "structures",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e1f"
+    ]
+   ],
+   "metadata": {
+    "name": "Telefonledning"
+   },
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#505050",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     8,
+     0.5,
+     10,
+     0.6,
+     12,
+     1.02,
+     13,
+     1.2,
+     15,
+     1.38,
+     18,
+     3.0
+    ],
+    "line-opacity": 0.5,
+    "line-dasharray": [
+     11.67,
+     5.0
+    ]
+   }
+  },
+  {
+   "id": "structures-0x10e1e",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "structures",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e1e"
+    ]
+   ],
+   "metadata": {
+    "name": "Kraftledning, fördelning"
+   },
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#505050",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     8,
+     0.5,
+     10,
+     0.6,
+     12,
+     1.02,
+     13,
+     1.2,
+     15,
+     1.38,
+     18,
+     3.0
+    ],
+    "line-opacity": 0.5
+   }
+  },
+  {
+   "id": "structures-0x10e1e-2",
+   "type": "symbol",
+   "source": "allemanskartan",
+   "source-layer": "structures",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e1e"
+    ]
+   ],
+   "layout": {
+    "symbol-placement": "line",
+    "symbol-spacing": 40,
+    "icon-image": "pylon",
+    "icon-size": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.2,
+     8,
+     0.3,
+     10,
+     0.5,
+     12,
+     0.85,
+     13,
+     1,
+     15,
+     1.15,
+     18,
+     2.5
+    ],
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true
+   },
+   "paint": {
+    "icon-opacity": 0.5
+   }
+  },
+  {
+   "id": "structures-0x10e1d",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "structures",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e1d"
+    ]
+   ],
+   "metadata": {
+    "name": "Kraftledning, region"
+   },
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#505050",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     8,
+     0.5,
+     10,
+     0.6,
+     12,
+     1.02,
+     13,
+     1.2,
+     15,
+     1.38,
+     18,
+     3.0
+    ],
+    "line-opacity": 0.5
+   }
+  },
+  {
+   "id": "structures-0x10e1d-2",
+   "type": "symbol",
+   "source": "allemanskartan",
+   "source-layer": "structures",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x10e1d"
+    ]
+   ],
+   "layout": {
+    "symbol-placement": "line",
+    "symbol-spacing": 53,
+    "icon-image": "pylon-large",
+    "icon-size": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.2,
+     8,
+     0.3,
+     10,
+     0.5,
+     12,
+     0.85,
+     13,
+     1,
+     15,
+     1.15,
+     18,
+     2.5
+    ],
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true
+   },
+   "paint": {
+    "icon-opacity": 0.5
+   }
+  },
+  {
+   "id": "structures-0x29",
+   "type": "line",
+   "source": "allemanskartan",
+   "source-layer": "structures",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x29"
+    ]
+   ],
+   "metadata": {
+    "name": "Kraftledning, stam"
+   },
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   },
+   "paint": {
+    "line-color": "#505050",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.5,
+     8,
+     0.5,
+     10,
+     0.6,
+     12,
+     1.02,
+     13,
+     1.2,
+     15,
+     1.38,
+     18,
+     3.0
+    ],
+    "line-opacity": 0.5
+   }
+  },
+  {
+   "id": "structures-0x29-2",
+   "type": "symbol",
+   "source": "allemanskartan",
+   "source-layer": "structures",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x29"
+    ]
+   ],
+   "layout": {
+    "symbol-placement": "line",
+    "symbol-spacing": 80,
+    "icon-image": "pylon-largest",
+    "icon-size": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.2,
+     8,
+     0.3,
+     10,
+     0.5,
+     12,
+     0.85,
+     13,
+     1,
+     15,
+     1.15,
+     18,
+     2.5
+    ],
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true
+   },
+   "paint": {
+    "icon-opacity": 0.5
+   }
+  },
+  {
    "id": "buildings-icon",
    "type": "symbol",
    "source": "allemanskartan",
@@ -6181,6 +7362,539 @@
    }
   },
   {
+   "id": "line-names",
+   "type": "symbol",
+   "source": "allemanskartan",
+   "source-layer": "line_names",
+   "minzoom": 10,
+   "layout": {
+    "symbol-placement": "line-center",
+    "text-field": [
+     "get",
+     "name"
+    ],
+    "text-font": [
+     "match",
+     [
+      "coalesce",
+      [
+       "get",
+       "class"
+      ],
+      ""
+     ],
+     [
+      "Tätort",
+      "Bebyggelse",
+      "Kyrka"
+     ],
+     [
+      "literal",
+      [
+       "Inter Regular"
+      ]
+     ],
+     [
+      "literal",
+      [
+       "Inter Italic"
+      ]
+     ]
+    ],
+    "text-size": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     5,
+     [
+      "max",
+      10,
+      [
+       "*",
+       0.6,
+       [
+        "+",
+        10,
+        [
+         "*",
+         2.2,
+         [
+          "coalesce",
+          [
+           "get",
+           "size"
+          ],
+          2
+         ]
+        ]
+       ]
+      ]
+     ],
+     9,
+     [
+      "max",
+      10,
+      [
+       "*",
+       0.7,
+       [
+        "+",
+        10,
+        [
+         "*",
+         2.2,
+         [
+          "coalesce",
+          [
+           "get",
+           "size"
+          ],
+          2
+         ]
+        ]
+       ]
+      ]
+     ],
+     13,
+     [
+      "max",
+      10,
+      [
+       "*",
+       1,
+       [
+        "+",
+        10,
+        [
+         "*",
+         2.2,
+         [
+          "coalesce",
+          [
+           "get",
+           "size"
+          ],
+          2
+         ]
+        ]
+       ]
+      ]
+     ],
+     17,
+     [
+      "max",
+      10,
+      [
+       "*",
+       1.2,
+       [
+        "+",
+        10,
+        [
+         "*",
+         2.2,
+         [
+          "coalesce",
+          [
+           "get",
+           "size"
+          ],
+          2
+         ]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "text-anchor": [
+     "match",
+     [
+      "get",
+      "pos"
+     ],
+     [
+      7,
+      8,
+      9
+     ],
+     "top",
+     [
+      4,
+      5,
+      6
+     ],
+     "center",
+     "bottom"
+    ],
+    "text-padding": 0
+   },
+   "paint": {
+    "text-color": [
+     "match",
+     [
+      "coalesce",
+      [
+       "get",
+       "class"
+      ],
+      ""
+     ],
+     "Tätort",
+     "#000000",
+     "Bebyggelse",
+     "#000000",
+     "Kyrka",
+     "#000000",
+     "Hydrografi",
+     "#0080E6",
+     "Skyddad natur",
+     "#3F9A2B",
+     "#464646"
+    ],
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 1
+   }
+  },
+  {
+   "id": "places-0x2800-tilted",
+   "type": "symbol",
+   "source": "allemanskartan",
+   "source-layer": "places",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Point"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "type"
+     ],
+     "0x2800"
+    ],
+    [
+     "all",
+     [
+      ">",
+      [
+       "coalesce",
+       [
+        "get",
+        "rot"
+       ],
+       0
+      ],
+      3
+     ],
+     [
+      "<",
+      [
+       "coalesce",
+       [
+        "get",
+        "rot"
+       ],
+       0
+      ],
+      357
+     ]
+    ]
+   ],
+   "layout": {
+    "text-field": [
+     "get",
+     "name"
+    ],
+    "text-font": [
+     "match",
+     [
+      "coalesce",
+      [
+       "get",
+       "class"
+      ],
+      ""
+     ],
+     [
+      "Tätort",
+      "Bebyggelse",
+      "Kyrka"
+     ],
+     [
+      "literal",
+      [
+       "Inter Regular"
+      ]
+     ],
+     [
+      "literal",
+      [
+       "Inter Italic"
+      ]
+     ]
+    ],
+    "text-size": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     5,
+     [
+      "max",
+      10,
+      [
+       "*",
+       0.6,
+       [
+        "+",
+        10,
+        [
+         "*",
+         2.2,
+         [
+          "coalesce",
+          [
+           "get",
+           "size"
+          ],
+          2
+         ]
+        ]
+       ]
+      ]
+     ],
+     9,
+     [
+      "max",
+      10,
+      [
+       "*",
+       0.7,
+       [
+        "+",
+        10,
+        [
+         "*",
+         2.2,
+         [
+          "coalesce",
+          [
+           "get",
+           "size"
+          ],
+          2
+         ]
+        ]
+       ]
+      ]
+     ],
+     13,
+     [
+      "max",
+      10,
+      [
+       "*",
+       1,
+       [
+        "+",
+        10,
+        [
+         "*",
+         2.2,
+         [
+          "coalesce",
+          [
+           "get",
+           "size"
+          ],
+          2
+         ]
+        ]
+       ]
+      ]
+     ],
+     17,
+     [
+      "max",
+      10,
+      [
+       "*",
+       1.2,
+       [
+        "+",
+        10,
+        [
+         "*",
+         2.2,
+         [
+          "coalesce",
+          [
+           "get",
+           "size"
+          ],
+          2
+         ]
+        ]
+       ]
+      ]
+     ]
+    ],
+    "text-max-width": 100,
+    "text-padding": 0,
+    "text-anchor": [
+     "step",
+     [
+      "zoom"
+     ],
+     [
+      "match",
+      [
+       "get",
+       "pos"
+      ],
+      [
+       1,
+       2,
+       3
+      ],
+      "bottom",
+      [
+       7,
+       8,
+       9
+      ],
+      "top",
+      "center"
+     ],
+     12,
+     [
+      "match",
+      [
+       "get",
+       "pos"
+      ],
+      1,
+      "bottom-left",
+      2,
+      "bottom",
+      3,
+      "bottom-right",
+      4,
+      "left",
+      6,
+      "right",
+      7,
+      "top-left",
+      8,
+      "top",
+      9,
+      "top-right",
+      "center"
+     ]
+    ],
+    "text-offset": [
+     "match",
+     [
+      "get",
+      "pos"
+     ],
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      "literal",
+      [
+       0,
+       -0.05
+      ]
+     ],
+     [
+      7,
+      8,
+      9
+     ],
+     [
+      "literal",
+      [
+       0,
+       0.05
+      ]
+     ],
+     [
+      "literal",
+      [
+       0,
+       0
+      ]
+     ]
+    ],
+    "text-justify": "auto",
+    "symbol-sort-key": [
+     "-",
+     0,
+     [
+      "coalesce",
+      [
+       "get",
+       "size"
+      ],
+      0
+     ]
+    ],
+    "text-rotate": [
+     "-",
+     0,
+     [
+      "get",
+      "rot"
+     ]
+    ],
+    "text-rotation-alignment": "map",
+    "text-overlap": "cooperative"
+   },
+   "paint": {
+    "text-color": [
+     "match",
+     [
+      "coalesce",
+      [
+       "get",
+       "class"
+      ],
+      ""
+     ],
+     "Tätort",
+     "#000000",
+     "Bebyggelse",
+     "#000000",
+     "Kyrka",
+     "#000000",
+     "Hydrografi",
+     "#0080E6",
+     "Skyddad natur",
+     "#3F9A2B",
+     "#464646"
+    ],
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 1
+   }
+  },
+  {
    "id": "places-0x2800",
    "type": "symbol",
    "source": "allemanskartan",
@@ -6202,6 +7916,36 @@
       "type"
      ],
      "0x2800"
+    ],
+    [
+     "!",
+     [
+      "all",
+      [
+       ">",
+       [
+        "coalesce",
+        [
+         "get",
+         "rot"
+        ],
+        0
+       ],
+       3
+      ],
+      [
+       "<",
+       [
+        "coalesce",
+        [
+         "get",
+         "rot"
+        ],
+        0
+       ],
+       357
+      ]
+     ]
     ]
    ],
    "layout": {

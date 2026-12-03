@@ -42,6 +42,10 @@
   redrawn from Karta 1:50 000 (huts, churches, masts, ancient monuments, bathing places, …), heights
   of trig points and spot heights, blue and green road number shields, and blue contours on glaciers.
   The tiles have a new layer, `symbols`. Rebuild `vector.pmtiles`.
+- **Power lines, lifts and names along lines on the web** (#155): power lines with pylon dots, ski
+  lifts, reindeer fences, piers, dams, rapids and historical walls, in a new tile layer, `structures`.
+  Names along watercourses and trails follow the line (Bränningeån, Sörmlandsleden), and tilted names
+  (Simaskalbäcken) have Lantmäteriet's direction. Rebuild `vector.pmtiles`.
 - **Web terrain tiles** (#148, ADR-0012): `build --products terrain --dem-dir <grid 50+>` (or
   `--web` with `--dem-dir`) writes `<out>/web/terrain.pmtiles`, Markhöjdmodell grid 50+ as
   Mapbox-encoded lossless WebP tiles, z0–z11, for MapLibre's hillshade. The PMTiles archive

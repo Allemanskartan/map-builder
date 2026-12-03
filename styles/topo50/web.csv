@@ -4,6 +4,7 @@
 #
 # One row per stroke or fill, drawn in file order (first = bottom). A type can have several rows.
 #   kind     fill | outline (the edge of a polygon) | line | icon
+#            along: a symbol repeated along a line, with the spacing in dash
 #   type, t  Garmin type of the mapping.csv rows; t limits the row to one objekttypnr, for
 #            facility points to one purpose (`andamal`), and for contours to Ja/Nej: on a glacier
 #   name     legend text (Swedish); rows without it are extra strokes of the same symbol
@@ -51,6 +52,11 @@ line,0x22,Ja,,#0080E6,0.93,1.4,,,,round,,est
 # Water lines
 line,0x18,,Vattendrag,#00A6FF,,1.3,,,,,,50k
 line,0x10e17,,Strandlinje,#40BAFF,,1.5,,,,,,50k
+line,0x10d03,,Glaciärgräns,#40BAFF,,1.5,6 4,,,butt,,est
+line,0x10e10,,Fors,#40BAFF,,1.1,1.1 1.1,,,butt,,50k
+line,0x10e11,,Vattenfall,#0080E6,,2,,,,,,est
+line,0x10e15,,Vattentub eller vattenränna,#00A6FF,,1.3,,,,,,50k
+line,0x10e16,,Akvedukt,#00A6FF,,1.3,,,,,,est
 # Facility areas have no fill on the raster map, only a thin dashed edge
 outline,0x10f10,,Industriområde,#464646,,0.9,9 3,,,butt,,50k
 outline,0x10f11,,Samhällsfunktion,#464646,,0.9,9 3,,,butt,,50k
@@ -59,6 +65,11 @@ outline,0x10f13,,Civilt skjutfält,#464646,,0.9,9 3,,,butt,,est
 outline,0x10f14,,Transformatorområde,#464646,,0.9,,,,,,50k
 outline,0x07,,,#464646,,0.9,,,,,,50k
 outline,0x0e,,,#161616,,1,,,,,,50k
+# Structures in water, and historical walls
+line,0x10e12,,Brygga,#000000,,2,,,,butt,,50k
+line,0x10e14,,Pir,#000000,,2,,,,butt,,50k
+line,0x10e13,,Dammbyggnad,#323232,,1.2,,,,butt,,50k
+line,0x10e1c,,Kulturhistorisk lämning,#323232,,1.8,8 2.5,,,butt,,50k
 # Boundaries
 line,0x10e19,,Odlingsgräns,#7F7F7F,,1.5,14 6 2 6,,,butt,,est
 line,0x10d01,,Norra polcirkeln,#464646,,1,14 6,,,butt,,est
@@ -95,6 +106,11 @@ line,0x10e0a,,Roddled,#C44982,,2,6 6,,,butt,,est
 line,0x10e0d,,Trafikerad båtled,#C44982,,2,14 7,,,butt,,50k
 line,0x10e05,,Vinterled,#C44982,,3,40 15,,,butt,,50k
 line,0x10,,Vandrings- och vinterled,#C44982,,3,,,,,,50k
+# Lifts and fences: a thin line with ticks
+line,0x10e1b,,Renstängsel,#464646,,1,,,,,,50k
+along,0x10e1b,,,,,,35.4,,,,fence,50k
+line,0x10e1a,,Lift eller linbana,#464646,,1.2,,,,,,50k
+line,0x10e1a,,,#464646,,10.5,1.2 12.9,,,butt,,50k
 # Roads: first the minor ones, then the bands of the main roads, then their centre lines
 line,0x1b,,Färjeled,#D06444,,1,20 13,,,butt,,50k
 line,0x06,1811,Lokalgata liten,#7F7F7F,,1.6,,,,,,50k
@@ -121,6 +137,15 @@ line,0x10e0e,,Museijärnväg,#666666,,2,,,,,,est
 line,0x10e0e,,,#666666,,9,2.5 40,,,butt,,est
 line,0x14,,Järnväg,#666666,,3.3,,,,,,50k
 line,0x14,,,#666666,,16,4 54,,,butt,,50k
+# Power lines lie over everything: a thin line with pylon dots, bigger and wider apart the higher
+# the voltage
+line,0x10e1f,,Telefonledning,#505050,0.5,1.2,14 6,,,butt,,est
+line,0x10e1e,,"Kraftledning, fördelning",#505050,0.5,1.2,,,,,,50k
+along,0x10e1e,,,,0.5,,53,,,,pylon,50k
+line,0x10e1d,,"Kraftledning, region",#505050,0.5,1.2,,,,,,50k
+along,0x10e1d,,,,0.5,,70.5,,,,pylon-large,50k
+line,0x29,,"Kraftledning, stam",#505050,0.5,1.2,,,,,,50k
+along,0x29,,,,0.5,,106,,,,pylon-largest,50k
 # Points. Symbols are drawn in websymbols.py from the median of the raster at every point
 icon,0x6402,,Byggnad,,,,,,,,house,50k
 icon,0x11501,,Byggnad större,,,,,,,,house-large,50k
