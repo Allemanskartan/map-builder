@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **The biggest towns from zoom 4 on the web** (#155): below zoom 10 the town names come from
+  Topografi 250, whose text sizes rank the towns for that scale. Needs `--topo250-dir`.
+- **Topografi 1M at zoom 0–7 on the web** (#155): `--topo1m-dir` gives the low zooms simplified land
+  cover, roads from zoom 5, railways, borders, rivers and the names of big lakes, seas and islands.
+  It replaces Topografi 250 there, which now only gives the town names. The Garmin map is unchanged.
+- **No double names** (#155): 30 names printed as two texts without part numbers appeared twice, for
+  example Täby prästgårds naturreservat, on the web and on the device. Tag schema 9; the next build
+  converts again.
+
 ## v0.8.0 – 2026-12-03
 
 "Car guidance": car routes keep off roads closed to traffic, count roundabout exits and name

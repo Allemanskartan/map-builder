@@ -599,7 +599,7 @@
     },
     {
      "geometry": "polygon",
-     "min_zoom": 7,
+     "min_zoom": 8,
      "max_zoom": 9,
      "min_size": 2,
      "tolerance": 0.5,
@@ -626,7 +626,7 @@
     },
     {
      "geometry": "polygon",
-     "min_zoom": 7,
+     "min_zoom": 8,
      "max_zoom": 9,
      "min_size": 2,
      "tolerance": 0.5,
@@ -653,7 +653,7 @@
     },
     {
      "geometry": "polygon",
-     "min_zoom": 7,
+     "min_zoom": 8,
      "max_zoom": 9,
      "min_size": 2,
      "tolerance": 0.5,
@@ -680,7 +680,7 @@
     },
     {
      "geometry": "polygon",
-     "min_zoom": 7,
+     "min_zoom": 8,
      "max_zoom": 9,
      "min_size": 2,
      "tolerance": 0.5,
@@ -707,7 +707,7 @@
     },
     {
      "geometry": "polygon",
-     "min_zoom": 7,
+     "min_zoom": 8,
      "max_zoom": 9,
      "min_size": 2,
      "tolerance": 0.5,
@@ -735,13 +735,13 @@
     {
      "geometry": "polygon",
      "min_zoom": 0,
-     "max_zoom": 6,
+     "max_zoom": 7,
      "min_size": 2,
      "tolerance": 0.5,
      "include_when": {
       "__all__": [
        {
-        "lm:l": "mark250"
+        "lm:l": "mark1000"
        },
        {
         "lm:t": "2631"
@@ -762,16 +762,16 @@
     {
      "geometry": "polygon",
      "min_zoom": 0,
-     "max_zoom": 6,
+     "max_zoom": 7,
      "min_size": 2,
      "tolerance": 0.5,
      "include_when": {
       "__all__": [
        {
-        "lm:l": "mark250"
+        "lm:l": "mark1000"
        },
        {
-        "lm:t": "2632"
+        "lm:t": "2654"
        }
       ]
      },
@@ -789,40 +789,13 @@
     {
      "geometry": "polygon",
      "min_zoom": 0,
-     "max_zoom": 6,
+     "max_zoom": 7,
      "min_size": 2,
      "tolerance": 0.5,
      "include_when": {
       "__all__": [
        {
-        "lm:l": "mark250"
-       },
-       {
-        "lm:t": "2633"
-       }
-      ]
-     },
-     "attributes": [
-      {
-       "key": "type",
-       "value": "0x48"
-      },
-      {
-       "key": "name",
-       "tag_value": "name"
-      }
-     ]
-    },
-    {
-     "geometry": "polygon",
-     "min_zoom": 0,
-     "max_zoom": 6,
-     "min_size": 2,
-     "tolerance": 0.5,
-     "include_when": {
-      "__all__": [
-       {
-        "lm:l": "mark250"
+        "lm:l": "mark1000"
        },
        {
         "lm:t": "2635"
@@ -839,6 +812,370 @@
        "tag_value": "name"
       }
      ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 5,
+     "max_zoom": 10,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hydrolinje1000"
+       },
+       {
+        "lm:t": "1581"
+       },
+       {
+        "lm:storleksklass": "5"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x18"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1581"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 6,
+     "max_zoom": 10,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hydrolinje1000"
+       },
+       {
+        "lm:t": "1581"
+       },
+       {
+        "lm:storleksklass": "4"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x18"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1581"
+      }
+     ],
+     "exclude_when": {
+      "__all__": [
+       {
+        "lm:l": "hydrolinje1000"
+       },
+       {
+        "lm:t": "1581"
+       },
+       {
+        "lm:storleksklass": "5"
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 7,
+     "max_zoom": 10,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hydrolinje1000"
+       },
+       {
+        "lm:t": "1581"
+       },
+       {
+        "lm:storleksklass": "3"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x18"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1581"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "hydrolinje1000"
+         },
+         {
+          "lm:t": "1581"
+         },
+         {
+          "lm:storleksklass": "5"
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "hydrolinje1000"
+         },
+         {
+          "lm:t": "1581"
+         },
+         {
+          "lm:storleksklass": "4"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 8,
+     "max_zoom": 10,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hydrolinje1000"
+       },
+       {
+        "lm:t": "1581"
+       },
+       {
+        "lm:storleksklass": "2"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x18"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1581"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "hydrolinje1000"
+         },
+         {
+          "lm:t": "1581"
+         },
+         {
+          "lm:storleksklass": "5"
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "hydrolinje1000"
+         },
+         {
+          "lm:t": "1581"
+         },
+         {
+          "lm:storleksklass": "4"
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "hydrolinje1000"
+         },
+         {
+          "lm:t": "1581"
+         },
+         {
+          "lm:storleksklass": "3"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 9,
+     "max_zoom": 10,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hydrolinje1000"
+       },
+       {
+        "lm:t": "1581"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x18"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1581"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "hydrolinje1000"
+         },
+         {
+          "lm:t": "1581"
+         },
+         {
+          "lm:storleksklass": "5"
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "hydrolinje1000"
+         },
+         {
+          "lm:t": "1581"
+         },
+         {
+          "lm:storleksklass": "4"
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "hydrolinje1000"
+         },
+         {
+          "lm:t": "1581"
+         },
+         {
+          "lm:storleksklass": "3"
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "hydrolinje1000"
+         },
+         {
+          "lm:t": "1581"
+         },
+         {
+          "lm:storleksklass": "2"
+         }
+        ]
+       }
+      ]
+     }
     }
    ],
    "tile_post_process": {
@@ -1389,7 +1726,7 @@
     },
     {
      "geometry": "polygon",
-     "min_zoom": 7,
+     "min_zoom": 8,
      "max_zoom": 9,
      "min_size": 2,
      "tolerance": 0.5,
@@ -1412,7 +1749,7 @@
     },
     {
      "geometry": "polygon",
-     "min_zoom": 7,
+     "min_zoom": 8,
      "max_zoom": 9,
      "min_size": 2,
      "tolerance": 0.5,
@@ -1435,7 +1772,7 @@
     },
     {
      "geometry": "polygon",
-     "min_zoom": 7,
+     "min_zoom": 8,
      "max_zoom": 9,
      "min_size": 2,
      "tolerance": 0.5,
@@ -1458,7 +1795,7 @@
     },
     {
      "geometry": "polygon",
-     "min_zoom": 7,
+     "min_zoom": 8,
      "max_zoom": 9,
      "min_size": 2,
      "tolerance": 0.5,
@@ -1481,7 +1818,7 @@
     },
     {
      "geometry": "polygon",
-     "min_zoom": 7,
+     "min_zoom": 8,
      "max_zoom": 9,
      "min_size": 2,
      "tolerance": 0.5,
@@ -1504,7 +1841,7 @@
     },
     {
      "geometry": "polygon",
-     "min_zoom": 7,
+     "min_zoom": 8,
      "max_zoom": 9,
      "min_size": 2,
      "tolerance": 0.5,
@@ -1527,7 +1864,7 @@
     },
     {
      "geometry": "polygon",
-     "min_zoom": 7,
+     "min_zoom": 8,
      "max_zoom": 9,
      "min_size": 2,
      "tolerance": 0.5,
@@ -1550,7 +1887,7 @@
     },
     {
      "geometry": "polygon",
-     "min_zoom": 7,
+     "min_zoom": 8,
      "max_zoom": 9,
      "min_size": 2,
      "tolerance": 0.5,
@@ -1574,13 +1911,13 @@
     {
      "geometry": "polygon",
      "min_zoom": 0,
-     "max_zoom": 6,
+     "max_zoom": 7,
      "min_size": 2,
      "tolerance": 0.5,
      "include_when": {
       "__all__": [
        {
-        "lm:l": "mark250"
+        "lm:l": "mark1000"
        },
        {
         "lm:t": "2640"
@@ -1597,13 +1934,13 @@
     {
      "geometry": "polygon",
      "min_zoom": 0,
-     "max_zoom": 6,
+     "max_zoom": 7,
      "min_size": 2,
      "tolerance": 0.5,
      "include_when": {
       "__all__": [
        {
-        "lm:l": "mark250"
+        "lm:l": "mark1000"
        },
        {
         "lm:t": "2644"
@@ -1620,13 +1957,13 @@
     {
      "geometry": "polygon",
      "min_zoom": 0,
-     "max_zoom": 6,
+     "max_zoom": 7,
      "min_size": 2,
      "tolerance": 0.5,
      "include_when": {
       "__all__": [
        {
-        "lm:l": "mark250"
+        "lm:l": "mark1000"
        },
        {
         "lm:t": "2648"
@@ -1643,13 +1980,13 @@
     {
      "geometry": "polygon",
      "min_zoom": 0,
-     "max_zoom": 6,
+     "max_zoom": 7,
      "min_size": 2,
      "tolerance": 0.5,
      "include_when": {
       "__all__": [
        {
-        "lm:l": "mark250"
+        "lm:l": "mark1000"
        },
        {
         "lm:t": "2649"
@@ -1666,13 +2003,13 @@
     {
      "geometry": "polygon",
      "min_zoom": 0,
-     "max_zoom": 6,
+     "max_zoom": 7,
      "min_size": 2,
      "tolerance": 0.5,
      "include_when": {
       "__all__": [
        {
-        "lm:l": "mark250"
+        "lm:l": "mark1000"
        },
        {
         "lm:t": "2650"
@@ -1689,13 +2026,13 @@
     {
      "geometry": "polygon",
      "min_zoom": 0,
-     "max_zoom": 6,
+     "max_zoom": 7,
      "min_size": 2,
      "tolerance": 0.5,
      "include_when": {
       "__all__": [
        {
-        "lm:l": "sankmark250"
+        "lm:l": "sankmark1000"
        },
        {
         "lm:t": "2653"
@@ -1927,7 +2264,7 @@
     },
     {
      "geometry": "line",
-     "min_zoom": 6,
+     "min_zoom": 8,
      "min_size": 0,
      "include_when": {
       "__all__": [
@@ -1968,7 +2305,7 @@
     },
     {
      "geometry": "line",
-     "min_zoom": 0,
+     "min_zoom": 8,
      "min_size": 0,
      "include_when": {
       "__all__": [
@@ -2009,7 +2346,7 @@
     },
     {
      "geometry": "line",
-     "min_zoom": 5,
+     "min_zoom": 8,
      "min_size": 0,
      "include_when": {
       "__all__": [
@@ -2209,6 +2546,132 @@
       {
        "key": "t",
        "value": "1881"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 5,
+     "max_zoom": 7,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "administrativ_grans1000"
+       },
+       {
+        "lm:t": "1561"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x10e18"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1561"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 0,
+     "max_zoom": 7,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "administrativ_grans1000"
+       },
+       {
+        "lm:t": "1562"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1e"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1562"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 5,
+     "max_zoom": 7,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "administrativ_grans1000"
+       },
+       {
+        "lm:t": "1563"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1c"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1563"
       }
      ]
     }
@@ -2589,7 +3052,7 @@
     },
     {
      "geometry": "line",
-     "min_zoom": 9,
+     "min_zoom": 8,
      "min_size": 0,
      "include_when": {
       "__all__": [
@@ -3532,6 +3995,258 @@
       {
        "key": "t",
        "value": "1862"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 5,
+     "max_zoom": 7,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje1000"
+       },
+       {
+        "lm:t": "1801"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x01"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1801"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 5,
+     "max_zoom": 7,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje1000"
+       },
+       {
+        "lm:t": "1802"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x02"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1802"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 5,
+     "max_zoom": 7,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje1000"
+       },
+       {
+        "lm:t": "1803"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x03"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1803"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 6,
+     "max_zoom": 7,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "vaglinje1000"
+       },
+       {
+        "lm:t": "1804"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x03"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1804"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 6,
+     "max_zoom": 7,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ralstrafik1000"
+       },
+       {
+        "lm:t": "1861"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x14"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1861"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 7,
+     "max_zoom": 7,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "farjeled1000"
+       },
+       {
+        "lm:t": "1891"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x1b"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1891"
       }
      ]
     }
@@ -4708,7 +5423,7 @@
    "features": [
     {
      "geometry": "point",
-     "min_zoom": 7,
+     "min_zoom": 10,
      "include_when": {
       "__all__": [
        {
@@ -9907,6 +10622,1165 @@
               "lm:textstorleksklass": "__any__"
              },
              "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 2.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 4,
+     "max_zoom": 9,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textstorleksklass": "9"
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0400"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 5,
+     "max_zoom": 9,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textstorleksklass": "8"
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0400"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textstorleksklass": "9"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 5,
+     "max_zoom": 9,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textstorleksklass": "7"
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0400"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textstorleksklass": "9"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textstorleksklass": "8"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 6,
+     "max_zoom": 9,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textstorleksklass": "6"
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0400"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textstorleksklass": "9"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textstorleksklass": "8"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textstorleksklass": "7"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 8,
+     "max_zoom": 9,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textstorleksklass": "4"
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0400"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textstorleksklass": "9"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textstorleksklass": "8"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textstorleksklass": "7"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textstorleksklass": "6"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 4,
+     "max_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt1000"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 10.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 6,
+     "max_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt1000"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt1000"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 10.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 7,
+     "max_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt1000"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt1000"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 10.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt1000"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 8,
+     "max_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt1000"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt1000"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 10.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt1000"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt1000"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 9,
+     "max_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt1000"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 2.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt1000"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 10.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt1000"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt1000"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt1000"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
             ]
            }
           ]

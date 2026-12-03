@@ -247,6 +247,11 @@ and object types.
 | `kultur_lamning_punkt` | Any | Fornlämning/minnessten | — | point | `0x1170d` | 24, 23, 22 | icon, `#9A3A3A`, 5×5 px | — |
 | `naturvardspunkt` | Any | Naturminne/naturobjekt | — | point | `0x1170e` | 24, 23, 22 | icon, `#5AB032`, 5×5 px | — |
 | `hojdkurvstext` | Any | Contour labels come from ele on the contours; the web uses these points | — | drop | — | — | — | — |
+| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=9` | drop | `0x0400` | — | — | — |
+| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=8` | drop | `0x0400` | — | — | — |
+| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=7` | drop | `0x0400` | — | — | — |
+| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=6` | drop | `0x0400` | — | — | — |
+| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=4` | drop | `0x0400` | — | — | — |
 | `markkantlinje` | `2611` | Boundary towards unmapped area – implied by the polygons | — | drop | — | — | — | — |
 | `markkantlinje` | `2616` | Closing line sea/lake – not drawn in Karta 1:50 000 | — | drop | — | — | — | — |
 | `markkantlinje` | `2617` | Closing line lake/watercourse – not drawn | — | drop | — | — | — | — |
@@ -278,6 +283,38 @@ and object types.
 | `mark250` | `2649` | Låg bebyggelse | — | polygon | `0x03` | 18 | solid, `#F2CF9B`, order 2 | — |
 | `mark250` | `2650` | Barr- och blandskog | — | polygon | `0x50` | 18 | solid, `#D4EEB7`, order 1 | — |
 | `sankmark250` | `2653` | Sankmark fast | — | polygon | `0x51` | 18 | stripe, `#E88A2E`, order 4 | — |
+| `mark1000` | `2631` | Hav | — | drop | `0x28` | — | — | — |
+| `mark1000` | `2654` | Vattenyta | — | drop | `0x3c` | — | — | — |
+| `mark1000` | `2635` | Glaciär | — | drop | `0x4d` | — | — | — |
+| `mark1000` | `2640` | Öppen mark | — | drop | `0x10f03` | — | — | — |
+| `mark1000` | `2644` | Kalfjäll | — | drop | `0x52` | — | — | — |
+| `mark1000` | `2648` | Ej karterat område | — | drop | `0x10f0a` | — | — | — |
+| `mark1000` | `2649` | Bebyggelse | — | drop | `0x03` | — | — | — |
+| `mark1000` | `2650` | Skog | — | drop | `0x50` | — | — | — |
+| `sankmark1000` | `2653` | Sankmark | — | drop | `0x51` | — | — | — |
+| `vaglinje1000` | `1801` | Motorväg | — | drop | `0x01` | — | — | — |
+| `vaglinje1000` | `1802` | Motortrafikled | — | drop | `0x02` | — | — | — |
+| `vaglinje1000` | `1803` | Mötesfri väg | — | drop | `0x03` | — | — | — |
+| `vaglinje1000` | `1804` | Landsväg | — | drop | `0x03` | — | — | — |
+| `vaglinje1000` | `1805` | Landsväg liten – from Topografi 50 at higher zooms | — | drop | — | — | — | — |
+| `vaglinje1000` | `1806` | Småväg – from Topografi 50 at higher zooms | — | drop | — | — | — | — |
+| `ralstrafik1000` | `1861` | Järnväg | — | drop | `0x14` | — | — | — |
+| `farjeled1000` | `1891` | Färjeled | — | drop | `0x1b` | — | — | — |
+| `hydrolinje1000` | `1581` | Vattendrag by size class; Topografi 50 from zoom 11 | `lm:storleksklass=5` | drop | `0x18` | — | — | — |
+| `hydrolinje1000` | `1581` | Vattendrag by size class; Topografi 50 from zoom 11 | `lm:storleksklass=4` | drop | `0x18` | — | — | — |
+| `hydrolinje1000` | `1581` | Vattendrag by size class; Topografi 50 from zoom 11 | `lm:storleksklass=3` | drop | `0x18` | — | — | — |
+| `hydrolinje1000` | `1581` | Vattendrag by size class; Topografi 50 from zoom 11 | `lm:storleksklass=2` | drop | `0x18` | — | — | — |
+| `hydrolinje1000` | `1581` | Vattendrag by size class; Topografi 50 from zoom 11 | — | drop | `0x18` | — | — | — |
+| `administrativ_grans1000` | `1561` | Sjöterritoriets gräns | — | drop | `0x10e18` | — | — | — |
+| `administrativ_grans1000` | `1562` | Riksgräns | — | drop | `0x1e` | — | — | — |
+| `administrativ_grans1000` | `1563` | Länsgräns | — | drop | `0x1c` | — | — | — |
+| `administrativ_grans1000` | `1564` | Kommungräns – from Topografi 50 at zoom 8 | — | drop | — | — | — | — |
+| `administrativ_grans1000` | `1565` | Odlingsgräns – from Topografi 50 at zoom 8 | — | drop | — | — | — | — |
+| `textpunkt1000` | Any | Names of waters and land by text size; Topografi 50 from zoom 11 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=10` | drop | `0x2800` | — | — | — |
+| `textpunkt1000` | Any | Names of waters and land by text size; Topografi 50 from zoom 11 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=5` | drop | `0x2800` | — | — | — |
+| `textpunkt1000` | Any | Names of waters and land by text size; Topografi 50 from zoom 11 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=4` | drop | `0x2800` | — | — | — |
+| `textpunkt1000` | Any | Names of waters and land by text size; Topografi 50 from zoom 11 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=3` | drop | `0x2800` | — | — | — |
+| `textpunkt1000` | Any | Names of waters and land by text size; Topografi 50 from zoom 11 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=2` | drop | `0x2800` | — | — | — |
 
 ## Allemanskartan Skoter
 

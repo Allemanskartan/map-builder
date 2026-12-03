@@ -9,7 +9,7 @@ from __future__ import annotations
 import unicodedata
 from collections.abc import Iterable
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 
 # Columns never carried over: identity/bookkeeping, or redundant with lm:t.
 SKIP_COLUMNS = frozenset({"fid", "geom", "objektidentitet", "skapad", "objekttyp", "objekttypnr"})
@@ -43,6 +43,18 @@ def read_columns(all_columns: Iterable[str]) -> list[str]:
     return [c for c in all_columns if c not in SKIP_COLUMNS or c == "objekttypnr"]
 
 
+def _number_loose_tail(tags: dict[str, str]) -> None:
+    """Mark the second half of a split name as part 2 where Lantmäteriet left it unnumbered.
+
+    30 names in Sweden are printed as two texts ("Täby prästgårds", "naturreservat") that both
+    have `textdelnr` 0 and the full name, so the name appeared twice.
+    """
+    text, full = tags.get("lm:karttext", ""), tags.get("lm:textstrang", "")
+    part = text != full and text[:1].islower() and full.endswith(text)
+    if part and tags.get("lm:textdelnr") == "0":
+        tags["lm:textdelnr"] = "2"
+
+
 def feature_tags(layer: str, columns: list[str], row: tuple) -> dict[str, str]:
     """Tags for one feature. `row` holds the values of `columns` in the same order."""
     tags = {"lm:l": layer}
@@ -61,4 +73,5 @@ def feature_tags(layer: str, columns: list[str], row: tuple) -> dict[str, str]:
         alias = ALIASES.get(col)
         if alias:
             tags[alias] = s
+    _number_loose_tail(tags)
     return tags

@@ -87,7 +87,7 @@ def test_zoom_range_sets_max_zoom():
 
 
 def test_overview_sources_take_turns_by_zoom():
-    """Topografi 250, 100 and 50 draw the same type in zoom ranges that do not overlap."""
+    """Topografi 1M, 100 and 50 draw the same type in zoom ranges that do not overlap."""
     rules = stylegen.load(TOPO50 / "mapping.csv")
     ranges: dict[tuple[str, str], list] = {}
     for r in rules:
@@ -95,7 +95,7 @@ def test_overview_sources_take_turns_by_zoom():
             _, lo, hi = webgen.zooms(r)
             ranges.setdefault((r.layer.rstrip("0125"), r.type), []).append((lo, hi, r.layer))
     lake = sorted(ranges[("mark", "0x3c")])
-    assert [x[2] for x in lake][:2] == ["mark250", "mark100"]
+    assert [x[2] for x in lake][:2] == ["mark1000", "mark100"]
     for spans in ranges.values():
         by_source: dict[str, tuple[int, int]] = {}
         for lo, hi, layer in spans:
@@ -510,3 +510,52 @@ def test_power_lines_lie_over_the_roads():
     dots = {x["id"]: x for x in _style()["layers"]}["structures-0x29-2"]
     assert dots["layout"]["symbol-placement"] == "line"
     assert dots["layout"]["icon-image"] == "pylon-largest"
+
+
+def test_towns_below_zoom_10_come_from_topografi_250():
+    data = webgen.schema(stylegen.load(TOPO50 / "mapping.csv"), "topo50")
+    features = next(x for x in data["layers"] if x["id"] == "places")["features"]
+    zoom = {}
+    for f in features:
+        terms = f["include_when"]["__all__"]
+        if terms[0] == {"lm:l": "textpunkt1000"}:  # names of waters and land
+            continue
+        low = terms[0] == {"lm:l": "textpunkt250"}
+        assert low == (f["min_zoom"] < 10) == (f.get("max_zoom") == 9)
+        if low:
+            assert f["attributes"][0] == {"key": "type", "value": "0x0400"}
+            size = next(
+                x["lm:textstorleksklass"] for x in _flat(terms) if "textstorleksk" in str(x)
+            )
+            zoom[size] = f["min_zoom"]
+    assert zoom == {"9": 4, "8": 5, "7": 5, "6": 6, "4": 8}  # the biggest towns first
+
+
+def test_topografi_1m_is_only_on_the_web_and_shares_the_looks():
+    """Its rows are `drop` rows with a type, so the Garmin style never sees them."""
+    rules = [r for r in stylegen.load(TOPO50 / "mapping.csv") if r.layer.endswith("1000")]
+    assert {r.kind for r in rules} == {"drop"}
+    data = webgen.schema(stylegen.load(TOPO50 / "mapping.csv"), "topo50")
+    kinds = {}
+    for layer in data["layers"]:
+        for f in layer["features"]:
+            source = next(x["lm:l"] for x in _flat([f["include_when"]]) if "lm:l" in x)
+            if source.endswith("1000"):
+                assert f["max_zoom"] == (10 if source[:4] in ("hydr", "text") else 7)
+                kinds.setdefault(source, set()).add((layer["id"], f["geometry"]))
+    assert kinds["mark1000"] == {("water", "polygon"), ("landcover", "polygon")}
+    assert kinds["vaglinje1000"] == {("roads", "line")}
+    assert kinds["textpunkt1000"] == {("places", "point")}
+
+
+def test_no_road_class_disappears_between_the_sources():
+    rules = stylegen.load(TOPO50 / "mapping.csv")
+    for low in (r for r in rules if r.layer == "vaglinje1000" and r.web):
+        last = webgen.zooms(low)[2]
+        high = [r for r in rules if r.layer == "vaglinje" and r.t == low.t and r.web]
+        assert min(webgen.zooms(r)[1] for r in high) == last + 1, low.t
+
+
+def _flat(terms):
+    for x in terms:
+        yield from _flat(x["__all__"]) if "__all__" in x else [x]

@@ -279,6 +279,7 @@ def build(
     *,
     topo100_dir: Path | None = None,
     topo250_dir: Path | None = None,
+    topo1m_dir: Path | None = None,
     nvdb_dir: Path | None = None,
     dem_dir: Path | None = None,
 ) -> dict:
@@ -310,13 +311,23 @@ def build(
     for scale, source in sources.items():
         if not source.is_file():
             raise BuildError(f"Topografi {scale}: missing {source}")
+    if topo1m_dir is not None:
+        if "vector" not in web_keys:
+            raise BuildError("--topo1m-dir requires vector in --products")
+        for file in overview.small_scale_files(topo1m_dir):
+            if not file.is_file():
+                raise BuildError(f"Topografi 1M: missing {file}")
     mapped = {}
-    if sources:
+    if sources or topo1m_dir is not None:
         rules = stylegen.load(PRODUCTS["topo50"].style_dir / "mapping.csv")
         mapped = {
             f"{layer}{scale}": {r.t for r in rules if r.layer == f"{layer}{scale}"}
             for scale in sources
             for layer in overview.LAYERS
+        }
+        mapped_1m = {
+            layer: {r.t for r in rules if r.layer == layer}
+            for layer in {r.layer for r in rules if r.layer.endswith(str(overview.SMALL_SCALE))}
         }
     nvdb: list[Path] = []
     nvdb_without_places: list[str] = []
@@ -432,7 +443,12 @@ def build(
         java_input = [stage_cache.fingerprint(path) for path in java_paths if path.is_file()]
         tool_inputs = {name: tools.TOOLS[name].sha256 for name in tools.GARMIN_TOOLS}
         overview_inputs = {
-            scale: stage_cache.fingerprint(source) for scale, source in sources.items()
+            scale: [
+                stage_cache.fingerprint(file)
+                for file in (source, overview.text_file(source))
+                if file.is_file()
+            ]
+            for scale, source in sources.items()
         }
         osm_input = stage_cache.fingerprint(osm) if osm is not None else None
 
@@ -662,8 +678,8 @@ def build(
             ]
             if not lm_pbfs:
                 raise BuildError(f"vector: no data in {build_id}")
-            # Topografi 250 and 100 fill the low zooms (mapping.csv `web` ranges); without them
-            # the tiles have nothing below zoom 10.
+            # Topografi 1M fills zoom 0–7, Topografi 100 the land cover of zoom 8–9, and
+            # Topografi 250 gives the town names below zoom 10 (mapping.csv `web` ranges).
             overview_keys = []
             for reg, lm in zip(regions, converted, strict=True):
                 if not (sources and lm):
@@ -677,8 +693,45 @@ def build(
                 if extract.record["detail"]["objects"]:
                     lm_pbfs.append(extract.path / "extract.osm.pbf")
                     overview_keys.append(extract.key)
-            if not sources:
-                log("vector: no --topo100-dir/--topo250-dir – the tiles are empty below zoom 10")
+            for reg in regions if topo1m_dir is not None else ():
+
+                def small_scale_stage(dest, reg=reg):
+                    t0 = time.monotonic()
+                    try:
+                        count = overview.write_small_scale(
+                            topo1m_dir, reg, dest / "extract.osm.pbf", mapped_1m
+                        )
+                    except (OSError, RuntimeError, ValueError) as e:
+                        raise BuildError(f"Could not prepare Topografi 1M: {e}") from e
+                    return Step(
+                        "extract", round(time.monotonic() - t0, 2), None, {"objects": count}
+                    )
+
+                extract = run(
+                    "extract",
+                    [
+                        "topo1m",
+                        [
+                            stage_cache.fingerprint(f)
+                            for f in overview.small_scale_files(topo1m_dir)
+                        ],
+                        region_input(reg),
+                        conversion,
+                        implementation("overview"),
+                        {layer: sorted(codes) for layer, codes in mapped_1m.items()},
+                    ],
+                    small_scale_stage,
+                    f"extract:topo1m:{reg.id}",
+                )
+                lm_pbfs.append(extract.path / "extract.osm.pbf")
+                overview_keys.append(extract.key)
+            for option, folder, effect in (
+                ("--topo1m-dir", topo1m_dir, "the map is empty below zoom 8"),
+                ("--topo100-dir", topo100_dir, "no land cover at zoom 8 and 9"),
+                ("--topo250-dir", topo250_dir, "no town names below zoom 10"),
+            ):
+                if folder is None:
+                    log(f"vector: no {option} – {effect}")
             schema_text = webgen.render_schema(
                 stylegen.load(PRODUCTS["topo50"].style_dir / "mapping.csv"), "topo50"
             )
@@ -799,5 +852,7 @@ def build(
             report["nvdb_without_places"] = nvdb_without_places
     if sources:
         report["overview_sources"] = {str(scale): str(path) for scale, path in sources.items()}
+    if topo1m_dir is not None:
+        report["topo1m_source"] = str(topo1m_dir)
     (out_dir / "build-report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     return report

@@ -106,6 +106,11 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--topo100-dir", type=Path, help="unpacked Topografi 100 nationwide GeoPackages")
     b.add_argument("--topo250-dir", type=Path, help="unpacked Topografi 250 nationwide GeoPackages")
     b.add_argument(
+        "--topo1m-dir",
+        type=Path,
+        help="unpacked Topografi 1M nationwide GeoPackages, for the web tiles at zoom 0-7",
+    )
+    b.add_argument(
         "--nvdb-dir",
         type=Path,
         help="unpacked Trafikverket NVDB GeoPackages (Lastkajen) for street names",
@@ -259,6 +264,7 @@ def main(argv: list[str] | None = None) -> int:
                 osm=a.osm,
                 topo100_dir=a.topo100_dir,
                 topo250_dir=a.topo250_dir,
+                topo1m_dir=a.topo1m_dir,
                 nvdb_dir=a.nvdb_dir,
                 dem_dir=a.dem_dir,
             )

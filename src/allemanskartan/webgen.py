@@ -24,6 +24,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from .overview import SMALL_SCALE, TOWNS
 from .stylegen import HEADER, Rule, load
 from .websymbols import PATTERNS, SPRITE, SYMBOLS, write_sprites
 
@@ -35,7 +36,7 @@ TILES_URL = "pmtiles://vector.pmtiles"
 SOURCE = "allemanskartan"
 CONTOUR_LABELS = "hojdkurvstext"
 LINE_NAME_ZOOM = 13  # street names
-TEXT_POINTS = "textpunkt"
+TEXT_POINTS = ("textpunkt", TOWNS, f"textpunkt{SMALL_SCALE}")
 ROAD_NUMBERS_BEFORE = "0x0a00"  # Bebyggelse stor
 TEXT_LAYER = "places"  # the tile layer of the names
 TEXT_LINES = "textlinje"
@@ -194,12 +195,18 @@ LINE_NAME_BUFFER = 256  # px
 def _web_kind(rule: Rule) -> tuple[str, str] | None:
     """Geometry and type of a rule in the tiles, or None if the web does not have it.
 
-    A `drop` row with a `web` value is a point that only the web draws, such as the contour
-    labels. It has no Garmin type, so its type is the Lantmäteriet layer.
+    A `drop` row with a `web` value is an object that only the web draws. Its type is the one whose
+    look it shares, or the Lantmäteriet layer if it has a look of its own (the contour labels).
     """
     if not rule.web:
         return None
-    return ("point", rule.layer) if rule.kind == "drop" else (rule.kind, rule.type)
+    if rule.kind != "drop":
+        return (rule.kind, rule.type)
+    if rule.layer.startswith(("mark", "sankmark")):
+        return ("polygon", rule.type)
+    if rule.layer.startswith("textpunkt") or rule.layer == CONTOUR_LABELS:
+        return ("point", rule.type or rule.layer)
+    return ("line", rule.type)
 
 
 def _t_attribute(rule: Rule) -> dict:
@@ -215,7 +222,8 @@ def _attributes(rule: Rule, layer: str = "") -> list[dict]:
             {"key": "ele", "tag_value": "lm:karttext"},
             {"key": "rot", "tag_value": "lm:textriktning", "type": "double"},
         ]
-    attrs = [{"key": "type", "value": rule.type}]
+    kind, type_ = _web_kind(rule) or (rule.kind, rule.type)
+    attrs = [{"key": "type", "value": type_}]
     text = [
         {"key": "size", "tag_value": "lm:textstorleksklass", "type": "integer"},
         {"key": "pos", "tag_value": "lm:textlage", "type": "integer"},
@@ -226,17 +234,17 @@ def _attributes(rule: Rule, layer: str = "") -> list[dict]:
         return [*attrs, {"key": "name", "tag_value": "lm:karttext"}, *text]
     if layer == "landcover":
         return attrs  # the style draws no land-cover names
-    if rule.kind == "point" and rule.layer != TEXT_POINTS:
+    if kind == "point" and rule.layer not in TEXT_POINTS:
         attrs += [_t_attribute(rule), {"key": "rot", "tag_value": "lm:rotation", "type": "integer"}]
         if rule.layer == "hojdpunkt":
             attrs.append({"key": "ele", "tag_value": "ele"})
-    elif rule.kind == "point":
+    elif rule.layer in TEXT_POINTS:
         attrs += [
             {"key": "name", "tag_value": "name"},
             *text,
             {"key": "rot", "tag_value": "lm:textriktning", "type": "double"},
         ]
-    elif rule.kind == "line":
+    elif kind == "line":
         attrs += [
             {
                 "key": "name",
@@ -274,10 +282,10 @@ def schema(rules: list[Rule], name: str) -> dict:
             **({"max_zoom": max_zoom} if max_zoom < MAX_ZOOM else {}),
             **(
                 {"min_size": OVERVIEW_MIN_SIZE, "tolerance": OVERVIEW_TOLERANCE}
-                if max_zoom < MAX_ZOOM and rule.kind == "polygon"
+                if max_zoom < MAX_ZOOM and web[0] == "polygon"
                 else {}
             ),
-            **({"min_size": LINE_MIN_SIZE} if rule.kind == "line" else {}),
+            **({"min_size": LINE_MIN_SIZE} if web[0] == "line" else {}),
             "include_when": match(rule),
             "attributes": _attributes(rule, layer),
         }

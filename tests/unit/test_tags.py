@@ -27,3 +27,17 @@ def test_floats_are_compact():
 def test_read_columns_skips_bookkeeping():
     cols = ["objektidentitet", "skapad", "objekttypnr", "objekttyp", "hojdvarde"]
     assert read_columns(cols) == ["objekttypnr", "hojdvarde"]
+
+
+def test_unnumbered_second_half_of_a_name_is_part_2():
+    def part(text, full, number=0):
+        cols = ["textstrang", "karttext", "textdelnr"]
+        return feature_tags("textpunkt", cols, (full, text, number))["lm:textdelnr"]
+
+    assert part("naturreservat", "Täby prästgård naturreservat") == "2"
+    assert part("träsket", "Storlångträsket") == "2"
+    # The first half, shortened names, notes in lower case and numbered parts keep their number.
+    assert part("Täby prästgårds", "Täby prästgårds naturreservat") == "0"
+    assert part("Sunna", "Östra Sunna") == "0"
+    assert part("husgrunder", "husgrunder") == "0"
+    assert part("lund", "Skogalund", 1) == "1"

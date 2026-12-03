@@ -33,8 +33,8 @@ no car routing on Topografi 50, ADR-0009);
 rule of the type. The Montana 700 ignores TYP font size and label colour on points and label
 colour on lines, so only line font sizes are supported; see docs/device-testing.md).
 A resolution may be a range, e.g. `20-21`.
-`web`: tile layer and zooms of the web map (`webgen`). A `drop` row with a `web` value is a point
-that only the web draws (contour labels).
+`web`: tile layer and zooms of the web map (`webgen`). A `drop` row with a `web` value is an object
+that only the web draws (contour labels, Topografi 1M); its `type` names the look in `web.csv`.
 
 Night colours are not in mapping.csv: `night()` derives them from the day colours (#92).
 """
