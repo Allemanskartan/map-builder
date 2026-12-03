@@ -142,18 +142,18 @@ line,transportled_fjall,1827,,0x10e0c,21,,Båtdrag,#C44982,,1,dash,,,paths:11
 line,transportled_fjall,1828,,0x10e0d,21,,Trafikerad båtled,#C44982,,1,dash,,,paths:11
 # Water
 line,hydrolinje,1581,,0x18,21,,Vattendrag,#0080E6,,1,solid,,,water:11
-line,hydrografiskt_intressant_plats,1583,,0x10e10,22,,Fors,#0080E6,,3,dash,
-line,hydrografiskt_intressant_plats,1584,,0x10e11,22,,Vattenfall,#0050A0,,3,solid,
-line,hydroanlaggningslinje,1902,,0x10e12,22,,Brygga,#333333,,2,solid,
-line,hydroanlaggningslinje,1903,,0x10e13,22,,Dammbyggnad,#333333,,3,solid,
-line,hydroanlaggningslinje,1907,,0x10e14,22,,Pir,#333333,,2,solid,
-line,hydroanlaggningslinje,1910,,0x10e15,22,,Vattentub/vattenränna,#0080E6,,2,dash,
-line,hydroanlaggningslinje,1911,,0x10e16,22,,Akvedukt,#0080E6,,2,solid,
+line,hydrografiskt_intressant_plats,1583,,0x10e10,22,,Fors,#0080E6,,3,dash,,,water:12
+line,hydrografiskt_intressant_plats,1584,,0x10e11,22,,Vattenfall,#0050A0,,3,solid,,,water:12
+line,hydroanlaggningslinje,1902,,0x10e12,22,,Brygga,#333333,,2,solid,,,structures:12
+line,hydroanlaggningslinje,1903,,0x10e13,22,,Dammbyggnad,#333333,,3,solid,,,structures:12
+line,hydroanlaggningslinje,1907,,0x10e14,22,,Pir,#333333,,2,solid,,,structures:12
+line,hydroanlaggningslinje,1910,,0x10e15,22,,Vattentub/vattenränna,#0080E6,,2,dash,,,water:12
+line,hydroanlaggningslinje,1911,,0x10e16,22,,Akvedukt,#0080E6,,2,solid,,,water:12
 line,markkantlinje,2612,,0x10e17,22,,Strandlinje hav,#0080E6,,1,solid,,,water:11
 line,markkantlinje,2613,,0x10e17,22,,Strandlinje sjö,#0080E6,,1,solid,,,water:11
 line,markkantlinje,2614,,0x10e17,22,,Strandlinje vattendragsyta,#0080E6,,1,solid,,,water:11
 line,markkantlinje,2615,,0x10e17,22,,Strandlinje anlagt vatten,#0080E6,,1,solid,,,water:11
-line,markkantlinje,2618,,0x10d03,22,,Glaciärgräns,#0080E6,,1,dash,
+line,markkantlinje,2618,,0x10d03,22,,Glaciärgräns,#0080E6,,1,dash,,,water:11
 # Boundaries and other lines
 line,restriktionsomrade,,,0x10d04,20,,Gräns för restriktionsområde (terrängfordon/eld),#B16F9A,,3,dash,,outline,boundaries:10
 line,administrativ_grans,1561,,0x10e18,18,,Sjöterritoriets gräns,#C080E0,,2,dash,,,boundaries:6
@@ -161,16 +161,16 @@ line,administrativ_grans,1562,,0x1e,14,,Riksgräns,#C080E0,,4,solid,,,boundaries
 line,administrativ_grans,1563,,0x1c,18,,Länsgräns,#D4B0F0,,3,solid,,,boundaries:5
 line,administrativ_grans,1564,,0x1d,20,,Kommungräns,#D4B0F0,,2,solid,,,boundaries:8
 line,administrativ_grans,1565,,0x10e19,20,,Odlingsgräns,#8A6A3A,,1,dash,,,boundaries:8
-line,byggnadsanlaggningslinje,1978,,0x10e1a,21,,Lintrafik,#333333,,1,solid,
-line,byggnadsanlaggningslinje,1980,,0x10e1b,22,,Renstängsel,#333333,,1,dash,
-line,kultur_lamning_linje,,,0x10e1c,22,,Kulturhistorisk lämning,#9A3A3A,,1,dash,
-line,ledningslinje,1702,,0x29,20,,Kraftledning stam,#808080,,2,solid,
-line,ledningslinje,1703,,0x10e1d,21,,Kraftledning region,#808080,,1,solid,
-line,ledningslinje,1704,,0x10e1e,22,,Kraftledning fördelning,#808080,,1,solid,
-line,ledningslinje,1707,,0x10e1f,22,,Telefonledning,#555555,,1,dash,
+line,byggnadsanlaggningslinje,1978,,0x10e1a,21,,Lintrafik,#333333,,1,solid,,,structures:11
+line,byggnadsanlaggningslinje,1980,,0x10e1b,22,,Renstängsel,#333333,,1,dash,,,structures:12
+line,kultur_lamning_linje,,,0x10e1c,22,,Kulturhistorisk lämning,#9A3A3A,,1,dash,,,structures:12
+line,ledningslinje,1702,,0x29,20,,Kraftledning stam,#808080,,2,solid,,,structures:10
+line,ledningslinje,1703,,0x10e1d,21,,Kraftledning region,#808080,,1,solid,,,structures:11
+line,ledningslinje,1704,,0x10e1e,22,,Kraftledning fördelning,#808080,,1,solid,,,structures:12
+line,ledningslinje,1707,,0x10e1f,22,,Telefonledning,#555555,,1,dash,,,structures:12
 line,naturvardslinje,5641,,0x10d00,20,,Naturreservat linje,#5AB032,,2,solid,,,boundaries:10
 line,polcirkeln,1881,,0x10d01,14,,Norra polcirkeln,#333333,,1,dash,,,boundaries:4
-line,textlinje,,,0x10d02,21,${name},Namn längs linje,#D0D0D0,,1,label,
+line,textlinje,,,0x10d02,21,${name},Namn längs linje,#D0D0D0,,1,label,,,line_names:10
 # Points – map texts. On the Montana 700 only city types (0x01–0x11) and label points (0x28) show labels.
 # A name split over two lines in Karta 1:50 000 (textdelnr 1, 2, 3) has one point per part, and
 # each part carries the full name in textstrang: only the first part is drawn (#16).

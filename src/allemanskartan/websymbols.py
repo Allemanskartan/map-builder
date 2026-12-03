@@ -85,6 +85,14 @@ SHOOTING_RANGE = [
 ]
 
 SYMBOLS: dict[str, list[tuple]] = {
+    # Along lines: pylons of power lines and the leaning ticks of reindeer fences
+    "pylon": [disc("#505050", 0, 0, 3.5)],
+    "pylon-large": [disc("#505050", 0, 0, 4.5)],
+    "pylon-largest": [disc("#505050", 0, 0, 6)],
+    "fence": [
+        line("#464646", 1.4, (-5, -5.2), (-0.2, 5.2), cap="butt"),
+        line("#464646", 1.4, (0.2, -5.2), (5, 5.2), cap="butt"),
+    ],
     # Buildings
     "house": [rect(GREY, -2.6, -2.6, 2.6, 2.6)],
     "house-large": [rect(GREY, -4.7, -2.4, 4.7, 2.4)],

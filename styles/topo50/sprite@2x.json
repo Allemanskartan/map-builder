@@ -7,8 +7,8 @@
   "pixelRatio": 2
  },
  "ancient-monument-small": {
-  "x": 456,
-  "y": 276,
+  "x": 36,
+  "y": 310,
   "width": 12,
   "height": 12,
   "pixelRatio": 2
@@ -28,7 +28,7 @@
   "pixelRatio": 2
  },
  "belfry": {
-  "x": 384,
+  "x": 458,
   "y": 276,
   "width": 16,
   "height": 16,
@@ -42,7 +42,7 @@
   "pixelRatio": 2
  },
  "border-cairn": {
-  "x": 402,
+  "x": 476,
   "y": 276,
   "width": 16,
   "height": 16,
@@ -56,7 +56,7 @@
   "pixelRatio": 2
  },
  "cabin": {
-  "x": 420,
+  "x": 494,
   "y": 276,
   "width": 16,
   "height": 16,
@@ -104,8 +104,15 @@
   "height": 40,
   "pixelRatio": 2
  },
+ "fence": {
+  "x": 150,
+  "y": 276,
+  "width": 24,
+  "height": 24,
+  "pixelRatio": 2
+ },
  "flow": {
-  "x": 296,
+  "x": 348,
   "y": 276,
   "width": 20,
   "height": 20,
@@ -161,14 +168,14 @@
   "pixelRatio": 2
  },
  "house": {
-  "x": 470,
-  "y": 276,
+  "x": 50,
+  "y": 310,
   "width": 12,
   "height": 12,
   "pixelRatio": 2
  },
  "house-large": {
-  "x": 318,
+  "x": 370,
   "y": 276,
   "width": 20,
   "height": 20,
@@ -203,14 +210,14 @@
   "pixelRatio": 2
  },
  "marsh": {
-  "x": 0,
+  "x": 64,
   "y": 310,
   "width": 32,
   "height": 10,
   "pixelRatio": 2
  },
  "marsh-wet": {
-  "x": 34,
+  "x": 98,
   "y": 310,
   "width": 32,
   "height": 8,
@@ -231,7 +238,7 @@
   "pixelRatio": 2
  },
  "mine": {
-  "x": 340,
+  "x": 392,
   "y": 276,
   "width": 20,
   "height": 20,
@@ -259,14 +266,14 @@
   "pixelRatio": 2
  },
  "nuclear": {
-  "x": 150,
+  "x": 176,
   "y": 276,
   "width": 24,
   "height": 24,
   "pixelRatio": 2
  },
  "overnight-hut": {
-  "x": 176,
+  "x": 202,
   "y": 276,
   "width": 24,
   "height": 24,
@@ -277,6 +284,27 @@
   "y": 188,
   "width": 44,
   "height": 44,
+  "pixelRatio": 2
+ },
+ "pylon": {
+  "x": 0,
+  "y": 310,
+  "width": 16,
+  "height": 16,
+  "pixelRatio": 2
+ },
+ "pylon-large": {
+  "x": 414,
+  "y": 276,
+  "width": 20,
+  "height": 20,
+  "pixelRatio": 2
+ },
+ "pylon-largest": {
+  "x": 228,
+  "y": 276,
+  "width": 24,
+  "height": 24,
   "pixelRatio": 2
  },
  "rest-area": {
@@ -315,14 +343,14 @@
   "pixelRatio": 2
  },
  "shield": {
-  "x": 202,
+  "x": 254,
   "y": 276,
   "width": 32,
   "height": 24,
   "pixelRatio": 2
  },
  "shield-e": {
-  "x": 236,
+  "x": 288,
   "y": 276,
   "width": 32,
   "height": 24,
@@ -350,7 +378,7 @@
   "pixelRatio": 2
  },
  "spot-height": {
-  "x": 68,
+  "x": 132,
   "y": 310,
   "width": 8,
   "height": 8,
@@ -385,8 +413,8 @@
   "pixelRatio": 2
  },
  "trail-mark": {
-  "x": 438,
-  "y": 276,
+  "x": 18,
+  "y": 310,
   "width": 16,
   "height": 16,
   "pixelRatio": 2
@@ -399,7 +427,7 @@
   "pixelRatio": 2
  },
  "transformer": {
-  "x": 362,
+  "x": 436,
   "y": 276,
   "width": 20,
   "height": 20,
@@ -413,7 +441,7 @@
   "pixelRatio": 2
  },
  "turning-place": {
-  "x": 270,
+  "x": 322,
   "y": 276,
   "width": 24,
   "height": 24,

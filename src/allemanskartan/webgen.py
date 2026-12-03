@@ -38,6 +38,8 @@ LINE_NAME_ZOOM = 13  # street names
 TEXT_POINTS = "textpunkt"
 ROAD_NUMBERS_BEFORE = "0x0a00"  # Bebyggelse stor
 TEXT_LAYER = "places"  # the tile layer of the names
+TEXT_LINES = "textlinje"
+LINE_NAMES = "line_names"  # the tile layer of the names along a line
 # The tag written as `t`, the value that tells objects of one Garmin type apart in `web.csv`,
 # where it is not the objekttypnr.
 T_TAGS = {"hojdlinje": "lm:i_glaciar", "anlaggningsomradespunkt": "lm:andamal"}
@@ -183,6 +185,11 @@ OVERVIEW_TOLERANCE = 0.5  # px
 LINE_MIN_SIZE = 0  # px
 MERGE_LINES = {"merge_line_strings": {"min_length": 0, "buffer": 4}}
 
+# A name along a line is drawn once, in the tile that has the middle of the line, and follows the
+# line as far as that tile knows it. The tiles therefore hold the lines whole: this far outside
+# the edge, enough for a line of two tile widths at zoom 14 (2.4 km at 60° N).
+LINE_NAME_BUFFER = 256  # px
+
 
 def _web_kind(rule: Rule) -> tuple[str, str] | None:
     """Geometry and type of a rule in the tiles, or None if the web does not have it.
@@ -209,6 +216,14 @@ def _attributes(rule: Rule, layer: str = "") -> list[dict]:
             {"key": "rot", "tag_value": "lm:textriktning", "type": "double"},
         ]
     attrs = [{"key": "type", "value": rule.type}]
+    text = [
+        {"key": "size", "tag_value": "lm:textstorleksklass", "type": "integer"},
+        {"key": "pos", "tag_value": "lm:textlage", "type": "integer"},
+        {"key": "class", "tag_value": "lm:textkategori"},
+    ]
+    if rule.layer == TEXT_LINES:
+        # The text as printed: a name in several parts has a line for each part.
+        return [*attrs, {"key": "name", "tag_value": "lm:karttext"}, *text]
     if layer == "landcover":
         return attrs  # the style draws no land-cover names
     if rule.kind == "point" and rule.layer != TEXT_POINTS:
@@ -218,9 +233,8 @@ def _attributes(rule: Rule, layer: str = "") -> list[dict]:
     elif rule.kind == "point":
         attrs += [
             {"key": "name", "tag_value": "name"},
-            {"key": "size", "tag_value": "lm:textstorleksklass", "type": "integer"},
-            {"key": "pos", "tag_value": "lm:textlage", "type": "integer"},
-            {"key": "class", "tag_value": "lm:textkategori"},
+            *text,
+            {"key": "rot", "tag_value": "lm:textriktning", "type": "double"},
         ]
     elif rule.kind == "line":
         attrs += [
@@ -237,6 +251,14 @@ def _attributes(rule: Rule, layer: str = "") -> list[dict]:
     else:
         attrs.append({"key": "name", "tag_value": "name"})
     return attrs
+
+
+def _line_handling(layer: str, features: list[dict]) -> dict:
+    if layer == LINE_NAMES:
+        return {"buffer": LINE_NAME_BUFFER}
+    if any(f["geometry"] == "line" for f in features):
+        return {"tile_post_process": MERGE_LINES}
+    return {}
 
 
 def schema(rules: list[Rule], name: str) -> dict:
@@ -271,11 +293,7 @@ def schema(rules: list[Rule], name: str) -> dict:
             {
                 "id": layer,
                 "features": features,
-                **(
-                    {"tile_post_process": MERGE_LINES}
-                    if any(f["geometry"] == "line" for f in features)
-                    else {}
-                ),
+                **_line_handling(layer, features),
             }
             for layer, features in layers.items()
         ],
@@ -319,7 +337,11 @@ UPRIGHT = ["Tätort", "Bebyggelse", "Kyrka"]
 TEXT_SIZE = (10, 2.2)  # px at zoom 13: base + step per size class
 TEXT_SCALE = ((5, 0.6), (9, 0.7), (13, 1), (17, 1.2))
 
-KINDS = ("fill", "outline", "line", "icon")
+# MapLibre spaces symbols along a line per tile zoom, so the distance doubles up to the next whole
+# zoom. Starting at 3/4 keeps it near the raster's in between.
+TILE_SPACING = 0.75
+
+KINDS = ("fill", "outline", "line", "along", "icon")
 
 
 @dataclass(frozen=True)
@@ -355,11 +377,15 @@ def load_look(path: Path) -> list[Look]:
             raise ValueError(f"{where}: unknown kind")
         if look.source not in ("50k", "est"):
             raise ValueError(f"{where}: source must be 50k or est")
-        if look.pattern and look.pattern not in (SYMBOLS if look.kind == "icon" else PATTERNS):
+        if look.pattern and look.pattern not in (
+            SYMBOLS if look.kind in ("along", "icon") else PATTERNS
+        ):
             raise ValueError(f"{where}: unknown pattern {look.pattern!r}")
         if bool(look.colour) == bool(look.pattern):
             raise ValueError(f"{where}: needs a colour or a pattern")
-        if (look.kind in ("fill", "icon")) == bool(look.width):
+        if look.kind == "along" and not look.dash:
+            raise ValueError(f"{where}: needs a spacing in dash")
+        if (look.kind in ("fill", "along", "icon")) == bool(look.width):
             raise ValueError(f"{where}: strokes need a width, fills have none")
         looks.append(look)
     return looks
@@ -509,7 +535,7 @@ def _shield_layers(min_zoom: int) -> list[dict]:
 
 def _look_layer(look: Look, layer: str, min_zoom: int, id_: str) -> dict:
     """The MapLibre layer of one row of `web.csv`."""
-    polygon = look.kind != "line"
+    polygon = look.kind in ("fill", "outline")
     out: dict = {
         "id": id_,
         "type": "fill" if look.kind == "fill" else "line",
@@ -521,6 +547,18 @@ def _look_layer(look: Look, layer: str, min_zoom: int, id_: str) -> dict:
     if look.name:
         out["metadata"] = {"name": look.name}
     opacity = float(look.opacity or 1)
+    if look.kind == "along":
+        # A dash pattern stretches between whole zooms, which makes big dots oval.
+        out["type"] = "symbol"
+        out["layout"] = {
+            "symbol-placement": "line",
+            "symbol-spacing": round(float(look.dash) * TILE_SPACING),
+            "icon-image": look.pattern,
+            "icon-size": _scaled(1),
+            "icon-allow-overlap": True,
+            "icon-ignore-placement": True,
+        }
+        return {**out, "paint": {"icon-opacity": opacity}}
     if look.kind == "fill":
         paint: dict = {"fill-antialias": False}
         paint |= {"fill-pattern": look.pattern} if look.pattern else {"fill-color": look.colour}
@@ -570,6 +608,45 @@ def _name_position() -> dict:
     }
 
 
+# `textriktning` of a name is the direction it reads in, counter-clockwise from east. Some names
+# are a fraction of a degree off; they stay with the upright ones.
+TILTED = 3  # degrees
+TILTED_TYPE = "0x2800"  # names of nature and notes; settlements are always upright
+
+
+def _tilted() -> list:
+    rot = ["coalesce", ["get", "rot"], 0]
+    return ["all", [">", rot, TILTED], ["<", rot, 360 - TILTED]]
+
+
+def _line_name_layer(layer: str, min_zoom: int, paint: dict, font: list) -> dict:
+    """Names along watercourses and trails, once at the middle of the line Lantmäteriet drew."""
+    return {
+        "id": "line-names",
+        "type": "symbol",
+        "source": SOURCE,
+        "source-layer": layer,
+        "minzoom": min_zoom,
+        "layout": {
+            "symbol-placement": "line-center",
+            "text-field": ["get", "name"],
+            "text-font": font,
+            "text-size": _text_size(),
+            "text-anchor": [
+                "match",
+                ["get", "pos"],
+                [7, 8, 9],
+                "top",
+                [4, 5, 6],
+                "center",
+                "bottom",
+            ],
+            "text-padding": 0,
+        },
+        "paint": paint,
+    }
+
+
 def _text_size() -> list:
     base, step = TEXT_SIZE
     size = ["+", base, ["*", step, ["coalesce", ["get", "size"], 2]]]
@@ -582,13 +659,19 @@ def _text_size() -> list:
 def style(rules: list[Rule], looks: list[Look], name: str, url: str = TILES_URL) -> dict:
     """MapLibre GL style for `vector.pmtiles`: what the tiles hold, drawn as `web.csv` says."""
     types = _web_types(rules)
-    kind_of = {"fill": "polygon", "outline": "polygon", "line": "line", "icon": "point"}
+    kind_of = {
+        "fill": "polygon",
+        "outline": "polygon",
+        "line": "line",
+        "along": "line",
+        "icon": "point",
+    }
     layers: list[dict] = [
         {"id": "background", "type": "background", "paint": {"background-color": STYLE_BACKGROUND}}
     ]
     drawn: set[tuple[str, str, str]] = set()
     ids: set[str] = set()
-    for kinds in (("fill",), ("outline", "line")):
+    for kinds in (("fill",), ("outline", "line", "along")):
         for look in (x for x in looks if x.kind in kinds):
             keys = [
                 k for k in types if k[1:] == (kind_of[look.kind], look.type) and k[0] != TEXT_LAYER
@@ -617,7 +700,9 @@ def style(rules: list[Rule], looks: list[Look], name: str, url: str = TILES_URL)
         min_zoom = min(z for k, z in types.items() if k[0] == layer and k[1] == "point")
         layers.append(_icon_layer(symbols, layer, min_zoom))
     undrawn = (k for k in types if k not in drawn)
-    if missing := sorted(k for k in undrawn if k[0] != TEXT_LAYER and k[2] != CONTOUR_LABELS):
+    if missing := sorted(
+        k for k in undrawn if k[0] not in (TEXT_LAYER, LINE_NAMES) and k[2] != CONTOUR_LABELS
+    ):
         raise ValueError(f"web.csv has no look for {missing}")
     if key := next((k for k in types if k[2] == CONTOUR_LABELS), None):
         layers.append(
@@ -676,40 +761,60 @@ def style(rules: list[Rule], looks: list[Look], name: str, url: str = TILES_URL)
     if "symbols" in icons:
         layers.append(_height_layer("symbols", 12))
     names = sorted((k for k in types if k[0] == TEXT_LAYER), key=lambda k: -int(k[2], 16))
+    paint = {
+        "text-color": [*colours, TEXT_COLOUR],
+        "text-halo-color": HALO_COLOUR,
+        "text-halo-width": 1,
+    }
+    by_class = ["match", category, UPRIGHT, ["literal", FONT], ["literal", FONT_ITALIC]]
+    if key := next((k for k in types if k[0] == LINE_NAMES), None):
+        layers.append(_line_name_layer(key[0], types[key], paint, by_class))
     for layer, kind, type_ in names:
         if type_ == ROAD_NUMBERS_BEFORE and "roads" in {k[0] for k in types}:
             layers += _shield_layers(min(z for k, z in types.items() if k[0] == "roads"))
-        font = (
-            FONT_BOLD
-            if type_ in ("0x0400", "0x0800")
-            else ["match", category, UPRIGHT, ["literal", FONT], ["literal", FONT_ITALIC]]
-        )
+        font = FONT_BOLD if type_ in ("0x0400", "0x0800") else by_class
+        base = {
+            "type": "symbol",
+            "source": SOURCE,
+            "source-layer": layer,
+            "minzoom": types[(layer, kind, type_)],
+        }
+        of_type = [["==", ["geometry-type"], "Point"], ["==", ["get", "type"], type_]]
+        layout = {
+            "text-field": ["get", "name"],
+            "text-font": font,
+            "text-size": _text_size(),
+            "text-max-width": 8,
+            "text-padding": 0,  # the raster map sets names close, and pairs must fit
+            **_name_position(),
+            "symbol-sort-key": ["-", 0, ["coalesce", ["get", "size"], 0]],
+        }
+        if type_ == TILTED_TYPE:  # these turn with the map, the others stay upright
+            layers.append(
+                {
+                    "id": f"{layer}-{type_}-tilted",
+                    **base,
+                    "filter": ["all", *of_type, _tilted()],
+                    "layout": layout
+                    | {
+                        "text-max-width": 100,  # one line along the watercourse
+                        "text-rotate": ["-", 0, ["get", "rot"]],
+                        "text-rotation-alignment": "map",
+                        # The space a tilted text takes is upright, so two parallel names (Swedish
+                        # and Sami) would collide. They may overlap each other, not other names.
+                        "text-overlap": "cooperative",
+                    },
+                    "paint": paint,
+                }
+            )
+            of_type.append(["!", _tilted()])
         layers.append(
             {
                 "id": f"{layer}-{type_}",
-                "type": "symbol",
-                "source": SOURCE,
-                "source-layer": layer,
-                "minzoom": types[(layer, kind, type_)],
-                "filter": [
-                    "all",
-                    ["==", ["geometry-type"], "Point"],
-                    ["==", ["get", "type"], type_],
-                ],
-                "layout": {
-                    "text-field": ["get", "name"],
-                    "text-font": font,
-                    "text-size": _text_size(),
-                    "text-max-width": 8,
-                    "text-padding": 0,  # the raster map sets names close, and pairs must fit
-                    **_name_position(),
-                    "symbol-sort-key": ["-", 0, ["coalesce", ["get", "size"], 0]],
-                },
-                "paint": {
-                    "text-color": [*colours, TEXT_COLOUR],
-                    "text-halo-color": HALO_COLOUR,
-                    "text-halo-width": 1,
-                },
+                **base,
+                "filter": ["all", *of_type],
+                "layout": layout,
+                "paint": paint,
             }
         )
     return {

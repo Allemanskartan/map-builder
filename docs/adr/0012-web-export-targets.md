@@ -130,9 +130,6 @@ follows:
   left of the point in 79 % of the cases, for 3 to the right in 90 %. Where a place has a Swedish
   and a Sami name, the upper name has 1–3 and the lower 7–9, so both fit. Below z12 only
   above/below is used, which keeps the name centred on the place.
-- **Left out for now:**
-  - point symbols, which wait for sprites;
-  - power lines, shore lines, hydro structures, and the names along lines.
 
 ### The web look (2026-12-02)
 The owner decided that the web map and the Garmin map imitate the **same target**,
@@ -185,6 +182,21 @@ adapted to the device: translation LM → Garmin → web, with a loss at each st
 - **Who gives way:** big towns win over smaller places, then come road numbers, other names, heights,
   street names and contour labels. MapLibre places the last layer first, so the style lists them in the
   opposite order. Until now small names could push out big ones.
+
+- **Structures** are the tile layer `structures`: power lines, lifts, reindeer fences, piers, dams and
+  historical walls. The raster was cut out along the lines and straightened, which shows the spacing of
+  ticks and dots. Power lines are half transparent and lie over everything, with pylon dots that are
+  bigger and wider apart the higher the voltage (106, 70 and 53 px). The dots and the leaning ticks of
+  reindeer fences are symbols repeated along the line (`along` in `web.csv`). A dash pattern stretches
+  between whole zooms, which made big dots oval.
+- **Names along lines** (`textlinje`) are the tile layer `line_names`. The name is placed once, at the
+  middle of the line that Lantmäteriet drew for it, and only when it fits: from about z13 for most. The lines are not joined and
+  the tiles hold them whole (a 256 px buffer), so that only one tile draws the name. The text is
+  `karttext`, the part printed on that line.
+- **Tilted names:** for names, `textriktning` is the direction they read in, counter-clockwise from east.
+  (For contour labels it is the direction of the top of the figures.) They are a map layer of their own,
+  because they turn with the map while other names stay upright. Less than 3° counts as upright.
+  They may overlap each other, because parallel Swedish and Sami names otherwise count as colliding.
 - **Cost:** Storuman 71 → 72 MB, Stockholm County 101 → 107 MB.
 
 Not there yet, though Karta 1:50 000 has them: power lines, ski lifts, names along watercourses and

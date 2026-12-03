@@ -25,6 +25,8 @@ LAYERS = {
     "contours",
     "buildings",
     "boundaries",
+    "structures",
+    "line_names",
 } | {"symbols"}
 
 
@@ -301,7 +303,7 @@ def test_sprites_are_up_to_date():
 
 def test_every_image_is_used_and_exists():
     looks = _looks()
-    icons = {x.pattern for x in looks if x.kind == "icon"}
+    icons = {x.pattern for x in looks if x.kind in ("along", "icon")}
     assert icons | {"shield", "shield-e"} == set(websymbols.SYMBOLS)
     assert {x.pattern for x in looks if x.kind == "fill" and x.pattern} == set(websymbols.PATTERNS)
 
@@ -474,6 +476,37 @@ def test_short_line_segments_are_kept_and_joined():
     for layer in data["layers"]:
         lines = [f for f in layer["features"] if f["geometry"] == "line"]
         assert all(f["min_size"] == 0 for f in lines)
-        assert ("tile_post_process" in layer) == bool(lines), layer["id"]
-        if lines:
+        joined = bool(lines) and layer["id"] != webgen.LINE_NAMES
+        assert ("tile_post_process" in layer) == joined, layer["id"]
+        if joined:
             assert layer["tile_post_process"]["merge_line_strings"]["min_length"] == 0
+
+
+def test_names_along_lines_are_whole_and_drawn_once():
+    """Joining would merge the lines of two names, and a clipped line has another middle."""
+    data = webgen.schema(stylegen.load(TOPO50 / "mapping.csv"), "topo50")
+    tiles = next(x for x in data["layers"] if x["id"] == webgen.LINE_NAMES)
+    assert tiles["buffer"] == webgen.LINE_NAME_BUFFER
+    (feature,) = tiles["features"]
+    assert {"key": "name", "tag_value": "lm:karttext"} in feature["attributes"]
+    layer = {x["id"]: x for x in _style()["layers"]}["line-names"]
+    assert layer["layout"]["symbol-placement"] == "line-center"
+
+
+def test_tilted_names_follow_textriktning():
+    """`textriktning` 335 reads down to the right (Simaskalbäcken), so MapLibre turns by 25."""
+    layers = {x["id"]: x for x in _style()["layers"]}
+    tilted, upright = layers["places-0x2800-tilted"], layers["places-0x2800"]
+    assert tilted["layout"]["text-rotate"] == ["-", 0, ["get", "rot"]]
+    assert tilted["layout"]["text-rotation-alignment"] == "map"
+    assert "text-rotate" not in upright["layout"]
+    # Every name is in exactly one of the two layers.
+    assert upright["filter"][-1] == ["!", tilted["filter"][-1]]
+
+
+def test_power_lines_lie_over_the_roads():
+    ids = list({x["id"]: x for x in _style()["layers"]})
+    assert ids.index("structures-0x29") > ids.index("roads-0x14")
+    dots = {x["id"]: x for x in _style()["layers"]}["structures-0x29-2"]
+    assert dots["layout"]["symbol-placement"] == "line"
+    assert dots["layout"]["icon-image"] == "pylon-largest"
