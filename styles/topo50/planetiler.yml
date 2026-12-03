@@ -4708,7 +4708,7 @@
    "features": [
     {
      "geometry": "point",
-     "min_zoom": 7,
+     "min_zoom": 10,
      "include_when": {
       "__all__": [
        {
@@ -9908,6 +9908,548 @@
              },
              "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 2.0 }"
             ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 4,
+     "max_zoom": 9,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textstorleksklass": "9"
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0400"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 5,
+     "max_zoom": 9,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textstorleksklass": "8"
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0400"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textstorleksklass": "9"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 5,
+     "max_zoom": 9,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textstorleksklass": "7"
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0400"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textstorleksklass": "9"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textstorleksklass": "8"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 6,
+     "max_zoom": 9,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textstorleksklass": "6"
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0400"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textstorleksklass": "9"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textstorleksklass": "8"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textstorleksklass": "7"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 8,
+     "max_zoom": 9,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textstorleksklass": "4"
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0400"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textstorleksklass": "9"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textstorleksklass": "8"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textstorleksklass": "7"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textstorleksklass": "6"
            }
           ]
          }

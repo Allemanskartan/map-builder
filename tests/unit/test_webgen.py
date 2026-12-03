@@ -510,3 +510,25 @@ def test_power_lines_lie_over_the_roads():
     dots = {x["id"]: x for x in _style()["layers"]}["structures-0x29-2"]
     assert dots["layout"]["symbol-placement"] == "line"
     assert dots["layout"]["icon-image"] == "pylon-largest"
+
+
+def test_towns_below_zoom_10_come_from_topografi_250():
+    data = webgen.schema(stylegen.load(TOPO50 / "mapping.csv"), "topo50")
+    features = next(x for x in data["layers"] if x["id"] == "places")["features"]
+    zoom = {}
+    for f in features:
+        terms = f["include_when"]["__all__"]
+        low = terms[0] == {"lm:l": "textpunkt250"}
+        assert low == (f["min_zoom"] < 10) == (f.get("max_zoom") == 9)
+        if low:
+            assert f["attributes"][0] == {"key": "type", "value": "0x0400"}
+            size = next(
+                x["lm:textstorleksklass"] for x in _flat(terms) if "textstorleksk" in str(x)
+            )
+            zoom[size] = f["min_zoom"]
+    assert zoom == {"9": 4, "8": 5, "7": 5, "6": 6, "4": 8}  # the biggest towns first
+
+
+def _flat(terms):
+    for x in terms:
+        yield from _flat(x["__all__"]) if "__all__" in x else [x]

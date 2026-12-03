@@ -190,7 +190,7 @@ line,textlinje,,,0x10d02,21,${name},Namn längs linje,#D0D0D0,,1,label,,,line_na
 # name is the 0x2800 label point below (`continue`).
 point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Hydrografi,0x6500,24,${name},Vattennamn (sök),,,,label,,continue
 point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Terrängnamn,0x6600,24,${name},Terrängnamn (sök),,,,label,,continue
-point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Tätort & lm:textstorleksklass>=7,0x0400,15,${name},Tätort stor,,,,none,,,places
+point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Tätort & lm:textstorleksklass>=7,0x0400,15,${name},Tätort stor,,,,none,,,places:10
 point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Tätort,0x0800,18,${name},Tätort,,,,none,,,places
 point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Bebyggelse & lm:i_bebyggelse=yes & lm:textstorleksklass>=5,0x0a00,20,${name},Bebyggelse stor,,,,label,,,places
 point,textpunkt,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Bebyggelse & lm:i_bebyggelse=yes & lm:textstorleksklass>=4,0x0c00,22,${name},Bebyggelse,,,,label,,,places:11
@@ -261,6 +261,11 @@ point,kultur_lamning_punkt,,,0x1170d,22,,Fornlämning/minnessten,#9A3A3A,,5,icon
 point,naturvardspunkt,,,0x1170e,22,,Naturminne/naturobjekt,#5AB032,,5,icon,,,symbols:12
 # Intentionally not drawn (kept out of the map, not silently dropped)
 drop,hojdkurvstext,,,,,,Contour labels come from ele on the contours; the web uses these points,,,,,,,contours:12
+drop,textpunkt250,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=9,,,,Towns of Topografi 250 by text size; only for the web below zoom 10,,,,,,,places:4-9
+drop,textpunkt250,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=8,,,,Towns of Topografi 250 by text size; only for the web below zoom 10,,,,,,,places:5-9
+drop,textpunkt250,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=7,,,,Towns of Topografi 250 by text size; only for the web below zoom 10,,,,,,,places:5-9
+drop,textpunkt250,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=6,,,,Towns of Topografi 250 by text size; only for the web below zoom 10,,,,,,,places:6-9
+drop,textpunkt250,,lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=4,,,,Towns of Topografi 250 by text size; only for the web below zoom 10,,,,,,,places:8-9
 drop,markkantlinje,2611,,,,,Boundary towards unmapped area – implied by the polygons,,,,,
 drop,markkantlinje,2616,,,,,Closing line sea/lake – not drawn in Karta 1:50 000,,,,,
 drop,markkantlinje,2617,,,,,Closing line lake/watercourse – not drawn,,,,,
