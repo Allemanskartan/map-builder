@@ -1,3 +1,3 @@
 """Build Garmin .img maps from Lantmäteriet's Topografi 50."""
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"

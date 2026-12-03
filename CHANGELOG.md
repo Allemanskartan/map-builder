@@ -2,6 +2,35 @@
 
 ## Unreleased
 
+- **The biggest towns from zoom 4 on the web** (#155): below zoom 10 the town names come from
+  Topografi 250, whose text sizes rank the towns for that scale. Needs `--topo250-dir`.
+- **Topografi 1M at zoom 0–7 on the web** (#155): `--topo1m-dir` gives the low zooms simplified land
+  cover, roads from zoom 5, railways, borders, rivers and the names of big lakes, seas and islands.
+  It replaces Topografi 250 there, which now only gives the town names. The Garmin map is unchanged.
+- **No double names** (#155): 30 names printed as two texts without part numbers appeared twice, for
+  example Täby prästgårds naturreservat, on the web and on the device. Tag schema 9; the next build
+  converts again.
+
+## v0.8.0 – 2026-12-03
+
+"Car guidance": car routes keep off roads closed to traffic, count roundabout exits and name
+roads by their number, and the build can also write tiles for a web map. Built for all of
+Sweden from a fresh NVDB extract (2.49 GB; 18 min with a cached conversion, which takes about
+15 min more) and verified: 434 tiles, 1,846,744 roads, 41,455 one-way, 1,695 turn restrictions.
+Car navigation was tested by driving in Stockholm with a Garmin Montana 700. Code, styles and
+build instructions only; maps are built locally from the free deliveries.
+
+- **Car guidance** (#140–#143, ADR-0010), from a drive with the Montana 700: roads with a
+  permanent NVDB traffic ban on all vehicles or motor vehicles are closed to cars (the
+  device routed over a bus street in Upplands Väsby); pedestrian streets, walking-pace zones,
+  roads banned to through traffic and *gångfart* get the lowest speed, so cars use them only
+  near the destination; NVDB roundabouts are Garmin roundabouts ("take the 2nd exit"); and
+  roads without a street name, and motorways, are named by their road number (E18 instead
+  of "Väg"); ramps are Garmin ramps, without the number, so staying on E18 needs no prompt. Read from the GeoPackage county files and Dalarna's FileGDB.
+  Tag schema 8. Re-run `allemanskartan nvdb extract`; an older extract builds as before.
+- Footpaths are brown and power lines grey, as on Karta 1:50 000 (#68): near-black paths
+  dominated the forest. Checked on the Montana 700. The comparison is in
+  [docs/style-comparison.md](docs/style-comparison.md).
 - **Web vector tiles** (#147 steps 1–2, ADR-0012): `build --products vector` (or `--web` beside
   the Garmin maps) runs Planetiler v0.10.2 on the converted PBFs and writes
   `<out>/web/vector.pmtiles` for the website. The Planetiler schema
@@ -46,14 +75,6 @@
   lifts, reindeer fences, piers, dams, rapids and historical walls, in a new tile layer, `structures`.
   Names along watercourses and trails follow the line (Bränningeån, Sörmlandsleden), and tilted names
   (Simaskalbäcken) have Lantmäteriet's direction. Rebuild `vector.pmtiles`.
-- **The biggest towns from zoom 4 on the web** (#155): below zoom 10 the town names come from
-  Topografi 250, whose text sizes rank the towns for that scale. Needs `--topo250-dir`.
-- **Topografi 1M at zoom 0–7 on the web** (#155): `--topo1m-dir` gives the low zooms simplified land
-  cover, roads from zoom 5, railways, borders, rivers and the names of big lakes, seas and islands.
-  It replaces Topografi 250 there, which now only gives the town names. The Garmin map is unchanged.
-- **No double names** (#155): 30 names printed as two texts without part numbers appeared twice, for
-  example Täby prästgårds naturreservat, on the web and on the device. Tag schema 9; the next build
-  converts again.
 - **Web terrain tiles** (#148, ADR-0012): `build --products terrain --dem-dir <grid 50+>` (or
   `--web` with `--dem-dir`) writes `<out>/web/terrain.pmtiles`, Markhöjdmodell grid 50+ as
   Mapbox-encoded lossless WebP tiles, z0–z11, for MapLibre's hillshade. The PMTiles archive
@@ -61,17 +82,6 @@
   (2.8 GB peak memory); Täby 0.2 MB in 3 s.
 - Theme OSM ids are 10⁹ apart instead of 10¹⁰, so every id stays in the range Planetiler's
   node index handles. The next build converts again.
-- **Car guidance** (#140–#143, ADR-0010), from a drive with the Montana 700: roads with a
-  permanent NVDB traffic ban on all vehicles or motor vehicles are closed to cars (the
-  device routed over a bus street in Upplands Väsby); pedestrian streets, walking-pace zones,
-  roads banned to through traffic and *gångfart* get the lowest speed, so cars use them only
-  near the destination; NVDB roundabouts are Garmin roundabouts ("take the 2nd exit"); and
-  roads without a street name, and motorways, are named by their road number (E18 instead
-  of "Väg"); ramps are Garmin ramps, without the number, so staying on E18 needs no prompt. Read from the GeoPackage county files and Dalarna's FileGDB.
-  Tag schema 8. Re-run `allemanskartan nvdb extract`; an older extract builds as before.
-- Footpaths are brown and power lines grey, as on Karta 1:50 000 (#68): near-black paths
-  dominated the forest. Checked on the Montana 700. The comparison is in
-  [docs/style-comparison.md](docs/style-comparison.md).
 - `render` skips one-point lines, which NVDB maps can hold; it stopped on them.
 - **Peak memory as physical footprint:** on macOS the build and convert reports now give
   each step's peak memory as the process's lifetime peak physical footprint (`peak_mb`,
