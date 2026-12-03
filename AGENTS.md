@@ -98,6 +98,15 @@ Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPa
 
 ## Release status
 
+**v0.8.0** (2026-12-03): "Car guidance" – NVDB traffic bans close roads to cars, walking pace and
+pedestrian streets get the lowest speed, roundabouts and ramps use Garmin's types, and roads
+without a street name are named by their number (#140–#143, PR #144, ADR-0010; tag schema 8,
+needs a new `nvdb extract`). Brown footpaths and grey power lines (#68). Web exports: vector
+tiles, terrain tiles and a MapLibre style (ADR-0012, #145–#148, #155). Sweden 2.49 GB, 18 min with a
+cached conversion (docs/benchmarks). Car navigation accepted after driving in Stockholm
+(2026-12-03). Tagged on the commit the Sweden map was built from plus the release texts; later
+web work on `main` is under *Unreleased*.
+
 **v0.7.0** (2026-11-30): "Allemanskartan" – renamed tool, package, maps and files (#131,
 PR #133); repository moved to `Allemanskartan/map-builder` (PR #136). Turn bans follow NVDB's
 `FROM/TO_DIRECTION`, and only pieces that cover part of a ban's range are matched (#127,
@@ -146,7 +155,8 @@ label already set (use `relabel`). *Where to?* lists *Addresses* only when a loa
 
 Next: the style comparison against Karta 1:50 000 is in docs/style-comparison.md (#68); its
 brown footpaths and grey power lines were accepted on the Montana (2026-11-30). The convert
-step peaks near 9 GB, over the 8 GB target, already in v0.6 (docs/benchmarks). The device
+step is over the 8 GB memory target (docs/benchmarks). The stage cache is never pruned: each
+Sweden build leaves 11–14 GB in `~/.cache/allemanskartan/stages`. The device
 configuration is decided in ADR-0011: one base map, settings per activity profile; no
 street-name overlay (#77 closed). House numbers: no open source (#101 closed, see
 docs/street-names.md). [Topografi 50 2027.05](https://github.com/Allemanskartan/map-builder/milestone/11):

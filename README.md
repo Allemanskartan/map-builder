@@ -9,6 +9,9 @@ Build a map in Garmin's `.img` format from Lantmäteriet's open topographic data
 **Topografi 50 Nedladdning, vektor**, styled to resemble Lantmäteriet's printed
 **Karta 1:50 000**. Primary target device: **Garmin Montana 700**.
 
+> **v0.8.0** – car guidance: roads closed to traffic are avoided, roundabout exits are counted
+> and roads without a street name are named by their number. The build can also write vector
+> and terrain tiles for a web map. Built and verified for all of Sweden.
 > **v0.7.0** – renamed to Allemanskartan, and 86 % of NVDB's turn bans reach the map (was
 > 58 %). Built and verified for all of Sweden.
 > **v0.6.0** – road navigation for cars, walking and cycling on Trafikverket's NVDB road
@@ -130,7 +133,7 @@ Keep the delivery anywhere; paths may contain spaces and colons
 # S0: unpack the delivery once into the cache (~/.cache/allemanskartan/gpkg); re-runs are no-ops
 uv run allemanskartan unpack "/path/to/LM2026:173692 - Topografi 50 Nedladdning, vektor"
 
-# S1–S3: build the maps for a region. The release map (≈ 27 min, about 2.5 GB, 9 GB RAM):
+# S1–S3: build the maps for a region. The release map (≈ 35 min, about 2.5 GB, 16 GB RAM):
 uv run allemanskartan build --region sweden --topo250-dir "/path/to/topografi250/gpkg" \
   --nvdb-dir "/path/to/nvdb" --dem-dir "/path/to/grid50+" --out dist/
 # smaller regions
@@ -376,7 +379,7 @@ Ltd. eller dess dotterbolag.*
 Data hämtas gratis från Geotorget (se ovan): Topografi 50 och, för översiktsnivåerna,
 Topografi 250. Gatunamn kan läggas till från Trafikverkets NVDB (Lastkajen, CC0) med
 `--nvdb-dir`, efter `allemanskartan nvdb extract` på länsfilerna. Hela Sverige med gatunamn
-byggs på cirka 27 minuter till en karta på 2,5 GB. Med `--dem-dir` och Markhöjdmodell grid 50+
+byggs på cirka 35 minuter till en karta på 2,5 GB. Med `--dem-dir` och Markhöjdmodell grid 50+
 får kartan terrängskuggning, och gator går att söka fram under *Vart? › Adresser*. Kartan har
 också nattfärger. Kartan går att navigera i till fots och på cykel. Med `--nvdb-dir` och ett NVDB-extrakt
 med vägnätet routas vägarna på Trafikverkets NVDB-nät, även för bil: enkelriktning,
@@ -386,7 +389,9 @@ Utan NVDB är kartan **inte** gjord för bilnavigering: Topografi 50 saknar enke
 svängförbud, och enhetens bilprofil kan ändå beräkna rutter på vägarna, även mot
 färdriktningen. Version 0.6.0 med NVDB-routing för bil, gång och cykel är byggd för hela
 Sverige och provad och godkänd på en Montana 700. I version 0.7.0 har projektet bytt namn till
-Allemanskartan, och 86 % av NVDB:s svängförbud kommer med i kartan. Gatunamn, höjdkurvornas siffror och
+Allemanskartan, och 86 % av NVDB:s svängförbud kommer med i kartan. Version 0.8.0 håller bilrutter borta från
+vägar med trafikförbud, räknar utfarter i rondeller och visar vägnummer på vägar utan gatunamn.
+Bygget kan också skriva vektor- och terrängtiles för en webbkarta (`--web`). Gatunamn, höjdkurvornas siffror och
 POI-symboler kan slås av och på per aktivitetsprofil i enheten. Repot innehåller ingen kartdata utöver små
 testutsnitt. Planen finns i [docs/PLAN.md](docs/PLAN.md), läget och nästa steg i
 [AGENTS.md](AGENTS.md), och arbetet följs i GitHub Issues. Koden är MIT-licensierad;

@@ -7,6 +7,28 @@ Peak memory: reports up to v0.7.0 give `max_rss_mb` (`ru_maxrss`), which macOS l
 memory pressure. Later reports give `peak_mb`, the peak physical footprint on macOS (see
 `peak_memory` in the report). Do not compare the two directly.
 
+## 2026-12-03 – Sweden v0.8.0 (issues #140–#143)
+
+Built `9eeb837` like the 2026-11-30 build, with the NVDB extract that has traffic bans,
+roundabouts and road numbers (`sverige6`, the same county files of 2026-11-17) and `--jobs 10`.
+The conversion was reused from 2026-12-02 (925 s cold, see below), and the DEM ran cold. A web
+build ran at the same time for part of the build, so the times are not comparable stage by stage.
+The [build report](2026-12-03-build-sweden-v0.8.json) has the stage timings; it names the package
+version 0.7.0, because the version was raised after the build.
+
+| Measurement | Result |
+|---|---:|
+| Build time, conversion cached, DEM cold | 1,095 s (18 min 15 s) |
+| DEM / split / compile (base map) | 110 s / 284 s / 607 s |
+| Peak footprint, split and compile | 3,123 MB / 4,719 MB |
+| Turn bans | 2,108 in NVDB, 2,042 written (66 unmatched), 1,695 in the map (83 %) |
+| Dropped by mkgmap | 247 to way and 49 from way against a one-way, 51 not accessible (4 in v0.7) |
+| Base map bytes | 2,492,071,936, 434 tiles |
+| `verify`, base map | passed (7 levels, 141 types); 1,846,744 roads, 41,455 one-way, 1,695 turn restrictions |
+
+Most of the 52 turn bans fewer than in v0.7 are on roads now closed to cars, where mkgmap drops
+the ban.
+
 ## 2026-12-02 – Sweden web tiles (issues #147, #148, ADR-0012)
 
 Built from `feat/web-all-layers` with `--products vector` and `--products terrain` on the
