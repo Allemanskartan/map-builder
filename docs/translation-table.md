@@ -247,11 +247,24 @@ and object types.
 | `kultur_lamning_punkt` | Any | Fornlämning/minnessten | — | point | `0x1170d` | 24, 23, 22 | icon, `#9A3A3A`, 5×5 px | — |
 | `naturvardspunkt` | Any | Naturminne/naturobjekt | — | point | `0x1170e` | 24, 23, 22 | icon, `#5AB032`, 5×5 px | — |
 | `hojdkurvstext` | Any | Contour labels come from ele on the contours; the web uses these points | — | drop | — | — | — | — |
-| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=9` | drop | `0x0400` | — | — | — |
-| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=8` | drop | `0x0400` | — | — | — |
-| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=7` | drop | `0x0400` | — | — | — |
-| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=6` | drop | `0x0400` | — | — | — |
-| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass=4` | drop | `0x0400` | — | — | — |
+| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Tätort & lm:textstorleksklass=9` | drop | `0x0400` | — | — | — |
+| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Tätort & lm:textstorleksklass=8` | drop | `0x0400` | — | — | — |
+| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Tätort & lm:textstorleksklass=7` | drop | `0x0400` | — | — | — |
+| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Tätort & lm:textstorleksklass=6` | drop | `0x0400` | — | — | — |
+| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Tätort & lm:textstorleksklass=4` | drop | `0x0400` | — | — | — |
+| `textpunkt250` | Any | Towns of Topografi 250 by text size; only for the web below zoom 10 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Tätort & lm:textstorleksklass=2` | drop | `0x0800` | — | — | — |
+| `textpunkt250` | Any | Names of Topografi 250 by text size; only for the web; Topografi 50 from zoom 11 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Bebyggelse & lm:textstorleksklass>=3` | drop | `0x0a00` | — | — | — |
+| `textpunkt250` | Any | Names of Topografi 250 by text size; only for the web; Topografi 50 from zoom 11 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Bebyggelse & lm:textstorleksklass>=2` | drop | `0x0c00` | — | — | — |
+| `textpunkt250` | Any | Names of Topografi 250 by text size; only for the web; Topografi 50 from zoom 11 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Hydrografi & lm:textstorleksklass>=4` | drop | `0x2800` | — | — | — |
+| `textpunkt250` | Any | Names of Topografi 250 by text size; only for the web; Topografi 50 from zoom 11 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Hydrografi & lm:textstorleksklass>=2` | drop | `0x2800` | — | — | — |
+| `textpunkt250` | Any | Names of Topografi 250 by text size; only for the web; Topografi 50 from zoom 11 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Terrängnamn & lm:textstorleksklass>=4` | drop | `0x2800` | — | — | — |
+| `textpunkt250` | Any | Names of Topografi 250 by text size; only for the web; Topografi 50 from zoom 11 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Terrängnamn & lm:textstorleksklass>=3` | drop | `0x2800` | — | — | — |
+| `textpunkt250` | Any | Names of Topografi 250 by text size; only for the web; Topografi 50 from zoom 11 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textkategori=Terrängnamn & lm:textstorleksklass>=2` | drop | `0x2800` | — | — | — |
+| `textpunkt250` | Any | The smallest names – from Topografi 50 at zoom 11 | — | drop | — | — | — | — |
+| `hojdlinje250` | `2408` | Contours every 100 m; only for the web; Topografi 50 from zoom 12 | `lm:stodkurva=Ja` | drop | `0x22` | — | — | — |
+| `hojdlinje250` | `2408` | Contours every 25 m; only for the web; Topografi 50 from zoom 12 | — | drop | `0x20` | — | — | — |
+| `hojdpunkt250` | `2411` | Spot heights; only for the web; Topografi 50 from zoom 12 | — | drop | `0x2800` | — | — | — |
+| `ovrig_vag250` | `1846` | Vandringsled; only for the web; Topografi 50 from zoom 10 | — | drop | `0x0f` | — | — | — |
 | `markkantlinje` | `2611` | Boundary towards unmapped area – implied by the polygons | — | drop | — | — | — | — |
 | `markkantlinje` | `2616` | Closing line sea/lake – not drawn in Karta 1:50 000 | — | drop | — | — | — | — |
 | `markkantlinje` | `2617` | Closing line lake/watercourse – not drawn | — | drop | — | — | — | — |
@@ -310,11 +323,10 @@ and object types.
 | `administrativ_grans1000` | `1563` | Länsgräns | — | drop | `0x1c` | — | — | — |
 | `administrativ_grans1000` | `1564` | Kommungräns – from Topografi 50 at zoom 8 | — | drop | — | — | — | — |
 | `administrativ_grans1000` | `1565` | Odlingsgräns – from Topografi 50 at zoom 8 | — | drop | — | — | — | — |
-| `textpunkt1000` | Any | Names of waters and land by text size; Topografi 50 from zoom 11 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=10` | drop | `0x2800` | — | — | — |
-| `textpunkt1000` | Any | Names of waters and land by text size; Topografi 50 from zoom 11 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=5` | drop | `0x2800` | — | — | — |
-| `textpunkt1000` | Any | Names of waters and land by text size; Topografi 50 from zoom 11 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=4` | drop | `0x2800` | — | — | — |
-| `textpunkt1000` | Any | Names of waters and land by text size; Topografi 50 from zoom 11 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=3` | drop | `0x2800` | — | — | — |
-| `textpunkt1000` | Any | Names of waters and land by text size; Topografi 50 from zoom 11 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=2` | drop | `0x2800` | — | — | — |
+| `textpunkt1000` | Any | Names of waters and land by text size; Topografi 250 from zoom 8 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=10` | drop | `0x2800` | — | — | — |
+| `textpunkt1000` | Any | Names of waters and land by text size; Topografi 250 from zoom 8 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=5` | drop | `0x2800` | — | — | — |
+| `textpunkt1000` | Any | Names of waters and land by text size; Topografi 250 from zoom 8 | `lm:textdelnr!=2 & lm:textdelnr!=3 & lm:textstorleksklass>=4` | drop | `0x2800` | — | — | — |
+| `textpunkt1000` | Any | Smaller names – from Topografi 250 at zoom 8 | — | drop | — | — | — | — |
 
 ## Allemanskartan Skoter
 

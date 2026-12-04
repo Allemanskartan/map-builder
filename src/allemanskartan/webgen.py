@@ -43,10 +43,15 @@ TEXT_POINTS = ("textpunkt", TOWNS, f"textpunkt{SMALL_SCALE}")
 ROAD_NUMBERS_BEFORE = "0x0a00"  # Bebyggelse stor
 TEXT_LAYER = "places"  # the tile layer of the names
 TEXT_LINES = "textlinje"
+HEIGHTS = ("hojdpunkt", "hojdpunkt250")
 LINE_NAMES = "line_names"  # the tile layer of the names along a line
 # The tag written as `t`, the value that tells objects of one Garmin type apart in `web.csv`,
 # where it is not the objekttypnr.
-T_TAGS = {"hojdlinje": "lm:i_glaciar", "anlaggningsomradespunkt": "lm:andamal"}
+T_TAGS = {
+    "hojdlinje": "lm:i_glaciar",
+    "hojdlinje250": "lm:i_glaciar",
+    "anlaggningsomradespunkt": "lm:andamal",
+}
 # More that the raster map draws differently within a type: `web.csv` can ask for these attributes.
 TRAILS = ("1846", "1847", "1848")  # Vandringsled, Vandrings- och vinterled, Vinterled
 TRAIL_ATTRIBUTES = {
@@ -221,7 +226,7 @@ def _web_kind(rule: Rule) -> tuple[str, str] | None:
         return (rule.kind, rule.type)
     if rule.layer.startswith(("mark", "sankmark")):
         return ("polygon", rule.type)
-    if rule.layer.startswith("textpunkt") or rule.layer == CONTOUR_LABELS:
+    if rule.layer in (*TEXT_POINTS, *HEIGHTS, CONTOUR_LABELS):
         return ("point", rule.type or rule.layer)
     return ("line", rule.type)
 
@@ -253,7 +258,7 @@ def _attributes(rule: Rule, layer: str = "") -> list[dict]:
         return attrs  # the style draws no land-cover names
     if kind == "point" and rule.layer not in TEXT_POINTS:
         attrs += [_t_attribute(rule), {"key": "rot", "tag_value": "lm:rotation", "type": "integer"}]
-        if rule.layer == "hojdpunkt":
+        if rule.layer in HEIGHTS:
             attrs.append({"key": "ele", "tag_value": "ele"})
     elif rule.layer in TEXT_POINTS:
         attrs += [
@@ -342,6 +347,12 @@ def render_schema(rules: list[Rule], name: str) -> str:
 # pixel size at zoom 15, so they hardly grow in between.
 STYLE_BACKGROUND = "#FFFFEA"  # Öppen mark: land without a land-cover polygon
 WIDTH_SCALE = ((6, 0.2), (8, 0.3), (10, 0.5), (12, 0.85), (13, 1), (15, 1.15), (18, 2.5))
+# Trails and the bands along boundaries are measured for a map full of detail. Below zoom 12 they
+# would cover the little there is, so they are thinner (#168).
+# So is Landsväg liten, which would hide the main roads.
+THIN_LAYERS = ("boundaries", "paths")
+THIN_ROADS = ("1805",)
+THIN_SCALE = ((6, 0.2), (8, 0.2), (10, 0.3), (12, 0.75), (13, 1), (15, 1.15), (18, 2.5))
 MIN_WIDTH = 0.5  # px
 HALO_COLOUR = "#FFFFFF"
 # Inter, the website's UI font (allemanskartan.se design system); the website serves the
@@ -391,6 +402,7 @@ class Look:
     cap: str
     pattern: str
     source: str
+    zoom: str = ""
 
 
 _TEST = re.compile(r"(\w+)(!?=)(.+)")
@@ -438,6 +450,8 @@ def load_look(path: Path) -> list[Look]:
         if look.kind == "icon" and set(look.t) & set("=|"):
             raise ValueError(f"{where}: an icon takes one value in t")
         _tests(look.t)
+        if look.zoom and not re.fullmatch(r"\d+-\d+", look.zoom):
+            raise ValueError(f"{where}: zoom must be min-max")
         looks.append(look)
     return looks
 
@@ -462,10 +476,10 @@ ANCHOR_ZOOM = 12
 NAME_GAP = 0.05  # em between the point and the text, so a pair clears the collision padding
 
 
-def _scaled(value: float, floor: float = -math.inf) -> list:
+def _scaled(value: float, floor: float = -math.inf, scales=WIDTH_SCALE) -> list:
     """A length in raster pixels as a zoom expression."""
     out: list = ["interpolate", ["linear"], ["zoom"]]
-    for zoom, scale in WIDTH_SCALE:
+    for zoom, scale in scales:
         out += [zoom, round(max(value * scale, floor), 2)]
     return out
 
@@ -559,6 +573,8 @@ def _height_layer(layer: str, min_zoom: int) -> dict:
 def _shield_layers(min_zoom: int) -> list[dict]:
     """Road numbers on blue shields, European roads (E4) on green ones."""
     european = ["==", ["slice", ["get", "ref"], 0, 1], "E"]
+    # The numbers of the minor county roads (Landsväg liten) wait for zoom 11.
+    main = ["any", ["!=", ["get", "t"], "1805"], [">=", ["zoom"], 11]]
     return [
         {
             "id": id_,
@@ -584,7 +600,7 @@ def _shield_layers(min_zoom: int) -> list[dict]:
             "paint": {"text-color": "#FFFFFF"},
         }
         for id_, image, zoom, condition in (
-            ("roads-shield", "shield", max(min_zoom, 10), ["!", european]),
+            ("roads-shield", "shield", max(min_zoom, 10), ["all", ["!", european], main]),
             ("roads-shield-e", "shield-e", min_zoom, european),
         )
     ]
@@ -603,6 +619,11 @@ def _look_layer(look: Look, layer: str, min_zoom: int, id_: str) -> dict:
     }
     if look.name:
         out["metadata"] = {"name": look.name}
+    if look.zoom:  # both included, while MapLibre's maxzoom is not
+        low, high = (int(z) for z in look.zoom.split("-"))
+        out["minzoom"] = max(low, min_zoom)
+        if high < MAX_ZOOM:
+            out["maxzoom"] = high + 1
     opacity = float(look.opacity or 1)
     if look.kind == "along":
         # A dash pattern stretches between whole zooms, which makes big dots oval.
@@ -623,8 +644,10 @@ def _look_layer(look: Look, layer: str, min_zoom: int, id_: str) -> dict:
             paint["fill-opacity"] = opacity
         return {**out, "paint": paint}
     width = float(look.width)
+    thin = layer in THIN_LAYERS or look.t in THIN_ROADS
+    scales = THIN_SCALE if thin else WIDTH_SCALE
     out["layout"] = {"line-cap": look.cap or "round", "line-join": "round"}
-    paint = {"line-color": look.colour, "line-width": _scaled(width, MIN_WIDTH)}
+    paint = {"line-color": look.colour, "line-width": _scaled(width, MIN_WIDTH, scales)}
     if opacity < 1:
         paint["line-opacity"] = opacity
         out["layout"]["line-cap"] = look.cap or "butt"  # round caps overlap and show as spots
@@ -634,9 +657,9 @@ def _look_layer(look: Look, layer: str, min_zoom: int, id_: str) -> dict:
         stretch = TILE_SPACING if dash[0] else 1
         paint["line-dasharray"] = [round(v * stretch, 2) for v in dash]
     if look.offset:
-        paint["line-offset"] = _scaled(float(look.offset))
+        paint["line-offset"] = _scaled(float(look.offset), scales=scales)
     if look.gap:
-        paint["line-gap-width"] = _scaled(float(look.gap))
+        paint["line-gap-width"] = _scaled(float(look.gap), scales=scales)
     return {**out, "paint": paint}
 
 
@@ -672,6 +695,14 @@ def _name_position() -> dict:
 # are a fraction of a degree off; they stay with the upright ones.
 TILTED = 3  # degrees
 TILTED_TYPE = "0x2800"  # names of nature and notes; settlements are always upright
+
+# A mountain or a lake with a name of this size comes before the villages, but not the towns: at
+# zoom 9 the hut Syterstugan hid Norra Storfjället, and at zoom 11 Näsby hid Stora Värtan.
+LARGE_NATURE = 5  # `textstorleksklass`
+SMALL_PLACES = "0x0c00"
+# South of the mountains the small villages cover the map at zoom 9. Space around each name thins
+# them out there, and changes nothing where they are far apart.
+SMALL_PLACES_PADDING = ["step", ["zoom"], 14, 10, 0]  # px
 
 
 def _tilted() -> list:
@@ -821,7 +852,8 @@ def style(rules: list[Rule], looks: list[Look], name: str, url: str = TILES_URL)
     for key, colour in TEXT_COLOURS.items():
         colours += [key, colour]
     if "symbols" in icons:
-        layers.append(_height_layer("symbols", 12))
+        heights = [zooms(r)[1] for r in rules if r.web and r.layer in HEIGHTS]
+        layers.append(_height_layer("symbols", min(heights, default=12)))
     names = sorted((k for k in types if k[0] == TEXT_LAYER), key=lambda k: -int(k[2], 16))
     paint = {
         "text-color": [*colours, TEXT_COLOUR],
@@ -831,7 +863,12 @@ def style(rules: list[Rule], looks: list[Look], name: str, url: str = TILES_URL)
     by_class = ["match", category, UPRIGHT, ["literal", FONT], ["literal", FONT_ITALIC]]
     if key := next((k for k in types if k[0] == LINE_NAMES), None):
         layers.append(_line_name_layer(key[0], types[key], paint, by_class))
-    for layer, kind, type_ in names:
+    nature = next((k for k in names if k[2] == TILTED_TYPE), None)
+    villages = next((i for i, k in enumerate(names) if k[2] == ROAD_NUMBERS_BEFORE), None)
+    order = [(k, False) for k in names]
+    if nature and villages is not None:
+        order.insert(villages + 1, (nature, True))
+    for (layer, kind, type_), large in order:
         if type_ == ROAD_NUMBERS_BEFORE and "roads" in {k[0] for k in types}:
             layers += _shield_layers(min(z for k, z in types.items() if k[0] == "roads"))
         font = FONT_BOLD if type_ in ("0x0400", "0x0800") else by_class
@@ -847,14 +884,19 @@ def style(rules: list[Rule], looks: list[Look], name: str, url: str = TILES_URL)
             "text-font": font,
             "text-size": _text_size(),
             "text-max-width": 8,
-            "text-padding": 0,  # the raster map sets names close, and pairs must fit
+            # The raster map sets names close, and pairs must fit.
+            "text-padding": SMALL_PLACES_PADDING if type_ == SMALL_PLACES else 0,
             **_name_position(),
             "symbol-sort-key": ["-", 0, ["coalesce", ["get", "size"], 0]],
         }
+        suffix = "-large" if large else ""
+        if type_ == TILTED_TYPE and len(order) > len(names):
+            is_large = [">=", ["coalesce", ["get", "size"], 0], LARGE_NATURE]
+            of_type.append(is_large if large else ["!", is_large])
         if type_ == TILTED_TYPE:  # these turn with the map, the others stay upright
             layers.append(
                 {
-                    "id": f"{layer}-{type_}-tilted",
+                    "id": f"{layer}-{type_}{suffix}-tilted",
                     **base,
                     "filter": ["all", *of_type, _tilted()],
                     "layout": layout
@@ -872,7 +914,7 @@ def style(rules: list[Rule], looks: list[Look], name: str, url: str = TILES_URL)
             of_type.append(["!", _tilted()])
         layers.append(
             {
-                "id": f"{layer}-{type_}",
+                "id": f"{layer}-{type_}{suffix}",
                 **base,
                 "filter": ["all", *of_type],
                 "layout": layout,

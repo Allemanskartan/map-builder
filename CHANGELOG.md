@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **More to go by at zoom 8–11 on the web** (#168): all towns, villages, lakes and mountains, minor
+  roads from zoom 8 and 10, hiking trails from zoom 9, contours every 100 m from zoom 9 and every 25 m
+  from zoom 10, and spot heights. Trails and boundaries are thinner there. Names, contours, heights and
+  trails come from Topografi 250: put its `text`, `hojd` and `kommunikation` files in
+  `--topo250-dir` next to `mark`. The Garmin map is unchanged.
 - **The biggest towns from zoom 4 on the web** (#155): below zoom 10 the town names come from
   Topografi 250, whose text sizes rank the towns for that scale. Needs `--topo250-dir`.
 - **Topografi 1M at zoom 0–7 on the web** (#155): `--topo1m-dir` gives the low zooms simplified land

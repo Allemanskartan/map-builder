@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import re
 import struct
 import zlib
 from dataclasses import replace
@@ -236,7 +237,10 @@ def test_look_does_not_come_from_the_garmin_style():
 
 def test_look_is_the_raster_maps():
     assert _layer("landcover-0x10f01")["paint"]["fill-color"] == "#E3F7C7"  # Lövskog
-    assert _layer("landcover-0x51")["paint"]["fill-pattern"] == "marsh"
+    # Wetland is a light colour at the low zooms, and the raster's lines from zoom 9.
+    low, marsh = _layer("landcover-0x51"), _layer("landcover-0x51-2")
+    assert "fill-color" in low["paint"] and low["maxzoom"] == marsh["minzoom"] == 9
+    assert marsh["paint"]["fill-pattern"] == "marsh" and "maxzoom" not in marsh
     path = _layer("paths-0x16")  # Gångstig: grey dots
     assert path["paint"]["line-color"] == "#666666"
     assert path["paint"]["line-dasharray"][0] == 0 and path["layout"]["line-cap"] == "round"
@@ -354,7 +358,9 @@ def test_symbol_layer_picks_the_image():
 def test_road_numbers():
     green, blue = _layer("roads-shield-e"), _layer("roads-shield")
     assert green["layout"]["icon-image"] == "shield-e"
-    assert blue["filter"][-1] == ["!", green["filter"][-1]]
+    condition, main = blue["filter"][-1][1:]
+    assert condition == ["!", green["filter"][-1]]
+    assert [">=", ["zoom"], 11] in main  # minor county roads later
     assert green["minzoom"] < blue["minzoom"]
     data = webgen.schema(stylegen.load(TOPO50 / "mapping.csv"), "topo50")
     roads = next(layer for layer in data["layers"] if layer["id"] == "roads")
@@ -371,11 +377,19 @@ def test_contours():
     rules = stylegen.load(TOPO50 / "mapping.csv")
     data = webgen.schema(rules, "topo50")
     contours = next(layer for layer in data["layers"] if layer["id"] == "contours")
-    by_type = {f["attributes"][0]["value"]: f for f in contours["features"]}
-    # Index contours come first when zooming in, and are not also drawn as ordinary ones.
-    assert by_type["0x22"]["min_zoom"] < by_type["0x20"]["min_zoom"]
-    assert {"lm:stodkurva": "Ja"} in by_type["0x22"]["include_when"]["__all__"]
-    assert "lm:stodkurva" in json.dumps(by_type["0x20"]["exclude_when"])
+    by_type = {}
+    for f in contours["features"]:
+        source = next(x["lm:l"] for x in _flat([f["include_when"]]) if "lm:l" in x)
+        by_type[source, f["attributes"][0]["value"]] = f
+    for source in ("hojdlinje", "hojdlinje250"):  # index contours are not also drawn as ordinary
+        assert {"lm:stodkurva": "Ja"} in by_type[source, "0x22"]["include_when"]["__all__"]
+        assert "lm:stodkurva" in json.dumps(by_type[source, "0x20"]["exclude_when"])
+    # Topografi 250 has every 100 m from zoom 9 and every 25 m from zoom 10, Topografi 50 the rest.
+    assert by_type["hojdlinje250", "0x22"]["min_zoom"] == 9
+    assert by_type["hojdlinje250", "0x20"]["min_zoom"] == 10
+    for type_ in ("0x20", "0x22"):
+        last = by_type["hojdlinje250", type_]["max_zoom"]
+        assert by_type["hojdlinje", type_]["min_zoom"] == last + 1
 
 
 def test_contour_labels_are_lantmateriets_own_points():
@@ -595,7 +609,7 @@ def test_power_lines_lie_over_the_roads():
     assert dots["layout"]["icon-image"] == "pylon-largest"
 
 
-def test_towns_below_zoom_10_come_from_topografi_250():
+def test_names_below_zoom_11_come_from_topografi_250():
     data = webgen.schema(stylegen.load(TOPO50 / "mapping.csv"), "topo50")
     features = next(x for x in data["layers"] if x["id"] == "places")["features"]
     zoom = {}
@@ -603,15 +617,18 @@ def test_towns_below_zoom_10_come_from_topografi_250():
         terms = f["include_when"]["__all__"]
         if terms[0] == {"lm:l": "textpunkt1000"}:  # names of waters and land
             continue
-        low = terms[0] == {"lm:l": "textpunkt250"}
-        assert low == (f["min_zoom"] < 10) == (f.get("max_zoom") == 9)
-        if low:
-            assert f["attributes"][0] == {"key": "type", "value": "0x0400"}
-            size = next(
-                x["lm:textstorleksklass"] for x in _flat(terms) if "textstorleksk" in str(x)
-            )
-            zoom[size] = f["min_zoom"]
-    assert zoom == {"9": 4, "8": 5, "7": 5, "6": 6, "4": 8}  # the biggest towns first
+        if terms[0] == {"lm:l": "textpunkt"}:
+            assert f["min_zoom"] >= 10 and "max_zoom" not in f
+            continue
+        category = next(x["lm:textkategori"] for x in _flat(terms) if "lm:textkategori" in x)
+        size = re.search(r"textstorleksklass\D+(\d)", json.dumps(terms))[1]
+        assert f["max_zoom"] == (9 if category == "Tätort" else 10)
+        zoom[category, size] = f["min_zoom"]
+    # The biggest come first.
+    towns = {"9": 4, "8": 5, "7": 5, "6": 6, "4": 8, "2": 8}
+    assert {s: z for (c, s), z in zoom.items() if c == "Tätort"} == towns
+    assert {s: z for (c, s), z in zoom.items() if c == "Bebyggelse"} == {"3": 8, "2": 9}
+    assert {s: z for (c, s), z in zoom.items() if c == "Terrängnamn"} == {"4": 8, "3": 9, "2": 10}
 
 
 def test_topografi_1m_is_only_on_the_web_and_shares_the_looks():
@@ -624,7 +641,7 @@ def test_topografi_1m_is_only_on_the_web_and_shares_the_looks():
         for f in layer["features"]:
             source = next(x["lm:l"] for x in _flat([f["include_when"]]) if "lm:l" in x)
             if source.endswith("1000"):
-                assert f["max_zoom"] == (10 if source[:4] in ("hydr", "text") else 7)
+                assert f["max_zoom"] == (10 if source == "hydrolinje1000" else 7)
                 kinds.setdefault(source, set()).add((layer["id"], f["geometry"]))
     assert kinds["mark1000"] == {("water", "polygon"), ("landcover", "polygon")}
     assert kinds["vaglinje1000"] == {("roads", "line")}
@@ -700,3 +717,13 @@ def test_too_many_objects_for_the_id_range_is_an_error(tmp_path):
         regions.append([path])
     with pytest.raises(ValueError, match="fewer or smaller regions"):
         webgen.merge_pbf(regions, tmp_path / "merged.osm.pbf")
+
+
+def test_large_names_of_nature_come_before_the_villages():
+    """The hut Syterstugan hid Norra Storfjället at zoom 9; the last layer is placed first."""
+    ids = [layer["id"] for layer in _style()["layers"]]
+    order = ["places-0x2800", "places-0x0a00", "places-0x2800-large", "places-0x0800"]
+    assert sorted(order, key=ids.index) == order
+    small, large = _layer("places-0x2800"), _layer("places-0x2800-large")
+    size = next(x for x in large["filter"] if x[0] == ">=")
+    assert ["!", size] in small["filter"]

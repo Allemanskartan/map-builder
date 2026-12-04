@@ -14,9 +14,10 @@
 #            dash "0 6.8" with cap=round is a row of dots; offset > 0 is inside an outline, < 0 outside;
 #            gap draws two lines with that space between them
 #   pattern  sprite image of a fill or the symbol of an icon (websymbols.py)
+#   zoom     the zooms the row is for, as min-max; empty is all of them
 #   source   50k = measured in the raster; est = an estimate, because the symbol is not in the
 #            twelve sheets that were measured (ADR-0012)
-kind,type,t,name,colour,opacity,width,dash,offset,gap,cap,pattern,source
+kind,type,t,name,colour,opacity,width,dash,offset,gap,cap,pattern,source,zoom
 # Land cover
 fill,0x10f0a,,Ej karterat område,#FFFFFF,,,,,,,,est
 fill,0x10f03,,Öppen mark,#FFFFEA,,,,,,,,50k
@@ -35,8 +36,11 @@ fill,0x07,,Flygplatsområde,#FFFFEA,,,,,,,,50k
 fill,0x10f06,,Tät vegetation,,,,,,,,thicket,50k
 fill,0x10f05,,Berg i dagen,#A09AA7,0.25,,,,,,,50k
 fill,0x10f07,,Blockig mark,,,,,,,,boulders,50k
-fill,0x51,,Sankmark fast,,,,,,,,marsh,50k
-fill,0x10f04,,Sankmark våt,,,,,,,,marsh-wet,50k
+# The lines of a wetland are too coarse for the small areas of the low zooms
+fill,0x51,,,#8FC9D6,0.3,,,,,,,est,0-8
+fill,0x10f04,,,#8FC9D6,0.3,,,,,,,est,0-8
+fill,0x51,,Sankmark fast,,,,,,,,marsh,50k,9-14
+fill,0x10f04,,Sankmark våt,,,,,,,,marsh-wet,50k,9-14
 # Water
 fill,0x28,,Hav,#CBEAFF,,,,,,,,50k
 fill,0x3c,,Sjö,#CBEAFF,,,,,,,,50k
@@ -151,7 +155,7 @@ line,0x01,,Motorväg,#F36C46,,9,,,,,,50k
 line,0x02,,,#F58B69,,5.5,,,,,,50k
 line,0x01,,,#F58B69,,6.5,,,,,,50k
 line,0x0b,,,#8C6C5C,,1,,,,,,50k
-line,0x04,1805,,#666666,,1,,,,,,50k
+line,0x04,1805,,#666666,,1,,,,,,50k,10-14
 line,0x03,1804,,#666666,,1.8,,,,,,50k
 line,0x03,1803,,#666666,,1.8,,,,,,50k
 line,0x02,,,#666666,,1.2,,,,,,50k
