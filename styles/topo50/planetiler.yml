@@ -2170,7 +2170,7 @@
     },
     {
      "geometry": "polygon",
-     "min_zoom": 8,
+     "min_zoom": 9,
      "include_when": {
       "lm:l": "militart_omrade"
      },
@@ -2394,7 +2394,7 @@
     },
     {
      "geometry": "line",
-     "min_zoom": 8,
+     "min_zoom": 9,
      "min_size": 0,
      "include_when": {
       "__all__": [
@@ -2737,7 +2737,7 @@
     },
     {
      "geometry": "line",
-     "min_zoom": 11,
+     "min_zoom": 12,
      "min_size": 0,
      "include_when": {
       "__all__": [
@@ -2923,6 +2923,106 @@
        "type": "double"
       }
      ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 9,
+     "max_zoom": 11,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hojdlinje250"
+       },
+       {
+        "lm:t": "2408"
+       },
+       {
+        "lm:stodkurva": "Ja"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x22"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "tag_value": "lm:i_glaciar"
+      }
+     ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 10,
+     "max_zoom": 11,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hojdlinje250"
+       },
+       {
+        "lm:t": "2408"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x20"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "tag_value": "lm:i_glaciar"
+      }
+     ],
+     "exclude_when": {
+      "__all__": [
+       {
+        "lm:l": "hojdlinje250"
+       },
+       {
+        "lm:t": "2408"
+       },
+       {
+        "lm:stodkurva": "Ja"
+       }
+      ]
+     }
     }
    ],
    "tile_post_process": {
@@ -3158,7 +3258,7 @@
     },
     {
      "geometry": "line",
-     "min_zoom": 11,
+     "min_zoom": 8,
      "min_size": 0,
      "include_when": {
       "__all__": [
@@ -3202,7 +3302,7 @@
     },
     {
      "geometry": "line",
-     "min_zoom": 11,
+     "min_zoom": 8,
      "min_size": 0,
      "include_when": {
       "__all__": [
@@ -3256,7 +3356,7 @@
     },
     {
      "geometry": "line",
-     "min_zoom": 11,
+     "min_zoom": 10,
      "min_size": 0,
      "include_when": {
       "__all__": [
@@ -3300,7 +3400,7 @@
     },
     {
      "geometry": "line",
-     "min_zoom": 11,
+     "min_zoom": 10,
      "min_size": 0,
      "include_when": {
       "__all__": [
@@ -4960,6 +5060,48 @@
        "value": "1828"
       }
      ]
+    },
+    {
+     "geometry": "line",
+     "min_zoom": 9,
+     "max_zoom": 9,
+     "min_size": 0,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "ovrig_vag250"
+       },
+       {
+        "lm:t": "1846"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0f"
+      },
+      {
+       "key": "name",
+       "coalesce": [
+        {
+         "tag_value": "name"
+        },
+        {
+         "tag_value": "lm:gatunamn_nvdb"
+        }
+       ],
+       "min_zoom": 13
+      },
+      {
+       "key": "ref",
+       "tag_value": "ref"
+      },
+      {
+       "key": "t",
+       "value": "1846"
+      }
+     ]
     }
    ],
    "tile_post_process": {
@@ -5580,7 +5722,7 @@
     },
     {
      "geometry": "point",
-     "min_zoom": 12,
+     "min_zoom": 11,
      "include_when": {
       "__all__": [
        {
@@ -6294,7 +6436,7 @@
     },
     {
      "geometry": "point",
-     "min_zoom": 12,
+     "min_zoom": 11,
      "include_when": {
       "__all__": [
        {
@@ -10656,6 +10798,9 @@
           }
          },
          {
+          "lm:textkategori": "Tätort"
+         },
+         {
           "lm:textstorleksklass": "9"
          }
         ]
@@ -10714,6 +10859,9 @@
           }
          },
          {
+          "lm:textkategori": "Tätort"
+         },
+         {
           "lm:textstorleksklass": "8"
          }
         ]
@@ -10767,6 +10915,9 @@
           }
          },
          {
+          "lm:textkategori": "Tätort"
+         },
+         {
           "lm:textstorleksklass": "9"
          }
         ]
@@ -10794,6 +10945,9 @@
           "__not__": {
            "lm:textdelnr": "3"
           }
+         },
+         {
+          "lm:textkategori": "Tätort"
          },
          {
           "lm:textstorleksklass": "7"
@@ -10851,6 +11005,9 @@
             }
            },
            {
+            "lm:textkategori": "Tätort"
+           },
+           {
             "lm:textstorleksklass": "9"
            }
           ]
@@ -10873,6 +11030,9 @@
             "__not__": {
              "lm:textdelnr": "3"
             }
+           },
+           {
+            "lm:textkategori": "Tätort"
            },
            {
             "lm:textstorleksklass": "8"
@@ -10904,6 +11064,9 @@
           "__not__": {
            "lm:textdelnr": "3"
           }
+         },
+         {
+          "lm:textkategori": "Tätort"
          },
          {
           "lm:textstorleksklass": "6"
@@ -10961,6 +11124,9 @@
             }
            },
            {
+            "lm:textkategori": "Tätort"
+           },
+           {
             "lm:textstorleksklass": "9"
            }
           ]
@@ -10985,6 +11151,9 @@
             }
            },
            {
+            "lm:textkategori": "Tätort"
+           },
+           {
             "lm:textstorleksklass": "8"
            }
           ]
@@ -11007,6 +11176,9 @@
             "__not__": {
              "lm:textdelnr": "3"
             }
+           },
+           {
+            "lm:textkategori": "Tätort"
            },
            {
             "lm:textstorleksklass": "7"
@@ -11038,6 +11210,9 @@
           "__not__": {
            "lm:textdelnr": "3"
           }
+         },
+         {
+          "lm:textkategori": "Tätort"
          },
          {
           "lm:textstorleksklass": "4"
@@ -11095,6 +11270,9 @@
             }
            },
            {
+            "lm:textkategori": "Tätort"
+           },
+           {
             "lm:textstorleksklass": "9"
            }
           ]
@@ -11117,6 +11295,9 @@
             "__not__": {
              "lm:textdelnr": "3"
             }
+           },
+           {
+            "lm:textkategori": "Tätort"
            },
            {
             "lm:textstorleksklass": "8"
@@ -11143,6 +11324,9 @@
             }
            },
            {
+            "lm:textkategori": "Tätort"
+           },
+           {
             "lm:textstorleksklass": "7"
            }
           ]
@@ -11167,6 +11351,9 @@
             }
            },
            {
+            "lm:textkategori": "Tätort"
+           },
+           {
             "lm:textstorleksklass": "6"
            }
           ]
@@ -11178,8 +11365,2504 @@
     },
     {
      "geometry": "point",
-     "min_zoom": 4,
+     "min_zoom": 8,
+     "max_zoom": 9,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Tätort"
+         },
+         {
+          "lm:textstorleksklass": "2"
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "9"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "8"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "7"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "6"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "4"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 8,
      "max_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Bebyggelse"
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0a00"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "9"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "8"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "7"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "6"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "4"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "2"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 9,
+     "max_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Bebyggelse"
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 2.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x0c00"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "9"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "8"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "7"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "6"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "4"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "2"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 8,
+     "max_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Hydrografi"
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "9"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "8"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "7"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "6"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "4"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "2"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 2.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 9,
+     "max_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Hydrografi"
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 2.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "9"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "8"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "7"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "6"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "4"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "2"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 2.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Hydrografi"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 8,
+     "max_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Terrängnamn"
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "9"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "8"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "7"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "6"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "4"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "2"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 2.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Hydrografi"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Hydrografi"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 2.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 9,
+     "max_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Terrängnamn"
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "9"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "8"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "7"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "6"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "4"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "2"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 2.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Hydrografi"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Hydrografi"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 2.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Terrängnamn"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 10,
+     "max_zoom": 10,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "textpunkt250"
+       },
+       {
+        "__all__": [
+         {
+          "__not__": {
+           "lm:textdelnr": "2"
+          }
+         },
+         {
+          "__not__": {
+           "lm:textdelnr": "3"
+          }
+         },
+         {
+          "lm:textkategori": "Terrängnamn"
+         },
+         {
+          "__all__": [
+           {
+            "lm:textstorleksklass": "__any__"
+           },
+           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 2.0 }"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "name",
+       "tag_value": "name"
+      },
+      {
+       "key": "size",
+       "tag_value": "lm:textstorleksklass",
+       "type": "integer"
+      },
+      {
+       "key": "pos",
+       "tag_value": "lm:textlage",
+       "type": "integer"
+      },
+      {
+       "key": "class",
+       "tag_value": "lm:textkategori"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:textriktning",
+       "type": "double"
+      }
+     ],
+     "exclude_when": {
+      "__any__": [
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "9"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "8"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "7"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "6"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "4"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Tätort"
+           },
+           {
+            "lm:textstorleksklass": "2"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Bebyggelse"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 2.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Hydrografi"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Hydrografi"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 2.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Terrängnamn"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "__all__": [
+         {
+          "lm:l": "textpunkt250"
+         },
+         {
+          "__all__": [
+           {
+            "__not__": {
+             "lm:textdelnr": "2"
+            }
+           },
+           {
+            "__not__": {
+             "lm:textdelnr": "3"
+            }
+           },
+           {
+            "lm:textkategori": "Terrängnamn"
+           },
+           {
+            "__all__": [
+             {
+              "lm:textstorleksklass": "__any__"
+             },
+             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 4,
+     "max_zoom": 7,
      "include_when": {
       "__all__": [
        {
@@ -11242,7 +13925,7 @@
     {
      "geometry": "point",
      "min_zoom": 6,
-     "max_zoom": 10,
+     "max_zoom": 7,
      "include_when": {
       "__all__": [
        {
@@ -11334,7 +14017,7 @@
     {
      "geometry": "point",
      "min_zoom": 7,
-     "max_zoom": 10,
+     "max_zoom": 7,
      "include_when": {
       "__all__": [
        {
@@ -11447,343 +14130,6 @@
               "lm:textstorleksklass": "__any__"
              },
              "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
-            ]
-           }
-          ]
-         }
-        ]
-       }
-      ]
-     }
-    },
-    {
-     "geometry": "point",
-     "min_zoom": 8,
-     "max_zoom": 10,
-     "include_when": {
-      "__all__": [
-       {
-        "lm:l": "textpunkt1000"
-       },
-       {
-        "__all__": [
-         {
-          "__not__": {
-           "lm:textdelnr": "2"
-          }
-         },
-         {
-          "__not__": {
-           "lm:textdelnr": "3"
-          }
-         },
-         {
-          "__all__": [
-           {
-            "lm:textstorleksklass": "__any__"
-           },
-           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
-          ]
-         }
-        ]
-       }
-      ]
-     },
-     "attributes": [
-      {
-       "key": "type",
-       "value": "0x2800"
-      },
-      {
-       "key": "name",
-       "tag_value": "name"
-      },
-      {
-       "key": "size",
-       "tag_value": "lm:textstorleksklass",
-       "type": "integer"
-      },
-      {
-       "key": "pos",
-       "tag_value": "lm:textlage",
-       "type": "integer"
-      },
-      {
-       "key": "class",
-       "tag_value": "lm:textkategori"
-      },
-      {
-       "key": "rot",
-       "tag_value": "lm:textriktning",
-       "type": "double"
-      }
-     ],
-     "exclude_when": {
-      "__any__": [
-       {
-        "__all__": [
-         {
-          "lm:l": "textpunkt1000"
-         },
-         {
-          "__all__": [
-           {
-            "__not__": {
-             "lm:textdelnr": "2"
-            }
-           },
-           {
-            "__not__": {
-             "lm:textdelnr": "3"
-            }
-           },
-           {
-            "__all__": [
-             {
-              "lm:textstorleksklass": "__any__"
-             },
-             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 10.0 }"
-            ]
-           }
-          ]
-         }
-        ]
-       },
-       {
-        "__all__": [
-         {
-          "lm:l": "textpunkt1000"
-         },
-         {
-          "__all__": [
-           {
-            "__not__": {
-             "lm:textdelnr": "2"
-            }
-           },
-           {
-            "__not__": {
-             "lm:textdelnr": "3"
-            }
-           },
-           {
-            "__all__": [
-             {
-              "lm:textstorleksklass": "__any__"
-             },
-             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
-            ]
-           }
-          ]
-         }
-        ]
-       },
-       {
-        "__all__": [
-         {
-          "lm:l": "textpunkt1000"
-         },
-         {
-          "__all__": [
-           {
-            "__not__": {
-             "lm:textdelnr": "2"
-            }
-           },
-           {
-            "__not__": {
-             "lm:textdelnr": "3"
-            }
-           },
-           {
-            "__all__": [
-             {
-              "lm:textstorleksklass": "__any__"
-             },
-             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
-            ]
-           }
-          ]
-         }
-        ]
-       }
-      ]
-     }
-    },
-    {
-     "geometry": "point",
-     "min_zoom": 9,
-     "max_zoom": 10,
-     "include_when": {
-      "__all__": [
-       {
-        "lm:l": "textpunkt1000"
-       },
-       {
-        "__all__": [
-         {
-          "__not__": {
-           "lm:textdelnr": "2"
-          }
-         },
-         {
-          "__not__": {
-           "lm:textdelnr": "3"
-          }
-         },
-         {
-          "__all__": [
-           {
-            "lm:textstorleksklass": "__any__"
-           },
-           "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 2.0 }"
-          ]
-         }
-        ]
-       }
-      ]
-     },
-     "attributes": [
-      {
-       "key": "type",
-       "value": "0x2800"
-      },
-      {
-       "key": "name",
-       "tag_value": "name"
-      },
-      {
-       "key": "size",
-       "tag_value": "lm:textstorleksklass",
-       "type": "integer"
-      },
-      {
-       "key": "pos",
-       "tag_value": "lm:textlage",
-       "type": "integer"
-      },
-      {
-       "key": "class",
-       "tag_value": "lm:textkategori"
-      },
-      {
-       "key": "rot",
-       "tag_value": "lm:textriktning",
-       "type": "double"
-      }
-     ],
-     "exclude_when": {
-      "__any__": [
-       {
-        "__all__": [
-         {
-          "lm:l": "textpunkt1000"
-         },
-         {
-          "__all__": [
-           {
-            "__not__": {
-             "lm:textdelnr": "2"
-            }
-           },
-           {
-            "__not__": {
-             "lm:textdelnr": "3"
-            }
-           },
-           {
-            "__all__": [
-             {
-              "lm:textstorleksklass": "__any__"
-             },
-             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 10.0 }"
-            ]
-           }
-          ]
-         }
-        ]
-       },
-       {
-        "__all__": [
-         {
-          "lm:l": "textpunkt1000"
-         },
-         {
-          "__all__": [
-           {
-            "__not__": {
-             "lm:textdelnr": "2"
-            }
-           },
-           {
-            "__not__": {
-             "lm:textdelnr": "3"
-            }
-           },
-           {
-            "__all__": [
-             {
-              "lm:textstorleksklass": "__any__"
-             },
-             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 5.0 }"
-            ]
-           }
-          ]
-         }
-        ]
-       },
-       {
-        "__all__": [
-         {
-          "lm:l": "textpunkt1000"
-         },
-         {
-          "__all__": [
-           {
-            "__not__": {
-             "lm:textdelnr": "2"
-            }
-           },
-           {
-            "__not__": {
-             "lm:textdelnr": "3"
-            }
-           },
-           {
-            "__all__": [
-             {
-              "lm:textstorleksklass": "__any__"
-             },
-             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 4.0 }"
-            ]
-           }
-          ]
-         }
-        ]
-       },
-       {
-        "__all__": [
-         {
-          "lm:l": "textpunkt1000"
-         },
-         {
-          "__all__": [
-           {
-            "__not__": {
-             "lm:textdelnr": "2"
-            }
-           },
-           {
-            "__not__": {
-             "lm:textdelnr": "3"
-            }
-           },
-           {
-            "__all__": [
-             {
-              "lm:textstorleksklass": "__any__"
-             },
-             "${ double(feature.tags[\"lm:textstorleksklass\"]) >= 3.0 }"
             ]
            }
           ]
@@ -13175,6 +15521,40 @@
        "key": "rot",
        "tag_value": "lm:rotation",
        "type": "integer"
+      }
+     ]
+    },
+    {
+     "geometry": "point",
+     "min_zoom": 10,
+     "max_zoom": 11,
+     "include_when": {
+      "__all__": [
+       {
+        "lm:l": "hojdpunkt250"
+       },
+       {
+        "lm:t": "2411"
+       }
+      ]
+     },
+     "attributes": [
+      {
+       "key": "type",
+       "value": "0x2800"
+      },
+      {
+       "key": "t",
+       "value": "2411"
+      },
+      {
+       "key": "rot",
+       "tag_value": "lm:rotation",
+       "type": "integer"
+      },
+      {
+       "key": "ele",
+       "tag_value": "ele"
       }
      ]
     }

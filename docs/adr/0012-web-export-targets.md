@@ -103,8 +103,8 @@ follows:
   Until 2026-12-03 Topografi 250 filled z0–6. For the same content on z0–9, Topografi 1M gave 5.4 MB
   and Topografi 250 17.9 MB, and its simplified forest and shores are clearer up to z7.
   - Topografi 1M gives land cover, roads (motorways from z5, other main roads from z6), railways,
-    ferries, borders, rivers, and the names of waters and land. Rivers and names stay up to z10,
-    because Topografi 50 has them from z11.
+    ferries, borders, rivers, and the names of waters and land. Rivers stay up to z10, because
+    Topografi 50 has them from z11. The names stop at z7, where Topografi 250 takes over.
   - It is for the web only. `--topo1m-dir` writes it to a PBF of its own, and its `mapping.csv` rows
     are `drop` rows whose type names the look they share.
   - *Ej karterat område* is one ring around Sweden in Topografi 1M, and in the tiles of z0–7 it has lost
@@ -112,7 +112,20 @@ follows:
     The website does not draw it there. `scripts/web_outside.py` writes a 28 kB GeoJSON of the area
     outside Sweden instead, which the website draws in white over the hillshade at every zoom.
   - Without `--topo1m-dir` the map is empty below z8, without `--topo100-dir` there is no land
-    cover on z8–9, and without `--topo250-dir` there are no town names below z10.
+    cover on z8–9, and without `--topo250-dir` there are few names below z11 and no contours
+    below z12.
+- **z8–11 (2026-12-04, #168)** were compared with Lantmäteriet's own web map, Min karta, and each got a
+  purpose. They use more of Topografi 250, written to a PBF of its own for the web, like Topografi 1M:
+  - z8, find the part of the country: all towns, the larger villages, big lakes and mountains, and
+    *Landsväg liten*. Wetland is a light colour, and municipal borders and military areas wait for z9.
+  - z9, choose an area: more villages and lakes, hiking trails, and contours every 100 m. The owner
+    chose the contours over the hillshade alone.
+  - z10, plan a trip: *Småväg*, contours every 25 m (up to z11), spot heights and smaller names.
+  - Trails, the bands along boundaries and *Landsväg liten* are thinner below z13 (`THIN_SCALE`).
+  - Large names of nature are placed before the villages, and the small villages need space around
+    them at z9.
+  - Storuman and Stockholm County did not grow, because the index contours of Topografi 50 now start at
+    z12. The largest z10 tile went from 164 to 171 kB.
 - **Town names below z10** come from Topografi 250 (`textpunkt250`, written with the overview
   polygons): text sizes 8 and 7 from z5, 6 from z6 and 4 from z8.
   Stockholm, Göteborg and Malmö get size 9 and come from z4, because size 8 holds seven towns and

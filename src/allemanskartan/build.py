@@ -329,10 +329,13 @@ def build(
             for scale in sources
             for layer in overview.LAYERS
         }
-        mapped_1m = {
-            layer: {r.t for r in rules if r.layer == layer}
-            for layer in {r.layer for r in rules if r.layer.endswith(str(overview.SMALL_SCALE))}
-        }
+        mapped_1m, mapped_250 = (
+            {
+                layer: {r.t for r in rules if r.layer == layer}
+                for layer in {r.layer for r in rules if r.layer.endswith(str(scale))}
+            }
+            for scale in (overview.SMALL_SCALE, overview.MIDDLE_SCALE)
+        )
     nvdb: list[Path] = []
     nvdb_without_places: list[str] = []
     if nvdb_dir is not None:
@@ -730,10 +733,45 @@ def build(
                 )
                 pbfs.append(extract.path / "extract.osm.pbf")
                 overview_keys.append(extract.key)
+            middle_files = overview.middle_scale_files(topo250_dir) if topo250_dir else []
+            for reg, pbfs in zip(regions, lm_pbfs, strict=True) if middle_files else ():
+
+                def middle_scale_stage(dest, reg=reg):
+                    t0 = time.monotonic()
+                    try:
+                        count = overview.write_middle_scale(
+                            topo250_dir, reg, dest / "extract.osm.pbf", mapped_250
+                        )
+                    except (OSError, RuntimeError, ValueError) as e:
+                        raise BuildError(f"Could not prepare Topografi 250: {e}") from e
+                    return Step(
+                        "extract", round(time.monotonic() - t0, 2), None, {"objects": count}
+                    )
+
+                extract = run(
+                    "extract",
+                    [
+                        "topo250",
+                        [stage_cache.fingerprint(f) for f in middle_files],
+                        region_input(reg),
+                        conversion,
+                        implementation("overview"),
+                        {layer: sorted(codes) for layer, codes in mapped_250.items()},
+                    ],
+                    middle_scale_stage,
+                    f"extract:topo250:{reg.id}",
+                )
+                if extract.record["detail"]["objects"]:
+                    pbfs.append(extract.path / "extract.osm.pbf")
+                    overview_keys.append(extract.key)
             for option, folder, effect in (
                 ("--topo1m-dir", topo1m_dir, "the map is empty below zoom 8"),
                 ("--topo100-dir", topo100_dir, "no land cover at zoom 8 and 9"),
-                ("--topo250-dir", topo250_dir, "no town names below zoom 10"),
+                (
+                    "--topo250-dir",
+                    topo250_dir,
+                    "few names below zoom 11, no contours below 12",
+                ),
             ):
                 if folder is None:
                     log(f"vector: no {option} – {effect}")

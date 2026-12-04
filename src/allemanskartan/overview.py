@@ -1,7 +1,8 @@
 """Prepare build-only overview data from the nationwide Topografi 100, 250 and 1M.
 
 Topografi 100 and 250 give the land cover of the Garmin overview levels and the web's middle zooms.
-Topografi 1M is only for the web: the whole map at zoom 0–7, with lines and names.
+Topografi 1M is only for the web: the whole map at zoom 0–7, with lines and names. So are the names,
+contours, spot heights and trails of Topografi 250 for zoom 8–11.
 """
 
 from pathlib import Path
@@ -39,10 +40,26 @@ SMALL_SCALE_LINES = {  # theme file → layers
 SMALL_SCALE_MARGIN = 1000  # m
 SMALL_SCALE_NAMES = ("Hydrografi", "Terrängnamn")
 
+# The rest of Topografi 250 for the web's middle zooms (#168). It has a PBF of its own too, so that
+# the Garmin map gets the same input as before. The themes are optional.
+MIDDLE_SCALE = 250
+MIDDLE_SCALE_LAYERS = {  # theme file → layers
+    "hojd": ("hojdlinje", "hojdpunkt"),
+    "kommunikation": ("ovrig_vag",),
+    "text": ("textpunkt",),
+}
+MIDDLE_SCALE_NAMES = ("Bebyggelse", "Hydrografi", "Terrängnamn")  # the towns are in write_polygons
+
 
 def small_scale_files(folder: Path) -> list[Path]:
     """The theme files of Topografi 1M that the web uses."""
     return [folder / f"{theme}_sverige.gpkg" for theme in ("mark", *SMALL_SCALE_LINES, "text")]
+
+
+def middle_scale_files(folder: Path) -> list[Path]:
+    """The theme files of Topografi 250 that only the web uses, as far as they are there."""
+    files = (folder / f"{theme}_sverige.gpkg" for theme in MIDDLE_SCALE_LAYERS)
+    return [file for file in files if file.is_file()]
 
 
 def text_file(source: Path) -> Path:
@@ -144,6 +161,16 @@ def write_polygons(
     return counts
 
 
+def _write_line(geometry, extent, tags: dict[str, str], project, sink: OsmSink) -> int:
+    """Write the parts of a line inside the extent; how many there are."""
+    cut = shapely.intersection(shapely.force_2d(geometry), extent)
+    parts = shapely.get_parts(_to_wgs84(np.array([cut]), project)[0])
+    lines = [p for p in parts if p.geom_type == "LineString"]  # not a point where it touches
+    for line in lines:
+        sink.way(shapely.get_coordinates(line), tags)
+    return len(lines)
+
+
 def write_small_scale(folder: Path, region: Region, dest: Path, mapped: dict[str, set[str]]) -> int:
     """Write Topografi 1M for the web's low zooms: land cover, lines and names; the object count."""
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -161,17 +188,43 @@ def write_small_scale(folder: Path, region: Region, dest: Path, mapped: dict[str
                 for geometry, columns, row in _read(path, layer, region, extent):
                     tags = feature_tags(tagged_layer, columns, row)
                     _check_mapped(path, layer, tags["lm:t"], mapped[tagged_layer])
-                    cut = shapely.intersection(shapely.force_2d(geometry), near)
-                    for part in shapely.get_parts(_to_wgs84(np.array([cut]), project)[0]):
-                        if part.geom_type == "LineString":  # not a point where it touches
-                            sink.way(shapely.get_coordinates(part), tags)
-                            count += 1
+                    count += _write_line(geometry, near, tags, project, sink)
         where = f"textkategori IN {SMALL_SCALE_NAMES}"
         path = folder / "text_sverige.gpkg"
         for point, columns, row in _read(path, "textpunkt", region, extent, where):
             tags = feature_tags(f"textpunkt{SMALL_SCALE}", columns, row)
             sink.point(*project.transform(point.x, point.y), tags)
             count += 1
+    finally:
+        sink.close()
+    return count
+
+
+def write_middle_scale(
+    folder: Path, region: Region, dest: Path, mapped: dict[str, set[str]]
+) -> int:
+    """Write the names, contours, spot heights and trails of Topografi 250; the object count."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    project = Transformer.from_crs(3006, 4326, always_xy=True)
+    extent = region.geometry if region.geometry is not None else box(*region.bbox)
+    sink = OsmSink(dest, (len(THEMES) + 3) * ID_STRIDE, project.transform_bounds(*region.bbox))
+    count = 0
+    try:
+        for path in middle_scale_files(folder):
+            for layer in MIDDLE_SCALE_LAYERS[path.name.removesuffix("_sverige.gpkg")]:
+                names = layer == "textpunkt"
+                where = f"textkategori IN {MIDDLE_SCALE_NAMES}" if names else None
+                tagged_layer = f"{layer}{MIDDLE_SCALE}"
+                for geometry, columns, row in _read(path, layer, region, extent, where):
+                    tags = feature_tags(tagged_layer, columns, row)
+                    if not names:
+                        _check_mapped(path, layer, tags["lm:t"], mapped[tagged_layer])
+                    if shapely.get_dimensions(geometry) == 0:
+                        for point in shapely.get_parts(geometry):
+                            sink.point(*project.transform(point.x, point.y), tags)
+                            count += 1
+                    else:
+                        count += _write_line(geometry, extent, tags, project, sink)
     finally:
         sink.close()
     return count
