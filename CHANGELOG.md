@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Unmapped area no longer covers Sweden at zoom 0–7 on the web** (#155): *Ej karterat område* of
+  Topografi 1M lost its hole, because its long straight edges had no points between the corners.
 - **More to go by at zoom 8–11 on the web** (#168): all towns, villages, lakes and mountains, minor
   roads from zoom 8 and 10, hiking trails from zoom 9, contours every 100 m from zoom 9 and every 25 m
   from zoom 10, and spot heights. Trails and boundaries are thinner there. Names, contours, heights and
