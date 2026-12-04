@@ -107,6 +107,10 @@ follows:
     because Topografi 50 has them from z11.
   - It is for the web only. `--topo1m-dir` writes it to a PBF of its own, and its `mapping.csv` rows
     are `drop` rows whose type names the look they share.
+  - *Ej karterat område* is one ring around Sweden in Topografi 1M, and in the tiles of z0–7 it has lost
+    its hole and covers Sweden too (seen 2026-12-04, cause not found; other areas keep their holes).
+    The website does not draw it there. `scripts/web_outside.py` writes a 28 kB GeoJSON of the area
+    outside Sweden instead, which the website draws in white over the hillshade at every zoom.
   - Without `--topo1m-dir` the map is empty below z8, without `--topo100-dir` there is no land
     cover on z8–9, and without `--topo250-dir` there are no town names below z10.
 - **Town names below z10** come from Topografi 250 (`textpunkt250`, written with the overview
