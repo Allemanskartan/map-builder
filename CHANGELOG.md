@@ -23,6 +23,8 @@
   `--bbox` or `--municipality` lost objects and drew lines between the regions, because every
   region's conversion starts at the same OSM ids. The vector stage now renumbers the later
   regions before it merges them. Builds of one region and the Garmin maps are unchanged.
+- **The area outside Sweden for the website**: `scripts/web_outside.py` writes it as a small GeoJSON
+  from Topografi 1M and 100, so the web map can be white there and hide the end of the hillshade.
 
 ## v0.8.0 – 2026-12-03
 
