@@ -107,10 +107,11 @@ follows:
     Topografi 50 has them from z11. The names stop at z7, where Topografi 250 takes over.
   - It is for the web only. `--topo1m-dir` writes it to a PBF of its own, and its `mapping.csv` rows
     are `drop` rows whose type names the look they share.
-  - *Ej karterat område* is one ring around Sweden in Topografi 1M, and in the tiles of z0–7 it has lost
-    its hole and covers Sweden too (seen 2026-12-04, cause not found; other areas keep their holes).
-    The website does not draw it there. `scripts/web_outside.py` writes a 28 kB GeoJSON of the area
-    outside Sweden instead, which the website draws in white over the hillshade at every zoom.
+  - *Ej karterat område* is one frame around Sweden in Topografi 1M, with straight edges of up to
+    1,580 km. In longitude and latitude they are curves, so the northern edge cut off the tip of Sweden and
+    the area lost its hole in the tiles of z0–7, until 2026-12-04. Long edges now get a point every 10 km
+    before the projection. The website still draws its own area outside Sweden at every zoom, a 28 kB
+    GeoJSON from `scripts/web_outside.py`, because it has to cover the hillshade outside the tiles too.
   - Without `--topo1m-dir` the map is empty below z8, without `--topo100-dir` there is no land
     cover on z8–9, and without `--topo250-dir` there are few names below z11 and no contours
     below z12.

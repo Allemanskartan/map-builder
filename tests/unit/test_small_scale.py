@@ -4,7 +4,7 @@ import osmium
 import pyarrow as pa
 import pyogrio
 import pytest
-from shapely.geometry import LineString, Point, box
+from shapely.geometry import LineString, Point, Polygon, box
 
 from allemanskartan import overview
 from allemanskartan.region import Region
@@ -70,3 +70,31 @@ def test_unmapped_object_type_is_an_error(folder, tmp_path):
     codes = mapped() | {"vaglinje1000": {"1801"}}
     with pytest.raises(ValueError, match="vaglinje has unmapped object type 1"):
         overview.write_small_scale(folder, REGION, tmp_path / "x.osm.pbf", codes)
+
+
+def test_the_frame_around_sweden_keeps_its_hole(tmp_path):
+    """Its long straight northern edge is a curve in WGS 84, which cut off the tip of Sweden."""
+    region = Region("sweden", (200000, 6100000, 940000, 7680000))
+    sweden = box(650000, 6200000, 750000, 7671000)  # 9 km from the edge
+    folder = tmp_path / "t1m"
+    folder.mkdir()
+    mark = folder / "mark_sverige.gpkg"
+    write_layer(mark, "mark", [box(*region.bbox).difference(sweden)], objekttypnr=[2648])
+    write_layer(mark, "sankmark", [box(700000, 6300000, 701000, 6301000)], objekttypnr=[2653])
+    point = [Point(0, 0)]
+    for theme, layers in overview.SMALL_SCALE_LINES.items():
+        for layer in layers:
+            line = [LineString([(0, 0), (1, 1)])]
+            write_layer(folder / f"{theme}_sverige.gpkg", layer, line, objekttypnr=[1])
+    names = dict(textstrang=["x"], textkategori=["Hydrografi"], textstorleksklass=["5"])
+    write_layer(folder / "text_sverige.gpkg", "textpunkt", point, **names)
+    out = tmp_path / "extract.osm.pbf"
+    overview.write_small_scale(folder, region, out, mapped() | {"mark1000": {"2648"}})
+
+    rings = [
+        Polygon([(n.lon, n.lat) for n in way.nodes])
+        for way in osmium.FileProcessor(str(out)).with_locations()
+        if way.is_way() and "lm:l" not in way.tags
+    ]
+    outer, hole = sorted(rings, key=lambda r: -r.area)
+    assert outer.contains(hole)

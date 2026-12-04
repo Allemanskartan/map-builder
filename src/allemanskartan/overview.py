@@ -38,6 +38,12 @@ SMALL_SCALE_LINES = {  # theme file → layers
 # Lines are cut this far outside the region, so that a border along its edge is kept: Topografi 1M
 # draws it up to some hundred metres from where Topografi 50 has it.
 SMALL_SCALE_MARGIN = 1000  # m
+# "Ej karterat område" of Topografi 1M is a frame around Sweden with straight edges of up to
+# 1,580 km and no points between the corners. A straight line in SWEREF 99 TM is a curve in
+# longitude and latitude: drawn straight, the northern edge crossed the tip of Sweden, 9 km inside
+# it, and Planetiler then dropped the hole (#155). With this much between the points the error is
+# a few metres.
+SMALL_SCALE_EDGE = 10_000  # m
 SMALL_SCALE_NAMES = ("Hydrografi", "Terrängnamn")
 
 # The rest of Topografi 250 for the web's middle zooms (#168). It has a PBF of its own too, so that
@@ -120,6 +126,8 @@ def _write_land_cover(
             for batch in reader:
                 geom = shapely.from_wkb(batch.column(geom_column).to_numpy(zero_copy_only=False))
                 clipped = shapely.intersection(shapely.make_valid(geom), extent)
+                if scale == SMALL_SCALE:
+                    clipped = shapely.segmentize(clipped, SMALL_SCALE_EDGE)
                 for geometry, code in zip(
                     _to_wgs84(clipped, project),
                     batch.column("objekttypnr").to_pylist(),
