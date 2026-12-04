@@ -7,6 +7,31 @@ Peak memory: reports up to v0.7.0 give `max_rss_mb` (`ru_maxrss`), which macOS l
 memory pressure. Later reports give `peak_mb`, the peak physical footprint on macOS (see
 `peak_memory` in the report). Do not compare the two directly.
 
+## 2026-12-04 – Sweden web vector archive (Allemanskartan/allemanskartan.se#5)
+
+Built from `c3e4d41` with `--region sweden --products vector`, 10 workers, Java 27 and
+Planetiler v0.10.2. Inputs were Topografi 50 (`LM2026:173692`), Topografi 100
+(`LM2026:174946`), Topografi 250 (`LM2026:174947`), Topografi 1M (`LM2026:181367`) and
+the `sverige6` NVDB extract. The conversion ran cold. SQLite failed to open the
+Topografi 250 name GeoPackage on the read-only NAS. The successful run read a local copy
+of that file and reused the completed conversion.
+
+| Measurement | Result |
+|---|---:|
+| `vector.pmtiles` | 4,200,717,501 B, 658,311 tiles, z0–14 |
+| Wall time across both attempts | 2,583 s (43 min 3 s) |
+| Cold conversion / successful run with conversion cached | 1,009 s / 1,321 s |
+| Overview extracts (Topografi 100/250 and Topografi 1M) | 188.28 s / 3.23 s |
+| Vector stage / Planetiler within that stage | 1,126.96 s / 381.05 s |
+| Peak macOS process footprint, build driver (includes PBF merge) | 70,792.9 MB |
+| Peak macOS process footprint, conversion worker / Planetiler | 22,610.2 MB / 4,588.9 MB |
+| Largest tile, gzipped | 217,690 B (z10, x550, y318) |
+| Largest tile from z4 to z9, gzipped | 141,589 B (z8) |
+
+The footprint figures include compressed or swapped memory. The archive directory and all
+11 vector layers were checked. MapLibre rendered z4–14 at four locations: Österlen,
+Tärnaby, Vaxholm and the Halland–Västra Götaland county boundary.
+
 ## 2026-12-03 – Sweden v0.8.0 (issues #140–#143)
 
 Built `9eeb837` like the 2026-11-30 build, with the NVDB extract that has traffic bans,
