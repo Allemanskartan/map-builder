@@ -1,19 +1,24 @@
 # Allemanskartan
 
-*Formerly `lm-garmin` (renamed in v0.7, #131): the tool is now `allemanskartan`, and the maps
-are called "Allemanskartan" and "Allemanskartan Skoter" on the device. The repository moved
-from `nilande/lm-garmin` to [Allemanskartan/map-builder](https://github.com/Allemanskartan/map-builder);
-old links redirect.*
+**Open maps of Sweden for everyone who spends time outdoors.** Allemanskartan turns
+Lantmäteriet's open topographic data **Topografi 50** into maps styled like the printed
+**Karta 1:50 000**, and makes them freely available in formats that work where you need them:
+on the hiking trail, the ski track, the paddling route or the snowmobile trail, with or
+without mobile coverage. The name comes from *allemansrätten*, the Swedish right of public
+access: like the land, the map should be open to all.
 
-Build a map in Garmin's `.img` format from Lantmäteriet's open topographic data
-**Topografi 50 Nedladdning, vektor**, styled to resemble Lantmäteriet's printed
-**Karta 1:50 000**. Primary target device: **Garmin Montana 700**.
+This repository holds the tool that builds the maps:
+
+- **Web:** vector and terrain tiles and a MapLibre style for the web map at
+  [allemanskartan.se](https://allemanskartan.se).
+- **Offline:** maps for GPS devices in Garmin's `.img` format, tested on a **Garmin
+  Montana 700**. Garmin's format is the only offline format supported for now.
 
 > **v0.8.0** – car guidance: roads closed to traffic are avoided, roundabout exits are counted
 > and roads without a street name are named by their number. The build can also write vector
 > and terrain tiles for a web map. Built and verified for all of Sweden.
-> **v0.7.0** – renamed to Allemanskartan, and 86 % of NVDB's turn bans reach the map (was
-> 58 %). Built and verified for all of Sweden.
+> **v0.7.0** – 86 % of NVDB's turn bans reach the map (was 58 %). Built and verified
+> for all of Sweden.
 > **v0.6.0** – road navigation for cars, walking and cycling on Trafikverket's NVDB road
 > network inside the map, with Lantmäteriet's paths and trails joined to it (one-way streets,
 > turn restrictions, speed limits). Built for all of Sweden and accepted on a Garmin Montana
@@ -393,8 +398,13 @@ legal advice.
 
 ## Sammanfattning på svenska
 
-**Allemanskartan** (tidigare `lm-garmin`) gör om Lantmäteriets öppna **Topografi 50** till en karta i Garmins `.img`-format
-för i första hand **Garmin Montana 700**, med ett utseende som liknar **Karta 1:50 000**.
+**Allemanskartan** ska göra Sveriges kartor fritt tillgängliga för alla som är ute i naturen,
+i format som fungerar där man behöver dem: på vandringsleden, i skidspåret, i kanoten eller på
+skoterleden, med eller utan mobiltäckning. Namnet kommer från allemansrätten – precis som
+marken ska kartan vara öppen för alla. Verktyget gör om Lantmäteriets öppna **Topografi 50**
+till kartor med ett utseende som liknar **Karta 1:50 000**: vektor- och terrängtiles för
+webbkartan på [allemanskartan.se](https://allemanskartan.se), och offlinekartor i Garmins
+`.img`-format, som i dag är det enda offlineformat som stöds (provat på **Garmin Montana 700**).
 Skoterlederna i Lantmäteriets data (vinterleder med uppgift om skoterkörning är tillåten,
 påbjuden eller förbjuden) byggs som ett eget genomskinligt lager som kan slås av och på
 i enheten. Ortnamn, sjöar och fjäll blir sökbara.
@@ -416,8 +426,7 @@ kopplade till nätet (ADR-0010).
 Utan NVDB är kartan **inte** gjord för bilnavigering: Topografi 50 saknar enkelriktning och
 svängförbud, och enhetens bilprofil kan ändå beräkna rutter på vägarna, även mot
 färdriktningen. Version 0.6.0 med NVDB-routing för bil, gång och cykel är byggd för hela
-Sverige och provad och godkänd på en Montana 700. I version 0.7.0 har projektet bytt namn till
-Allemanskartan, och 86 % av NVDB:s svängförbud kommer med i kartan. Version 0.8.0 håller bilrutter borta från
+Sverige och provad och godkänd på en Montana 700. I version 0.7.0 kommer 86 % av NVDB:s svängförbud med i kartan. Version 0.8.0 håller bilrutter borta från
 vägar med trafikförbud, räknar utfarter i rondeller och visar vägnummer på vägar utan gatunamn.
 Bygget kan också skriva vektor- och terrängtiles för en webbkarta (`--web`). Gatunamn, höjdkurvornas siffror och
 POI-symboler kan slås av och på per aktivitetsprofil i enheten. Repot innehåller ingen kartdata utöver små
