@@ -17,7 +17,10 @@
 #   zoom     the zooms the row is for, as min-max; empty is all of them
 #   source   50k = measured in the raster; est = an estimate, because the symbol is not in the
 #            twelve sheets that were measured (ADR-0012)
-kind,type,t,name,colour,opacity,width,dash,offset,gap,cap,pattern,source,zoom
+#   width10k the width in Karta 1:10 000 (1 px = 1 m) that a road band grows to when zoomed in
+#            (#155): measured in sheets 659_67_00 (Täby) and 727_51_05 (Tärnaby); in parentheses
+#            in the comment above the roads where it is an estimate
+kind,type,t,name,colour,opacity,width,dash,offset,gap,cap,pattern,source,zoom,width10k
 # Land cover
 fill,0x10f0a,,Ej karterat område,#FFFFFF,,,,,,,,est
 fill,0x10f03,,Öppen mark,#FFFFEA,,,,,,,,50k
@@ -139,21 +142,25 @@ line,0x10e1b,,Renstängsel,#464646,,1,,,,,,50k
 along,0x10e1b,,,,,,35.4,,,,fence,50k
 line,0x10e1a,,Lift eller linbana,#464646,,1.2,,,,,,50k
 line,0x10e1a,,,#464646,,10.5,1.2 12.9,,,butt,,50k
-# Roads: first the minor ones, then the bands of the main roads, then their centre lines
+# Roads: first the minor ones, then the bands of the main roads, then their centre lines.
+# Zoomed in, the bands grow towards their width in Karta 1:10 000, where streets are wider than
+# main roads; the centre lines keep the 1:50 000 width. Estimated width10k (too few samples):
+# Småväg, Övergripande länk, Mötesfri väg, Motortrafikled; the light middle of a motorway keeps
+# its share of the band.
 line,0x1b,,Färjeled,#D06444,,1,20 13,,,butt,,50k
-line,0x06,1811,Lokalgata liten,#7F7F7F,,1.6,,,,,,50k
-line,0x07,,Småväg enkel standard,#878787,,1.8,,,,,,50k
-line,0x06,1810,Lokalgata stor,#737373,,2.4,,,,,,50k
-line,0x05,,Småväg,#737373,,2.6,,,,,,50k
-line,0x0b,,Övergripande länk,#F57F3F,,5,,,,,,50k
-line,0x04,1809,Huvudgata,#DD7355,,5,,,,,,50k
-line,0x04,1805,Landsväg liten,#EB875C,,5.5,,,,,,50k
-line,0x03,1804,Landsväg,#F36C46,,6,,,,,,50k
-line,0x03,1803,Mötesfri väg,#F36C46,,7,,,,,,50k
-line,0x02,,Motortrafikled,#F36C46,,8,,,,,,50k
-line,0x01,,Motorväg,#F36C46,,9,,,,,,50k
-line,0x02,,,#F58B69,,5.5,,,,,,50k
-line,0x01,,,#F58B69,,6.5,,,,,,50k
+line,0x06,1811,Lokalgata liten,#7F7F7F,,1.6,,,,,,50k,,10
+line,0x07,,Småväg enkel standard,#878787,,1.8,,,,,,50k,,7
+line,0x06,1810,Lokalgata stor,#737373,,2.4,,,,,,50k,,10
+line,0x05,,Småväg,#737373,,2.6,,,,,,50k,,8
+line,0x0b,,Övergripande länk,#F57F3F,,5,,,,,,50k,,9
+line,0x04,1809,Huvudgata,#DD7355,,5,,,,,,50k,,9
+line,0x04,1805,Landsväg liten,#EB875C,,5.5,,,,,,50k,,7
+line,0x03,1804,Landsväg,#F36C46,,6,,,,,,50k,,7
+line,0x03,1803,Mötesfri väg,#F36C46,,7,,,,,,50k,,12
+line,0x02,,Motortrafikled,#F36C46,,8,,,,,,50k,,12
+line,0x01,,Motorväg,#F36C46,,9,,,,,,50k,,14
+line,0x02,,,#F58B69,,5.5,,,,,,50k,,8.3
+line,0x01,,,#F58B69,,6.5,,,,,,50k,,10.1
 line,0x0b,,,#8C6C5C,,1,,,,,,50k
 line,0x04,1805,,#666666,,1,,,,,,50k,10-14
 line,0x03,1804,,#666666,,1.8,,,,,,50k

@@ -179,6 +179,17 @@ adapted to the device: translation LM → Garmin → web, with a loss at each st
 - **Scale.** One raster pixel is one CSS pixel at about z12.7, and symbols have the raster's size
   there. Karta 1:10 000 has about the same pixel size at z15, so they hardly grow in between.
   Text is about 65 % of the raster's, because a screen at that size would be all names.
+- **Roads zoomed in** (2026-12-05, #155). The owner decided that the web keeps the look of
+  1:50 000 at every zoom: Karta 1:10 000's grey streets and brown buildings would need a legend per
+  zoom, and Topografi 50 has no more detail to show. Only the road bands grow towards their width in
+  1:10 000, measured along the Topografi 50 lines in sheets 659_67_00 (Täby) and 727_51_05
+  (Tärnaby): local streets 10 m, main streets 9 m, county and small roads 7 m, motorways 13–15 m
+  (`width10k` in `web.csv`). A band has the 1:50 000 width up to z14 and its `width10k` at z15.25,
+  where 1 m is about one CSS pixel at 60° N, and then grows by √2 per zoom, half as fast as the
+  ground. No road is narrower than one that is narrower in 1:50 000, so main roads are at least as
+  wide as streets and the legend's order holds; 1:10 000 itself draws streets wider. Trails and
+  snowmobile routes beside a road move out as far as the band grows. Centre lines, colours and
+  symbols are unchanged, and the legend, drawn at z14, is the same.
 - **Several strokes per symbol:** a band with dots on it (Elljusspår, Vandringsled), a road with a
   centre line, a railway with ties, an edge with a paler band beside it (Skyddad natur).
 - **Patterns** (marsh lines, thicket) are a sprite sheet drawn by `webgen` without new

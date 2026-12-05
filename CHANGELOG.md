@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Wider roads when zoomed in on the web** (#155): from zoom 15 the road bands grow towards their
+  width in Karta 1:10 000 (streets 10 m, motorways 14 m), and no road is narrower than one that is
+  narrower in 1:50 000. Trails beside a road move out with it. Colours, symbols and the legend are
+  unchanged. Only the style changes; the tiles stay as they are.
 - **Unmapped area no longer covers Sweden at zoom 0–7 on the web** (#155): *Ej karterat område* of
   Topografi 1M lost its hole, because its long straight edges had no points between the corners.
 - **More to go by at zoom 8–11 on the web** (#168): all towns, villages, lakes and mountains, minor
