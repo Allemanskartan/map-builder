@@ -1,0 +1,6 @@
+# People without write access can only open issues with the form; maintainers can still open blank ones.
+blank_issues_enabled: false
+contact_links:
+  - name: Om Allemanskartan
+    url: https://allemanskartan.se/om/
+    about: Vad kartan innehåller, var datan kommer ifrån och hur den byggs.
