@@ -27,6 +27,7 @@ from . import (
     nvdb_network,
     offline,
     overview,
+    search,
     street_names,
     stylegen,
     tools,
@@ -41,7 +42,7 @@ from .products import DEFAULT_PRODUCTS, PRODUCTS, Product, dev_variant
 from .region import Region
 from .stage_cache import StageCache, publish
 
-WEB_PRODUCTS = ("vector", "terrain")  # web targets (ADR-0012); written to <out>/web/
+WEB_PRODUCTS = ("vector", "terrain", "search")  # web targets (ADR-0012); written to <out>/web/
 WEB_DIR = "web"
 FAT32_LIMIT = 3_500_000_000  # stay clear of the 4 GiB per-file limit
 SKOTER_TAGS = (("lm:t", "1847"), ("lm:t", "1848"), ("lm:t", "1836"))
@@ -400,6 +401,7 @@ def build(
     nvdb_dir: Path | None = None,
     dem_dir: Path | None = None,
     layout: Path | None = None,
+    admin_index: Path | None = None,
 ) -> dict:
     """Build the products for one region, or several regions combined into one map.
 
@@ -479,6 +481,22 @@ def build(
                 "WARNING: the NVDB extract has no road routing network – the map gets street "
                 "names but no NVDB roads to route on; re-run `allemanskartan nvdb extract` (#112)"
             )
+    text_files: list[Path] = []
+    if "search" in web_keys:
+        if admin_index is None or not admin_index.is_file():
+            raise BuildError(
+                "search needs the SCB boundaries ZIP for municipality names "
+                "(--admin-index, default <cache>/admin-index.zip)"
+            )
+        text_files = [
+            p
+            for p in sorted(gpkg_dir.glob("*.gpkg"))
+            if not p.name.startswith("._") and set(search.TEXT_LAYERS) & search.tables(p)
+        ]
+        if not text_files:
+            raise BuildError(f"search: no Topografi 50 text layer in {gpkg_dir}")
+        if not nvdb:
+            log("search: no --nvdb-dir – the index gets place names but no streets")
     dem_squares: dict = {}
     if "terrain" in web_keys and dem_dir is None:
         raise BuildError("terrain requires --dem-dir (Markhöjdmodell grid 50+)")
@@ -1010,6 +1028,50 @@ def build(
             size = pmtiles.stat().st_size
             outputs["terrain"] = {"file": f"{WEB_DIR}/{dest.name}", "bytes": size}
             log(f"terrain: {dest} ({size / 1e6:.1f} MB) in {steps[-1].seconds}s")
+
+        if "search" in web_keys:
+            sources_dates = {
+                "topografi50": offline.topo50_date(gpkg_dir),
+                **({"nvdb": street_names.provenance(nvdb)["betraktelsedatum"]} if nvdb else {}),
+            }
+
+            def search_stage(dest):
+                t0 = time.monotonic()
+                municipality_of = search.Municipalities.read(admin_index)
+                hits = []
+                for r in regions:
+                    hits += search.places(text_files, r, municipality_of)
+                    hits += search.streets(nvdb, r)
+                detail = search.write(
+                    hits, dest / "search", sources_dates, time.strftime("%Y-%m-%d", time.gmtime())
+                )
+                return Step("search", round(time.monotonic() - t0, 2), None, detail)
+
+            index = run(
+                "search",
+                [
+                    implementation("search", "administrative"),
+                    [(r.id, r.bbox) for r in regions],
+                    [(p.name, stage_cache.fingerprint(p)) for p in [*text_files, *nvdb]],
+                    stage_cache.fingerprint(admin_index),
+                    sources_dates,
+                ],
+                search_stage,
+                "search",
+            )
+            dest = out_dir / WEB_DIR / "search"
+            shutil.rmtree(dest, ignore_errors=True)
+            shutil.copytree(index.path / "search", dest)
+            detail = steps[-1].detail
+            outputs["search"] = {
+                "dir": f"{WEB_DIR}/{dest.name}",
+                "files": detail["files"],
+                "bytes": detail["bytes"],
+            }
+            log(
+                f"search: {dest} ({detail['hits']} names, {detail['files']} files, "
+                f"{detail['bytes'] / 1e6:.1f} MB) in {steps[-1].seconds}s"
+            )
 
     report = {
         "allemanskartan": __version__,

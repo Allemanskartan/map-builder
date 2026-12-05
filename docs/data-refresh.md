@@ -234,6 +234,15 @@ The conversion is reused from step 5 if the code and the data are the same. The 
 uv run allemanskartan build --region sweden --products terrain --dem-dir "$DEM" --out dist/web-refresh
 ```
 
+**Search index** whenever Topografi 50 or NVDB is new (26 s, [search-index.md](search-index.md)):
+
+```bash
+uv run allemanskartan build --region sweden --products search --nvdb-dir "$CACHE/nvdb/$NAME" \
+  --out dist/web-refresh
+```
+
+The result is `dist/web-refresh/web/search/`, about 6,900 files and 39 MB.
+
 `verify` does not read PMTiles yet. Check the archive's header and layers:
 
 ```bash

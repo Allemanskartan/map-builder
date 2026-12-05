@@ -124,12 +124,13 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument(
         "--products",
         help="comma-separated: topo50, skoter, skoter-osm (adds skoter-osm with --osm by default);"
-        " vector, terrain (needs --dem-dir) for the web tiles only",
+        " vector, terrain (needs --dem-dir), search (the search index) for the web only",
     )
     b.add_argument(
         "--web",
         action="store_true",
-        help="also build the web tiles in <out>/web (ADR-0012); terrain with --dem-dir",
+        help="also build the web tiles and search index in <out>/web (ADR-0012); "
+        "terrain with --dem-dir",
     )
     b.add_argument("--osm", type=Path, help="local .osm or .osm.pbf extract for the OSM supplement")
     b.add_argument("--jobs", type=int, help="parallel jobs (default: CPU count)")
@@ -282,6 +283,7 @@ def main(argv: list[str] | None = None) -> int:
                 nvdb_dir=a.nvdb_dir,
                 dem_dir=a.dem_dir,
                 layout=a.layout,
+                admin_index=a.admin_index or cache / "admin-index.zip",
             )
         except BuildError as e:
             print(f"build failed: {e}", file=sys.stderr)

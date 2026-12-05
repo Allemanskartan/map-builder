@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Search index for the website** (Allemanskartan/allemanskartan.se#14): `build --products search`
+  writes place names from the Topografi 50 text layer and NVDB street names as small JSON files keyed
+  by the start of the name, in `<out>/web/search/`. A name printed several times becomes one hit, and
+  each hit has a kind, a municipality, a point and, when large, an extent. Sweden: 652,558 names in
+  6,916 files, 13 MB with gzip, built in 26 s. `--web` includes it. Format in
+  [docs/search-index.md](docs/search-index.md). The Garmin map is unchanged.
 - **Region files for download** (Allemanskartan/allemanskartan.se#12): `build --layout layout/sweden`
   splits the base map into fixed tiles inside 12 rectangular regions of about 200 MB and writes one
   file per region to `<out>/offline`, with the snowmobile overlay and a `manifest.json`. The files

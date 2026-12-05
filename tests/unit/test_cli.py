@@ -34,9 +34,9 @@ def test_package_version_matches_pyproject():
 @pytest.mark.parametrize(
     ("products", "dem_dir", "expected"),
     [
-        (None, None, ["topo50", "skoter", "vector"]),
-        (None, "dem", ["topo50", "skoter", "vector", "terrain"]),
-        ("topo50", None, ["topo50", "vector"]),
+        (None, None, ["topo50", "skoter", "vector", "search"]),
+        (None, "dem", ["topo50", "skoter", "vector", "terrain", "search"]),
+        ("topo50", None, ["topo50", "vector", "search"]),
     ],
 )
 def test_web_adds_terrain_only_with_a_dem(products, dem_dir, expected):
