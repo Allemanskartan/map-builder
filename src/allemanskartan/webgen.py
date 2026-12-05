@@ -18,12 +18,13 @@ by it and, for lines, by `t`, the objekttypnr. How they look comes from `web.csv
 from __future__ import annotations
 
 import csv
+import itertools
 import json
 import math
 import re
 import shutil
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from .convert import ID_STRIDE
@@ -354,6 +355,18 @@ THIN_LAYERS = ("boundaries", "paths")
 THIN_ROADS = ("1805",)
 THIN_SCALE = ((6, 0.2), (8, 0.2), (10, 0.3), (12, 0.75), (13, 1), (15, 1.15), (18, 2.5))
 MIN_WIDTH = 0.5  # px
+# Zoomed in, road bands follow Karta 1:10 000 (#155), the colours and symbols staying those of
+# 1:50 000 so that the legend holds at every zoom. Its pixel (1 m) is one CSS pixel at about zoom
+# 15.25 at 60° N, where a band has its `width10k`. Further in, it grows by √2 per zoom, half as
+# fast as the ground: at true width it would cover the trails drawn beside the road.
+# Karta 1:10 000 draws streets wider than main roads; here no road is narrower than one that is
+# narrower in 1:50 000, so the order of the legend holds (#155).
+ROAD_ZOOM = 15.25
+ROAD_FROM = 14  # the last zoom with the 1:50 000 width
+ROAD_GROWTH = math.sqrt(2)
+# A trail beside a road (side=Ja) is drawn at an offset measured from a road of this width; it
+# moves out by half of what that road gains, so its distance to the edge stays.
+SIDE_ROAD = ("5.5", "10")  # Landsväg liten: width, width10k
 HALO_COLOUR = "#FFFFFF"
 # Inter, the website's UI font (allemanskartan.se design system); the website serves the
 # glyph PBFs next to the style, so the URL is relative.
@@ -403,6 +416,7 @@ class Look:
     pattern: str
     source: str
     zoom: str = ""
+    width10k: str = ""
 
 
 _TEST = re.compile(r"(\w+)(!?=)(.+)")
@@ -452,6 +466,8 @@ def load_look(path: Path) -> list[Look]:
         _tests(look.t)
         if look.zoom and not re.fullmatch(r"\d+-\d+", look.zoom):
             raise ValueError(f"{where}: zoom must be min-max")
+        if look.width10k and (look.kind != "line" or look.dash or look.offset or look.gap):
+            raise ValueError(f"{where}: width10k is for solid lines")
         looks.append(look)
     return looks
 
@@ -482,6 +498,63 @@ def _scaled(value: float, floor: float = -math.inf, scales=WIDTH_SCALE) -> list:
     for zoom, scale in scales:
         out += [zoom, round(max(value * scale, floor), 2)]
     return out
+
+
+def _road_width(width: float, width10k: float, scales=WIDTH_SCALE) -> list:
+    """A road band: the 1:50 000 width up to ROAD_FROM, then towards the 1:10 000 width."""
+    low = _scaled(width, MIN_WIDTH, scales)
+    stops = [(z, v) for z, v in zip(low[3::2], low[4::2], strict=True) if z < ROAD_FROM]
+    at_from = width * _interpolate(scales, ROAD_FROM)
+    stops.append((ROAD_FROM, round(max(at_from, MIN_WIDTH), 2)))
+    last = scales[-1][0]
+    for zoom in (ROAD_ZOOM, *range(math.ceil(ROAD_ZOOM), last + 1)):
+        stops.append((zoom, round(width10k * ROAD_GROWTH ** (zoom - ROAD_ZOOM), 2)))
+    out: list = ["interpolate", ["linear"], ["zoom"]]
+    for zoom, value in stops:
+        out += [zoom, value]
+    return out
+
+
+def _at(expression: list, zoom: float) -> float:
+    """The value of a linear `interpolate` expression at a zoom."""
+    stops = list(zip(expression[3::2], expression[4::2], strict=True))
+    if zoom <= stops[0][0]:
+        return stops[0][1]
+    for (z0, v0), (z1, v1) in itertools.pairwise(stops):
+        if z0 <= zoom <= z1:
+            return v0 + (v1 - v0) * (zoom - z0) / (z1 - z0)
+    return stops[-1][1]
+
+
+def _side_offset(offset: float, scales) -> list:
+    """The offset of a trail beside a road, moved out as far as the road band grows."""
+    width, width10k = (float(v) for v in SIDE_ROAD)
+    road, plain = _road_width(width, width10k), _scaled(width)
+    own = _scaled(offset, scales=scales)
+    zooms = sorted({*own[3::2], *road[3::2]})
+    out: list = ["interpolate", ["linear"], ["zoom"]]
+    for zoom in zooms:
+        extra = max(0.0, (_at(road, zoom) - _at(plain, zoom)) / 2)
+        out += [zoom, round(_at(own, zoom) + math.copysign(extra, offset), 2)]
+    return out
+
+
+def _keep_road_order(looks: list[Look]) -> list[Look]:
+    """Raise `width10k` of each named band to the widest one of the bands narrower in 1:50 000."""
+    bands = sorted((x for x in looks if x.width10k and x.name), key=lambda x: float(x.width))
+    floor, raised = 0.0, {}
+    for look in bands:
+        floor = max(floor, float(look.width10k))
+        raised[id(look)] = replace(look, width10k=f"{floor:g}")
+    return [raised.get(id(x), x) for x in looks]
+
+
+def _interpolate(scales, zoom: float) -> float:
+    """The scale factor at a zoom between the stops."""
+    for (z0, v0), (z1, v1) in itertools.pairwise(scales):
+        if z0 <= zoom <= z1:
+            return v0 + (v1 - v0) * (zoom - z0) / (z1 - z0)
+    raise ValueError(f"zoom {zoom} outside the scale")
 
 
 def _web_types(rules: list[Rule]) -> dict[tuple[str, str, str], int]:
@@ -647,7 +720,14 @@ def _look_layer(look: Look, layer: str, min_zoom: int, id_: str) -> dict:
     thin = layer in THIN_LAYERS or look.t in THIN_ROADS
     scales = THIN_SCALE if thin else WIDTH_SCALE
     out["layout"] = {"line-cap": look.cap or "round", "line-join": "round"}
-    paint = {"line-color": look.colour, "line-width": _scaled(width, MIN_WIDTH, scales)}
+    paint = {
+        "line-color": look.colour,
+        "line-width": (
+            _road_width(width, float(look.width10k), scales)
+            if look.width10k
+            else _scaled(width, MIN_WIDTH, scales)
+        ),
+    }
     if opacity < 1:
         paint["line-opacity"] = opacity
         out["layout"]["line-cap"] = look.cap or "butt"  # round caps overlap and show as spots
@@ -657,7 +737,10 @@ def _look_layer(look: Look, layer: str, min_zoom: int, id_: str) -> dict:
         stretch = TILE_SPACING if dash[0] else 1
         paint["line-dasharray"] = [round(v * stretch, 2) for v in dash]
     if look.offset:
-        paint["line-offset"] = _scaled(float(look.offset), scales=scales)
+        beside = ("side", "=", ["Ja"]) in _tests(look.t)
+        paint["line-offset"] = (_side_offset if beside else _scaled)(
+            float(look.offset), scales=scales
+        )
     if look.gap:
         paint["line-gap-width"] = _scaled(float(look.gap), scales=scales)
     return {**out, "paint": paint}
@@ -750,6 +833,7 @@ def _text_size() -> list:
 def style(rules: list[Rule], looks: list[Look], name: str, url: str = TILES_URL) -> dict:
     """MapLibre GL style for `vector.pmtiles`: what the tiles hold, drawn as `web.csv` says."""
     types = _web_types(rules)
+    looks = _keep_road_order(looks)
     kind_of = {
         "fill": "polygon",
         "outline": "polygon",

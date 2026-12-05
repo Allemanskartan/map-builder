@@ -556,6 +556,65 @@ def test_symbols_have_the_rasters_size_at_zoom_13():
     assert stops[15] < 1.25 * stops[13]
 
 
+def _stops(expression: list) -> dict:
+    return dict(zip(expression[3::2], expression[4::2], strict=True))
+
+
+def test_road_bands_grow_to_their_width_in_1_to_10_000():
+    """1:50 000 up to z14, the 1:10 000 width at z15.25, then √2 per zoom (#155)."""
+    width = _stops(webgen._road_width(1.6, 10))
+    plain = _stops(webgen._scaled(1.6, webgen.MIN_WIDTH))
+    assert all(width[z] == plain[z] for z in plain if z <= webgen.ROAD_FROM)
+    assert width[webgen.ROAD_ZOOM] == 10
+    assert width[17] == pytest.approx(10 * 2 ** ((17 - webgen.ROAD_ZOOM) / 2), abs=0.01)
+
+
+def test_no_road_is_narrower_than_a_narrower_one_in_1_to_50_000():
+    """Karta 1:10 000 draws streets wider than main roads; the legend's order holds here."""
+    roads = [x for x in webgen._keep_road_order(_looks()) if x.width10k and x.name]
+    assert len(roads) >= 11
+    by_width = sorted(roads, key=lambda x: float(x.width))
+    widths = [float(x.width10k) for x in by_width]
+    assert widths == sorted(widths)
+    measured = {x.name: x.width10k for x in _looks() if x.width10k and x.name}
+    assert measured["Huvudgata"] == "9" and measured["Lokalgata liten"] == "10"
+    huvudgata = _layer("roads-0x04-1809")["paint"]["line-width"]
+    assert _stops(huvudgata)[webgen.ROAD_ZOOM] == 10
+
+
+def test_road_colours_and_centre_lines_keep_the_1_to_50_000_look():
+    """Only the bands with a width10k change; the legend is drawn at z14 and stays the same."""
+    for look in _looks():
+        if look.width10k:
+            assert look.kind == "line" and not (look.dash or look.offset or look.gap)
+    centre = _layer("roads-0x01-3")["paint"]["line-width"]
+    assert centre == webgen._scaled(1.2, webgen.MIN_WIDTH)
+
+
+def test_trails_beside_a_road_move_out_as_it_grows():
+    """The distance between a trail beside a road and the road's edge is that of 1:50 000."""
+    look = next(x for x in _looks() if x.type == "0x0f" and x.t == "side=Ja")
+    offset = _stops(_layer("paths-0x0f-side-Ja")["paint"]["line-offset"])
+    plain = _stops(webgen._scaled(float(look.offset), scales=webgen.THIN_SCALE))
+    assert all(offset[z] == plain[z] for z in plain if z <= webgen.ROAD_FROM)
+    road = webgen._road_width(*(float(v) for v in webgen.SIDE_ROAD))
+    road_plain = webgen._scaled(float(webgen.SIDE_ROAD[0]))
+    for zoom in (16, 17):
+        gained = (webgen._at(road, zoom) - webgen._at(road_plain, zoom)) / 2
+        own = webgen._at(webgen._scaled(float(look.offset), scales=webgen.THIN_SCALE), zoom)
+        assert offset[zoom] == pytest.approx(own - gained, abs=0.01)
+
+
+def test_width10k_is_only_for_solid_lines(tmp_path):
+    header = (
+        "kind,type,t,name,colour,opacity,width,dash,offset,gap,cap,pattern,source,zoom,width10k"
+    )
+    path = tmp_path / "web.csv"
+    path.write_text(f"{header}\nline,0x0f,,Led,#C44982,,3,,-5,,,,50k,,10\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="width10k"):
+        webgen.load_look(path)
+
+
 def test_overview_polygons_are_simplified_more():
     data = webgen.schema(stylegen.load(TOPO50 / "mapping.csv"), "topo50")
     for layer in data["layers"]:
