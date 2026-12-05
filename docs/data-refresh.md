@@ -176,7 +176,8 @@ Commit everything first and note the commit. The release map must come from code
 
 ```bash
 uv run allemanskartan build --region sweden --jobs 10 --topo250-dir "$SMALL/topo250/gpkg" \
-  --nvdb-dir "$CACHE/nvdb/$NAME" --dem-dir "$DEM" --out dist/sweden-refresh 2>&1 | tee dist/sweden-refresh.log
+  --nvdb-dir "$CACHE/nvdb/$NAME" --dem-dir "$DEM" --layout layout/sweden \
+  --out dist/sweden-refresh 2>&1 | tee dist/sweden-refresh.log
 uv run allemanskartan verify dist/sweden-refresh/allemanskartan.img dist/sweden-refresh/allemanskartan-skoter.img
 ```
 
@@ -190,6 +191,12 @@ Compare with the last build in [docs/benchmarks](benchmarks/README.md). For v0.8
 | NVDB joins | 456,838 crossings, 179,740 connectors |
 
 A large drop in any of them means that something in the data has changed.
+
+`--layout` also writes the 12 region files for download to `dist/sweden-refresh/offline`, with the
+snowmobile overlay and `manifest.json` (README, *Region files for download*). With the layout
+the base map has 514 tiles and 2.52 GB, and the region files 2.42 GB together (2026-12-05). If
+mkgmap stops because a tile is too large, the new delivery has outgrown the layout: compute a
+new one with `allemanskartan layout` and say on the download page that the regions have moved.
 
 ### What is built again
 

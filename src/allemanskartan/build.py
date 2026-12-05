@@ -25,6 +25,7 @@ from . import (
     __version__,
     memory,
     nvdb_network,
+    offline,
     overview,
     street_names,
     stylegen,
@@ -96,6 +97,7 @@ def split(
     jobs: int,
     max_nodes: int,
     mapid: int | None = None,
+    split_file: Path | None = None,
 ) -> Step:
     if out_dir.exists():
         shutil.rmtree(out_dir)
@@ -108,7 +110,7 @@ def split(
         str(jar),
         f"--output-dir={out_dir}",
         f"--mapid={mapid or product.mapid_base}",
-        f"--max-nodes={max_nodes}",
+        *([f"--split-file={split_file}"] if split_file else [f"--max-nodes={max_nodes}"]),
         f"--max-threads={jobs}",
         "--output=pbf",
         *map(str, inputs),
@@ -182,6 +184,117 @@ def compile_img(
         detail["routing_islands"] = routing_islands(work / "mkgmap.log")
         detail["restrictions_ignored"] = ignored_restrictions(work / "mkgmap.log")
     return Step(f"compile:{product.key}", round(secs, 2), rss, detail)
+
+
+def pack_img(
+    java: str, imgs: list[Path], typ: Path, product: Product, dest: Path, description: str
+) -> Path:
+    """mkgmap's gmapsupp step over compiled tiles: one region of the base map, with its own
+    search index. Nothing is compiled again."""
+    work = dest.parent / f".{dest.stem}"
+    work.mkdir(parents=True)
+    cmd = [
+        java,
+        "-Xmx2g",
+        "-jar",
+        str(tools.fetch(tools.TOOLS["mkgmap"])),
+        f"--output-dir={work}",
+        f"--family-id={product.family_id}",
+        "--product-id=1",
+        f"--family-name={product.name}",
+        f"--series-name={product.name}",
+        f"--description={description}",
+        "--unicode",
+        "--lower-case",
+        "--country-name=Sverige",
+        "--country-abbr=SWE",
+        "--index",
+        "--gmapsupp",
+        *map(str, imgs),
+        str(typ),
+    ]
+    run_tool(cmd, work / "mkgmap.log")
+    (work / "gmapsupp.img").replace(dest)
+    shutil.rmtree(work)
+    return dest
+
+
+def pack_regions(
+    java: str, img_dir: Path, regions: list[dict], product: Product, dest: Path
+) -> Step:
+    """One file per layout region from the compiled tiles of the base map."""
+    t0 = time.monotonic()
+    files = []
+    for region in regions:
+        imgs = [img_dir / f"{t}.img" for t in region["tiles"] if (img_dir / f"{t}.img").is_file()]
+        if not imgs:
+            continue
+        name = region.get("name") or ""
+        file = dest / offline.filename(region)
+        pack_img(
+            java,
+            imgs,
+            img_dir / f"{product.style}.typ",
+            product,
+            file,
+            offline.description(f"{product.name} {region['id']}", name),
+        )
+        files.append({"id": region["id"], "file": file.name, "tiles": len(imgs)})
+    return Step(f"offline:{product.key}", round(time.monotonic() - t0, 2), None, {"regions": files})
+
+
+def write_offline(
+    packed, regions: list[dict], outputs: dict, out_dir: Path, gpkg_dir: Path, nvdb
+) -> dict:
+    """Copy the region files and the snowmobile overlay to <out>/offline with manifest.json."""
+    folder = out_dir / "offline"
+    if folder.exists():
+        shutil.rmtree(folder)
+    folder.mkdir(parents=True)
+
+    def entry(src: Path, **extra) -> dict:
+        dest = folder / src.name
+        publish(src, dest)
+        return {
+            "format": "garmin-img",
+            "file": dest.name,
+            "bytes": dest.stat().st_size,
+            "sha256": tools.sha256_file(dest),
+            **extra,
+        }
+
+    built = {f["id"]: f for f in packed.record["detail"]["regions"]}
+    areas = []
+    for region in regions:
+        if region["id"] not in built:
+            continue
+        areas.append(
+            {
+                "id": region["id"],
+                "name": region.get("name") or "",
+                "bounds": region["bounds"],
+                "extent": region["extent"],
+                "files": [entry(packed.path / built[region["id"]]["file"])],
+            }
+        )
+    shared = []
+    if "skoter" in outputs:
+        shared.append(entry(out_dir / outputs["skoter"]["file"], role="overlay"))
+    manifest = {
+        "version": 1,
+        "built": time.strftime("%Y-%m-%d", time.gmtime()),
+        "allemanskartan": __version__,
+        "sources": {
+            "topografi50": offline.topo50_date(gpkg_dir),
+            **({"nvdb": street_names.provenance(nvdb)["betraktelsedatum"]} if nvdb else {}),
+        },
+        "areas": areas,
+        "shared": shared,
+    }
+    (folder / "manifest.json").write_text(
+        json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    return {"folder": folder.name, "areas": len(areas)}
 
 
 ISLAND = re.compile(r"Routing island .* with (\d+) routing node\(s\) and total length of (\d+)m")
@@ -286,6 +399,7 @@ def build(
     topo1m_dir: Path | None = None,
     nvdb_dir: Path | None = None,
     dem_dir: Path | None = None,
+    layout: Path | None = None,
 ) -> dict:
     """Build the products for one region, or several regions combined into one map.
 
@@ -310,6 +424,14 @@ def build(
     }
     if not keys and not web_keys:
         raise BuildError("no products to build")
+    layout_regions = None
+    if layout is not None:
+        if "topo50" not in keys or len(regions) != 1 or dev:
+            raise BuildError("--layout needs topo50, one region and no --dev")
+        try:
+            layout_regions = offline.read_regions(layout)
+        except (OSError, ValueError) as e:
+            raise BuildError(f"layout: {e}") from e
     if sources and "topo50" not in keys and "vector" not in web_keys:
         raise BuildError("--topo100-dir and --topo250-dir require topo50 or vector in --products")
     for scale, source in sources.items():
@@ -556,6 +678,7 @@ def build(
                 raise BuildError(f"--dem-dir: no elevation data for {build_id}")
 
         outputs = {}
+        packed = None
         for k, p in prods.items():
             tiles: list[Path] = []
             tile_inputs = []
@@ -605,6 +728,7 @@ def build(
                 if not inputs:
                     continue
                 mapid = p.mapid_base + i * 1000
+                split_file = layout / "areas.list" if layout and k == "topo50" else None
                 split_result = run(
                     "split",
                     [
@@ -615,9 +739,10 @@ def build(
                         mapid,
                         jobs,
                         max_nodes,
+                        *([stage_cache.fingerprint(split_file)] if split_file else []),
                     ],
-                    lambda dest, inputs=inputs, p=p, mapid=mapid: split(
-                        java, inputs, dest / "tiles", p, jobs, max_nodes, mapid
+                    lambda dest, inputs=inputs, p=p, mapid=mapid, split_file=split_file: split(
+                        java, inputs, dest / "tiles", p, jobs, max_nodes, mapid, split_file
                     ),
                     f"split:{k}:{reg.id}",
                 )
@@ -677,7 +802,28 @@ def build(
                 "family_id": p.family_id,
                 "tiles": len(tiles),
             }
+            if k == "topo50" and layout_regions is not None:
+                packed = run(
+                    "offline",
+                    [
+                        compiled.key,
+                        layout_regions,
+                        implementation("offline"),
+                        java_input,
+                        tool_inputs["mkgmap"],
+                        asdict(p),
+                    ],
+                    lambda dest, img_dir=compiled.path / "img", p=p: pack_regions(
+                        java, img_dir, layout_regions, p, dest
+                    ),
+                    "offline:topo50",
+                )
             log(f"{k}: {dest} ({size / 1e6:.1f} MB) in {steps[-1].seconds}s")
+
+        if packed is not None:
+            outputs["offline"] = write_offline(
+                packed, layout_regions, outputs, out_dir, gpkg_dir, nvdb
+            )
 
         if "vector" in web_keys:
             lm_pbfs = [  # per region: their object ids overlap

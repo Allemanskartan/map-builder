@@ -2,7 +2,7 @@ from pathlib import Path
 
 from allemanskartan.stage_cache import StageCache
 
-BUILD_STAGES = {"convert", "extract", "split", "dem", "compile", "vector", "terrain"}
+BUILD_STAGES = {"convert", "extract", "split", "dem", "compile", "offline", "vector", "terrain"}
 
 
 def test_clean_removes_every_stage_the_build_writes(tmp_path):

@@ -222,6 +222,27 @@ Output in `dist/`:
 | `allemanskartan-osm-skoter.img` | optional, independently toggleable OpenStreetMap supplement (family id 5754) |
 | `build-report.json` | time and peak memory per step, tile counts, sizes |
 
+### Region files for download
+
+`--layout layout/sweden` splits the base map into the fixed tiles of the offline-map layout
+(allemanskartan.se ADR-0003) and writes one file per region to `<out>/offline`, with the
+snowmobile overlay and a `manifest.json` (names, rectangles, sizes, SHA-256, delivery dates).
+The 12 regions are rectangles of about 200 MB each; no tile crosses a region edge, so the
+files never share a tile number and can be loaded side by side. Use it with `--region sweden`:
+
+```bash
+uv run allemanskartan build --region sweden --layout layout/sweden --out dist/sweden
+```
+
+The layout is computed once from the `densities-out.txt` of an ordinary Sweden split and kept
+in the repository, so the regions stay put from one delivery to the next. Compute it again
+only if a tile grows too large for mkgmap; the regions then move:
+
+```bash
+uv run allemanskartan layout ~/.cache/allemanskartan/stages/split/<key>/tiles/densities-out.txt \
+  --regions 12 --out layout/sweden
+```
+
 ### Add the optional OpenStreetMap snowmobile supplement
 
 ```bash
