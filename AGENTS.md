@@ -28,6 +28,7 @@ uv run pytest -q -m integration                   # builds the 3 fixtures to .im
 uv run allemanskartan style generate                   # after editing styles/*/mapping.csv – commit the output
 uv run allemanskartan build --area taby --area hemavan --dev --out dist/dev   # ~10 s dev map
 uv run allemanskartan build --region sweden --out dist/sweden                 # ~17 min, 2 GB
+uv run allemanskartan build --region sweden --layout layout/sweden --out dist/sweden  # + 12 region files in offline/
 uv run allemanskartan verify dist/dev/allemanskartan-dev.img
 uv run allemanskartan install dist/dev/*.img           # to a connected device at /Volumes/GARMIN
 uv run allemanskartan build --municipality Täby --products vector --out dist/web   # web tiles only (ADR-0012)
@@ -91,6 +92,9 @@ Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPa
   gives car routes on them, with no warning (2026-11-28, #109). Car routing on Topografi 50
   geometry is unsupported (ADR-0009); cars route on the NVDB network in the same map
   (ADR-0010).
+- Region files cut from one build with `--layout` (same family, own tile numbers) load side by
+  side as one map: routes cross from one file to the next, by car and on foot, with no gaps,
+  and search lists one *Allemanskartan* (2026-12-05).
 - The device routes on one map per area: a separate NVDB road map next to the Topografi 50
   map was ignored where both exist (#105). Roads and paths must be in one routable map.
 - Extended types: subtype ≤ `0x1f` (mkgmap rejects more); a fully transparent TYP line is
@@ -177,5 +181,6 @@ with `--municipality … --dev`; one Sweden build is the final check before a re
 | `java/ImgDump.java` | `.img` decoder on mkgmap's reader classes |
 | `tests/unit`, `tests/integration`, `tests/data` | tests and fixtures (+ `expect/*.json`) |
 | `docs/data-refresh.md` | runbook: from new deliveries to a release map and web tiles |
+| `layout/sweden/` | offline-map layout: region rectangles, tiles (`areas.list`) and names (site ADR-0003) |
 | `docs/` | PLAN, ADRs (web exports: ADR-0012), data inventory, tag schema, spikes, device testing, benchmarks |
 | `spikes/` | throw-away planning experiments – not production code |

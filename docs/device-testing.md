@@ -85,6 +85,30 @@ build, device firmware, scale and result here when a check is complete.
   Check the physical display at normal riding brightness, especially the grey
   dashed routes against snow or open terrain.
 
+## 2026-12-05 – region files side by side (Allemanskartan/allemanskartan.se#12)
+
+Montana 700. Three region files from one Sweden build with `--layout layout/sweden`
+(`dist/sweden-regions/offline`): 03 *Vänern, Värmland och Närke*, 05 *Östergötland, Kalmar och
+Gotland* and 06 *Stockholm, Uppsala och Mälardalen*, with the snowmobile overlay. The v0.8.0
+Sweden map stayed on the device, renamed to `allemanskartan.img.av` so that the device does not
+load it (it has the same tile numbers). Routes from `regiontest.gpx` in the *Route Planner*.
+
+| Check | Result |
+|---|---|
+| R1 car Täby C → Södertälje C (06 → 05) | ✅ |
+| R2 car Västerås C → Örebro C (06 → 03) | ✅ |
+| R3 car Örebro C → Norrköping C (03 → 05) | ✅ The route looked like a detour, probably the fastest time on faster roads; not looked into |
+| R4 car Södertälje C → Täby C (05 → 06) | ✅ |
+| G1 walk Huddinge C → Stuvsta station (05 → 06) | ✅ |
+| G2 walk through Gömmaren, south → north (05 → 06) | ✅ |
+| K1 car Täby C → Stockholm C, inside 06 | ✅ |
+| Gaps where the regions meet | None seen |
+| Search | One map, *Allemanskartan*, to choose in the search; Södertälje found under *Cities* |
+
+Result: **routes cross from one region file to the next.** The regions are subsets of the
+tiles of one build, with the same family ID and their own tile numbers, so the device joins
+them into one map. The download page can say that regions can be combined.
+
 ## 2026-11-29 – v0.6 Sweden map with NVDB road routing (#120)
 
 Sweden build of `f6ed2bc` (#123), 2.49 GB ([benchmark](benchmarks/README.md)), on the

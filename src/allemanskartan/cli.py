@@ -135,6 +135,20 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--jobs", type=int, help="parallel jobs (default: CPU count)")
     b.add_argument("--java-mem", default="4g", help="Java heap for mkgmap (default 4g)")
     b.add_argument("--max-nodes", type=int, default=1_600_000, help="splitter --max-nodes")
+    b.add_argument(
+        "--layout",
+        type=Path,
+        help="offline-map layout folder (areas.list, regions.json): split the base map into"
+        " these tiles and write one file per region to <out>/offline with manifest.json",
+    )
+
+    lay = sub.add_parser(
+        "layout", help="compute the offline-map regions and their tiles from splitter's densities"
+    )
+    lay.add_argument("densities", type=Path, help="densities-out.txt from a Sweden split")
+    lay.add_argument("--regions", type=int, default=12, help="number of regions (default 12)")
+    lay.add_argument("--max-nodes", type=int, default=1_600_000, help="nodes per tile at most")
+    lay.add_argument("--out", type=Path, default=Path("layout/sweden"), help="layout folder")
 
     s = sub.add_parser(
         "style", help="generate mkgmap styles, TYP, web tile schema and the translation table"
@@ -267,11 +281,31 @@ def main(argv: list[str] | None = None) -> int:
                 topo1m_dir=a.topo1m_dir,
                 nvdb_dir=a.nvdb_dir,
                 dem_dir=a.dem_dir,
+                layout=a.layout,
             )
         except BuildError as e:
             print(f"build failed: {e}", file=sys.stderr)
             return 1
         print(f"done in {rep['seconds']}s → {a.out}")
+        return 0
+
+    if a.cmd == "layout":
+        import json
+
+        from .offline import make_layout
+        from .products import PRODUCTS
+
+        old = a.out / "regions.json"
+        names = (
+            {r["id"]: r["name"] for r in json.loads(old.read_text(encoding="utf-8"))["regions"]}
+            if old.is_file()
+            else {}
+        )
+        result = make_layout(
+            a.densities, a.out, a.regions, a.max_nodes, PRODUCTS["topo50"].mapid_base, names
+        )
+        tiles = sum(len(r["tiles"]) for r in result["regions"])
+        print(f"{len(result['regions'])} regions, {tiles} tiles → {a.out}")
         return 0
 
     if a.cmd == "style":

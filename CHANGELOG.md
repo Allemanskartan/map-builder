@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Region files for download** (Allemanskartan/allemanskartan.se#12): `build --layout layout/sweden`
+  splits the base map into fixed tiles inside 12 rectangular regions of about 200 MB and writes one
+  file per region to `<out>/offline`, with the snowmobile overlay and a `manifest.json`. The files
+  never share a tile number, so they load side by side. `allemanskartan layout` computes the layout
+  from splitter's density map. Without `--layout` the build is unchanged. `cache clean` also removes
+  the new `offline` stage.
 - **Wider roads when zoomed in on the web** (#155): from zoom 15 the road bands grow towards their
   width in Karta 1:10 000 (streets 10 m, motorways 14 m), and no road is narrower than one that is
   narrower in 1:50 000. Trails beside a road move out with it. Colours, symbols and the legend are
