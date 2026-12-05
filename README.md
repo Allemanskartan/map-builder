@@ -359,6 +359,11 @@ mkgmap and splitter (GPL-2.0) are downloaded at build time and run as separate p
 
 ### Sharing built maps
 
+Ready-built maps for the whole of Sweden are published at
+[allemanskartan.se/offlinekartor](https://allemanskartan.se/offlinekartor/): the 12 region files
+from `--layout layout/sweden` and the snowmobile overlay, with install steps, sizes, SHA-256
+checksums and the delivery dates of the data. You do not need to build them yourself to use them.
+
 Maps built with the default products (`allemanskartan.img`, `allemanskartan-skoter.img`) contain only CC0
 data, so you may copy, give away or sell them. This is our reading of the licences, not
 legal advice.
