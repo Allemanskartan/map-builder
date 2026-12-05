@@ -106,14 +106,13 @@ uv run pytest
    has the same content and also works; for **Dalarnas län** take the FileGDB file, since its
    GeoPackage zip on Lastkajen holds no data (2026-11). The nationwide *Sverigefiler utvalda
    NVDB-data* have **no** street names. A county file is 0.2–2.2 GB unpacked with about 124 layers; keep only the
-   two name layers (`NVDB_DK_O_20_Gatunamn`, `NVDB_DK_O_21_Ovrigt_vagnamn`) in one small
-   GeoPackage, without unpacking the zips yourself:
+   street names and the road network in one GeoPackage, without unpacking the zips yourself:
 
    ```bash
    uv run allemanskartan nvdb extract "/path/to/lastkajen-zips" --out "/path/to/nvdb/nvdb-names.gpkg"
    ```
 
-   All 21 counties give 898 000 name lines in a 356 MB file (2 min 40 s). A sidecar
+   All 21 counties give 898 000 name lines and the road network in a 2.3 GB file (4 min). A sidecar
    `nvdb-names.json` records the source files, checksums and each delivery's
    *Betraktelsedatum* (from `Leveransinformation_*.txt`; FileGDB zips have none), and the
    build report repeats the dates under `nvdb`.
@@ -126,6 +125,9 @@ uv run pytest
 
 Keep the delivery anywhere; paths may contain spaces and colons
 (e.g. `LM2026:173692 - Topografi 50 Nedladdning, vektor`).
+
+When new deliveries come, follow the [data refresh runbook](docs/data-refresh.md). It also covers
+the web tiles, which need Topografi 100, 250 and 1M.
 
 ## Build a map
 
