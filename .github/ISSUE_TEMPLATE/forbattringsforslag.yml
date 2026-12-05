@@ -1,0 +1,64 @@
+# The one issue form for map users. It is in Swedish because the users are; the project's own
+# issues stay in English (AGENTS.md). config.yml hides blank issues from people without write access.
+name: Förbättringsförslag eller fel på kartan
+description: Tipsa om något som är fel, saknas eller kan bli bättre på Allemanskartan.
+title: "Förslag: "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tack för att du hjälper till att göra kartan bättre! Beskriv så konkret du kan, gärna i ett område du känner väl.
+
+        Kartan bygger på Lantmäteriets och Trafikverkets öppna data. Vissa fel finns i den datan och kan inte rättas här, men det är ändå bra att få veta om dem.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Vad gäller det?
+      options:
+        - Något är fel på kartan
+        - Något saknas på kartan
+        - Förslag på förbättring
+        - Något annat
+    validations:
+      required: true
+  - type: dropdown
+    id: where-used
+    attributes:
+      label: Var använder du kartan?
+      options:
+        - Webbkartan på allemanskartan.se
+        - Offlinekartan i en GPS-enhet
+        - Båda
+    validations:
+      required: true
+  - type: input
+    id: place
+    attributes:
+      label: Var på kartan?
+      description: Ett ortnamn, en led eller koordinater. Gärna så exakt att någon annan hittar dit.
+      placeholder: "T.ex. Lapplandsleden vid Skorvfjället, söder om Hemavan"
+    validations:
+      required: false
+  - type: textarea
+    id: description
+    attributes:
+      label: Beskrivning
+      description: Vad är fel eller saknas, och hur borde det se ut? Vad skulle göra kartan bättre för dig?
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Skärmdump eller foto
+      description: Klistra in eller dra hit en bild om du har en. Den gör det mycket lättare att förstå.
+    validations:
+      required: false
+  - type: input
+    id: device
+    attributes:
+      label: GPS-enhet
+      description: Bara om du använder offlinekartan. Vilken modell?
+      placeholder: "T.ex. Garmin Montana 700"
+    validations:
+      required: false

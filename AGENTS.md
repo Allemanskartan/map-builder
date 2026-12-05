@@ -45,6 +45,8 @@ Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPa
   `scripts/make_fixtures.py`).
 - **Never commit the Skoterleder.org GPX** (OSM-derived, ODbL); use it only locally.
 - Code, docs and issues in **English**; the README has a Swedish summary.
+- Map users report through the Swedish issue form `.github/ISSUE_TEMPLATE/forbattringsforslag.yml`
+  (label `feedback`). Answer them in Swedish; issues you open yourself stay in English.
 - Styles: edit only `mapping.csv` (its `web` column picks the web tile layer and zoom range, `layer:min-max`, ADR-0012) and, for the look of the web map, `styles/topo50/web.csv` (measured in Karta 1:50 000, never copied from the Garmin look), then run `allemanskartan style generate`; the generated files
   carry a header and a test fails if they are stale. Every Lantmäteriet object type needs a
   row (or a `drop` row with a reason) – a test enforces it.
