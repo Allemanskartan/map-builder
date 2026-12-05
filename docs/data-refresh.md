@@ -207,8 +207,7 @@ Raising the version number therefore makes the next build convert again. v0.8.0 
 got its number in the release commit.
 
 Old stages are never removed. A Sweden build leaves 11–14 GB in `<cache>/stages`, and a web build
-about 4 GB more. `allemanskartan cache clean` removes them after the release, but not `vector` and
-`terrain`: delete those folders by hand. The next build then starts cold.
+about 4 GB more. `allemanskartan cache clean` removes them after the release. The next build then starts cold.
 
 ## 6. Build the web tiles
 
