@@ -14,7 +14,7 @@ from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 from .tools import sha256_file
 
-STAGES = ("convert", "extract", "split", "dem", "compile")
+STAGES = ("convert", "extract", "split", "dem", "compile", "vector", "terrain")
 
 
 def key(value) -> str:
