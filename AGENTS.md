@@ -160,7 +160,8 @@ Sweden build leaves 11–14 GB in `~/.cache/allemanskartan/stages`. The device
 configuration is decided in ADR-0011: one base map, settings per activity profile; no
 street-name overlay (#77 closed). House numbers: no open source (#101 closed, see
 docs/street-names.md). [Topografi 50 2027.05](https://github.com/Allemanskartan/map-builder/milestone/11):
-the real-data check when Lantmäteriet delivers (#56) and a data-refresh runbook (#128). M5
+the real-data check when Lantmäteriet delivers (#56), with the
+[data-refresh runbook](docs/data-refresh.md) (#128). M5
 Later: packaging (#30, when others build the map), device profiles for other models (#78,
 cp1252 #17), discreet small-place names (#80), the single-file bundle (#51), CI performance
 trends (#26), build tuning (#27). Test iterations on single municipalities (Täby, Storuman)
@@ -175,5 +176,6 @@ with `--municipality … --dev`; one Sweden build is the final check before a re
 | `styles/topo50/web.csv` | the look of the web map (ADR-0012) |
 | `java/ImgDump.java` | `.img` decoder on mkgmap's reader classes |
 | `tests/unit`, `tests/integration`, `tests/data` | tests and fixtures (+ `expect/*.json`) |
+| `docs/data-refresh.md` | runbook: from new deliveries to a release map and web tiles |
 | `docs/` | PLAN, ADRs (web exports: ADR-0012), data inventory, tag schema, spikes, device testing, benchmarks |
 | `spikes/` | throw-away planning experiments – not production code |

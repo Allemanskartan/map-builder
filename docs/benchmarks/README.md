@@ -7,6 +7,21 @@ Peak memory: reports up to v0.7.0 give `max_rss_mb` (`ru_maxrss`), which macOS l
 memory pressure. Later reports give `peak_mb`, the peak physical footprint on macOS (see
 `peak_memory` in the report). Do not compare the two directly.
 
+## 2026-12-04 – Sweden web tiles with more at zoom 8–11 (#168)
+
+Built from `1c56ca5` like the build below, with the conversion reused and local copies of Topografi 1M
+and of the `mark`, `text`, `hojd` and `kommunikation` files of Topografi 250. The website uses this
+archive.
+
+| Measurement | Result |
+|---|---:|
+| `vector.pmtiles` | 4,187,121,413 B (−13.6 MB), 658,309 tiles, z0–14 |
+| Build time, conversion cached | 1,322 s (22 min) |
+| Overview extracts: Topografi 100/250, 250 for the web, 1M | 210 s / 10 s / 4 s |
+| Vector stage / Planetiler within that stage | 1,095 s / 350 s |
+| Largest tile, gzipped | 228 kB (z10) |
+| Tiles of z10 / z11 | 127 → 140 MB / 276 → 246 MB |
+
 ## 2026-12-04 – Sweden web vector archive (Allemanskartan/allemanskartan.se#5)
 
 Built from `c3e4d41` with `--region sweden --products vector`, 10 workers, Java 27 and
