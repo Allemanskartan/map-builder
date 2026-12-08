@@ -27,9 +27,16 @@ instead of to the Topografi 50 roads:
   not routable (`exclude`, tag `lm:route=no`): they are drawn, NVDB routes. Roads NVDB does
   not cover stay routable as a fallback;
 - where a routable line crosses an NVDB way, both get a shared node (`nvdb_points`), except
-  where the NVDB way is a bridge, underpass or tunnel or the line is off ground level;
+  where the NVDB way is a bridge, underpass or tunnel or the line is off ground level. A
+  crossing within `ON_LINE` of a vertex of the line joins at that vertex, and a stretch the
+  two share joins at both its ends (#179);
+- a vertex of a line within `TOUCH` metres of an NVDB way joins it without crossing it (#179);
 - a loose line end (not on another routable line) within `REACH` metres of an NVDB way gets
-  a connector to the nearest point on it (`connectors`).
+  a connector to the nearest point on it (`connectors`); an end where other routable lines
+  meet gets one within `MEET` metres (#179).
+
+The NVDB ways use the join nodes of the kommunikation file, so `nvdb_vagnat.osm.pbf` is
+routable only together with `kommunikation.osm.pbf` (splitter reads them as one).
 
 Coordinates are keyed on a 1 cm grid in SWEREF 99 TM (`key`).
 """
@@ -54,6 +61,7 @@ NOT_ROUTABLE = {"ovrig_vag": {1848}}
 LEVEL = {None, "", "Ingen information"}  # bro_och_tunnel values of a road at ground level
 SNAP = 1.0  # metres
 ON_LINE = 0.01  # metres: a point closer than this to a line is on it
+TOUCH = 0.05  # metres: a vertex this close to an NVDB way joins it (#179)
 CELL = 50_000  # metres
 LIFT = 0.05  # metres: offset of the other-level node at a grade-separated crossing
 # NVDB joins (#113).
@@ -61,6 +69,7 @@ NEAR = 15.0  # metres: a point of a Topografi 50 line this close to NVDB is cove
 COVERED = 0.5  # share of a line that must be covered for NVDB to replace it
 SAMPLE = 10.0  # metres between the points that measure the cover
 REACH = 25.0  # metres: a loose path end this close to an NVDB way gets a connector
+MEET = 3.0  # metres: the same for an end where other routable lines meet (#179)
 # Cycle and park paths (ovrig_vag/cykelvaglinje 1623, 1842) that NVDB's cycle and foot
 # networks double: 95 % of 1623 and 96 % of 1842 lie along them in Täby (#116).
 DOUBLED = {"ovrig_vag": {1623, 1842}, "cykelvaglinje": {1623}}
@@ -102,6 +111,7 @@ class Junctions:
         self.decided: dict[int, tuple[str, float]] = {}  # line key → (decision, length m)
         self._measured: set[tuple[int, int]] = set()  # (line key, part start) counted
         self.nvdb_crossings = 0
+        self.nvdb_touches = 0
         self.nvdb_grade_separated = 0
 
     def stats(self) -> dict:
@@ -111,7 +121,13 @@ class Junctions:
             "separated": self.separated,
             "nodes": len(self.nodes),
         }
-        if self.decided or self.nvdb_crossings or self.nvdb_grade_separated or self.connectors:
+        if (
+            self.decided
+            or self.nvdb_crossings
+            or self.nvdb_touches
+            or self.nvdb_grade_separated
+            or self.connectors
+        ):
             km: dict[str, float] = defaultdict(float)
             n: dict[str, int] = defaultdict(int)
             for what, length in self.decided.values():
@@ -119,6 +135,7 @@ class Junctions:
                 n[what] += 1
             out["nvdb"] = {
                 "crossings": self.nvdb_crossings,
+                "touches": self.nvdb_touches,
                 "grade_separated": self.nvdb_grade_separated,
                 "connectors": len(self.connectors),
                 **{f"{k}_lines": n[k] for k in sorted(n)},
@@ -233,21 +250,41 @@ class Junctions:
         on_nvdb: set[int] = set()  # keys of line ends joined by a crossing
         a, b = joins.tree.query(arr, predicate="intersects")
         for i, w in zip(a, b, strict=True):
-            parts = shapely.get_parts(shapely.intersection(arr[i], joins.lines[w]))
-            for p in shapely.get_coordinates(parts[shapely.get_type_id(parts) == 0]):
+            for p in _meeting_points(shapely.intersection(arr[i], joins.lines[w])):
                 if not inside(p):
                     continue
                 if joins.bridge[w] or not level[i]:
                     self.nvdb_grade_separated += 1
                     continue
                 q = joins.vertex(w, p)
-                if not np.any(np.all(np.abs(coords[i] - q) < ON_LINE, axis=1)):
+                at = np.flatnonzero(np.all(np.abs(coords[i] - q) < ON_LINE, axis=1))
+                if len(at):  # the line has a vertex here: join at it, not a hair beside it
+                    q = (float(coords[i][at[0]][0]), float(coords[i][at[0]][1]))
+                else:
                     self.points[keys[i]].append(q)
                 self.nvdb_points[int(w)].append(q)
                 added.append(q)
                 on_nvdb.add(int(key(np.array([q]))[0]))
                 self.nvdb_crossings += 1
-        # A line end is loose when no other routable line of the cell passes through it.
+        # Vertices that touch an NVDB way without crossing it: a path end where other paths
+        # meet, or a bend that reaches the way, a few millimetres off it (#179).
+        for i, c in enumerate(coords):
+            if not level[i]:
+                continue
+            a, b = joins.tree.query(shapely.points(c), predicate="dwithin", distance=TOUCH)
+            for v, w in zip(a, b, strict=True):
+                p = c[v]
+                k = int(key(p)[0])
+                if joins.bridge[w] or k in on_nvdb or not inside(p):
+                    continue
+                q = (float(p[0]), float(p[1]))
+                self.nvdb_points[int(w)].append(q)
+                added.append(q)
+                on_nvdb.add(k)
+                self.nvdb_touches += 1
+        # A line end is loose when no other routable line of the cell passes through it; it
+        # reaches REACH metres for NVDB. An end where other lines meet reaches MEET metres
+        # (#179): Topografi 50 often ends a junction of paths just short of the road.
         per_line = [np.unique(key(c)) for c in coords]
         u, n = np.unique(np.concatenate(per_line), return_counts=True)
         shared = set(u[n > 1].tolist())
@@ -255,29 +292,38 @@ class Junctions:
         for i, c in enumerate(coords):
             for end in (c[0], c[-1]):
                 k = int(key(end)[0])
-                if not inside(end) or k in shared or k in on_nvdb:
+                if not inside(end) or k in on_nvdb:
                     continue
                 p = shapely.Point(end)
-                if any(j != i for j in lm_tree.query(p, predicate="dwithin", distance=SNAP)):
+                if k in shared:
+                    if not level[i]:
+                        continue
+                    reach = MEET
+                elif any(j != i for j in lm_tree.query(p, predicate="dwithin", distance=SNAP)):
                     continue  # joined to another line (snapped in _cell)
+                else:
+                    reach = REACH
                 near = [
                     w
-                    for w in joins.tree.query(p, predicate="dwithin", distance=REACH)
+                    for w in joins.tree.query(p, predicate="dwithin", distance=reach)
                     if not joins.bridge[w]
                 ]
                 if not near:
                     continue
                 w = min(near, key=lambda w: shapely.distance(p, joins.lines[w]))
-                q = joins.vertex(
-                    w, shapely.get_coordinates(shapely.shortest_line(p, joins.lines[w]))[1]
-                )
+                xy = (float(end[0]), float(end[1]))
+                if shapely.distance(p, joins.lines[w]) >= ON_LINE:
+                    q = joins.vertex(
+                        w, shapely.get_coordinates(shapely.shortest_line(p, joins.lines[w]))[1]
+                    )
+                    self.connectors.append((xy, q))
+                    added.append(xy)
+                else:  # on the way already: the end is the shared node
+                    q = xy
+                    self.nvdb_crossings += 1
                 self.nvdb_points[int(w)].append(q)
                 added.append(q)
-                if shapely.distance(p, joins.lines[w]) >= ON_LINE:
-                    self.connectors.append(((float(end[0]), float(end[1])), q))
-                    added.append((float(end[0]), float(end[1])))
-                else:  # on the way already: the end is the shared node
-                    self.nvdb_crossings += 1
+                on_nvdb.add(k)  # once, though several lines end here
         return key(np.array(added)) if added else np.empty(0, dtype=np.int64)
 
     def _cell(self, keys, geoms, level, cell) -> np.ndarray:
@@ -446,6 +492,20 @@ class _Nvdb:
         pts = shapely.line_interpolate_point(g, np.linspace(0, 1, n), normalized=True)
         hit = np.unique(tree.query(pts, predicate="dwithin", distance=NEAR)[0])
         return len(hit) / n
+
+
+def _meeting_points(ix) -> np.ndarray:
+    """Where two lines meet: the points of their intersection, and both ends of each stretch
+    they share. Lines digitised from the same source often share a stretch, sometimes one
+    shorter than a centimetre, where they touch (#179)."""
+    parts = shapely.get_parts(ix)
+    kind = shapely.get_type_id(parts)
+    pts = [shapely.get_coordinates(parts[kind == 0])]
+    for line in parts[kind == 1]:
+        c = shapely.get_coordinates(line)
+        pts.append(c[[0, -1]])
+    out = np.concatenate(pts) if pts else np.empty((0, 2))
+    return out[np.unique(key(out), return_index=True)[1]] if len(out) else out
 
 
 def _lift(line, pts: list[tuple[float, float]]):
