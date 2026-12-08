@@ -195,3 +195,57 @@ def test_cycle_paths_along_the_nvdb_cycle_network_are_not_routed():
     )
     assert j.excluded("ovrig_vag", 1)
     assert not j.excluded("ovrig_vag", 2)
+
+
+# ---------------------------------------------------------------- missed joins (#179)
+
+
+def test_a_crossing_beside_a_vertex_of_the_path_joins_at_that_vertex():
+    rn = nvdb(((0, 0), (100, 0), {}))
+    # The path's vertex is 6 mm from where it crosses the road: no second node beside it.
+    path = line((50, -50), (50.006, 0.004), (50, 50))
+    j = network.Junctions.of([("ovrig_vag", 2, path, True)], nvdb=rn, types=[1624])
+    assert j.nvdb_points[0] == [(50.006, 0.004)]
+    assert j.apply("ovrig_vag", 2, path).equals(path)
+    assert j.shared(network.key([(50.006, 0.004)]))[0] >= 0
+
+
+def test_a_vertex_that_touches_nvdb_without_crossing_joins_it():
+    rn = nvdb(((0, 0), (100, 0), {}))
+    path = line((40, 50), (50, 0.02), (60, 50))  # comes within 2 cm and turns back
+    j = network.Junctions.of([("ovrig_vag", 2, path, True)], nvdb=rn, types=[1624])
+    assert j.nvdb_points[0] == [(50.0, 0.02)]
+    assert j.stats()["nvdb"]["touches"] == 1
+
+
+def test_paths_that_meet_just_short_of_nvdb_get_one_connector():
+    rn = nvdb(((0, 0), (100, 0), {}))
+    lines = [
+        ("ovrig_vag", 1, line((20, 50), (30, 2)), True),  # meet 2 m from the road
+        ("ovrig_vag", 2, line((40, 50), (30, 2)), True),
+        ("ovrig_vag", 3, line((60, 50), (70, 5)), True),  # meet 5 m from it: too far
+        ("ovrig_vag", 4, line((80, 50), (70, 5)), True),
+    ]
+    j = network.Junctions.of(lines, nvdb=rn, types=[1624] * 4)
+    assert j.connectors == [((30.0, 2.0), (30.0, 0.0))]
+
+
+def test_a_stretch_shared_with_nvdb_joins_at_both_ends():
+    rn = nvdb(((0, 0), (100, 0), {}))
+    path = line((20, 50), (30, 0), (40, 0), (50, 50))  # runs along the road for 10 m
+    j = network.Junctions.of([("ovrig_vag", 2, path, True)], nvdb=rn, types=[1624])
+    assert sorted(j.nvdb_points[0]) == [(30.0, 0.0), (40.0, 0.0)]
+
+
+def test_two_joins_close_together_on_an_nvdb_way_both_stay():
+    from allemanskartan.convert import _insert_nodes
+
+    rn = nvdb(((0, 0), (100, 0), {}))
+    rn.xy[3] = (50.0, 0.0)  # an inner vertex
+    way = rn.ways[0]
+    way.nodes = [1, 3, 2]
+    ids = {(50.0, 0.0): 900, (50.005, 0.02): 901}
+    nodes, added = _insert_nodes(
+        rn, way, [10, 30, 20], list(ids), lambda p: ids[tuple(p[0])], joins=set()
+    )
+    assert nodes == [10, 900, 901, 20] and added == 1

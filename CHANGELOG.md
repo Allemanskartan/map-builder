@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Paths join the NVDB road network where they only touch it** (#179): a path whose vertex lies a
+  few millimetres beside an NVDB way, or that shares a short stretch with it, now gets a shared node
+  there; a crossing next to a vertex of the path joins at that vertex instead of a hair beside it;
+  a junction of paths up to 3 m short of an NVDB way gets a connector, as a single loose end already
+  did within 25 m; and two joins close together on one NVDB way no longer replace each other.
+  Stockholm county: 56,724 join nodes instead of 47,116, and the routable network falls apart into
+  722 pieces instead of 939. No new conversion is needed for the tags; the next build joins more.
 - **Search index for the website** (Allemanskartan/allemanskartan.se#14): `build --products search`
   writes place names from the Topografi 50 text layer and NVDB street names as small JSON files keyed
   by the start of the name, in `<out>/web/search/`. A name printed several times becomes one hit, and

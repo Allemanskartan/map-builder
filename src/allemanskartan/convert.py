@@ -656,6 +656,7 @@ def convert_roadnet(
     inserted = connectors = 0
     try:
         osm_node = {**dict(zip(own, sink.node_ids(wgs), strict=True)), **joined}
+        join_ids = set(joined.values())
         osm_way: dict[int, int] = {}
         for i, (w, k) in enumerate(zip(rn.ways, keep, strict=True)):
             if not k:
@@ -663,7 +664,7 @@ def convert_roadnet(
             nodes = [osm_node[n] for n in w.nodes]
             pts = junctions.nvdb_points.get(i) if joins else None
             if pts:
-                nodes, added = _insert_nodes(rn, w, nodes, pts, join_node)
+                nodes, added = _insert_nodes(rn, w, nodes, pts, join_node, join_ids)
                 inserted += added
             osm_way[i] = sink.way_of(nodes, w.tags)
         written = 0
@@ -703,11 +704,16 @@ def convert_roadnet(
     return stats
 
 
-def _insert_nodes(rn, way, nodes: list[int], pts, join_node) -> tuple[list[int], int]:
-    """Put the join nodes at `pts` into a way's node list (in order along it)."""
+def _insert_nodes(
+    rn, way, nodes: list[int], pts, join_node, joins: set[int] = frozenset()
+) -> tuple[list[int], int]:
+    """Put the join nodes at `pts` into a way's node list (in order along it). A join node
+    takes over an inner vertex of the way within ON_LINE of it, unless that vertex is a join
+    node already (`joins`): then both stay, so neither join is lost (#179)."""
     line = rn.line(way)
     pos = [float(v) for v in shapely.line_locate_point(line, shapely.points(line.coords))]
     out = list(zip(pos, nodes, strict=True))
+    inner = set(nodes[1:-1]) - joins
     added = 0
     for p in pts:
         j = join_node([p])
@@ -716,7 +722,10 @@ def _insert_nodes(rn, way, nodes: list[int], pts, join_node) -> tuple[list[int],
         s = float(line.project(shapely.Point(p)))
         near = [abs(s - q) for q, _ in out]
         k = int(np.argmin(near))
-        if near[k] < network.ON_LINE and (out[k][1] == j or 0 < k < len(nodes) - 1):
+        if near[k] < network.ON_LINE and out[k][1] == j:
+            continue
+        if near[k] < network.ON_LINE and out[k][1] in inner:
+            inner.discard(out[k][1])
             out[k] = (out[k][0], j)  # an inner vertex of the way becomes the join node
             continue
         # Elsewhere, and next to an end (whose NVDB node other ways share): a node of its own.
