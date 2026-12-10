@@ -241,7 +241,8 @@ uv run allemanskartan build --region sweden --products search --nvdb-dir "$CACHE
   --out dist/web-refresh
 ```
 
-The result is `dist/web-refresh/web/search/`, about 6,900 files and 39 MB.
+The result is `dist/web-refresh/web/search/`, about 6,900 files and 39 MB, and `pack.txt` with all of
+them in one file for the web app's offline search.
 
 `verify` does not read PMTiles yet. Check the archive's header and layers:
 

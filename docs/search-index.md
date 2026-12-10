@@ -73,6 +73,21 @@ file that holds every hit under its prefix.
   more important place.
 - The extent is there only when the hit is larger than 500 m. Fit the map to it.
 
+### The pack
+
+`pack.txt` holds the same files once more, in one file, for an app that keeps the whole index for
+use without a network (Allemanskartan/allemanskartan.se#76). Fetching about 6,900 small files one by
+one takes minutes on a phone, while one file is a single download. Each line is a file name, a tab,
+and that file's JSON exactly as written. `index.json` comes first. JSON has no raw newlines, so the
+app splits the lines and keeps each text as it is, without parsing it.
+
+`pack()` writes it for an index that is already built, for example one copied back from the
+bucket:
+
+```bash
+uv run python -c "from pathlib import Path; from allemanskartan.search import pack; print(pack(Path('dist/web/search')))"
+```
+
 ## Keys and how the site searches
 
 A hit's **keys** are its name folded, and the name from each later word on, so *Stora Tobaksskär*
@@ -107,4 +122,5 @@ Sweden, built 2026-12-05 from Topografi 50 of 2026-10-16 and NVDB of 2026-11-17:
 | Largest file | 64 kB |
 | Build | 26 s, 1.5 GB memory |
 
-A search loads `index.json` (65 kB, once) and one file of at most 64 kB.
+A search loads `index.json` (65 kB, once) and one file of at most 64 kB. `pack.txt` is about the size
+of all the files together, 39 MB, or about 13 MB with gzip.

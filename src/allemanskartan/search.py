@@ -298,8 +298,24 @@ def _unique(entries: list) -> list:
     return out
 
 
+PACK = "pack.txt"
+
+
+def pack(dest: Path) -> int:
+    """Write every file of the index in dest to one file, PACK, for apps that keep the whole index.
+
+    One line per file: its name, a tab and its JSON, index.json first. JSON has no raw newlines,
+    so an app can split the lines and keep each file's text as it is. Returns the bytes written."""
+    index = json.loads((dest / "index.json").read_text(encoding="utf-8"))
+    names = ["index.json"] + [f"{prefix}.json" for prefix in index["files"]]
+    lines = [f"{name}\t{(dest / name).read_text(encoding='utf-8')}\n" for name in names]
+    text = "".join(lines)
+    (dest / PACK).write_text(text, encoding="utf-8")
+    return len(text.encode())
+
+
 def write(hits: list[Hit], dest: Path, sources: dict, built: str | None = None) -> dict:
-    """Write index.json and the prefix files to dest; return counts and sizes."""
+    """Write index.json, the prefix files and PACK to dest; return counts and sizes."""
     project = Transformer.from_crs("EPSG:3006", "EPSG:4326", always_xy=True)
     municipalities = sorted({h.municipality for h in hits if h.municipality})
     ids = {m: i for i, m in enumerate(municipalities)}
@@ -337,6 +353,7 @@ def write(hits: list[Hit], dest: Path, sources: dict, built: str | None = None) 
     }
     text = json.dumps(index, ensure_ascii=False, separators=(",", ":"))
     (dest / "index.json").write_text(text, encoding="utf-8")
+    packed = pack(dest)
     return {
         "hits": len(hits),
         "keys": len(items),
@@ -344,4 +361,5 @@ def write(hits: list[Hit], dest: Path, sources: dict, built: str | None = None) 
         "files": len(files) + 1,
         "bytes": total + len(text.encode()),
         "largest_file": max(_size(e) for _, e in files.values()) if files else 0,
+        "pack_bytes": packed,
     }

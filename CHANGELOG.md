@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The search index in one file** (Allemanskartan/allemanskartan.se#76): the search build also
+  writes `pack.txt`, every file of the index on a line of its own, so the web app can keep the whole
+  index for use without a network in one download instead of about 6,900. `search.pack()` writes it
+  for an index that is already built. Format in [docs/search-index.md](docs/search-index.md#the-pack).
+  The Garmin map is unchanged.
 - **Paths join the NVDB road network where they only touch it** (#179): a path whose vertex lies a
   few millimetres beside an NVDB way, or that shares a short stretch with it, now gets a shared node
   there; a crossing next to a vertex of the path joins at that vertex instead of a hair beside it;

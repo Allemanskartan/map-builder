@@ -140,3 +140,19 @@ def test_municipality_of_a_point():
     assert towns(shapely.Point(5, 5)) == "Täby"
     assert towns(shapely.Point(1000, 5)) == "Täby"  # near the shore
     assert towns(shapely.Point(1e6, 5)) is None
+
+
+def test_pack_holds_every_file_as_written(tmp_path, monkeypatch):
+    monkeypatch.setattr(search, "MAX_BYTES", 400)
+    hits = [hit(f"Tallvägen {i}") for i in range(12)] + [hit("Täby\tkyrkby"), hit('Ö "citat"')]
+    report = search.write(hits, tmp_path, {})
+    text = (tmp_path / search.PACK).read_text(encoding="utf-8")
+    assert report["pack_bytes"] == len(text.encode())
+    lines = text.split("\n")
+    assert lines.pop() == ""
+    files = dict(line.split("\t", 1) for line in lines)
+    assert next(iter(files)) == "index.json"
+    written = {p.name for p in tmp_path.glob("*.json")}
+    assert set(files) == written
+    for name, body in files.items():
+        assert body == (tmp_path / name).read_text(encoding="utf-8")
