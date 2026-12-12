@@ -60,7 +60,12 @@ def _products(a: argparse.Namespace) -> list[str] | None:
         from .products import DEFAULT_PRODUCTS
 
         base = keys or [*DEFAULT_PRODUCTS, *(["skoter-osm"] if a.osm else [])]
-        web = [k for k in WEB_PRODUCTS if k != "terrain" or a.dem_dir is not None]
+        web = [
+            k
+            for k in WEB_PRODUCTS
+            if (k != "terrain" or a.dem_dir is not None)
+            and (k != "car-graph" or a.nvdb_dir is not None)
+        ]
         keys = [*base, *(k for k in web if k not in base)]
     return keys
 
@@ -124,13 +129,14 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument(
         "--products",
         help="comma-separated: topo50, skoter, skoter-osm (adds skoter-osm with --osm by default);"
-        " vector, terrain (needs --dem-dir), search (the search index) for the web only",
+        " vector, terrain (needs --dem-dir), search (the search index), car-graph (car routing,"
+        " needs --nvdb-dir) for the web only",
     )
     b.add_argument(
         "--web",
         action="store_true",
         help="also build the web tiles and search index in <out>/web (ADR-0012); "
-        "terrain with --dem-dir",
+        "terrain with --dem-dir, the car routing graph with --nvdb-dir",
     )
     b.add_argument("--osm", type=Path, help="local .osm or .osm.pbf extract for the OSM supplement")
     b.add_argument("--jobs", type=int, help="parallel jobs (default: CPU count)")

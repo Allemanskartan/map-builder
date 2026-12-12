@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Car routing graph for the website** (#182, Allemanskartan/allemanskartan.se#79):
+  `build --products car-graph --nvdb-dir …` writes the NVDB car network as a compact binary graph to
+  `<out>/web/car-graph/`, for routing by car in the browser with no routing server. It has travel
+  time per arc from the speed limit and road class, ferry speeds by line length, turn bans as pairs
+  of arcs, and road shape simplified to 5 m in a file of its own. Sweden: 2.7 M nodes, 5.75 M arcs,
+  1,603 turn bans; 84 + 23 MB, 27 + 15 MB with Brotli, built in about 40 s from a cached conversion.
+  `--web` includes it with `--nvdb-dir`. Format in [docs/car-graph.md](docs/car-graph.md). The
+  Garmin map is unchanged.
 - **The search index in one file** (Allemanskartan/allemanskartan.se#76): the search build also
   writes `pack.txt`, every file of the index on a line of its own, so the web app can keep the whole
   index for use without a network in one download instead of about 6,900. `search.pack()` writes it

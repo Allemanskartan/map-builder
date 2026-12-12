@@ -34,6 +34,7 @@ from . import (
     webgen,
     websymbols,
 )
+from . import car_graph as car_graph_mod
 from . import convert as convert_mod
 from . import dem as dem_mod
 from . import terrain as terrain_mod
@@ -42,7 +43,8 @@ from .products import DEFAULT_PRODUCTS, PRODUCTS, Product, dev_variant
 from .region import Region
 from .stage_cache import StageCache, publish
 
-WEB_PRODUCTS = ("vector", "terrain", "search")  # web targets (ADR-0012); written to <out>/web/
+# Web targets (ADR-0012), written to <out>/web/.
+WEB_PRODUCTS = ("vector", "terrain", "search", "car-graph")
 WEB_DIR = "web"
 FAT32_LIMIT = 3_500_000_000  # stay clear of the 4 GiB per-file limit
 SKOTER_TAGS = (("lm:t", "1847"), ("lm:t", "1848"), ("lm:t", "1836"))
@@ -497,6 +499,8 @@ def build(
             raise BuildError(f"search: no Topografi 50 text layer in {gpkg_dir}")
         if not nvdb:
             log("search: no --nvdb-dir – the index gets place names but no streets")
+    if "car-graph" in web_keys and not nvdb:
+        raise BuildError("car-graph needs --nvdb-dir: it is the NVDB road network (#182)")
     dem_squares: dict = {}
     if "terrain" in web_keys and dem_dir is None:
         raise BuildError("terrain requires --dem-dir (Markhöjdmodell grid 50+)")
@@ -554,7 +558,11 @@ def build(
         return [stage_cache.fingerprint(Path(__file__).with_name(f"{m}.py")) for m in modules]
 
     with stage_cache.lease():
-        convert_lm = "vector" in web_keys or any(k in DEFAULT_PRODUCTS for k in keys)
+        convert_lm = (
+            "vector" in web_keys
+            or "car-graph" in web_keys
+            or any(k in DEFAULT_PRODUCTS for k in keys)
+        )
         data_inputs = [
             (p.name, stage_cache.fingerprint(p))
             for p in sorted(gpkg_dir.glob("*.gpkg"))
@@ -1071,6 +1079,50 @@ def build(
             log(
                 f"search: {dest} ({detail['hits']} names, {detail['files']} files, "
                 f"{detail['bytes'] / 1e6:.1f} MB) in {steps[-1].seconds}s"
+            )
+
+        if "car-graph" in web_keys:
+            if len(regions) > 1:
+                log("car-graph: regions are not joined to each other; build Sweden as one region")
+
+            def car_graph_stage(dest):
+                t0 = time.monotonic()
+                graph = car_graph_mod.build(
+                    car_graph_mod.read([lm.path for lm in converted]), log=log
+                )
+                detail = car_graph_mod.write(
+                    graph,
+                    dest / "car-graph",
+                    {
+                        "built": time.strftime("%Y-%m-%d", time.gmtime()),
+                        "sources": {"nvdb": street_names.provenance(nvdb)["betraktelsedatum"]},
+                    },
+                )
+                return Step("car-graph", round(time.monotonic() - t0, 2), None, detail)
+
+            graph = run(
+                "car-graph",
+                [
+                    implementation("car_graph"),
+                    {pkg: version(pkg) for pkg in ("osmium", "numpy", "shapely")},
+                    [lm.key for lm in converted],
+                ],
+                car_graph_stage,
+                "car-graph",
+            )
+            dest = out_dir / WEB_DIR / "car-graph"
+            shutil.rmtree(dest, ignore_errors=True)
+            shutil.copytree(graph.path / "car-graph", dest)
+            detail = steps[-1].detail
+            outputs["car-graph"] = {
+                "dir": f"{WEB_DIR}/{dest.name}",
+                "bytes": detail["graph_bytes"] + detail["shape_bytes"],
+            }
+            log(
+                f"car-graph: {dest} ({detail['nodes']} nodes, {detail['arcs']} arcs, "
+                f"{detail['bans']} turn bans, "
+                f"{(detail['graph_bytes'] + detail['shape_bytes']) / 1e6:.1f} MB) "
+                f"in {steps[-1].seconds}s"
             )
 
     report = {

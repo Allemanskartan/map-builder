@@ -1,0 +1,190 @@
+"""The website's car routing graph (#182): a tiny network written as convert-stage PBFs."""
+
+from __future__ import annotations
+
+import json
+
+import numpy as np
+import osmium
+import pytest
+
+from allemanskartan import car_graph as cg
+
+# Points in WGS84 (lon, lat) near Stockholm; about 570 m between B and C.
+P = {
+    1: (18.00, 59.30),  # A
+    2: (18.005, 59.3006),  # shape point between A and B, about 67 m off the line
+    3: (18.01, 59.30),  # B
+    4: (18.02, 59.30),  # C
+    5: (18.01, 59.31),  # D
+    6: (18.01, 59.70),  # E, across a 44 km ferry from D
+    7: (18.03, 59.30),  # F, past a closed road
+}
+
+
+def write_stage(d):
+    d.mkdir()
+    with osmium.SimpleWriter(str(d / cg.NODE_FILE)) as w:
+        for i in (1, 3):  # join nodes live in the kommunikation file
+            w.add_node(osmium.osm.mutable.Node(id=i, location=P[i]))
+    with osmium.SimpleWriter(str(d / cg.WAY_FILE)) as w:
+        for i in (2, 4, 5, 6, 7):
+            w.add_node(osmium.osm.mutable.Node(id=i, location=P[i]))
+        road = {"lm:net": "bil", "maxspeed": "50", "lm:klass": "5"}
+        for wid, nodes, extra in (
+            (11, [1, 2, 3], {}),
+            (12, [3, 4], {"oneway": "yes", "lm:motorvag": "motorvag", "maxspeed": "110"}),
+            (13, [3, 5], {}),
+            (14, [5, 6], {"lm:farja": "yes"}),
+            (15, [4, 7], {"lm:stangd": "motorfordon"}),
+            (16, [1, 5], {"lm:net": "cykel"}),
+        ):
+            w.add_way(osmium.osm.mutable.Way(id=wid, nodes=nodes, tags={**road, **extra}))
+        w.add_relation(
+            osmium.osm.mutable.Relation(
+                id=21,
+                members=[("w", 11, "from"), ("n", 3, "via"), ("w", 13, "to")],
+                tags={"type": "restriction", "restriction": "no_left_turn"},
+            )
+        )
+
+
+def read_files(d):
+    g = np.fromfile(d / cg.GRAPH, np.uint8)
+    magic, version, N, M, B, _ = np.frombuffer(g[:24], np.uint32)
+    o = 24
+
+    def take(dtype, n):
+        nonlocal o
+        a = np.frombuffer(g[o : o + n * np.dtype(dtype).itemsize], dtype)
+        o += a.nbytes
+        return a
+
+    out = {"magic": magic, "version": version}
+    out["lat"], out["lon"] = take(np.int32, N), take(np.int32, N)
+    out["first"], out["head"] = take(np.uint32, N + 1), take(np.uint32, M)
+    out["time"] = take(np.uint32, M)
+    out["bans"] = take(np.uint32, 2 * B).reshape(-1, 2)
+    out["flags"] = take(np.uint8, M)
+    assert o == len(g)
+    s = np.fromfile(d / cg.SHAPE, np.uint8)
+    smagic, _, sM, ncounts, ndata, _ = np.frombuffer(s[:24], np.uint32)
+    assert smagic == cg.SHAPE_MAGIC and sM == M and 24 + ncounts + ndata == len(s)
+    counts = leb128(s[24 : 24 + ncounts])
+    assert len(counts) == M
+    out["shape_bytes"] = counts
+    out["shape"] = s[24 + ncounts :]
+    return out
+
+
+def leb128(b):
+    vals, v, shift = [], 0, 0
+    for byte in b.tolist():
+        v |= (byte & 0x7F) << shift
+        shift += 7
+        if not byte & 0x80:
+            vals.append(v)
+            v, shift = 0, 0
+    return vals
+
+
+def unzig(v):
+    return (v >> 1) ^ -(v & 1)
+
+
+def tail_of(f, a):
+    return int(np.searchsorted(f["first"], a, side="right") - 1)
+
+
+def node_at(f, lon, lat):
+    d = (f["lon"] - lon * 1e6) ** 2 + (f["lat"] - lat * 1e6) ** 2
+    return int(np.argmin(d))
+
+
+def arc(f, a, b):
+    for i in range(f["first"][a], f["first"][a + 1]):
+        if f["head"][i] == b:
+            return i
+    return None
+
+
+def shape_of(f, a):
+    """Inner points of arc a in travel order, as (lon, lat) in 1e-6 degrees."""
+    if f["flags"][a] & cg.TWIN_BIT:
+        t, h = tail_of(f, a), int(f["head"][a])
+        return shape_of(f, arc(f, h, t))[::-1]
+    start = sum(f["shape_bytes"][:a])
+    vals = leb128(f["shape"][start : start + f["shape_bytes"][a]])
+    t = tail_of(f, a)
+    y, x, pts = int(f["lat"][t]), int(f["lon"][t]), []
+    for dy, dx in zip(vals[0::2], vals[1::2], strict=True):
+        y, x = y + unzig(dy), x + unzig(dx)
+        pts.append((x, y))
+    return pts
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory):
+    d = tmp_path_factory.mktemp("car")
+    write_stage(d / "convert")
+    graph = cg.build(cg.read([d / "convert"]))
+    detail = cg.write(graph, d / "out", {"built": "2026-12-11"})
+    return read_files(d / "out"), detail, d / "out"
+
+
+def test_nodes_arcs_and_what_is_left_out(built):
+    f, detail, _ = built
+    assert f["magic"] == cg.GRAPH_MAGIC and f["version"] == cg.VERSION
+    # A, B, C, D, E; the closed road to F and the cycle way are not in the graph.
+    assert detail["nodes"] == 5 and detail["closed_ways"] == 1
+    A, B, C = node_at(f, *P[1]), node_at(f, *P[3]), node_at(f, *P[4])
+    assert arc(f, B, C) is not None and arc(f, C, B) is None  # one-way
+    assert arc(f, A, B) is not None and arc(f, B, A) is not None
+    assert detail["arcs"] == 7  # AB, BA, BC, BD, DB, DE, ED
+    assert f["flags"][arc(f, B, C)] & cg.MOTORWAY_BIT
+
+
+def test_time_follows_speed_class_and_ferry(built):
+    f, _, _ = built
+    A, B, D, E = (node_at(f, *P[i]) for i in (1, 3, 5, 6))
+    ab = cg._metres(*P[1], *P[2]) + cg._metres(*P[2], *P[3])
+    assert f["time"][arc(f, A, B)] == pytest.approx(ab / (50 * cg.CLASS_FACTOR[5] / 3.6) * 10, 1e-3)
+    de = cg._metres(*P[5], *P[6])
+    _, kmh, wait = cg.FERRY[2]  # a 44 km line
+    assert f["time"][arc(f, D, E)] == pytest.approx((de / (kmh / 3.6) + wait * 60) * 10, 1e-3)
+    assert f["flags"][arc(f, D, E)] & cg.FERRY_BIT
+    # E is only reached by the ferry, so leaving it is boarding from a pier with no land road.
+    assert f["time"][arc(f, E, D)] == pytest.approx(de / (kmh / 3.6) * 10, 1e-3)
+
+
+def test_turn_ban_is_a_pair_of_arcs(built):
+    f, detail, _ = built
+    A, B, D = (node_at(f, *P[i]) for i in (1, 3, 5))
+    assert detail["bans"] == 1 and detail["restrictions_unmatched"] == 0
+    assert f["bans"].tolist() == [[arc(f, A, B), arc(f, B, D)]]
+
+
+def test_shape_keeps_the_bend_and_twins_share_it(built):
+    f, _, _ = built
+    A, B = node_at(f, *P[1]), node_at(f, *P[3])
+    there = shape_of(f, arc(f, A, B))
+    assert there == [(round(P[2][0] * 1e6), round(P[2][1] * 1e6))]
+    back = arc(f, B, A)
+    assert f["flags"][back] & cg.TWIN_BIT and f["shape_bytes"][back] == 0
+    assert shape_of(f, back) == there
+    assert shape_of(f, arc(f, B, node_at(f, *P[5]))) == []  # straight
+
+
+def test_metadata(built):
+    _, detail, out = built
+    meta = json.loads((out / cg.META).read_text())
+    assert meta["version"] == cg.VERSION and meta["built"] == "2026-12-11"
+    assert meta["files"] == {cg.GRAPH: detail["graph_bytes"], cg.SHAPE: detail["shape_bytes"]}
+    assert meta["counts"]["nodes"] == 5
+
+
+def test_varints_round_trip():
+    v = np.array([0, 1, 127, 128, 16_383, 16_384, 2**28, 2**35 - 1], np.uint64)
+    data, n = cg.varints(v)
+    assert leb128(data) == v.tolist() and n.tolist() == [1, 1, 1, 2, 2, 3, 5, 5]
+    assert [unzig(int(z)) for z in cg.zigzag(np.array([0, -1, 1, -64, 64]))] == [0, -1, 1, -64, 64]

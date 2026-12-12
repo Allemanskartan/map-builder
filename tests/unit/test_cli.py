@@ -32,15 +32,18 @@ def test_package_version_matches_pyproject():
 
 
 @pytest.mark.parametrize(
-    ("products", "dem_dir", "expected"),
+    ("products", "dem_dir", "nvdb_dir", "expected"),
     [
-        (None, None, ["topo50", "skoter", "vector", "search"]),
-        (None, "dem", ["topo50", "skoter", "vector", "terrain", "search"]),
-        ("topo50", None, ["topo50", "vector", "search"]),
+        (None, None, None, ["topo50", "skoter", "vector", "search"]),
+        (None, "dem", None, ["topo50", "skoter", "vector", "terrain", "search"]),
+        ("topo50", None, None, ["topo50", "vector", "search"]),
+        ("topo50", None, "nvdb", ["topo50", "vector", "search", "car-graph"]),
     ],
 )
-def test_web_adds_terrain_only_with_a_dem(products, dem_dir, expected):
+def test_web_adds_terrain_and_car_graph_only_with_their_data(products, dem_dir, nvdb_dir, expected):
     import argparse
 
-    a = argparse.Namespace(products=products, web=True, osm=None, dem_dir=dem_dir)
+    a = argparse.Namespace(
+        products=products, web=True, osm=None, dem_dir=dem_dir, nvdb_dir=nvdb_dir
+    )
     assert cli._products(a) == expected
