@@ -3,7 +3,7 @@ import shutil
 
 import pytest
 
-from allemanskartan import tools
+from allemanskartan import __version__, tools
 from allemanskartan.build import build
 from allemanskartan.offline import make_layout
 from allemanskartan.region import Region
@@ -39,3 +39,13 @@ def test_layout_build_writes_one_file_per_region(data_dir, tmp_path):
         assert (out / "offline" / file["file"]).stat().st_size == file["bytes"]
         assert len(file["sha256"]) == 64
     assert manifest["sources"]["topografi50"]
+
+    # The version is in the names mkgmap writes, for the full map and each region file (#184).
+    versioned = f"Allemanskartan {__version__}".encode()
+    assert versioned in (out / report["outputs"]["topo50"]["file"]).read_bytes()
+    for area in manifest["areas"]:
+        head = (out / "offline" / area["files"][0]["file"]).read_bytes()[:0x200]
+        assert versioned in head  # family and series names (MPS)
+        # The description is stored in two header fields (20 + 30 characters).
+        desc = (head[0x49:0x5D] + head[0x65:0x83]).decode("ascii").rstrip()
+        assert desc.startswith(f"Allemanskartan {__version__} {area['id']}")
