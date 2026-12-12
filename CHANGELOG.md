@@ -9,6 +9,17 @@
   an SD card, can now be told apart in *Map Manager*. Family ids and tile numbers are unchanged,
   so region files of one build still load as one map. Region descriptions keep the version and
   region number whole and cut the region name to fit mkgmap's 50 characters.
+
+## v0.9.0 – 2026-12-12
+
+"Region files": the Sweden map comes as 12 region files for download, and paths join the NVDB road
+network where they only touch it, so routes on foot and by bike no longer stop a few centimetres
+from a road. Built for all of Sweden and verified: 2.52 GB in 514 tiles, 1,859,494 roads, 41,611
+one-way, 1,694 turn restrictions; the 12 region files are 2.42 GB together. mkgmap finds 5,647
+routing islands instead of 10,407. The build also writes a search index and a car routing graph for
+the website. Code, styles and build instructions only; maps are built locally from the free
+deliveries (Topografi 50 data 2026-10-16, NVDB 2026-11-17).
+
 - **Car routing graph for the website** (#182, Allemanskartan/allemanskartan.se#79):
   `build --products car-graph --nvdb-dir …` writes the NVDB car network as a compact binary graph to
   `<out>/web/car-graph/`, for routing by car in the browser with no routing server. It has travel

@@ -7,6 +7,29 @@ Peak memory: reports up to v0.7.0 give `max_rss_mb` (`ru_maxrss`), which macOS l
 memory pressure. Later reports give `peak_mb`, the peak physical footprint on macOS (see
 `peak_memory` in the report). Do not compare the two directly.
 
+## 2026-12-12 – Sweden v0.9.0 (#179, allemanskartan.se#12)
+
+Built `c68055a` with the 12 regions of `layout/sweden`, the NVDB extract `sverige6` (county files
+of 2026-11-17), Topografi 250 and the DEM, and `--jobs 10`. The conversion was reused from the car
+graph build of 2026-12-11, which ran the code of #180; the DEM was reused too. The
+[build report](2026-12-12-build-sweden-v0.9.json) names the package version 0.8.0, because the
+version was raised after the build.
+
+| Measurement | Result |
+|---|---:|
+| Build time, conversion and DEM cached | 982 s (16 min 22 s) |
+| Extract / split / compile (base map) / region files | 161 s / 248 s / 444 s / 17 s |
+| Peak footprint, split and compile | 3,035 MB / 4,780 MB |
+| NVDB joins | 383,954 crossings, 204,916 touches, 186,431 connectors (v0.8: 456,838 crossings, 179,740 connectors) |
+| Routing islands (mkgmap) | 5,647, 6,289 km (10,407 and 8,878 km in the region build of 2026-12-05) |
+| Turn bans | 2,108 in NVDB, 2,042 written (66 unmatched), 1,694 in the map |
+| Base map bytes | 2,520,055,808, 514 tiles |
+| Region files | 12, 2.42 GB together, 182–234 MB each |
+| `verify`, base map | passed (7 levels, 141 types); 1,859,494 roads, 41,611 one-way, 1,694 turn restrictions |
+
+The crossings of v0.8 and the crossings and touches here are not counted the same way: a path end
+on an NVDB way was a crossing and is now a touch.
+
 ## 2026-12-04 – Sweden web tiles with more at zoom 8–11 (#168)
 
 Built from `1c56ca5` like the build below, with the conversion reused and local copies of Topografi 1M
