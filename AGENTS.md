@@ -34,6 +34,7 @@ uv run allemanskartan install dist/dev/*.img           # to a connected device a
 uv run allemanskartan build --municipality Täby --products vector --out dist/web   # web tiles only (ADR-0012)
 uv run allemanskartan build --municipality Täby --products terrain --dem-dir <grid 50+> --out dist/web   # hillshade tiles
 uv run allemanskartan build --municipality Täby --products search --nvdb-dir <nvdb> --out dist/web   # search index (docs/search-index.md)
+uv run allemanskartan build --region sweden --products car-graph --nvdb-dir <nvdb> --out dist/web   # car routing graph (docs/car-graph.md)
 ```
 
 Java: `$ALLEMANSKARTAN_JAVA`, `$JAVA_HOME`, Homebrew `openjdk` or `java` on PATH (21+, for Planetiler).
@@ -185,6 +186,7 @@ with `--municipality … --dev`; one Sweden build is the final check before a re
 | `tests/unit`, `tests/integration`, `tests/data` | tests and fixtures (+ `expect/*.json`) |
 | `docs/data-refresh.md` | runbook: from new deliveries to a release map and web tiles |
 | `docs/search-index.md` | the website's search index: sources, format and how the site searches |
+| `docs/car-graph.md` | the website's car routing graph: what is in it and the binary format |
 | `layout/sweden/` | offline-map layout: region rectangles, tiles (`areas.list`) and names (site ADR-0003) |
 | `docs/` | PLAN, ADRs (web exports: ADR-0012), data inventory, tag schema, spikes, device testing, benchmarks |
 | `spikes/` | throw-away planning experiments – not production code |

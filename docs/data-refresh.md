@@ -244,6 +244,18 @@ uv run allemanskartan build --region sweden --products search --nvdb-dir "$CACHE
 The result is `dist/web-refresh/web/search/`, about 6,900 files and 39 MB, and `pack.txt` with all of
 them in one file for the web app's offline search.
 
+**Car routing graph** whenever NVDB is new, or `car_graph.py` has changed (about 40 s with the
+conversion reused, [car-graph.md](car-graph.md)):
+
+```bash
+uv run allemanskartan build --region sweden --products car-graph --nvdb-dir "$CACHE/nvdb/$NAME" \
+  --out dist/web-refresh
+```
+
+The result is `dist/web-refresh/web/car-graph/`: `car-graph.bin` (about 84 MB), `car-shape.bin`
+(about 23 MB) and `car-graph.json`. Check that the counts in the JSON are close to the last ones in
+car-graph.md.
+
 `verify` does not read PMTiles yet. Check the archive's header and layers:
 
 ```bash
