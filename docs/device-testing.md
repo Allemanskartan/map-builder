@@ -9,10 +9,11 @@ Use the same verified `allemanskartan.img` and `allemanskartan-skoter.img` for b
 [#12](https://github.com/Allemanskartan/map-builder/issues/12) and
 [#24](https://github.com/Allemanskartan/map-builder/issues/24).
 
-- [ ] In **Map Manager**, enable **Allemanskartan <version>** and disable other detailed maps for
-  the same area (an older build still on the device shows its own version, #184). Start with
-  the snowmobile overlay off. Restart the device, record the time until the map is usable, and
-  check that both Allemanskartan products are listed with the version being tested.
+- [ ] In **Map Manager**, enable the build being tested, e.g. **Allemanskartan 0.9.1**, and
+  disable other detailed maps for the same area (an older build still on the device shows its
+  own version, #184). Start with the snowmobile overlay off. Restart the device, record the
+  time until the map is usable, and check that both Allemanskartan products are listed with
+  the version being tested.
 - [ ] In **Täby / Ensta** (59.45393, 18.06203) and **Hemavan / Syterstugan**
   (65.89296, 15.39556), pan and zoom at **250 m**, **2 km**, and **8 km** or the
   closest scale shown. Record approximate redraw times. Check that roads and
@@ -85,6 +86,23 @@ build, device firmware, scale and result here when a check is complete.
 - [ ] **Snowmobile overlay contrast in direct sunlight** ([issue #24](https://github.com/Allemanskartan/map-builder/issues/24)).
   Check the physical display at normal riding brightness, especially the grey
   dashed routes against snow or open terrain.
+
+## 2026-12-12 – map version in Map Manager (#184)
+
+Montana 700, firmware 25.70 (as in the release check below). Täby + Hemavan dev map built from `842c4e2` (PR #186), on the SD
+card next to the v0.9.0 Sweden map:
+`build --area taby --area hemavan --dev`, `install --device "/Volumes/GARMIN 1"`.
+
+| Check | Result |
+|---|---|
+| Base map title in **Map Manager** | ✅ *Allemanskartan (dev) 0.9.0* |
+| Snowmobile overlay title in **Map Manager** | ✅ *Allemanskartan Skoter (dev) 0.9.0* |
+
+Result: **builds can be told apart on the device by version.** Family name, series name and
+description all carry the version, so this test does not show which of the three the
+Montana reads. Not checked yet: region files with versioned names (search should still list
+one *Allemanskartan*, now with the version) and the version in map info. The v0.9.0 Sweden map
+was built before #186 and is still listed as plain *Allemanskartan*.
 
 ## 2026-12-12 – v0.9.0 release check (#179)
 

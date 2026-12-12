@@ -99,6 +99,9 @@ Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPa
 - Region files cut from one build with `--layout` (same family, own tile numbers) load side by
   side as one map: routes cross from one file to the next, by car and on foot, with no gaps,
   and search lists one *Allemanskartan* (2026-12-05).
+- Map Manager titles carry the tool version, e.g. *Allemanskartan 0.9.0*, so two builds
+  on the device (internal memory and SD card) can be told apart (#184, 2026-12-12). Put test
+  maps on the SD card to spare the internal flash.
 - The device routes on one map per area: a separate NVDB road map next to the Topografi 50
   map was ignored where both exist (#105). Roads and paths must be in one routable map.
 - Extended types: subtype ≤ `0x1f` (mkgmap rejects more); a fully transparent TYP line is
