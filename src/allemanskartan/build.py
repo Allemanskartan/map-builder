@@ -39,7 +39,7 @@ from . import convert as convert_mod
 from . import dem as dem_mod
 from . import terrain as terrain_mod
 from .convert import convert
-from .products import DEFAULT_PRODUCTS, PRODUCTS, Product, dev_variant
+from .products import DEFAULT_PRODUCTS, PRODUCTS, Product, dev_variant, product_version
 from .region import Region
 from .stage_cache import StageCache, publish
 
@@ -123,6 +123,23 @@ def split(
     return Step(f"split:{product.key}", round(secs, 2), rss, {"tiles": len(tiles)})
 
 
+def map_names(product: Product, description: str = "", version: str = __version__) -> list[str]:
+    """mkgmap's name options with the tool version, so builds differ on the device (#184).
+
+    Garmin units show `--family-name` in the map selection screen, Garmin PC programs show
+    `--series-name`, and `--description` names the tiles and `gmapsupp.img` (mkgmap docs);
+    all carry the version. Region files of one build share the family name, so they still
+    load as one map; only their description adds the region.
+    """
+    label = product.label(version)
+    return [
+        f"--family-name={label}",
+        f"--series-name={label}",
+        f"--description={description or label}",
+        f"--product-version={product_version(version)}",
+    ]
+
+
 def compile_img(
     java: str,
     tiles: list[Path],
@@ -149,9 +166,7 @@ def compile_img(
         f"--style-file={style_dir}",
         f"--family-id={product.family_id}",
         "--product-id=1",
-        f"--family-name={product.name}",
-        f"--series-name={product.name}",
-        f"--description={product.name}",
+        *map_names(product),
         f"--copyright-message={product.copyright}",
         "--unicode",
         "--lower-case",
@@ -204,9 +219,7 @@ def pack_img(
         f"--output-dir={work}",
         f"--family-id={product.family_id}",
         "--product-id=1",
-        f"--family-name={product.name}",
-        f"--series-name={product.name}",
-        f"--description={description}",
+        *map_names(product, description),
         "--unicode",
         "--lower-case",
         "--country-name=Sverige",
@@ -240,7 +253,7 @@ def pack_regions(
             img_dir / f"{product.style}.typ",
             product,
             file,
-            offline.description(f"{product.name} {region['id']}", name),
+            offline.description(f"{product.label(__version__)} {region['id']}", name),
         )
         files.append({"id": region["id"], "file": file.name, "tiles": len(imgs)})
     return Step(f"offline:{product.key}", round(time.monotonic() - t0, 2), None, {"regions": files})
@@ -805,6 +818,7 @@ def build(
                     java_input,
                     tool_inputs["mkgmap"],
                     asdict(p),
+                    __version__,  # in the map names (#184)
                     style_files,
                     jobs,
                     java_mem,
@@ -838,6 +852,7 @@ def build(
                         java_input,
                         tool_inputs["mkgmap"],
                         asdict(p),
+                        __version__,
                     ],
                     lambda dest, img_dir=compiled.path / "img", p=p: pack_regions(
                         java, img_dir, layout_regions, p, dest

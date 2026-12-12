@@ -105,3 +105,16 @@ def test_description_fits_mkgmap():
     assert long == "Allemanskartan 01 Skåne"
     assert offline.description("Allemanskartan 08", "Jämtland") == "Allemanskartan 08 Jämtland"
     assert len(long) <= offline.DESCRIPTION_LIMIT
+
+
+def test_description_keeps_the_version_prefix():
+    prefix = "Allemanskartan 0.9.0 07"
+    assert offline.description(prefix, "Härjedalen och Hälsingland") == (
+        "Allemanskartan 0.9.0 07 Härjedalen och Hälsingland"
+    )
+    # No comma left: cut at a word, never into the prefix.
+    cut = offline.description("Allemanskartan 10.10.10 07", "Härjedalen och Hälsingland")
+    assert cut == "Allemanskartan 10.10.10 07 Härjedalen och"
+    assert offline.description(prefix, "X" * 40) == prefix
+    with pytest.raises(ValueError):
+        offline.description("A" * 51, "")

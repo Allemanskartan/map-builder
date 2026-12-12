@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The map version on the device** (#184): the base map, its region files and the snowmobile
+  overlay are named with the tool version, e.g. *Allemanskartan 0.9.0* and *Allemanskartan Skoter
+  0.9.0*, in mkgmap's family name, series name and description, and `--product-version` is set
+  from it (major × 100 + minor). Two builds on the device, e.g. one in internal memory and one on
+  an SD card, can now be told apart in *Map Manager*. Family ids and tile numbers are unchanged,
+  so region files of one build still load as one map. Region descriptions keep the version and
+  region number whole and cut the region name to fit mkgmap's 50 characters.
 - **Car routing graph for the website** (#182, Allemanskartan/allemanskartan.se#79):
   `build --products car-graph --nvdb-dir …` writes the NVDB car network as a compact binary graph to
   `<out>/web/car-graph/`, for routing by car in the browser with no routing server. It has travel

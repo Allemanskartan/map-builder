@@ -9,9 +9,10 @@ Use the same verified `allemanskartan.img` and `allemanskartan-skoter.img` for b
 [#12](https://github.com/Allemanskartan/map-builder/issues/12) and
 [#24](https://github.com/Allemanskartan/map-builder/issues/24).
 
-- [ ] In **Map Manager**, enable **Allemanskartan** and disable other detailed maps for
-  the same area. Start with the snowmobile overlay off. Restart the device,
-  record the time until the map is usable, and check that both Allemanskartan products are listed.
+- [ ] In **Map Manager**, enable **Allemanskartan <version>** and disable other detailed maps for
+  the same area (an older build still on the device shows its own version, #184). Start with
+  the snowmobile overlay off. Restart the device, record the time until the map is usable, and
+  check that both Allemanskartan products are listed with the version being tested.
 - [ ] In **Täby / Ensta** (59.45393, 18.06203) and **Hemavan / Syterstugan**
   (65.89296, 15.39556), pan and zoom at **250 m**, **2 km**, and **8 km** or the
   closest scale shown. Record approximate redraw times. Check that roads and

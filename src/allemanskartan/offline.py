@@ -262,8 +262,19 @@ DESCRIPTION_LIMIT = 50  # mkgmap's limit for --description
 
 
 def description(prefix: str, name: str) -> str:
-    """The map's name on the device: the prefix and the name, cut at a comma if too long."""
-    text = f"{prefix} {name}".strip()
-    while len(text) > DESCRIPTION_LIMIT and ", " in text:
-        text = text.rsplit(", ", 1)[0]
-    return text[:DESCRIPTION_LIMIT]
+    """The map's name on the device: the prefix and the name, cut if too long.
+
+    The name is cut at a comma first, then at a word; the prefix (product, version and
+    region number, #184) is never cut, so two builds stay apart however long the name is.
+    """
+    if len(prefix) > DESCRIPTION_LIMIT:
+        raise ValueError(f"description prefix over {DESCRIPTION_LIMIT} characters: {prefix!r}")
+    name = name.strip()
+    room = DESCRIPTION_LIMIT - len(prefix) - 1
+    while len(name) > room and ", " in name:
+        name = name.rsplit(", ", 1)[0]
+    while len(name) > room and " " in name:
+        name = name.rsplit(" ", 1)[0]
+    if len(name) > room:
+        name = ""
+    return f"{prefix} {name}".strip()

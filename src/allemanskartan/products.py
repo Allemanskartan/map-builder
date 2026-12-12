@@ -10,6 +10,7 @@ development map can sit next to the full map on the device without clashing.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -39,6 +40,14 @@ class Product:
         A source notice, not an owner: "Kartdata: Lantmäteriet (CC0)" (#131).
         """
         return f"Kartdata: {self.sources} ({self.licence}){self.copyright_note}"
+
+    def label(self, version: str) -> str:
+        """The map's name on the device with the tool version, e.g. "Allemanskartan 0.9.0".
+
+        Two builds side by side (internal memory and SD card) are then told apart in
+        *Map Manager* (#184). Family id and tile numbers stay the same across versions.
+        """
+        return f"{self.name} {version}"
 
     @property
     def style_dir(self) -> Path:
@@ -90,6 +99,24 @@ PRODUCTS: dict[str, Product] = {
 }
 
 DEFAULT_PRODUCTS = ("topo50", "skoter")
+
+
+def product_version(version: str) -> int:
+    """mkgmap's `--product-version` for a tool version: major * 100 + minor.
+
+    mkgmap reads the integer as hundredths (100 is "1.00"), so 0.9.0 becomes 9 ("0.09")
+    and 1.2.3 becomes 102; the patch number is left out. The readable version is in the
+    names (`Product.label`).
+    """
+    m = re.match(r"(\d+)\.(\d+)", version)
+    if not m:
+        raise ValueError(f"not a version: {version!r}")
+    major, minor = int(m[1]), int(m[2])
+    if minor > 99:
+        raise ValueError(f"minor version above 99: {version!r}")
+    return major * 100 + minor
+
+
 DEV_OFFSET = 2
 
 
