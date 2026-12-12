@@ -15,6 +15,9 @@ This repository holds the tool that builds the maps:
 - **Offline:** maps for GPS devices in Garmin's `.img` format, tested on a **Garmin
   Montana 700**. Garmin's format is the only offline format supported for now.
 
+> **v0.9.0** – the map comes as 12 region files for download, and paths join the road network
+> where they only touch it: half as many routing islands. The build also writes a search index
+> and a car routing graph for the web map. Built and verified for all of Sweden.
 > **v0.8.0** – car guidance: roads closed to traffic are avoided, roundabout exits are counted
 > and roads without a street name are named by their number. The build can also write vector
 > and terrain tiles for a web map. Built and verified for all of Sweden.
@@ -429,6 +432,8 @@ svängförbud, och enhetens bilprofil kan ändå beräkna rutter på vägarna, �
 färdriktningen. Version 0.6.0 med NVDB-routing för bil, gång och cykel är byggd för hela
 Sverige och provad och godkänd på en Montana 700. I version 0.7.0 kommer 86 % av NVDB:s svängförbud med i kartan. Version 0.8.0 håller bilrutter borta från
 vägar med trafikförbud, räknar utfarter i rondeller och visar vägnummer på vägar utan gatunamn.
+Version 0.9.0 delar kartan i 12 regionfiler att ladda ned och kopplar stigar till vägnätet även där
+de bara nuddar en väg, så att rutter till fots och på cykel inte tar slut strax intill vägen.
 Bygget kan också skriva vektor- och terrängtiles och ett sökindex med ort- och gatunamn för en webbkarta (`--web`). Gatunamn, höjdkurvornas siffror och
 POI-symboler kan slås av och på per aktivitetsprofil i enheten. Repot innehåller ingen kartdata utöver små
 testutsnitt. Planen finns i [docs/PLAN.md](docs/PLAN.md), läget och nästa steg i

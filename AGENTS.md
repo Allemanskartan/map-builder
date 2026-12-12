@@ -106,6 +106,14 @@ Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPa
 
 ## Release status
 
+**v0.9.0** (2026-12-12): "Region files" – 12 region files for download from a fixed layout
+(`--layout layout/sweden`, Allemanskartan/allemanskartan.se#12), paths joined to NVDB where they
+only touch it (#179, PR #180): routing islands 10,407 → 5,647. Web products: search index with a
+one-file pack (allemanskartan.se#14, #76) and the car routing graph (#182, docs/car-graph.md). Web
+style work on #155 (Topografi 1M at z0–7, z8–11, wider roads from z15). Sweden 2.52 GB in 514
+tiles, 16 min with a cached conversion. Release checklist passed on the Montana 700 (firmware
+25.70) with the map on an SD card, including foot routes over two paths that #180 joins.
+
 **v0.8.0** (2026-12-03): "Car guidance" – NVDB traffic bans close roads to cars, walking pace and
 pedestrian streets get the lowest speed, roundabouts and ramps use Garmin's types, and roads
 without a street name are named by their number (#140–#143, PR #144, ADR-0010; tag schema 8,

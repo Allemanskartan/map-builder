@@ -85,6 +85,38 @@ build, device firmware, scale and result here when a check is complete.
   Check the physical display at normal riding brightness, especially the grey
   dashed routes against snow or open terrain.
 
+## 2026-12-12 – v0.9.0 release check (#179)
+
+Montana 700, firmware 25.70. Sweden build of `c68055a` (2.52 GB) and the snowmobile overlay on a
+32 GB SD card (FAT32), so that large maps no longer wear the internal flash. The v0.8.0 maps were
+removed from internal storage first: both builds are called *Allemanskartan* in **Map Manager**
+and cannot be told apart (#184). Waypoints and routes in `allemanskartan-v09-tests.gpx`, read from
+`Garmin/GPX/` on the SD card.
+
+| Check | Result |
+|---|---|
+| A1 hike to a tractor track in Upplands Väsby, outside the network in v0.8 | ✅ 993 m along the track |
+| A2 hike to a footpath in Upplands Väsby, outside the network in v0.8 | ✅ 693 m along the path |
+| B1 car Hemavan → E12 over Syterbäcken | ✅ 4.2 km across the bridge |
+| B2 car Täby C → Stockholm C | ✅ 17.7 km, 17 min |
+| B3 car Stockholm C → Uppsala C | ✅ E4, 70.1 km, 49 min |
+| B4 car Falun → Borlänge | ✅ 20.7 km, 16 min |
+| B5 car Västerås C → Örebro C | ✅ 96.2 km, 60 min |
+| C1 bike Uppsala C → Ultuna | ✅ 5.6 km along Fyrisån |
+| D1 hike Hemavan → Syterstugan | ✅ 23.9 km on the trail |
+| Redraw and legibility in Täby and Hemavan at 250 m, 2 km, 8 km | ✅ |
+| Release checklist (search, NVDB names, map info, overlay) | ✅ |
+
+Notes:
+
+- A1 and A2 are two of 204 path networks in the Stockholm county test box that were cut off
+  from the routable network in v0.8 and are joined by #180.
+- At 8 km around Hemavan the Sámi names Bïerke and Dearna are shown; this belongs to the
+  pending name-selection check for #16.
+- The device asked to install new software at every start: Garmin Express had left a
+  `GUPDATE.GCD` (firmware 25.80) in `Garmin/`, and *Yes* did nothing. The file was moved off the
+  device so that the check ran on 25.70.
+
 ## 2026-12-05 – region files side by side (Allemanskartan/allemanskartan.se#12)
 
 Montana 700. Three region files from one Sweden build with `--layout layout/sweden`
