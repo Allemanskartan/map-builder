@@ -1,0 +1,285 @@
+{
+ "allemanskartan": "0.8.0",
+ "regions": [
+  {
+   "id": "sweden",
+   "bbox_3006": [
+    200000.0,
+    6090000.0,
+    940000.0,
+    7680000.0
+   ]
+  }
+ ],
+ "dev": false,
+ "tools": {
+  "mkgmap": "r4924",
+  "splitter": "r654",
+  "planetiler": "v0.10.2"
+ },
+ "java": "/opt/homebrew/opt/openjdk/bin/java",
+ "jobs": 10,
+ "peak_memory": "phys_footprint",
+ "seconds": 981.76,
+ "steps": [
+  {
+   "name": "convert:sweden",
+   "seconds": 0,
+   "peak_mb": null,
+   "detail": {
+    "features": 22175948,
+    "pbf": [
+     "administrativindelning.osm.pbf",
+     "anlaggningsomrade.osm.pbf",
+     "byggnadsverk.osm.pbf",
+     "hojd.osm.pbf",
+     "hydrografi.osm.pbf",
+     "kommunikation.osm.pbf",
+     "kulturhistorisklamning.osm.pbf",
+     "ledningar.osm.pbf",
+     "mark.osm.pbf",
+     "militartomrade.osm.pbf",
+     "naturvard.osm.pbf",
+     "norrapolcirkeln.osm.pbf",
+     "text.osm.pbf",
+     "nvdb_vagnat.osm.pbf"
+    ],
+    "street_names": {
+     "nvdb_lines": 897306,
+     "segments": 1818818,
+     "km": 621811.5,
+     "named_share": 0.4035,
+     "split_segments": 26777,
+     "ambiguous_segments": 18851,
+     "named_share_by_class": {
+      "1801": 0.1095,
+      "1802": 0.0753,
+      "1803": 0.1508,
+      "1804": 0.1709,
+      "1805": 0.1842,
+      "1806": 0.3651,
+      "1807": 0.3984,
+      "1808": 0.8278,
+      "1809": 0.9498,
+      "1810": 0.9781,
+      "1811": 0.8818
+     }
+    },
+    "junctions": {
+     "inserted": 39372,
+     "snapped": 14103,
+     "separated": 0,
+     "nodes": 1732875,
+     "nvdb": {
+      "crossings": 383954,
+      "touches": 204916,
+      "grade_separated": 2243,
+      "connectors": 186431,
+      "paths_doubled_lines": 102585,
+      "roads_fallback_lines": 539,
+      "roads_replaced_lines": 1831715,
+      "paths_doubled_km": 19783.5,
+      "roads_fallback_km": 247.5,
+      "roads_replaced_km": 627362.0
+     },
+     "duplicates": 13818
+    },
+    "road_network": {
+     "ways": 3604049,
+     "km_bil": 650632.7,
+     "km_cykel": 28746.9,
+     "km_gang": 8799.2,
+     "km_oneway": 17424.4,
+     "turnbans": 2108,
+     "turnbans_written": 2042,
+     "turnbans_unmatched": 66,
+     "turnbans_wrong_end": 0,
+     "join_nodes": 734082,
+     "connectors": 186431
+    }
+   },
+   "cached": true
+  },
+  {
+   "name": "dem",
+   "seconds": 0,
+   "peak_mb": null,
+   "detail": {
+    "tiles": 132
+   },
+   "cached": true
+  },
+  {
+   "name": "extract:topo50:sweden",
+   "seconds": 160.55,
+   "peak_mb": 0.0,
+   "detail": {
+    "objects": 157507
+   },
+   "cached": false
+  },
+  {
+   "name": "split:topo50:sweden",
+   "seconds": 248.14,
+   "peak_mb": 3034.6,
+   "detail": {
+    "tiles": 514
+   },
+   "cached": false
+  },
+  {
+   "name": "compile:topo50",
+   "seconds": 444.28,
+   "peak_mb": 4779.8,
+   "detail": {
+    "bytes": 2520055808,
+    "routing_islands": {
+     "count": 5647,
+     "km": 6288.8,
+     "largest_m": [
+      153367,
+      125685,
+      89256
+     ]
+    },
+    "restrictions_ignored": {
+     "to way is wrong direction in oneway": 247,
+     "from way is wrong direction in oneway": 49,
+     "to way is not accessible for restricted vehicles": 29,
+     "from way is not accessible for restricted vehicles": 22
+    }
+   },
+   "cached": false
+  },
+  {
+   "name": "offline:topo50",
+   "seconds": 17.11,
+   "peak_mb": null,
+   "detail": {
+    "regions": [
+     {
+      "id": "01",
+      "file": "allemanskartan-01-skane-halland-och-vastra-smaland.img",
+      "tiles": 44
+     },
+     {
+      "id": "02",
+      "file": "allemanskartan-02-goteborg-vastergotland-och-jonkoping.img",
+      "tiles": 43
+     },
+     {
+      "id": "03",
+      "file": "allemanskartan-03-vanern-varmland-och-narke.img",
+      "tiles": 48
+     },
+     {
+      "id": "04",
+      "file": "allemanskartan-04-norra-varmland-och-dalarna.img",
+      "tiles": 40
+     },
+     {
+      "id": "05",
+      "file": "allemanskartan-05-ostergotland-kalmar-och-gotland.img",
+      "tiles": 45
+     },
+     {
+      "id": "06",
+      "file": "allemanskartan-06-stockholm-uppsala-och-malardalen.img",
+      "tiles": 41
+     },
+     {
+      "id": "07",
+      "file": "allemanskartan-07-harjedalen-och-halsingland.img",
+      "tiles": 44
+     },
+     {
+      "id": "08",
+      "file": "allemanskartan-08-jamtland.img",
+      "tiles": 42
+     },
+     {
+      "id": "09",
+      "file": "allemanskartan-09-sundsvall-hoga-kusten-och-umea.img",
+      "tiles": 42
+     },
+     {
+      "id": "10",
+      "file": "allemanskartan-10-lapplandsfjallen-hemavan-sarek.img",
+      "tiles": 40
+     },
+     {
+      "id": "11",
+      "file": "allemanskartan-11-skelleftea-pitea-och-lulea.img",
+      "tiles": 44
+     },
+     {
+      "id": "12",
+      "file": "allemanskartan-12-kiruna-gallivare-och-tornedalen.img",
+      "tiles": 41
+     }
+    ]
+   },
+   "cached": false
+  },
+  {
+   "name": "extract:skoter:sweden",
+   "seconds": 1.84,
+   "peak_mb": 0.0,
+   "detail": {
+    "objects": 10592
+   },
+   "cached": false
+  },
+  {
+   "name": "split:skoter:sweden",
+   "seconds": 0.61,
+   "peak_mb": 332.3,
+   "detail": {
+    "tiles": 1
+   },
+   "cached": false
+  },
+  {
+   "name": "compile:skoter",
+   "seconds": 1.1,
+   "peak_mb": 202.1,
+   "detail": {
+    "bytes": 902144
+   },
+   "cached": false
+  }
+ ],
+ "outputs": {
+  "topo50": {
+   "file": "allemanskartan.img",
+   "bytes": 2520055808,
+   "family_id": 5750,
+   "tiles": 514
+  },
+  "skoter": {
+   "file": "allemanskartan-skoter.img",
+   "bytes": 902144,
+   "family_id": 5751,
+   "tiles": 1
+  },
+  "offline": {
+   "folder": "offline",
+   "areas": 12
+  }
+ },
+ "dem_source": "/Volumes/scratch/lm-kartdata/LM2026:176630 - Markhöjdmodell Nedladdning, grid 50+",
+ "nvdb_sources": [
+  "~/.cache/allemanskartan/nvdb/sverige6/nvdb-names.gpkg"
+ ],
+ "nvdb": {
+  "betraktelsedatum": [
+   "2026-11-17"
+  ],
+  "undated": [
+   "nvdb_dalarnas_lan_FileGDB_2026-11-17.zip"
+  ]
+ },
+ "overview_sources": {
+  "250": "/Volumes/scratch/lm-kartdata/LM2026:174947 - Topografi 250 Nedladdning, vektor/gpkg/mark_sverige.gpkg"
+ }
+}

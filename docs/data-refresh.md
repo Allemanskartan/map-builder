@@ -181,14 +181,15 @@ uv run allemanskartan build --region sweden --jobs 10 --topo250-dir "$SMALL/topo
 uv run allemanskartan verify dist/sweden-refresh/allemanskartan.img dist/sweden-refresh/allemanskartan-skoter.img
 ```
 
-Compare with the last build in [docs/benchmarks](benchmarks/README.md). For v0.8.0:
+Compare with the last build in [docs/benchmarks](benchmarks/README.md):
 
-| | v0.8.0 |
-|---|---:|
-| Base map | 2.49 GB, 434 tiles (the limit is 3.5 GB) |
-| Roads / one-way / turn restrictions | 1,846,744 / 41,455 / 1,695 |
-| Road length with an NVDB name | 40.4 % |
-| NVDB joins | 456,838 crossings, 179,740 connectors |
+| | v0.8.0 | v0.9.0 (with `--layout`) |
+|---|---:|---:|
+| Base map | 2.49 GB, 434 tiles (the limit is 3.5 GB) | 2.52 GB, 514 tiles |
+| Roads / one-way / turn restrictions | 1,846,744 / 41,455 / 1,695 | 1,859,494 / 41,611 / 1,694 |
+| Road length with an NVDB name | 40.4 % | 40.4 % |
+| NVDB joins | 456,838 crossings, 179,740 connectors | 383,954 crossings, 204,916 touches, 186,431 connectors |
+| Routing islands (`compile` in the report) | 10,424 | 5,647 |
 
 A large drop in any of them means that something in the data has changed.
 
