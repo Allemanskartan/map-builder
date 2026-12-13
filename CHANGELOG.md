@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## v0.10.0 – 2026-12-13
+
+"Foot and bike graph". Code and styles only. Sweden graph verified with
+Topografi 50 LM2026:173692 (2026-10-16) and NVDB (2026-11-17).
+[Six Montana comparisons](docs/benchmarks/2026-12-13-foot-v1.md) passed.
+The device comparison used the existing Sweden map. Map titles were checked
+separately on development maps. This release does not replace the published maps.
+
 - **Walking and cycling graph** (#188). The explicit product `foot-graph` writes
   [spatial routing blocks and separate geometry](docs/foot-graph.md) for offline
   browser routing. Existing web and Garmin product selections are unchanged.
