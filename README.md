@@ -16,6 +16,8 @@ This repository holds the tool that builds the maps:
 - **Offline:** maps for GPS devices in Garmin's `.img` format, tested on a **Garmin
   Montana 700**. Garmin's format is the only offline format supported for now.
 
+> **v0.10.0** – versioned Garmin map titles and a [walking and cycling graph](docs/foot-graph.md)
+> for offline routing. Use `--products foot-graph` with a full NVDB extract.
 > **v0.9.0** – the map comes as 12 region files for download, and paths join the road network
 > where they only touch it: half as many routing islands. The build also writes a search index
 > and a car routing graph for the web map. Built and verified for all of Sweden.

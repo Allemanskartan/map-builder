@@ -109,6 +109,11 @@ Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPa
 
 ## Release status
 
+**v0.10.0** (2026-12-13) – Foot and bike graph (#188) and versioned map names (#184).
+Explicit `--products foot-graph` with `--nvdb-dir`, one joined conversion, spatial
+blocks and lazy geometry. See docs/foot-graph.md and docs/benchmarks/2026-12-13-foot-v1.md.
+The Montana comparison used the existing Sweden map. Preserve the explicit opt-in.
+
 **v0.9.0** (2026-12-12): "Region files" – 12 region files for download from a fixed layout
 (`--layout layout/sweden`, Allemanskartan/allemanskartan.se#12), paths joined to NVDB where they
 only touch it (#179, PR #180): routing islands 10,407 → 5,647. Web products: search index with a
