@@ -23,6 +23,7 @@ import osmium
 
 from . import (
     __version__,
+    foot_graph,
     memory,
     nvdb_network,
     offline,
@@ -44,7 +45,7 @@ from .region import Region
 from .stage_cache import StageCache, publish
 
 # Web targets (ADR-0012), written to <out>/web/.
-WEB_PRODUCTS = ("vector", "terrain", "search", "car-graph")
+WEB_PRODUCTS = ("vector", "terrain", "search", "car-graph", "foot-graph")
 WEB_DIR = "web"
 FAT32_LIMIT = 3_500_000_000  # stay clear of the 4 GiB per-file limit
 SKOTER_TAGS = (("lm:t", "1847"), ("lm:t", "1848"), ("lm:t", "1836"))
@@ -512,6 +513,11 @@ def build(
             raise BuildError(f"search: no Topografi 50 text layer in {gpkg_dir}")
         if not nvdb:
             log("search: no --nvdb-dir – the index gets place names but no streets")
+    if "foot-graph" in web_keys:
+        if len(regions) != 1:
+            raise BuildError("foot-graph needs one joined region")
+        if not any(nvdb_network.has_network(p) for p in nvdb):
+            raise BuildError("foot-graph needs --nvdb-dir with an NVDB routing network")
     if "car-graph" in web_keys and not nvdb:
         raise BuildError("car-graph needs --nvdb-dir: it is the NVDB road network (#182)")
     dem_squares: dict = {}
@@ -574,6 +580,7 @@ def build(
         convert_lm = (
             "vector" in web_keys
             or "car-graph" in web_keys
+            or "foot-graph" in web_keys
             or any(k in DEFAULT_PRODUCTS for k in keys)
         )
         data_inputs = [
@@ -1095,6 +1102,47 @@ def build(
                 f"search: {dest} ({detail['hits']} names, {detail['files']} files, "
                 f"{detail['bytes'] / 1e6:.1f} MB) in {steps[-1].seconds}s"
             )
+
+        if "foot-graph" in web_keys:
+
+            def foot_stage(dest):
+                t0 = time.monotonic()
+                try:
+                    detail = foot_graph.build(
+                        converted[0].path,
+                        dest / "foot-graph",
+                        {
+                            "built": time.strftime("%Y-%m-%d", time.gmtime()),
+                            "sources": {
+                                "region": regions[0].id,
+                                "conversion": converted[0].key,
+                                "nvdb": street_names.provenance(nvdb)["betraktelsedatum"],
+                            },
+                        },
+                    )
+                except (ValueError, RuntimeError, OSError) as exc:
+                    raise BuildError(f"foot-graph: {exc}") from exc
+                return Step("foot-graph", round(time.monotonic() - t0, 2), None, detail)
+
+            artifact = run(
+                "foot-graph",
+                [
+                    implementation("foot_graph", "car_graph"),
+                    {pkg: version(pkg) for pkg in ("osmium", "numpy", "shapely")},
+                    converted[0].key,
+                ],
+                foot_stage,
+                "foot-graph",
+            )
+            dest = out_dir / WEB_DIR / "foot-graph"
+            shutil.rmtree(dest, ignore_errors=True)
+            shutil.copytree(artifact.path / "foot-graph", dest)
+            detail = steps[-1].detail
+            outputs["foot-graph"] = {
+                "dir": f"{WEB_DIR}/{dest.name}",
+                "bytes": detail["graph_bytes"] + detail["shape_bytes"],
+            }
+            log(f"foot-graph: {dest} ({detail['nodes']} nodes, {detail['arcs']} arcs)")
 
         if "car-graph" in web_keys:
             if len(regions) > 1:

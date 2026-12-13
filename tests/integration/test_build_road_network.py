@@ -76,3 +76,28 @@ def test_build_writes_the_road_network(tmp_path):
     # The routing data keeps NVDB's direction of travel and its turn ban (#115).
     s = summarize(out / PRODUCTS["topo50"].filename)
     assert s.oneway > 0 and s.restrictions == rn["turnbans_written"]
+
+
+def test_foot_graph_reuses_conversion(tmp_path):
+    from allemanskartan.foot_check import Network
+
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / f"{FX}.gpkg").symlink_to(DATA / f"{FX}.gpkg")
+    nvdb = tmp_path / "nvdb" / "nvdb-names.gpkg"
+    extract([DATA / "nvdb" / f"{FX}.nvdb.gpkg"], nvdb, log=lambda *_: None)
+    out = tmp_path / "out"
+    for cached in (False, True):
+        report = build(
+            src,
+            sweden(src),
+            out,
+            tmp_path / "cache",
+            products=["foot-graph"],
+            jobs=2,
+            nvdb_dir=nvdb.parent,
+        )
+        step = next(s for s in report["steps"] if s["name"] == "foot-graph")
+        assert step["cached"] == cached
+        graph = Network(out / "web" / "foot-graph")
+        assert len(graph.head) == step["detail"]["arcs"] > 0

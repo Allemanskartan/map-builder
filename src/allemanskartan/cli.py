@@ -63,7 +63,8 @@ def _products(a: argparse.Namespace) -> list[str] | None:
         web = [
             k
             for k in WEB_PRODUCTS
-            if (k != "terrain" or a.dem_dir is not None)
+            if k != "foot-graph"
+            and (k != "terrain" or a.dem_dir is not None)
             and (k != "car-graph" or a.nvdb_dir is not None)
         ]
         keys = [*base, *(k for k in web if k not in base)]
@@ -130,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
         "--products",
         help="comma-separated: topo50, skoter, skoter-osm (adds skoter-osm with --osm by default);"
         " vector, terrain (needs --dem-dir), search (the search index), car-graph (car routing,"
-        " needs --nvdb-dir) for the web only",
+        " needs --nvdb-dir), foot-graph (walk/bike, explicit only, needs --nvdb-dir)",
     )
     b.add_argument(
         "--web",

@@ -11,7 +11,8 @@ This repository holds the tool that builds the maps:
 
 - **Web:** vector and terrain tiles, a MapLibre style and a search index of place and street
   names for the web map at
-  [allemanskartan.se](https://allemanskartan.se).
+  [allemanskartan.se](https://allemanskartan.se). The builder also exports a
+  [car graph](docs/car-graph.md) and an opt-in [walking and cycling graph](docs/foot-graph.md).
 - **Offline:** maps for GPS devices in Garmin's `.img` format, tested on a **Garmin
   Montana 700**. Garmin's format is the only offline format supported for now.
 
