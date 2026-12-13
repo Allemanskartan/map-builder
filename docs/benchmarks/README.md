@@ -7,6 +7,43 @@ Peak memory: reports up to v0.7.0 give `max_rss_mb` (`ru_maxrss`), which macOS l
 memory pressure. Later reports give `peak_mb`, the peak physical footprint on macOS (see
 `peak_memory` in the report). Do not compare the two directly.
 
+## 2026-12-13 – Sweden v0.10.0 rehearsal (#194)
+
+Built from an archive of `1555421`. The tag `292bc9c` differs only in the
+integration assertion for versioned names longer than 20 characters. Inputs
+were the existing Topografi 50 LM2026:173692 (2026-10-16), NVDB sverige6
+(2026-11-17), Topografi 100/250/1M LM2026:174946/174947/181367 and grid 50+
+LM2026:176630. Ten workers. A separate two-worker Täby and Storuman smoke
+test overlapped the Garmin build, so timings are indicative. No unmapped
+Topografi 50 object types or missing column warnings.
+
+[Garmin report](2026-12-13-build-sweden-v0.10-garmin.json) ·
+[Web report](2026-12-13-build-sweden-v0.10-site.json). Source paths shortened.
+
+| Stage | Result |
+|---|---|
+| Garmin with layout/sweden | 2,199 s, including cold conversion 1,113 s and DEM 85 s |
+| Conversion footprint reported by the build | 22,185 MB, above the 8 GB target |
+| Base and overlay | 2,520,055,808 and 902,144 bytes, both decoded successfully |
+| Base routing | 1,859,494 roads, 41,611 one-way, 1,694 turn restrictions, 5,647 routing islands |
+| Regions | 12 plus shared overlay. All IMG descriptions contain 0.10.0 |
+| Web, conversion reused | 2,104 s for vector, style, terrain, search, car-graph and foot-graph |
+| PMTiles headers | 658,309 vector tiles z0–14 and 9,849 WebP terrain tiles z0–11 |
+| Search | 652,558 names, 6,916 JSON files plus pack |
+| Car graph | 2,685,432 nodes, 5,754,024 arcs, 1,603 turn pairs |
+| Walking and cycling | 4,744,168 nodes, 13,270,308 arcs. All eight [distance checks](2026-12-13-foot-v1.md) matched |
+
+The delivery prototype at `a7f9da0` verified SHA-256 for 7,234 files across
+nine products. Comparing the Garmin subset to the v0.9.0 delivery at zero
+tolerance changed only the recorded offline total (+1 byte in manifest.json).
+This compares metrics, not file identity. The two municipality dev images
+also passed decode verification. The disconnected municipal networks are
+unsuitable for testing regional routing.
+
+This rehearsed builds and verification from existing extracts. New deliveries,
+device acceptance of these new files and website deployment remain separate.
+No map data was published.
+
 ## 2026-12-12 – Sweden v0.9.0 (#179, allemanskartan.se#12)
 
 Built `c68055a` with the 12 regions of `layout/sweden`, the NVDB extract `sverige6` (county files
