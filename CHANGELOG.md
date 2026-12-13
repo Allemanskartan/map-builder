@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Walking and cycling graph** (#188). The explicit product `foot-graph` writes
+  [spatial routing blocks and separate geometry](docs/foot-graph.md) for offline
+  browser routing. Existing web and Garmin product selections are unchanged.
+
 - **The map version on the device** (#184): the base map, its region files and the snowmobile
   overlay are named with the tool version, e.g. *Allemanskartan 0.9.0* and *Allemanskartan Skoter
   0.9.0*, in mkgmap's family name, series name and description, and `--product-version` is set
