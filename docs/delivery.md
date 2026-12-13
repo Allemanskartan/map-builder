@@ -1,0 +1,60 @@
+# Inventory and compare completed deliveries
+
+Run locally after the [data refresh](data-refresh.md). Keep a separate output
+directory per build invocation. A later invocation in the same directory
+overwrites build-report.json. A report covers only the products of that invocation.
+Use the same code, inputs, region and NVDB extract for both builds.
+
+```sh
+# Capture the full SHA before building from a clean checkout.
+revision=$(git rev-parse HEAD)
+# Example for LM2026:173692. Replace both values for a new delivery.
+uv run allemanskartan delivery create dist/current \
+  garmin/build-report.json site/build-report.json \
+  --revision "$revision" --delivery LM2026:173692 --topografi50 2026-10-16
+uv run allemanskartan delivery verify dist/current
+uv run allemanskartan delivery compare dist/accepted/delivery.json dist/current/delivery.json
+```
+
+The root holds delivery.json and the two subdirectories in this example.
+Reports and product files are relative to that root. For a single build,
+give its output directory as root and just build-report.json. Creation
+atomically replaces delivery.json after all supplied reports have been read.
+Keep the accepted copy separately. The command never publishes or deletes data.
+
+## Contract v1
+
+The JSON contains the builder version, operator-supplied commit and Topografi 50
+delivery ID and data date, NVDB dates from the report, region IDs and bounding
+boxes, development mode, tool versions, products and numeric metrics. Inputs
+declared by the operator are not independently authenticated. A conflict with
+source dates in product metadata, duplicate product, inconsistent common build
+metrics or reported missing columns stops creation. Record other source
+deliveries such as the terrain grid and overview products in the release log.
+
+For each product, format is the index version, MapLibre style version,
+PMTiles version or garmin-img. Each file has a relative path, byte count and
+lowercase SHA-256. Include both sprite densities, search pack and all referenced
+files. Product totals include metadata. Use the existing offline manifest,
+search and graph indices for their individual client contracts.
+
+Creation checks references, available declared sizes and existing hashes.
+Verify re-reads recorded files, counts and hashes. These checks cover only
+reported products. Neither command establishes that the expected product set
+was requested or that an IMG or a route works. Run the independent IMG,
+graph and device checks and keep the manifest outside public release assets.
+
+## Comparison
+
+Compare the same region and mode. Product and format changes, missing or new
+metrics, any change from zero and absolute relative changes above 5% trigger
+review. Override with `--percent 0` for repeated identical inputs. The 5%
+default is a triage choice, not a cartographic tolerance. Compare returns 0
+for no findings, 1 for review, 2 for invalid input or incompatible coverage.
+It compares metadata only. Verify each delivery separately before comparing.
+
+Metrics include output sizes and counts, individual region sizes, addressed
+tiles, converted features, NVDB network statistics, Garmin routing islands,
+search categories and graph counts where available. Hashes identify files
+within a build. Changed bytes alone can reflect timestamps. Compare known
+routes and object classes separately, especially when source structure changes.
