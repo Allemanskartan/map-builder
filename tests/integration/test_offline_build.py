@@ -44,8 +44,9 @@ def test_layout_build_writes_one_file_per_region(data_dir, tmp_path):
     versioned = f"Allemanskartan {__version__}".encode()
     assert versioned in (out / report["outputs"]["topo50"]["file"]).read_bytes()
     for area in manifest["areas"]:
-        head = (out / "offline" / area["files"][0]["file"]).read_bytes()[:0x200]
-        assert versioned in head  # family and series names (MPS)
+        image = (out / "offline" / area["files"][0]["file"]).read_bytes()
+        assert versioned in image[0x200:]  # family and series names outside the IMG header
+        head = image[:0x200]
         # The description is stored in two header fields (20 + 30 characters).
         desc = (head[0x49:0x5D] + head[0x65:0x83]).decode("ascii").rstrip()
         assert desc.startswith(f"Allemanskartan {__version__} {area['id']}")
