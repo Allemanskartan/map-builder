@@ -2,6 +2,8 @@
 
 Status: **Accepted** · 2026-12-01 (#145; follow-ups #146, #147, #148)
 
+The routing proposal was superseded by [0013](0013-static-map-products.md).
+
 ## Context
 The project website, allemanskartan.se, shows the same map in the browser as on the device.
 Its architecture is decided in the website repository's ADR-0001: static PMTiles on object
