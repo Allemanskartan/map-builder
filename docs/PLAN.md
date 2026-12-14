@@ -1,4 +1,14 @@
-# Plan — Topografi 50 → Garmin `.img`
+# Map-builder architecture and plan
+
+The current goal is reproducible Swedish maps for Garmin and the web, styled
+after Karta 1:50 000, with search and offline routing. Start with
+[ADR-0013](adr/0013-static-map-products.md) for product boundaries, the
+[refresh procedure](data-refresh.md) for operations and
+[GitHub milestones](https://github.com/Allemanskartan/map-builder/milestones)
+for planned work. The original scope, experiments and milestones below are
+historical. Later ADRs and device results take precedence.
+
+## Original plan — Topografi 50 → Garmin `.img`
 
 Status: **accepted** 2026-11-18 (all proposals in §13 approved). The `spikes/` folder holds
 throw-away experiments that de-risked the plan (see [spikes.md](spikes.md)); work is tracked
