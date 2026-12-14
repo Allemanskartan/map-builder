@@ -81,6 +81,21 @@ def main(argv: list[str] | None = None) -> int:
     )
     sub = p.add_subparsers(dest="cmd", required=True)
 
+    delivery_cmd = sub.add_parser("delivery", help="inventory and check completed builds")
+    actions = delivery_cmd.add_subparsers(dest="action", required=True)
+    create = actions.add_parser("create", help="write delivery.json from reports relative to ROOT")
+    create.add_argument("root", type=Path)
+    create.add_argument("reports", nargs="+", type=Path)
+    create.add_argument("--revision", required=True, help="builder commit SHA")
+    create.add_argument("--delivery", required=True, help="Topografi 50 delivery ID")
+    create.add_argument("--topografi50", required=True, help="data date YYYY-MM-DD")
+    check = actions.add_parser("verify", help="check all recorded files against delivery.json")
+    check.add_argument("root", type=Path)
+    compare = actions.add_parser("compare", help="report changes from an accepted delivery")
+    compare.add_argument("baseline", type=Path)
+    compare.add_argument("candidate", type=Path)
+    compare.add_argument("--percent", type=float, default=5)
+
     t = sub.add_parser("tools", help="manage pinned external tools (mkgmap, splitter)")
     tsub = t.add_subparsers(dest="tools_cmd", required=True)
     tsub.add_parser("fetch", help="download and verify mkgmap and splitter")
@@ -206,6 +221,30 @@ def main(argv: list[str] | None = None) -> int:
 
     a = p.parse_args(argv)
     cache = a.cache or tools.cache_dir()
+
+    if a.cmd == "delivery":
+        from . import delivery
+
+        try:
+            if a.action == "compare":
+                changes = delivery.compare(
+                    delivery.load(a.baseline), delivery.load(a.candidate), a.percent
+                )
+                for change in changes:
+                    print(change)
+                print(f"{len(changes)} changes for review")
+                return int(bool(changes))
+            if a.action == "create":
+                manifest = delivery.create(a.root, a.reports, a.revision, a.delivery, a.topografi50)
+                delivery.save(a.root, manifest)
+                print(a.root / "delivery.json")
+            else:
+                delivery.verify(a.root, delivery.load(a.root / "delivery.json"))
+                print("All recorded files verified")
+            return 0
+        except (OSError, ValueError, TypeError, KeyError) as error:
+            print(f"delivery: {error}", file=sys.stderr)
+            return 2
 
     if a.cmd == "tools":
         if a.tools_cmd == "fetch":

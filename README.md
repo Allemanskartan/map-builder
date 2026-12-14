@@ -197,6 +197,8 @@ continue to come from Topografi 50. See the [overview source plan](docs/overview
 
 ### Rebuild after editing a style
 
+See [delivery checks](docs/delivery.md) for a local inventory and baseline comparison.
+
 Run the same `build` command after editing the style. Data conversion, geographic
 extracts and Garmin tile splitting are reused for matching inputs. Only products
 with a changed generated style are recompiled. The first build fingerprints its
