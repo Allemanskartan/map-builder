@@ -2,7 +2,8 @@
 
 From new deliveries of Topografi 50 and NVDB to a release map for the device and new tiles for
 the website (#128). Written 2026-12-04 from the deliveries and builds of November and December
-2026. It has not been followed from start to end yet: correct it where reality differs.
+2026. The December rehearsal (#194) reuses the existing source deliveries. The first
+refresh with fresh inputs, device acceptance and publication is still pending (#128).
 
 Plan for about 90 minutes of computer time, plus the downloads, the check on the device and the
 upload. The builds need a Mac with 16 GB RAM and about 80 GB of free disk.
@@ -172,7 +173,10 @@ percent at most.
 
 ## 5. Build the device map
 
-Commit everything first and note the commit. The release map must come from code that is on `main`.
+Prepare the version in pyproject.toml and src/allemanskartan/__init__.py
+and refresh uv.lock before the final build. Since #184 the version appears
+on the device, so bumping it afterwards mislabels the maps. Commit first and
+record the full SHA. Build the release map from code on `main`.
 
 ```bash
 uv run allemanskartan build --region sweden --jobs 10 --topo250-dir "$SMALL/topo250/gpkg" \
@@ -218,6 +222,32 @@ Old stages are never removed. A Sweden build leaves 11–14 GB in `<cache>/stage
 about 4 GB more. `allemanskartan cache clean` removes them after the release. The next build then starts cold.
 
 ## 6. Build the web tiles
+
+For a complete rehearsal use one web build. Each invocation replaces
+build-report.json, even when it leaves previously built files in place.
+Keep the Garmin and web reports in different directories. The explicit
+foot-graph product is not added by --web.
+
+```bash
+uv run allemanskartan build --region sweden --jobs 10 \
+  --products vector,terrain,search,car-graph,foot-graph \
+  --topo100-dir "$SMALL/topo100/gpkg" --topo250-dir "$SMALL/topo250/gpkg" \
+  --topo1m-dir "$SMALL/topo1m/gpkg" --nvdb-dir "$CACHE/nvdb/$NAME" \
+  --dem-dir "$DEM" --out dist/web-refresh
+uv run python -m allemanskartan.foot_check dist/web-refresh/web/foot-graph
+```
+
+Check the [walking and cycling blocks](foot-graph.md) whenever Topografi 50,
+NVDB, access logic or network joins change. Check the car graph on those
+changes too. Both require one national conversion. The two municipalities
+in step 4 cannot test connectivity across independently converted regions.
+Compare route reachability, distances and block counts with the
+[reference probes](benchmarks/2026-12-13-foot-v1.md).
+
+For partial rebuilds use the commands below with distinct output folders
+if you need to keep multiple reports.
+
+**Vector only**
 
 ```bash
 uv run allemanskartan build --region sweden --products vector --jobs 10 \
@@ -288,10 +318,11 @@ uv run python scripts/web_outside.py "$SMALL/topo1m/gpkg" "$SMALL/topo100/gpkg" 
 1. **Benchmark.** Add an entry to [docs/benchmarks/README.md](benchmarks/README.md): commit,
    deliveries, times, sizes and what `verify` said. Copy `build-report.json` there as
    `<date>-build-sweden-<version>.json` and remove your home folder from its paths.
-2. **Device.** Copy the maps with `allemanskartan install` and go through the
+2. **Device.** Identify the SD card by its contents and capacity. Both volumes can have
+   the same label. Use the card for test files and avoid writing to internal flash. Go through the
    [release checklist](device-testing.md#release-checklist) on the Montana 700.
-3. **Release.** Raise the version in `pyproject.toml` and `src/allemanskartan/__init__.py`, and update
-   `CHANGELOG.md`, the README and the release status in `AGENTS.md`. Tag that commit. The release
+3. **Release.** Check the built version against the version prepared in step 5,
+   update `CHANGELOG.md`, README and `AGENTS.md`, and tag the verified revision. The release
    notes state the **delivery dates**:
    - Topografi 50: delivery number and data date. The date is `last_change` in the GeoPackage:
      `sqlite3 "$CACHE/gpkg/mark_sverige.gpkg" "select max(last_change) from gpkg_contents"`.
