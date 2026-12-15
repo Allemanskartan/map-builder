@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Roundabouts in the car graph** (#203). Arcs on a roundabout (NVDB *Cirkulationsplats*) carry
+  flag bit 3 in `car-graph.bin`, so the website can give one instruction with the exit's number.
+  The format version stays 1: older readers ignore the bit. Routes, times, bans and shapes are
+  unchanged. [docs/car-graph.md](docs/car-graph.md#roundabouts) describes how exits are counted and
+  when the number is left out.
+
 ## v0.10.0 – 2026-12-13
 
 "Foot and bike graph". Code and styles only. Sweden graph verified with

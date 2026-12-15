@@ -188,3 +188,105 @@ def test_varints_round_trip():
     data, n = cg.varints(v)
     assert leb128(data) == v.tolist() and n.tolist() == [1, 1, 1, 2, 2, 3, 5, 5]
     assert [unzig(int(z)) for z in cg.zigzag(np.array([0, -1, 1, -64, 64]))] == [0, -1, 1, -64, 64]
+
+
+# A four-arm roundabout (#203), about 30 m across, driven anticlockwise: N → W → X → S → E → N.
+# The west arm has split carriageways: in at W, out at X. The north exit is banned from the ring.
+# The east arm meets a side road 60 m out, an ordinary junction near the roundabout.
+R = {
+    101: (18.1000, 59.30027),  # N on the ring
+    102: (18.09948, 59.30000),  # W
+    103: (18.09963, 59.29981),  # X, the west exit
+    104: (18.1000, 59.29973),  # S
+    105: (18.10052, 59.30000),  # E
+    111: (18.1000, 59.3010),  # north arm end
+    112: (18.0980, 59.30010),  # west entry carriageway start
+    113: (18.0980, 59.29985),  # west exit carriageway end
+    114: (18.1000, 59.2990),  # south arm end
+    115: (18.1015, 59.30000),  # on the east arm, 60 m out: the side road
+    116: (18.1030, 59.30000),  # east arm end
+    117: (18.1015, 59.3008),  # side road end
+}
+
+
+def write_roundabout(d):
+    d.mkdir()
+    with osmium.SimpleWriter(str(d / cg.NODE_FILE)) as w:
+        for i in (101, 102, 103, 104, 105, 115):
+            w.add_node(osmium.osm.mutable.Node(id=i, location=R[i]))
+    with osmium.SimpleWriter(str(d / cg.WAY_FILE)) as w:
+        for i in (111, 112, 113, 114, 116, 117):
+            w.add_node(osmium.osm.mutable.Node(id=i, location=R[i]))
+        road = {"lm:net": "bil", "maxspeed": "50", "lm:klass": "5"}
+        ring = {**road, "junction": "roundabout", "oneway": "yes", "maxspeed": "30"}
+        for wid, nodes, extra in (
+            (201, [101, 102], ring),
+            (202, [102, 103], ring),
+            (203, [103, 104], ring),
+            (204, [104, 105], ring),
+            (205, [105, 101], ring),
+            (211, [101, 111], road),  # north, two-way
+            (212, [112, 102], {**road, "oneway": "yes"}),  # west in
+            (213, [103, 113], {**road, "oneway": "yes"}),  # west out
+            (214, [104, 114], road),  # south, two-way
+            (215, [105, 115], road),  # east, two-way
+            (216, [115, 116], road),
+            (217, [115, 117], road),  # side road
+        ):
+            w.add_way(osmium.osm.mutable.Way(id=wid, nodes=nodes, tags=extra))
+        w.add_relation(
+            osmium.osm.mutable.Relation(
+                id=221,
+                members=[("w", 205, "from"), ("n", 101, "via"), ("w", 211, "to")],
+                tags={"type": "restriction", "restriction": "no_right_turn"},
+            )
+        )
+
+
+@pytest.fixture(scope="module")
+def roundabout(tmp_path_factory):
+    d = tmp_path_factory.mktemp("roundabout")
+    write_roundabout(d / "convert")
+    graph = cg.build(cg.read([d / "convert"]))
+    detail = cg.write(graph, d / "out", {"built": "2026-12-15"})
+    return read_files(d / "out"), detail, d / "out"
+
+
+def test_roundabout_arcs_are_flagged_in_the_direction_of_travel(roundabout):
+    f, detail, out = roundabout
+    n = {k: node_at(f, *R[k]) for k in R}
+    ring = [(101, 102), (102, 103), (103, 104), (104, 105), (105, 101)]
+    for a, b in ring:
+        assert f["flags"][arc(f, n[a], n[b])] & cg.ROUNDABOUT_BIT, (a, b)
+        assert arc(f, n[b], n[a]) is None  # one-way: no arc against the ring
+    # Approaches and exits are not on the roundabout, in either direction, also where the reverse
+    # arc shares the shape of the forward one (twin).
+    for a, b in (
+        (101, 111),
+        (111, 101),
+        (112, 102),
+        (103, 113),
+        (104, 114),
+        (114, 104),
+        (105, 115),
+        (115, 105),
+        (115, 117),
+    ):
+        x = arc(f, n[a], n[b])
+        assert x is not None and not f["flags"][x] & cg.ROUNDABOUT_BIT, (a, b)
+    assert f["flags"][arc(f, n[111], n[101])] & cg.TWIN_BIT
+    # The entry-only carriageway has no way out of the ring at W, the exit-only none in at X.
+    assert arc(f, n[102], n[112]) is None and arc(f, n[113], n[103]) is None
+    # The banned exit is a pair of arcs, as any other ban.
+    assert f["bans"].tolist() == [[arc(f, n[105], n[101]), arc(f, n[101], n[111])]]
+    assert detail["roundabout_ways"] == 5 and detail["roundabout_arcs"] == 5
+    assert detail["roundabout_two_way"] == 0
+    meta = json.loads((out / cg.META).read_text())
+    assert meta["flags"]["roundabout"] == cg.ROUNDABOUT_BIT == 8
+    assert meta["counts"]["roundabout_arcs"] == 5 and meta["version"] == 1
+
+
+def test_roads_without_the_tag_are_not_flagged(built):
+    f, detail, _ = built
+    assert not np.any(f["flags"] & cg.ROUNDABOUT_BIT)
+    assert detail["roundabout_arcs"] == 0
