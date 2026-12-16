@@ -15,6 +15,8 @@ join nodes of `kommunikation.osm.pbf`), so both give the same roads.
   when boarding from land (`FERRY`).
 - **Roundabouts.** Arcs on a way with `junction=roundabout` carry a flag, so the site can
   give one instruction with the exit's number instead of a turn at each arm (#203).
+- **Ramps.** Arcs on a way with `lm:ramp=yes` (NVDB link role *Gren* of a numbered road)
+  carry a flag, so the site can say *Ta avfarten* and *Kör upp på* for shallow forks (#202).
 - **Turn bans.** Each `type=restriction` relation becomes pairs of arcs (into the via node,
   out of it) that a route must not take in a row. `only_*` bans every other way out.
 - **Shape.** The road between two nodes, simplified to `SHAPE_TOLERANCE` metres, in a file
@@ -50,6 +52,7 @@ FERRY = ((0, 12, 10), (5, 20, 15), (20, 35, 30), (50, 50, 30))
 SHAPE_TOLERANCE = 5.0  # metres
 FERRY_BIT, MOTORWAY_BIT, TWIN_BIT = 1, 2, 4  # TWIN: the shape is the reverse arc's, reversed
 ROUNDABOUT_BIT = 8  # the arc runs on a roundabout (NVDB Cirkulationsplats, #203)
+RAMP_BIT = 16  # the arc runs on a ramp (NVDB Vägnummer link role Gren, #202)
 EARTH_R = 6371008.8
 
 
@@ -110,6 +113,7 @@ class _Reader(osmium.SimpleHandler):
             (FERRY_BIT if t.get("lm:farja") == "yes" else 0)
             | (MOTORWAY_BIT if "lm:motorvag" in t else 0)
             | (ROUNDABOUT_BIT if t.get("junction") == "roundabout" else 0)
+            | (RAMP_BIT if t.get("lm:ramp") == "yes" else 0)
         )
 
     def relation(self, r):
@@ -293,7 +297,7 @@ def build(ways: Ways, log: Callable[[str], None] = lambda _: None) -> Graph:
     M = len(edge)
     first = np.zeros(N + 1, np.uint32)
     first[1:] = np.cumsum(np.bincount(tail, minlength=N))
-    arc_flags = wflags[ew[edge]] & (FERRY_BIT | MOTORWAY_BIT | ROUNDABOUT_BIT)
+    arc_flags = wflags[ew[edge]] & (FERRY_BIT | MOTORWAY_BIT | ROUNDABOUT_BIT | RAMP_BIT)
     arc_of = np.full((E, 2), -1, np.int64)  # (edge, against) → arc
     arc_of[edge, rev.astype(np.int64)] = np.arange(M)
 
@@ -366,6 +370,8 @@ def build(ways: Ways, log: Callable[[str], None] = lambda _: None) -> Graph:
         "roundabout_arcs": int(np.count_nonzero(ring_arcs)),
         # Roundabout edges a car may drive both ways: the site gives no exit number on them.
         "roundabout_two_way": int(np.count_nonzero(on_ring & (oneway[ew] == 0))),
+        "ramp_ways": int(np.count_nonzero(wflags & RAMP_BIT)),
+        "ramp_arcs": int(np.count_nonzero(arc_flags & RAMP_BIT)),
         "shape_points": shape_points,
     }
     log(f"car-graph: {N} nodes, {M} arcs, {round(km)} km, {len(ban_array)} turn bans")
@@ -445,13 +451,15 @@ def write(g: Graph, dest: Path, meta: dict) -> dict:
         **meta,
         "files": {GRAPH: detail["graph_bytes"], SHAPE: detail["shape_bytes"]},
         "counts": {
-            k: g.stats[k] for k in ("nodes", "arcs", "edges", "bans", "km", "roundabout_arcs")
+            k: g.stats[k]
+            for k in ("nodes", "arcs", "edges", "bans", "km", "roundabout_arcs", "ramp_arcs")
         },
         "flags": {
             "ferry": FERRY_BIT,
             "motorway": MOTORWAY_BIT,
             "twin": TWIN_BIT,
             "roundabout": ROUNDABOUT_BIT,
+            "ramp": RAMP_BIT,
         },
         "speed": {
             "class_factor": list(CLASS_FACTOR),
