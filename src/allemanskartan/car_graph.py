@@ -21,15 +21,19 @@ join nodes of `kommunikation.osm.pbf`), so both give the same roads.
   out of it) that a route must not take in a row. `only_*` bans every other way out.
 - **Shape.** The road between two nodes, simplified to `SHAPE_TOLERANCE` metres, in a file
   of its own (`car-shape.bin`) so that the route line follows the bends.
+- **Posted limits.** The signed limit of each arc's direction of travel (`lm:hastighet_fram`
+  or `_bak`), kept apart from the routing time, in a file of its own (`car-limits.bin`) tied
+  to the graph by a checksum, so the site can show a speed sign (#200).
 
-Format: docs/car-graph.md. The build writes `car-graph.bin`, `car-shape.bin` and
-`car-graph.json` to <out>/web/car-graph/.
+Format: docs/car-graph.md. The build writes `car-graph.bin`, `car-shape.bin`,
+`car-limits.bin` and `car-graph.json` to <out>/web/car-graph/.
 """
 
 from __future__ import annotations
 
 import array
 import json
+import zlib
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -42,7 +46,10 @@ VERSION = 1
 GRAPH_MAGIC = 0x47434B41  # "AKCG" little-endian
 SHAPE_MAGIC = 0x53434B41  # "AKCS"
 WAY_FILE, NODE_FILE = "nvdb_vagnat.osm.pbf", "kommunikation.osm.pbf"
+LIMITS_MAGIC = 0x4C434B41  # "AKCL"
+LIMITS_VERSION = 1
 GRAPH, SHAPE, META = "car-graph.bin", "car-shape.bin", "car-graph.json"
+LIMITS = "car-limits.bin"
 
 # Share of the speed limit a car keeps, by functional road class (lm:klass 0–9).
 CLASS_FACTOR = (0.95, 0.92, 0.9, 0.88, 0.85, 0.82, 0.78, 0.75, 0.7, 0.6)
@@ -54,6 +61,20 @@ FERRY_BIT, MOTORWAY_BIT, TWIN_BIT = 1, 2, 4  # TWIN: the shape is the reverse ar
 ROUNDABOUT_BIT = 8  # the arc runs on a roundabout (NVDB Cirkulationsplats, #203)
 RAMP_BIT = 16  # the arc runs on a ramp (NVDB Vägnummer link role Gren, #202)
 EARTH_R = 6371008.8
+# Posted limits (#200): km/h per arc, 0 where there is no numeric limit; why, in these bits.
+LIMIT_CONDITIONAL = 1  # NVDB has a deviating limit at certain times or for certain vehicles
+LIMIT_WALKING = 2  # gångfart: walking pace, no number
+LIMIT_VARIABLE = 4  # varierande: set by variable signs
+LIMIT_CONFLICT = 8  # speed rows that disagree
+LIMIT_WORDS = {"gångfart": LIMIT_WALKING, "varierande": LIMIT_VARIABLE, "konflikt": LIMIT_CONFLICT}
+
+
+def posted_limit(value: str | None, conditional: bool) -> tuple[int, int]:
+    """(km/h, info bits) of an `lm:hastighet_*` value; (0, 0) where there is none."""
+    info = LIMIT_CONDITIONAL if conditional else 0
+    if value and value.isdigit() and 0 < int(value) < 256:
+        return int(value), info
+    return 0, info | LIMIT_WORDS.get(value or "", 0)
 
 
 @dataclass
@@ -69,6 +90,9 @@ class Ways:
     kmh: array.array = field(default_factory=lambda: array.array("B"))
     klass: array.array = field(default_factory=lambda: array.array("B"))
     flags: array.array = field(default_factory=lambda: array.array("B"))
+    # Posted limit and its info bits (#200), along and against the way.
+    limit: array.array = field(default_factory=lambda: array.array("B"))  # 2 per way
+    limit_info: array.array = field(default_factory=lambda: array.array("B"))
     # (from way, via node, to way, kind)
     restrictions: list[tuple[int, int, int, str]] = field(default_factory=list)
     closed: int = 0
@@ -115,6 +139,12 @@ class _Reader(osmium.SimpleHandler):
             | (ROUNDABOUT_BIT if t.get("junction") == "roundabout" else 0)
             | (RAMP_BIT if t.get("lm:ramp") == "yes" else 0)
         )
+        for side in ("fram", "bak"):
+            kmh, info = posted_limit(
+                t.get(f"lm:hastighet_{side}"), t.get(f"lm:hastighet_{side}_villkor") == "yes"
+            )
+            W.limit.append(kmh)
+            W.limit_info.append(info)
 
     def relation(self, r):
         kind = r.tags.get("restriction", "")
@@ -211,6 +241,8 @@ class Graph:
     head: np.ndarray  # uint32, M
     time: np.ndarray  # uint32 deciseconds, M
     flags: np.ndarray  # uint8, M
+    limit: np.ndarray  # uint8 km/h, M: the posted limit in the arc's direction, 0 = none
+    limit_info: np.ndarray  # uint8, M: LIMIT_* bits
     bans: np.ndarray  # uint32 (B, 2): from arc, to arc; sorted
     shape_bytes: np.ndarray  # int64, M: bytes of each arc's shape in `shape`
     shape: np.ndarray  # uint8
@@ -351,6 +383,11 @@ def build(ways: Ways, log: Callable[[str], None] = lambda _: None) -> Graph:
     )
     arc_flags = arc_flags | np.where(twin, TWIN_BIT, 0).astype(np.uint8)
 
+    # Posted limits (#200): the way's limit along it, or against it for a reverse arc.
+    side = ew[edge] * 2 + rev.astype(np.int64)
+    limit = np.frombuffer(ways.limit, np.uint8)[side]
+    limit_info = np.frombuffer(ways.limit_info, np.uint8)[side]
+
     km = float(length.sum() / 1000)
     on_ring = (wflags[ew] & ROUNDABOUT_BIT) > 0
     ring_arcs = (arc_flags & ROUNDABOUT_BIT) > 0
@@ -373,6 +410,14 @@ def build(ways: Ways, log: Callable[[str], None] = lambda _: None) -> Graph:
         "ramp_ways": int(np.count_nonzero(wflags & RAMP_BIT)),
         "ramp_arcs": int(np.count_nonzero(arc_flags & RAMP_BIT)),
         "shape_points": shape_points,
+        "limit_arcs": int(np.count_nonzero(limit)),
+        "limit_conditional_arcs": int(np.count_nonzero(limit_info & LIMIT_CONDITIONAL)),
+        "limit_walking_arcs": int(np.count_nonzero(limit_info & LIMIT_WALKING)),
+        "limit_variable_arcs": int(np.count_nonzero(limit_info & LIMIT_VARIABLE)),
+        "limit_conflict_arcs": int(np.count_nonzero(limit_info & LIMIT_CONFLICT)),
+        "limit_missing_arcs": int(
+            np.count_nonzero((limit == 0) & ((limit_info | LIMIT_CONDITIONAL) == LIMIT_CONDITIONAL))
+        ),
     }
     log(f"car-graph: {N} nodes, {M} arcs, {round(km)} km, {len(ban_array)} turn bans")
     return Graph(
@@ -382,6 +427,8 @@ def build(ways: Ways, log: Callable[[str], None] = lambda _: None) -> Graph:
         head=head.astype(np.uint32),
         time=np.maximum(1, np.round(t * 10)).astype(np.uint32),
         flags=arc_flags.astype(np.uint8),
+        limit=limit.astype(np.uint8),
+        limit_info=limit_info.astype(np.uint8),
         bans=ban_array,
         shape_bytes=shape_bytes,
         shape=shape,
@@ -441,15 +488,25 @@ def write(g: Graph, dest: Path, meta: dict) -> dict:
         )
         f.write(counts.tobytes())
         f.write(g.shape.tobytes())
+    crc = _crc32(dest / GRAPH)
+    with open(dest / LIMITS, "wb") as f:
+        f.write(np.array([LIMITS_MAGIC, LIMITS_VERSION, M, crc], np.uint32).tobytes())
+        f.write(np.ascontiguousarray(g.limit, np.uint8).tobytes())
+        f.write(np.ascontiguousarray(g.limit_info, np.uint8).tobytes())
     detail = {
         **g.stats,
         "graph_bytes": (dest / GRAPH).stat().st_size,
         "shape_bytes": (dest / SHAPE).stat().st_size,
+        "limits_bytes": (dest / LIMITS).stat().st_size,
     }
     index = {
         "version": VERSION,
         **meta,
-        "files": {GRAPH: detail["graph_bytes"], SHAPE: detail["shape_bytes"]},
+        "files": {
+            GRAPH: detail["graph_bytes"],
+            SHAPE: detail["shape_bytes"],
+            LIMITS: detail["limits_bytes"],
+        },
         "counts": {
             k: g.stats[k]
             for k in ("nodes", "arcs", "edges", "bans", "km", "roundabout_arcs", "ramp_arcs")
@@ -467,6 +524,26 @@ def write(g: Graph, dest: Path, meta: dict) -> dict:
             "ferry": [{"from_km": a, "kmh": b, "wait_min": c} for a, b, c in FERRY],
         },
         "shape_tolerance_m": SHAPE_TOLERANCE,
+        "limits": {
+            "version": LIMITS_VERSION,
+            "graph_crc32": crc,
+            "unit": "km/h",
+            "info": {
+                "conditional": LIMIT_CONDITIONAL,
+                "walking": LIMIT_WALKING,
+                "variable": LIMIT_VARIABLE,
+                "conflict": LIMIT_CONFLICT,
+            },
+        },
     }
     (dest / META).write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
     return detail
+
+
+def _crc32(path: Path) -> int:
+    """CRC-32 (zlib) of a file, which ties `car-limits.bin` to its `car-graph.bin`."""
+    crc = 0
+    with open(path, "rb") as f:
+        while chunk := f.read(1 << 22):
+            crc = zlib.crc32(chunk, crc)
+    return crc

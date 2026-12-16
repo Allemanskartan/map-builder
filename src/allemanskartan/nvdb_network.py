@@ -47,6 +47,12 @@ KINDS: dict[str, tuple[str, str | None, str | None]] = {
     "net": ("NVDB_DK_O_88_Vagtrafiknat", "Nattyp", None),
     "forbidden": ("NVDB_DK_O_77_ForbjudenFardriktning", None, "DIRECTION"),
     "speed": ("NVDB_DK_O_48_Hastighetsgrans", "Hogsta_tillatna_hastighet", "DIRECTION"),
+    # A deviating limit at certain times or for certain vehicles on the same row (#200).
+    "speedcond": (
+        "NVDB_DK_O_48_Hastighetsgrans",
+        "Avvikande_hastighet__Hogsta_tillatna_hastighet1",
+        "DIRECTION",
+    ),
     "class": ("NVDB_DK_O_38_FunkVagklass", "Klass", None),
     "motorway": ("NVDB_DK_O_19_Motorvag", None, None),
     "motortrafikled": ("NVDB_DK_O_18_Motortrafikled", None, None),
@@ -358,6 +364,7 @@ GDB_KINDS: dict[str, tuple[str, str | None, dict | None]] = {
     "net": ("TNE_FT_Vagtrafiknat_1", "Vagtr_", GDB_NET),
     "forbidden": ("TNE_FT_ForbjudenFardriktning_1", None, None),
     "speed": ("TNE_FT_Hastighetsgrans_1", "Hogst_", GDB_SPEED),
+    "speedcond": ("TNE_FT_Hastighetsgrans_1", "Hogst_432", GDB_SPEED),  # #200
     "class": ("TNE_FT_FunkVagklass_1", "Klass_", None),
     "motorway": ("TNE_FT_Motorvag_1", None, None),
     "motortrafikled": ("TNE_FT_Motortrafikled_1", None, None),
@@ -373,7 +380,7 @@ GDB_KINDS: dict[str, tuple[str, str | None, dict | None]] = {
     "roundabout": ("TNE_FT_Cirkulationsplats_1", None, None),
     "roadnumber": ("TNE_FT_Vagnummer_1", "Huvud_", None),
 }
-GDB_DIRECTED = frozenset({"forbidden", "speed", "trafficban"})
+GDB_DIRECTED = frozenset({"forbidden", "speed", "speedcond", "trafficban"})
 # tne_d_407_1 (Gäller fordon), the codes that matter for cars; tne_d_25_1 (Gäller genomfart)
 # 10 = sant; tne_d_linkrole 4 = Gren (ramp). Europaväg and ISHOST are -1 for yes.
 GDB_VEHICLE = {

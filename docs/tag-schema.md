@@ -69,7 +69,7 @@ It works in aligned 50 km blocks, with joins confined to each block. The union
 preserves clearings, water and other holes in the source forest. The default
 style uses it at resolution 20.
 
-Schema history: 11 drops known NVDB errors listed in `nvdb_corrections` (#199); 10 adds `lm:hinder` and closes the NVDB car network at road barriers (#201); 9 adds web town names; 8 adds `ref`, `junction`, `lm:stangd` and walking-pace `maxspeed` to the NVDB road network (#140–#143); 7 adds the NVDB road network theme `nvdb_vagnat` (#112), `lm:route` and `nvdb_anslutning` (#113); 6 adds `lm:kommun` and `lm:lan` (#72); 5 adds `lm:i_bebyggelse` (#16); 4 adds `lm:gatunamn_nvdb` (issue #60); 3 adds `lm:ov`.
+Schema history: 12 adds the posted limit per direction `lm:hastighet_fram`, `lm:hastighet_bak` and their `_villkor` (#200); 11 drops known NVDB errors listed in `nvdb_corrections` (#199); 10 adds `lm:hinder` and closes the NVDB car network at road barriers (#201); 9 adds web town names; 8 adds `ref`, `junction`, `lm:stangd` and walking-pace `maxspeed` to the NVDB road network (#140–#143); 7 adds the NVDB road network theme `nvdb_vagnat` (#112), `lm:route` and `nvdb_anslutning` (#113); 6 adds `lm:kommun` and `lm:lan` (#72); 5 adds `lm:i_bebyggelse` (#16); 4 adds `lm:gatunamn_nvdb` (issue #60); 3 adds `lm:ov`.
 
 ## NVDB road network (`nvdb_vagnat`)
 
@@ -98,6 +98,8 @@ roads. Unlike the Topografi 50 themes it has topology:
 | `lm:net` | `Vagtrafiknat.Nattyp` | `bil` (bilnät), `cykel` (cykelnät) or `gang` (gångnät); bilnät wins where a piece is in several |
 | `oneway` | `ForbjudenFardriktning.DIRECTION` | `-1` when travel along the link sequence is forbidden (`Med`), `yes` when against it (`Mot`) |
 | `maxspeed` | `Hastighetsgrans.Hogsta_tillatna_hastighet`, `Gagata`, `Gangfartsomrade`, `ForbudTrafik` | km/h, the lower limit of the two directions; `gångfart` (walking pace) is 5, and so are pedestrian streets, walking-pace zones and roads banned to through traffic (#141), except the NVDB rows that `nvdb_corrections` lists as errors (#199); absent for `varierande` |
+| `lm:hastighet_fram`, `lm:hastighet_bak` | `Hastighetsgrans.Hogsta_tillatna_hastighet`, `DIRECTION` | the posted limit along the way and against it (#200): km/h, `gångfart`, `varierande`, or `konflikt` where the rows for that direction disagree; absent where there is no row. Unlike `maxspeed`, no penalty changes it |
+| `lm:hastighet_fram_villkor`, `lm:hastighet_bak_villkor` | `Hastighetsgrans.Avvikande_hastighet__Hogsta_tillatna_hastighet1` (FileGDB `Hogst_432_795`) | `yes` where a deviating limit applies at certain times or for certain vehicles (#200) |
 | `lm:klass` | `FunkVagklass.Klass` | functional road class 0 (most important) – 9 |
 | `lm:motorvag` | `Motorvag`, `Motortrafikled` | `motorvag` or `motortrafikled` |
 | `name` | `Gatunamn.Namn`, `Vagnummer` | street name; the road number where there is none, and on motorways and motortrafikleder (#143) |
