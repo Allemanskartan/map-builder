@@ -115,7 +115,8 @@ barriers close short pieces to cars (#201), `nvdb_corrections` drops known NVDB 
 Sandavägen), the web car graph flags roundabouts and ramps (#203, #202) and gets posted limits in
 `car-limits.bin` (#200). Tag schema 12; needs a new `nvdb extract` (`sverige8`). Sweden 2.53 GB in
 514 tiles, 1,983,986 roads, 5,647 routing islands; 32 min with a cold conversion (23.7 GB
-footprint). Montana check: see the release PR.
+footprint). Montana 700 (2026-12-16, SD card): car routes go round the locked gate on Hagbyvägen
+and along Sandavägen (docs/device-testing.md).
 
 **v0.10.0** (2026-12-13) – Foot and bike graph (#188) and versioned map names (#184).
 Explicit `--products foot-graph` with `--nvdb-dir`, one joined conversion, spatial

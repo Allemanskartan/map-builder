@@ -87,6 +87,26 @@ build, device firmware, scale and result here when a check is complete.
   Check the physical display at normal riding brightness, especially the grey
   dashed routes against snow or open terrain.
 
+## 2026-12-16 – v0.11.0 release check (#199, #201)
+
+Montana 700, firmware 25.70. Sweden build of `e02089f` (2.53 GB) and the snowmobile overlay on the
+32 GB SD card, replacing v0.9.0. Map Manager lists *Allemanskartan 0.11.0* and *Allemanskartan
+Skoter 0.11.0*. Waypoints and routes in `allemanskartan-v011-tests.gpx`, planned with the car
+profile in the *Route Planner*. Screenshots in `dist/montana-2026-12-16-v0110/`.
+
+| Check | Result |
+|---|---|
+| C11 car Hagbyvägen north → south, past the locked gate (#201) | ✅ 327 m, 1:09, round the gate by Skålhammarsvägen, not through it (about 240 m) |
+| C12 car Hagbyvägen south → north | ✅ 327 m, 0:51, the same way round |
+| C13 car Sandavägen east → west (#199) | ✅ 1.04 km, 1:35, along Sandavägen, not the 3.3 km detour |
+| C14 car Sandavägen west → east | ✅ 1.04 km, 1:35, along Sandavägen |
+
+Notes:
+
+- The lengths match the web car graph built from the same extract: 316 m round the gate and
+  1.11 km along Sandavägen between slightly different end points.
+- The device's trip times are its own estimates and do not use the car graph's class factors.
+
 ## 2026-12-12 – map version in Map Manager (#184)
 
 Montana 700, firmware 25.70 (as in the release check below). Täby + Hemavan dev map built from `842c4e2` (PR #186), on the SD
