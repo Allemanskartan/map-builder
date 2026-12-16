@@ -96,7 +96,7 @@ profile in the *Route Planner*. Screenshots in `dist/montana-2026-12-16-v0110/`.
 
 | Check | Result |
 |---|---|
-| C11 car Hagbyvägen north → south, past the locked gate (#201) | ✅ 327 m, 1:09, round the gate by Skålhammarsvägen, not through it (about 240 m) |
+| C11 car Hagbyvägen north → south, past the locked gate (#201) | ✅ 327 m, 1:09, round the gate on the road to the east, not through it (about 240 m) |
 | C12 car Hagbyvägen south → north | ✅ 327 m, 0:51, the same way round |
 | C13 car Sandavägen east → west (#199) | ✅ 1.04 km, 1:35, along Sandavägen, not the 3.3 km detour |
 | C14 car Sandavägen west → east | ✅ 1.04 km, 1:35, along Sandavägen |
