@@ -109,6 +109,14 @@ Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPa
 
 ## Release status
 
+**v0.11.0** (2026-12-16): "Reproducible map deliveries" – delivery manifest, verify and compare
+(#191, #192, docs/delivery.md), ADR-0013 (#193), Sweden rehearsal (#194). Car network: NVDB road
+barriers close short pieces to cars (#201), `nvdb_corrections` drops known NVDB errors (#199,
+Sandavägen), the web car graph flags roundabouts and ramps (#203, #202) and gets posted limits in
+`car-limits.bin` (#200). Tag schema 12; needs a new `nvdb extract` (`sverige8`). Sweden 2.53 GB in
+514 tiles, 1,983,986 roads, 5,647 routing islands; 32 min with a cold conversion (23.7 GB
+footprint). Montana check: see the release PR.
+
 **v0.10.0** (2026-12-13) – Foot and bike graph (#188) and versioned map names (#184).
 Explicit `--products foot-graph` with `--nvdb-dir`, one joined conversion, spatial
 blocks and lazy geometry. See docs/foot-graph.md and docs/benchmarks/2026-12-13-foot-v1.md.
