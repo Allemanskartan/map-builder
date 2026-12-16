@@ -148,6 +148,10 @@ site works it out for a route; this is the rule it follows.
    circulation: every arc out of the node without the flag that is not banned after the
    circulating arc into it. A road one may only drive in on has no arc out, so entry-only
    carriageways are not counted. A two-way arm counts once, and its arc in is not an exit.
+   An arm can also leave at the entry node itself, where NVDB joins it to the ring at the same
+   point as the road in. Rings turn anticlockwise, so an arm to the right of the ring's first arc
+   (30 m out) is passed first and counts; one to the left, such as the other carriageway of the
+   road in, comes last and does not (allemanskartan.se #149).
 3. The exit's **number** is the exits passed plus one. Its **direction** is the angle between the
    entry and the exit.
 
@@ -158,7 +162,8 @@ Leave out the number, and give the roundabout and the direction only, when:
 
 - a circulating arc has an arc the other way (the ring is tagged two-way, 174 edges in Sweden), or a
   node of the circulation has more than one way out (99 nodes in Sweden: a split exit or a slip
-  road), or the chosen exit's node has another way out;
+  road), or the chosen exit's node has another way out, or an arm at the entry node leaves less
+  than 2° from the ring;
 - the circulation goes all the way round, past its own entry node.
 
 Two roundabouts with a short road between them are two circulations, with two instructions. Roads
@@ -196,6 +201,7 @@ follows from the route:
 | motorway → ramp, at a shallow fork (under 45°) | **exit** on the side of the ramp | M1 → M2 → F: *Avfart höger* |
 | any other shallow fork with a ramp on either side | **keep** to the side taken | F → J: *Håll vänster* |
 | ramp → motorway, no other way on | **merge** | J → M3: *Kör ut på motorvägen* |
+| a fork between fast roads, no ramp (see below) | **keep** to the side taken | *Håll höger* where a numbered road bears off |
 | any turn of 45–135° with another way out | an ordinary turn, ramp or not | J → local road: *Höger* |
 
 A fork is shallow when the angle between the road in and the road out, 12 m each way, is under 45°.
@@ -203,6 +209,18 @@ The side of an exit or a keep is that of the route's arc against the one other w
 the node. It is not the sign of the angle, because a ramp can leave to the right of a road that
 bends right. A shallow fork from an ordinary road onto a ramp is a keep and not an exit: it is
 mostly the way onto an entrance from a local road.
+
+Not every fork has a ramp. Where a motorway ends and the numbered road bears off at a shallow
+fork, both branches are ordinary roads. Such a fork is a keep too (allemanskartan.se #150) when
+there is exactly one other way out and
+
+- the road in and both branches are at least 55 km/h in the graph (length over time);
+- the branch not taken is no ramp, since passing an exit is no choice;
+- the two branches leave within 45° of each other, 30 m out, so a side road is not a fork;
+- the route's branch is not more than 5° straighter than the other, as where the road goes on
+  and another bears off.
+
+In a random sample of 296 routes (7,725 km) this added 1.9 instructions per 100 km.
 
 Give no ramp instruction when the side cannot be told:
 
