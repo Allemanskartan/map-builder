@@ -10,7 +10,8 @@ name layers of the extract:
 - `net_link` – one row per current link: sequence, measure range, start and end node and
   its 2D geometry (WKB) with a bounding box for bbox queries;
 - `net_extent` – (sequence, measure range, kind, direction, value) for every attribute
-  `KINDS` lists; time-limited one-way bans are left out;
+  `KINDS` lists; time-limited one-way bans are left out. Road barriers (`Vaghinder`, #201)
+  are point events: kind `barrier`, m0 = m1 = their measure, the barrier type as value;
 - `net_turnban` – forbidden turns from one sequence range to another, for all vehicles and
   all the time (bans for some vehicles only or at some times are left out), with the
   vehicles the ban does not apply to.
@@ -64,6 +65,9 @@ THROUGH_COLUMN = "Galler_genomfart"
 ROADNUMBER_COLUMNS = ("Europavag", "Vard", "Lankroll")
 TURNBAN_LAYER = "NVDB_DK_O_76_ForbjudenSvang"
 TIMED_PREFIX = "Tidsintervall__"
+# Road barriers (#201): point events on a link sequence (ELEMENT_ID, MEASURE, Hindertyp).
+BARRIER_LAYER = "NVDB_DK_O_37_Vaghinder"
+BARRIER_COLUMN = "Hindertyp"
 EXCEPT_COLUMNS = tuple(f"Galler_inte_fordon_trafikant{i}" for i in (1, 2, 3))
 
 SCHEMA = """
@@ -192,6 +196,18 @@ def copy_network(src: Path, out: Path, view: int | None = None) -> Counts:
                 m0, m1 = span
                 direction = (d[dir_col] if dir_col else "") or ""
                 extents.append((d["ELEMENT_ID"], m0, m1, kind_, direction, str(value).strip()))
+        if BARRIER_LAYER in tables:
+            fields = [r[1] for r in c.execute(f'PRAGMA table_info("{BARRIER_LAYER}")')]
+            cols = ["ELEMENT_ID", "MEASURE", "VALID_TO", BARRIER_COLUMN]
+            if set(cols) <= set(fields):
+                q = f'SELECT {", ".join(f'"{k}"' for k in cols)} FROM "{BARRIER_LAYER}"'
+                for seq, m, valid_to, kind_of in c.execute(q):
+                    if not _current(valid_to, view) or not _set(kind_of):
+                        continue
+                    if not _set(m):
+                        counts.incomplete += 1
+                        continue
+                    extents.append(_barrier(seq, m, kind_of))
         if TURNBAN_LAYER in tables:
             fields = [r[1] for r in c.execute(f'PRAGMA table_info("{TURNBAN_LAYER}")')]
             for r in c.execute(f'SELECT * FROM "{TURNBAN_LAYER}"'):
@@ -222,6 +238,11 @@ def copy_network(src: Path, out: Path, view: int | None = None) -> Counts:
                     )
                 )
     return _write(out, rows, extents, bans, counts)
+
+
+def _barrier(seq, m, kind_of) -> tuple:
+    """The `net_extent` row of a road barrier (#201): a point, the type as value."""
+    return (seq, float(m), float(m), "barrier", "", _text(kind_of))
 
 
 def _ban_kind(vehicles, through) -> str | None:
@@ -364,6 +385,18 @@ GDB_THROUGH = "Galle_453"
 GDB_ROADNUMBER = ("Europ_16", "ISHOST", "ROLE")
 GDB_ROLE = {1: "Normal", 2: "Syskon fram", 3: "Syskon bak", 4: "Gren"}
 GDB_TURNBAN_LAYER = "TNE_FT_ForbjudenSvang_1"
+# Road barriers (#201): Hinde_<n> coded by tne_d_414_1. The delivery of 2026-11-17 also has
+# codes 6 and 7, which that domain does not list (the GeoPackage words stenhinder and
+# spårviddshinder are likely); unknown codes are left out.
+GDB_BARRIER_LAYER = "TNE_FT_Vaghinder_1"
+GDB_BARRIER = {
+    1: "pollare",
+    2: "eftergivlig grind",
+    3: "ej öppningsbar grind eller cykelfålla",
+    4: "låst grind eller bom",
+    5: "betonghinder",
+    99: "övrigt",
+}
 # Time rules: start/end date, day type, start/end day, hour, minute.
 GDB_TIMED = ("Start_", "Slutd_", "Dagsl_", "Timme_", "Minut_")
 
@@ -408,7 +441,8 @@ def copy_network_filegdb(src: str, out: Path, view: int | None = None) -> Counts
             return counts
         fields = {
             name: list(pyogrio.read_info(src, layer=name)["fields"])
-            for name in {lyr for lyr, *_ in GDB_KINDS.values()} | {GDB_TURNBAN_LAYER}
+            for name in {lyr for lyr, *_ in GDB_KINDS.values()}
+            | {GDB_TURNBAN_LAYER, GDB_BARRIER_LAYER}
             if name in layers
         }
     cols, wkb = _gdb_read(src, GDB_LINK_LAYER, list(GDB_LINK_COLUMNS), geometry=True)
@@ -480,6 +514,20 @@ def copy_network_filegdb(src: str, out: Path, view: int | None = None) -> Counts
                 continue
             m0, m1 = span
             extents.append((d["ROUTE_ID"][i], m0, m1, kind_, direction, _text(value)))
+    have = fields.get(GDB_BARRIER_LAYER)
+    value_col = _field(have or [], "Hinde_")
+    need = ["ROUTE_ID", "MEASURE", "TO_DATE"]
+    if value_col and set(need) <= set(have):
+        d, _ = _gdb_read(src, GDB_BARRIER_LAYER, [*need, value_col])
+        for i in range(len(d["ROUTE_ID"])):
+            code = d[value_col][i]
+            kind_of = GDB_BARRIER.get(int(code)) if _set(code) else None
+            if not _current(d["TO_DATE"][i], view) or kind_of is None:
+                continue
+            if not _set(d["MEASURE"][i]):
+                counts.incomplete += 1
+                continue
+            extents.append(_barrier(d["ROUTE_ID"][i], d["MEASURE"][i], kind_of))
     bans = []
     have = fields.get(GDB_TURNBAN_LAYER)
     if have:

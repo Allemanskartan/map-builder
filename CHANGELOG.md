@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Road barriers close the car network** (#201). NVDB's road barriers (`Vaghinder`) are now
+  read: a locked gate or boom, a fixed gate or cycle chicane, bollards, concrete or stone
+  blocks and track-width barriers close a piece of about 4 m around the barrier to motor
+  vehicles, in the Garmin map and in the web car graph. Walking and cycling still pass, and
+  the road on either side stays open. Car routes no longer cross the locked gate on Hagbyvägen
+  in Täby. Tag schema 10 (`lm:hinder`); **a new `nvdb extract` is needed**, an older extract has
+  no barriers.
 - **Roundabouts in the car graph** (#203). Arcs on a roundabout (NVDB *Cirkulationsplats*) carry
   flag bit 3 in `car-graph.bin`, so the website can give one instruction with the exit's number.
   The format version stays 1: older readers ignore the bit. Routes, times, bans and shapes are

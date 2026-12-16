@@ -43,6 +43,11 @@ so the graph of several regions is several networks with no road between them.
 - **Arcs** run in the direction of travel: two for a two-way road, one for a one-way road
   (`oneway=yes` along the way, `-1` against it). Of two parallel arcs between the same nodes, only
   the faster one is kept. A closed way whose only node is its start is left out.
+- **Road barriers** (#201). A locked gate or boom, a fixed gate or cycle chicane, bollards,
+  concrete or stone blocks and track-width barriers in NVDB (`Vaghinder`) close a piece of about
+  4 m around the barrier (`lm:stangd=motorfordon`, `lm:hinder`), so no arc crosses it and the road
+  on either side stays in the graph. Yielding gates and `övrigt` stay open. It needs an extract
+  made after #201.
 - **Time** per arc in deciseconds: length / (`maxspeed` × `CLASS_FACTOR[lm:klass]`). A car keeps
   below the limit, more so on small roads: 0.95 of it on class 0 and 0.6 on class 9. A way with no
   `maxspeed` counts as 50 km/h. Walking pace, pedestrian streets and roads banned to through
