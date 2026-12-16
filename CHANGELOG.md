@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Corrections for known NVDB errors** (#199). `nvdb_corrections` lists NVDB rows that contradict
+  the local traffic regulation, and the road network drops them when it reads an extract. The
+  first entry is the through-traffic ban on Sandavägen (road 872) in Upplands Väsby: NVDB says all
+  motor vehicles, the regulation (RDT 0114 2013:00023) heavy trucks only. Passenger cars no
+  longer get walking pace there, in the Garmin map or the web car graph, and car routes stop
+  detouring round it. A correction matches the row exactly, so it stops acting once Trafikverket
+  fixes the source. Tag schema 11; no new extract is needed. The build report counts the
+  corrections applied (`nvdb_corrections`).
 - **Road barriers close the car network** (#201). NVDB's road barriers (`Vaghinder`) are now
   read: a locked gate or boom, a fixed gate or cycle chicane, bollards, concrete or stone
   blocks and track-width barriers close a piece of about 4 m around the barrier to motor

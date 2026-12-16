@@ -21,6 +21,8 @@ and the FileGDB form (Dalarna, `copy_network_filegdb`) are read; the FileGDB has
 model in other words – `TNE_RefLinkPart` for the links (`REFLINK_OID` = link sequence =
 `ROUTE_ID` of the attribute layers), `TNE_FT_*` attribute layers with numbered columns
 (`Vagtr_474`) and coded values, decoded here to the GeoPackage words.
+
+`read` drops the extents that `nvdb_corrections` lists as known errors in NVDB (#199).
 """
 
 from __future__ import annotations
@@ -29,12 +31,14 @@ import math
 import sqlite3
 import warnings
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
 import pyogrio
 import shapely
+
+from . import nvdb_corrections
 
 LINK_LAYER = "Net_VAG_Link"
 
@@ -587,6 +591,8 @@ class Network:
     # (from_seq, from_m0, from_m1, to_seq, to_m0, to_m1, except, from_dir, to_dir); the
     # directions are 1 (along), 2 (against) or None for an extract made before #127.
     turnbans: list[tuple[str, float, float, str, float, float, str, int | None, int | None]]
+    # The known NVDB errors (`nvdb_corrections`) that were dropped from `extents` (#199).
+    corrected: list[nvdb_corrections.Correction] = field(default_factory=list)
 
     def at(self, seq: str, m: float, kind: str) -> list[tuple[str, str]]:
         """(direction, value) of every `kind` extent covering measure m of a sequence."""
@@ -628,10 +634,12 @@ def read(paths: Iterable[Path], bbox) -> Network:
                     f"SELECT {ban_cols} FROM net_turnban WHERE from_seq IN ({marks})", chunk
                 ):
                     bans.add(row)
+    corrected = nvdb_corrections.apply(extents)
     return Network(
         sorted(links.values(), key=lambda link: (link.seq, link.m0)),
         {k: sorted(v) for k, v in extents.items()},
         sorted(bans, key=lambda b: tuple(-1 if v is None else v for v in b)),
+        corrected,
     )
 
 

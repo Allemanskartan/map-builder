@@ -48,6 +48,12 @@ so the graph of several regions is several networks with no road between them.
   4 m around the barrier (`lm:stangd=motorfordon`, `lm:hinder`), so no arc crosses it and the road
   on either side stays in the graph. Yielding gates and `övrigt` stay open. It needs an extract
   made after #201.
+- **Known NVDB errors** (#199). `nvdb_corrections` lists NVDB rows that contradict the local traffic
+  regulation in Transportstyrelsen's register (RDT), each with its issue and regulation. They are
+  dropped when the network is read, before any tag is set. The first is Sandavägen in Upplands
+  Väsby, where NVDB bans all motor vehicles from through traffic but the regulation only heavy
+  trucks. Add an entry only with the regulation's text as evidence, and remove it once the
+  current NVDB delivery no longer has the row.
 - **Time** per arc in deciseconds: length / (`maxspeed` × `CLASS_FACTOR[lm:klass]`). A car keeps
   below the limit, more so on small roads: 0.95 of it on class 0 and 0.6 on class 9. A way with no
   `maxspeed` counts as 50 km/h. Walking pace, pedestrian streets and roads banned to through

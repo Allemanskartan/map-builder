@@ -347,6 +347,7 @@ def build(net: Network) -> RoadNet:
         out.restrictions.append((i, via, j, tags))
         out.stats["turnbans_written"] += 1
     out.stats["ways"] = len(out.ways)
+    out.stats["nvdb_corrections"] = len(net.corrected)  # known NVDB errors dropped (#199)
     return out
 
 
