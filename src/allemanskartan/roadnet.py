@@ -14,6 +14,11 @@ nodes (EPSG:3006), ways with `lm:*` tags and turn restrictions.
 - Traffic bans on all vehicles or all motor vehicles in both directions close the way
   (`lm:stangd=fordon|motorfordon`, #140); a ban on all vehicles in one direction is a
   one-way street.
+- A road barrier that stops cars (NVDB Vaghinder: locked gate or boom, fixed gate or cycle
+  chicane, bollards, concrete or stone blocks, track-width barrier; #201) closes a short
+  piece of the car network around it to motor vehicles (`lm:stangd=motorfordon`,
+  `lm:hinder=<type>`), so the ways on either side stay open and walking and cycling pass.
+  A yielding gate (`eftergivlig grind`) and `övrigt` stay open.
 - Roundabouts (NVDB Cirkulationsplats) get `junction=roundabout` (#142); ramps (link role
   `Gren` of a numbered road) get `lm:ramp=yes`.
 - Road numbers (#143) name a way without a street name, and a motorway or motortrafikled
@@ -27,7 +32,8 @@ nodes (EPSG:3006), ways with `lm:*` tags and turn restrictions.
 
 Tags (`docs/tag-schema.md`): `lm:l=nvdb_vag`, `lm:net=bil|cykel|gang`, `oneway`,
 `maxspeed`, `lm:klass` (functional road class 0–9), `lm:motorvag=motorvag|motortrafikled`,
-`name`, `ref`, `junction=roundabout`, `lm:ramp=yes`, `lm:stangd=fordon|motorfordon`, `lm:farja=yes`,
+`name`, `ref`, `junction=roundabout`, `lm:ramp=yes`, `lm:stangd=fordon|motorfordon`,
+`lm:hinder=<barrier type>`, `lm:farja=yes`,
 `lm:bro=<Konstruktion>`, `lm:kommun`, `lm:lan` (municipality and county, for the device's
 address search).
 """
@@ -66,6 +72,18 @@ MIN_PIECE_M = 2.0
 # uses them near the destination only. They stay open: a car may cross a pedestrian street
 # and drive to an address on it.
 WALKING_PACE = 5
+# NVDB barrier types (Vaghinder.Hindertyp) that stop a car (#201). A yielding gate opens
+# for traffic, and `övrigt` says nothing about cars.
+CAR_BARRIERS = frozenset(
+    {
+        "låst grind eller bom",
+        "ej öppningsbar grind eller cykelfålla",
+        "pollare",
+        "betonghinder",
+        "stenhinder",
+        "spårviddshinder",
+    }
+)
 
 
 @dataclass
@@ -228,14 +246,30 @@ def build(net: Network) -> RoadNet:
         if len(coords) < 2 or link.m1 - link.m0 < EPS:
             continue
         cuts = {link.m0, link.m1}
-        for m0, m1, *_ in net.extents.get(link.seq, ()):
+        span = link.m1 - link.m0
+        barriers = []  # (measure, type) of barriers on this link that stop cars (#201)
+        for m0, m1, kind, _, value in net.extents.get(link.seq, ()):
+            if kind == "barrier":
+                if value in CAR_BARRIERS and link.m0 - EPS <= m0 <= link.m1 + EPS:
+                    barriers.append((m0, value))
+                continue
             cuts.update(m for m in (m0, m1) if link.m0 + EPS < m < link.m1 - EPS)
+        # A barrier closes a piece of MIN_PIECE_M on each side of it, so the piece is not
+        # merged away and the ways beyond it keep their own tags.
+        half = MIN_PIECE_M / link.line.length * span if link.line.length > 0 else 0.0
+        for m, _ in barriers:
+            cuts.update(x for x in (m - half, m + half) if link.m0 + EPS < x < link.m1 - EPS)
         cuts = _merge_close(sorted(cuts), link.m0, link.m1, link.line.length)
         pieces: list[list] = []  # [p0, p1, tags]; neighbours with the same tags are joined
         for p0, p1 in zip(cuts, cuts[1:], strict=False):
             if p1 - p0 < EPS:
                 continue
             tags = _tags(net, link.seq, (p0 + p1) / 2)
+            if tags is not None and tags["lm:net"] == "bil":
+                here = sorted({v for m, v in barriers if p0 - EPS <= m <= p1 + EPS})
+                if here:
+                    tags = {**tags, "lm:stangd": tags.get("lm:stangd", "motorfordon")}
+                    tags["lm:hinder"] = here[0]
             if pieces and pieces[-1][2] == tags and pieces[-1][1] >= p0 - EPS:
                 pieces[-1][1] = p1
             else:
@@ -243,7 +277,6 @@ def build(net: Network) -> RoadNet:
         first = nvdb_node(link.n0, coords[0])
         last = nvdb_node(link.n1, coords[-1])
         prev = first
-        span = link.m1 - link.m0
         for p0, p1, tags in pieces:
             end_of_link = p1 >= link.m1 - EPS
             if tags is None:
@@ -260,6 +293,8 @@ def build(net: Network) -> RoadNet:
             out.stats[f"km_{tags['lm:net']}"] += length
             if "oneway" in tags:
                 out.stats["km_oneway"] += length
+            if "lm:hinder" in tags:
+                out.stats["barrier_pieces"] += 1
             prev = end
 
     def overlaps(w: Way, m0: float, m1: float) -> bool:

@@ -69,7 +69,7 @@ It works in aligned 50 km blocks, with joins confined to each block. The union
 preserves clearings, water and other holes in the source forest. The default
 style uses it at resolution 20.
 
-Schema history: 8 adds `ref`, `junction`, `lm:stangd` and walking-pace `maxspeed` to the NVDB road network (#140–#143); 7 adds the NVDB road network theme `nvdb_vagnat` (#112), `lm:route` and `nvdb_anslutning` (#113); 6 adds `lm:kommun` and `lm:lan` (#72); 5 adds `lm:i_bebyggelse` (#16); 4 adds `lm:gatunamn_nvdb` (issue #60); 3 adds `lm:ov`.
+Schema history: 10 adds `lm:hinder` and closes the NVDB car network at road barriers (#201); 9 adds web town names; 8 adds `ref`, `junction`, `lm:stangd` and walking-pace `maxspeed` to the NVDB road network (#140–#143); 7 adds the NVDB road network theme `nvdb_vagnat` (#112), `lm:route` and `nvdb_anslutning` (#113); 6 adds `lm:kommun` and `lm:lan` (#72); 5 adds `lm:i_bebyggelse` (#16); 4 adds `lm:gatunamn_nvdb` (issue #60); 3 adds `lm:ov`.
 
 ## NVDB road network (`nvdb_vagnat`)
 
@@ -105,6 +105,7 @@ roads. Unlike the Topografi 50 themes it has topology:
 | `junction` | `Cirkulationsplats` | `roundabout` (#142); drawn as Garmin's roundabout type 0x0c |
 | `lm:ramp` | `Vagnummer.Lankroll` | `yes` on ramps (`Gren`) of numbered roads (#143); drawn as Garmin's ramp type 0x09 |
 | `lm:stangd` | `ForbudTrafik.Galler_fordon1`, `.DIRECTION` | `fordon` (all vehicles) or `motorfordon` (motor vehicles): a permanent ban in both directions, not only on through traffic (#140); a ban on all vehicles in one direction is `oneway` instead |
+| `lm:hinder` | `Vaghinder.Hindertyp`, `.MEASURE` | the barrier type on a piece of about 4 m of the car network around a barrier that stops cars (#201): `låst grind eller bom`, `ej öppningsbar grind eller cykelfålla`, `pollare`, `betonghinder`, `stenhinder` or `spårviddshinder`. The piece also gets `lm:stangd=motorfordon` (unless already `fordon`), so walking and cycling pass. `eftergivlig grind` and `övrigt` stay open; `Passerbar_bredd` is not used |
 | `lm:farja` | `Farjeled` | `yes` on ferry routes |
 | `lm:bro` | `Bro_och_tunnel.Konstruktion` | `tunnel`, `underfart`, `överfart` or `överfart och underfart` |
 | `lm:kommun`, `lm:lan` | `KommunLanReg.Kommunnamn`, `.Lansnamn` | municipality and county, for the address search |

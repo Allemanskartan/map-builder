@@ -1,7 +1,9 @@
 """NVDB road network: extract tables and routable ways (#112)."""
 
+import heapq
 from pathlib import Path
 
+import numpy as np
 import pytest
 import shapely
 
@@ -515,3 +517,205 @@ def test_ramps_are_marked():
     """#143: a ramp has its own type, so the device does not say "Keep left on E18"."""
     assert _one([("ramp", "", "")])["lm:ramp"] == "yes"
     assert "lm:ramp" not in _one([("ramp", "", ""), ("roundabout", "", "")])
+
+
+def _gate(kind="låst grind eller bom", m=0.4, net_type="bilnät"):
+    """A 100 m link with one NVDB road barrier at measure m."""
+    return net(
+        [link("s", "a", "b", (0, 0), (100, 0))],
+        [("s", 0, 1, "net", "", net_type), ("s", m, m, "barrier", "", kind)],
+    )
+
+
+def test_a_locked_gate_closes_a_short_piece_to_cars():
+    """#201: a locked gate on Hagbyvägen, Täby, was routed through by car."""
+    r = roadnet.build(_gate())
+    before, gate, after = r.ways
+    assert gate.tags["lm:stangd"] == "motorfordon"  # walking and cycling pass
+    assert gate.tags["lm:hinder"] == "låst grind eller bom"
+    assert r.line(gate).length == pytest.approx(2 * roadnet.MIN_PIECE_M)
+    assert r.line(gate).interpolate(0.5, normalized=True).x == pytest.approx(40)
+    assert "lm:stangd" not in before.tags and "lm:stangd" not in after.tags
+    assert before.nodes[-1] == gate.nodes[0] and gate.nodes[-1] == after.nodes[0]
+    assert r.stats["barrier_pieces"] == 1
+
+
+@pytest.mark.parametrize("kind", ["eftergivlig grind", "övrigt"])
+def test_barriers_that_do_not_stop_cars_leave_the_road_open(kind):
+    (way,) = roadnet.build(_gate(kind)).ways
+    assert "lm:stangd" not in way.tags and "lm:hinder" not in way.tags
+
+
+def test_a_barrier_off_the_car_network_changes_nothing():
+    (way,) = roadnet.build(_gate(net_type="cykelnät")).ways
+    assert "lm:stangd" not in way.tags
+
+
+@pytest.mark.parametrize("m", [0.0, 0.01, 0.99, 1.0])
+def test_a_barrier_at_a_link_end_closes_the_end_piece(m):
+    r = roadnet.build(_gate(m=m))
+    closed = [w for w in r.ways if "lm:hinder" in w.tags]
+    assert len(closed) == 1 and len(r.ways) == 2
+    assert r.line(closed[0]).length >= roadnet.MIN_PIECE_M
+    assert r.line(closed[0]).distance(shapely.Point(100 * m, 0)) < 1e-6
+
+
+def test_a_barrier_keeps_a_ban_on_all_vehicles():
+    n = _gate()
+    n.extents["s"].append((0, 1, "trafficban", "Med och mot", "fordon"))
+    assert {w.tags["lm:stangd"] for w in roadnet.build(n).ways} == {"fordon"}
+
+
+def _barrier_layer(county: Path, rows: list) -> None:
+    import sqlite3
+
+    with sqlite3.connect(county) as c:
+        c.execute(
+            f'CREATE TABLE "{nvdb_network.BARRIER_LAYER}" (ELEMENT_ID TEXT, VALID_FROM INTEGER, '
+            "VALID_TO INTEGER, MEASURE REAL, Hindertyp TEXT, Passerbar_bredd REAL)"
+        )
+        c.executemany(
+            f'INSERT INTO "{nvdb_network.BARRIER_LAYER}" VALUES (?, 20200401, ?, ?, ?, NULL)', rows
+        )
+        c.execute(
+            "INSERT INTO gpkg_contents (table_name, data_type, identifier) "
+            "VALUES (?, 'attributes', ?)",
+            (nvdb_network.BARRIER_LAYER, nvdb_network.BARRIER_LAYER),
+        )
+
+
+def test_extract_reads_road_barriers(tmp_path):
+    import shutil
+    import sqlite3
+
+    county = tmp_path / "county.gpkg"
+    shutil.copy(FIXTURE, county)
+    with sqlite3.connect(county) as c:
+        seq = c.execute('SELECT LINKSEQUENCE_OID FROM "Net_VAG_Link" LIMIT 1').fetchone()[0]
+    _barrier_layer(
+        county,
+        [
+            (seq, None, 0.403, "låst grind eller bom"),
+            (seq, None, 0.5, "eftergivlig grind"),
+            (seq, 20200101, 0.6, "pollare"),  # ended before the view date
+            (seq, None, None, "pollare"),  # no measure
+        ],
+    )
+    out = tmp_path / "net.gpkg"
+    counts = nvdb_network.copy_network(county, out, view=20261117)
+    with sqlite3.connect(out) as c:
+        got = sorted(
+            c.execute(
+                "SELECT m0, m1, dir, value FROM net_extent WHERE seq = ? AND kind = 'barrier'",
+                (seq,),
+            )
+        )
+    assert got == [(0.403, 0.403, "", "låst grind eller bom"), (0.5, 0.5, "", "eftergivlig grind")]
+    assert counts.incomplete == 1
+
+
+def test_filegdb_barriers_are_decoded(tmp_path):
+    import numpy as np
+    import pyogrio
+
+    gdb = tmp_path / "county.gdb"
+    nvdb_network.copy_network(FIXTURE, tmp_path / "gpkg.gpkg")
+    _filegdb_from(tmp_path / "gpkg.gpkg", gdb)
+    pyogrio.raw.write(
+        gdb,
+        geometry=None,
+        field_data=[
+            np.array(["16565:569", "16565:569", "16565:569"], dtype=object),
+            np.array([0.403, 0.5, 0.6]),
+            np.full(3, 99991231, dtype=np.int32),
+            np.array([4, 2, 7], dtype=np.int32),  # 7 is not in the delivery's domain
+            np.full(3, np.nan),
+        ],
+        fields=["ROUTE_ID", "MEASURE", "TO_DATE", "Hinde_72", "Passe_73"],
+        layer=nvdb_network.GDB_BARRIER_LAYER,
+        driver="OpenFileGDB",
+        append=True,
+    )
+    out = tmp_path / "gdb.gpkg"
+    nvdb_network.copy_network_filegdb(str(gdb), out)
+    import sqlite3
+
+    with sqlite3.connect(out) as c:
+        got = sorted(c.execute("SELECT seq, m0, value FROM net_extent WHERE kind = 'barrier'"))
+    assert got == [
+        ("16565:569", 0.403, "låst grind eller bom"),
+        ("16565:569", 0.5, "eftergivlig grind"),
+    ]
+
+
+def test_car_graph_routes_round_a_locked_gate(tmp_path):
+    """#201 end to end: extract rows → convert → car graph. A short road with a locked gate
+    and a longer way round between the same two junctions: no arc crosses the gate, both
+    junctions stay in the graph and the car takes the way round in both directions."""
+    import osmium
+
+    from allemanskartan import car_graph, convert
+    from allemanskartan.region import Region
+
+    x, y = 670000.0, 6590000.0
+
+    def row(seq, n0, n1, *xy):
+        line = shapely.LineString([(x + a, y + b) for a, b in xy])
+        return nvdb_network._link_row(seq, 0.0, 1.0, n0, n1, line)
+
+    links = [
+        row("short", "a", "b", (0, 0), (250, 0)),
+        row("round1", "a", "c", (0, 0), (0, 100), (150, 120)),
+        row("round2", "c", "b", (150, 120), (250, 0)),
+    ]
+    extents = [(s, 0.0, 1.0, "net", "", "bilnät") for s in ("short", "round1", "round2")]
+    extents.append(("short", 0.2, 0.2, "barrier", "", "låst grind eller bom"))
+    extract = tmp_path / "net.gpkg"
+    nvdb_network._write(extract, links, extents, [], nvdb_network.Counts())
+    stage = tmp_path / "stage"
+    stage.mkdir()
+    with osmium.SimpleWriter(str(stage / car_graph.NODE_FILE)):
+        pass  # no Topografi 50 join nodes
+    region = Region("test", (x - 100, y - 100, x + 400, y + 300), None)
+    convert.convert_roadnet(region, stage, [extract])
+    ways = car_graph.read([stage])
+    g = car_graph.build(ways)
+    assert ways.closed == 1  # the gate piece; the road on either side stays
+    lon, lat = g.lon / 1e6, g.lat / 1e6
+    a = int(np.argmin(lon + lat))  # south-west: (0, 0)
+    b = int(np.argmin(-lon + lat))  # south-east: (250, 0)
+
+    def fastest(s, t):
+        best = {s: 0}
+        todo = [(0, s)]
+        while todo:
+            d, u = heapq.heappop(todo)
+            if u == t:
+                return d
+            for e in range(g.first[u], g.first[u + 1]):
+                v, nd = int(g.head[e]), d + int(g.time[e])
+                if nd < best.get(v, 1 << 60):
+                    best[v] = nd
+                    heapq.heappush(todo, (nd, v))
+        return None
+
+    gate = shapely.Point(x + 50, y)  # 20 % along the short road
+    near_gate = [
+        i
+        for i in range(len(lon))
+        if convert_point(lon[i], lat[i]).distance(gate) < roadnet.MIN_PIECE_M + 0.5
+    ]
+    # The open roads end on either side of the gate, with no arc between their ends.
+    assert len(near_gate) == 2
+    u, v = near_gate
+    heads = {int(g.head[e]) for n in (u, v) for e in range(g.first[n], g.first[n + 1])}
+    assert not {u, v} & heads
+    # Straight through would be 250 m; the way round is about 450 m, both ways.
+    assert fastest(a, b) == fastest(b, a) > (250 / (50 / 3.6 * 0.6)) * 10
+
+
+def convert_point(lon, lat):
+    from pyproj import Transformer
+
+    t = Transformer.from_crs(4326, 3006, always_xy=True)
+    return shapely.Point(*t.transform(lon, lat))
