@@ -7,6 +7,12 @@
   The format version stays 1: older readers ignore the bit. Routes, times, bans and shapes are
   unchanged. [docs/car-graph.md](docs/car-graph.md#roundabouts) describes how exits are counted and
   when the number is left out.
+- **Ramps in the car graph** (#202). Arcs on a ramp (NVDB link role *Gren*) carry flag bit 4, so the
+  website can tell exits, forks and merges from bends. The format version stays 1.
+  [docs/car-graph.md](docs/car-graph.md#ramps) describes the rule and its gaps.
+- **A new NVDB extract is needed for ramps.** An extract made before #143 (the cached `sverige6`
+  of 2026-12-01 18:10) has no ramp rows, so neither the Garmin ramp type nor the web flag appears.
+  Extract again (docs/data-refresh.md, step 3) before the next build.
 
 ## v0.10.0 – 2026-12-13
 

@@ -290,3 +290,85 @@ def test_roads_without_the_tag_are_not_flagged(built):
     f, detail, _ = built
     assert not np.any(f["flags"] & cg.ROUNDABOUT_BIT)
     assert detail["roundabout_arcs"] == 0
+    assert not np.any(f["flags"] & cg.RAMP_BIT)
+    assert detail["ramp_arcs"] == 0
+
+
+# A motorway with an exit and an entrance (#202), eastbound only: M1 → M2 → M3 → M4. The exit
+# leaves M2 at a shallow angle and forks at F: north to a local road, east to J, from where the
+# entrance merges at M3. A slower ordinary road runs beside the exit between M2 and F, and a
+# local road runs parallel to the motorway without touching it.
+Q = {
+    301: (18.000, 59.4000),  # M1
+    302: (18.010, 59.4000),  # M2, the diverge
+    303: (18.030, 59.4000),  # M3, the merge
+    304: (18.040, 59.4000),  # M4
+    311: (18.013, 59.4004),  # shape point on the exit
+    312: (18.016, 59.4010),  # F, the fork on the exit
+    313: (18.017, 59.4030),  # north local road end
+    314: (18.022, 59.4012),  # J, the local junction
+    315: (18.025, 59.4030),  # local road
+    321: (18.000, 59.3990),  # the parallel road
+    322: (18.040, 59.3990),
+}
+
+
+def write_ramps(d):
+    d.mkdir()
+    with osmium.SimpleWriter(str(d / cg.NODE_FILE)) as w:
+        for i in (302, 303, 312, 314):
+            w.add_node(osmium.osm.mutable.Node(id=i, location=Q[i]))
+    with osmium.SimpleWriter(str(d / cg.WAY_FILE)) as w:
+        for i in (301, 304, 311, 313, 315, 321, 322):
+            w.add_node(osmium.osm.mutable.Node(id=i, location=Q[i]))
+        road = {"lm:net": "bil", "maxspeed": "50", "lm:klass": "5"}
+        mway = {**road, "oneway": "yes", "maxspeed": "110", "lm:motorvag": "motorvag", "ref": "E4"}
+        ramp = {**road, "lm:ramp": "yes", "maxspeed": "70"}
+        for wid, nodes, extra in (
+            (401, [301, 302], mway),
+            (402, [302, 303], mway),
+            (403, [303, 304], mway),
+            (411, [302, 311, 312], {**ramp, "oneway": "yes"}),  # the exit, two arcs with 412
+            (412, [312, 313], ramp),  # the fork's north branch, two-way
+            (413, [312, 314], {**ramp, "oneway": "yes"}),  # the fork's east branch
+            (414, [314, 303], {**ramp, "oneway": "yes"}),  # the entrance
+            (421, [302, 312], {**road, "maxspeed": "20"}),  # slower road beside the exit
+            (422, [314, 315], road),
+            (423, [313, 315], road),
+            (424, [321, 322], road),  # parallel to the motorway, not joined to it
+        ):
+            w.add_way(osmium.osm.mutable.Way(id=wid, nodes=nodes, tags=extra))
+
+
+@pytest.fixture(scope="module")
+def ramps(tmp_path_factory):
+    d = tmp_path_factory.mktemp("ramps")
+    write_ramps(d / "convert")
+    graph = cg.build(cg.read([d / "convert"]))
+    detail = cg.write(graph, d / "out", {"built": "2026-12-15"})
+    return read_files(d / "out"), detail, d / "out"
+
+
+def test_ramp_arcs_are_flagged_and_survive_parallel_and_twin_arcs(ramps):
+    f, detail, out = ramps
+    n = {k: node_at(f, *Q[k]) for k in (301, 302, 303, 304, 312, 313, 314, 315, 321, 322)}
+    flag = {(a, b): int(f["flags"][arc(f, n[a], n[b])]) for a, b in [
+        (301, 302), (302, 303), (303, 304),  # motorway
+        (302, 312), (312, 313), (313, 312), (312, 314), (314, 303),  # ramps
+        (312, 302), (314, 315), (321, 322), (322, 321),  # ordinary roads
+    ]}  # fmt: skip
+    for k in ((302, 312), (312, 313), (313, 312), (312, 314), (314, 303)):
+        assert flag[k] & cg.RAMP_BIT and not flag[k] & cg.MOTORWAY_BIT, k
+    for k in ((301, 302), (302, 303), (303, 304)):
+        assert flag[k] & cg.MOTORWAY_BIT and not flag[k] & cg.RAMP_BIT, k
+    for k in ((312, 302), (314, 315), (321, 322), (322, 321)):
+        assert not flag[k] & (cg.RAMP_BIT | cg.ROUNDABOUT_BIT), k
+    # The faster ramp wins the parallel pair M2 → F; against it, only the slow road goes back.
+    # Both arcs of the two-way branch are ramps, also the twin that borrows the other's shape.
+    assert flag[(313, 312)] & cg.TWIN_BIT or flag[(312, 313)] & cg.TWIN_BIT
+    # The exit's shape point stays a bend in the shape, not a node: a ramp of two ways has two arcs.
+    assert len(shape_of(f, arc(f, n[302], n[312]))) == 1
+    assert detail["ramp_ways"] == 4 and detail["ramp_arcs"] == 5
+    meta = json.loads((out / cg.META).read_text())
+    assert meta["flags"]["ramp"] == cg.RAMP_BIT == 16
+    assert meta["counts"]["ramp_arcs"] == 5 and meta["version"] == 1

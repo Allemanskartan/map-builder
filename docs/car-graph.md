@@ -7,7 +7,7 @@ given.
 
 ```bash
 uv run allemanskartan build --region sweden --products car-graph \
-  --nvdb-dir ~/.cache/allemanskartan/nvdb/sverige6 --out dist/web
+  --nvdb-dir ~/.cache/allemanskartan/nvdb/sverige7 --out dist/web
 ```
 
 The graph is the NVDB road network that the Garmin map routes on (ADR-0010): the convert stage's
@@ -67,6 +67,9 @@ so the graph of several regions is several networks with no road between them.
 - **Roundabouts** (#203). Arcs on a way that NVDB marks as *Cirkulationsplats*
   (`junction=roundabout`, #142) carry the *roundabout* flag, so the site can say one thing for a
   roundabout and count its exits. See [Roundabouts](#roundabouts) below.
+- **Ramps** (#202). Arcs on a way that NVDB marks with the link role *Gren* of a road number
+  (`lm:ramp=yes`, #143) carry the *ramp* flag, so the site can tell an exit or a fork from a bend in
+  the road. See [Ramps](#ramps) below.
 - **Shape.** The road between two nodes, simplified with Douglas–Peucker at 5 m, so the route line
   follows the bends. The full shape was 36.6 M points, 68–105 MB with Brotli. The site works out
   distance from the shape: the error from simplifying is well under 1 %.
@@ -93,12 +96,14 @@ All numbers are little-endian. Coordinates are WGS84 in millionths of a degree (
 
 Arcs are a compressed sparse row: the arcs out of node `n` are `first[n] … first[n+1] − 1`. The
 flags are bit 0 *ferry*, bit 1 *motorway or motortrafikled*, bit 2 *twin* (see below) and bit 3
-*roundabout* (#203). Bits 4–7 are free; #202 can take bit 4 for ramps. The flags come last, so the
+*roundabout* (#203) and bit 4 *ramp* (#202). Bits 5–7 are free. The flags come last, so the
 `uint32` fields stay aligned.
 
-A reader ignores bits it does not know, so the roundabout flag needed no new version: an older site
-reads a new graph as before, and a newer site reads an older graph (no bit 3) as one without
-roundabouts and falls back to its turn arrows. Data that does not fit in the flags, such as posted
+A reader ignores bits it does not know, so the roundabout and ramp flags needed no new version: an
+older site reads a new graph as before, and a newer site reads an older graph (no bit 3 or 4) as one
+without roundabouts or ramps and falls back to its turn arrows. This holds for a graph saved for
+offline use too: a site that finds a saved graph without bit 4 routes on it and gives no ramp
+instructions until a newer graph is saved. Data that does not fit in the flags, such as posted
 speeds per direction (#200), needs a new array and so a new version.
 
 ### `car-shape.bin`
@@ -175,6 +180,75 @@ On Sweden, 2026-12-15: of 4,003 roundabouts, 3,943 are a one-way ring. 3,735 of 
 four exits. The flag adds about 8 kB to `car-graph.bin` with Brotli (27.26 → 27.27 MB) and nothing
 to the size in memory. Nodes, arcs, times, bans and shapes are the same, byte for byte, as without
 it.
+
+## Ramps
+
+NVDB gives each part of a numbered road a link role. *Gren* is a ramp: an exit, an entrance or a
+link between two roads at an interchange. The convert stage tags those ways `lm:ramp=yes` and drops
+the road number from them (#143), and the graph flags their arcs with bit 4. A roundabout that is
+also a ramp is a roundabout: `junction=roundabout` wins, and the arc has bit 3 only.
+
+The flag says only that an arc runs on a ramp. Whether it leaves a road or joins one, and to where,
+follows from the route:
+
+| Route at a node | Instruction | Example |
+|---|---|---|
+| motorway → ramp, at a shallow fork (under 45°) | **exit** on the side of the ramp | M1 → M2 → F: *Avfart höger* |
+| any other shallow fork with a ramp on either side | **keep** to the side taken | F → J: *Håll vänster* |
+| ramp → motorway, no other way on | **merge** | J → M3: *Kör ut på motorvägen* |
+| any turn of 45–135° with another way out | an ordinary turn, ramp or not | J → local road: *Höger* |
+
+A fork is shallow when the angle between the road in and the road out, 12 m each way, is under 45°.
+The side of an exit or a keep is that of the route's arc against the one other way out, 30 m from
+the node. It is not the sign of the angle, because a ramp can leave to the right of a road that
+bends right. A shallow fork from an ordinary road onto a ramp is a keep and not an exit: it is
+mostly the way onto an entrance from a local road.
+
+Give no ramp instruction when the side cannot be told:
+
+- there is more than one other way out: two ramps leaving at one node, or a ramp leaving where a
+  side road joins;
+- the two branches leave less than 2° apart 30 m out, as where two carriageways split slowly.
+
+Not in the data:
+
+- **Exit numbers and destinations.** NVDB has no exit number (*trafikplatsnummer*) or signposted
+  destinations in the layers that are read. The site says *Avfart höger* and not *Avfart 168 mot
+  Arninge*.
+- **Unnumbered ramps.** The link role belongs to a road number. A ramp on a road without one, such
+  as a municipal interchange, has no *Gren* and looks like any road. A shallow fork onto it gets no
+  instruction.
+- **Lanes.** NVDB's lane data is not read, so the site cannot say which lane to be in.
+
+The test interchange in `tests/unit/test_car_graph.py`: a motorway M1 → M2 → M3 → M4 eastbound. An
+exit ramp leaves M2 and forks at F: one branch to a local road, the other to J, from where an
+entrance joins at M3. A slower road beside the exit goes back from F to M2, and a local road runs
+parallel to the motorway without touching it. Only the arcs of the ramp ways are flagged: the
+faster ramp arc wins the parallel pair M2 → F, the slower road's arc back is not flagged, and both
+arcs of the two-way branch are, also the twin that borrows the other's shape.
+
+On Sweden, 2026-12-15:
+
+| | Count |
+|---|---:|
+| Ramp rows in the extract (`net_extent` kind `ramp`) | 22,865 |
+| Ramp arcs (bit 4) | 31,183 |
+| … of which also motorway or motortrafikled (bit 1) | 9,143 |
+| … of which also roundabout | 0 |
+
+The extract the docs used until now (`sverige6`, 2026-12-01 18:10) was made twelve minutes before
+#143 taught the extractor to read *Gren*, so it had no ramp rows: neither the Garmin ramp type nor
+this flag appeared in a build from it. Extract again before building
+([data-refresh.md](data-refresh.md#3-extract-nvdb)).
+
+The flag changes nothing else: nodes, arcs, times, bans and shapes are the same, byte for byte, as in
+the graph with roundabouts, and bits 0–3 are unchanged. It adds about 13 kB to `car-graph.bin` with
+Brotli (27.27 → 27.29 MB) and nothing to the size on disk or in memory.
+
+The public C4 route of [device-testing.md](device-testing.md), Täby C → Arninge (6.3 km), gives on
+the website: *Håll höger* onto the E18 entrance from the local road, *Kör ut på motorvägen*, then
+*Avfart höger* at Arninge and *Håll vänster* where the exit ramp forks. C5 the other way gives *Kör
+ut på motorvägen*, *Avfart höger* and *Håll höger*.
 
 ## Routing on it
 
