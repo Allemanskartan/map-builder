@@ -179,7 +179,12 @@ def test_metadata(built):
     _, detail, out = built
     meta = json.loads((out / cg.META).read_text())
     assert meta["version"] == cg.VERSION and meta["built"] == "2026-12-11"
-    assert meta["files"] == {cg.GRAPH: detail["graph_bytes"], cg.SHAPE: detail["shape_bytes"]}
+    assert meta["files"] == {
+        cg.GRAPH: detail["graph_bytes"],
+        cg.SHAPE: detail["shape_bytes"],
+        cg.LIMITS: detail["limits_bytes"],
+    }
+    assert meta["limits"]["graph_crc32"] == read_limits(out)["crc"]
     assert meta["counts"]["nodes"] == 5
 
 
@@ -372,3 +377,139 @@ def test_ramp_arcs_are_flagged_and_survive_parallel_and_twin_arcs(ramps):
     meta = json.loads((out / cg.META).read_text())
     assert meta["flags"]["ramp"] == cg.RAMP_BIT == 16
     assert meta["counts"]["ramp_arcs"] == 5 and meta["version"] == 1
+
+
+# Posted limits (#200). A road A–B–C–D eastwards, each piece its own way as roadnet writes
+# them where the tags change, plus a ferry and a road without a limit.
+L = {
+    31: (18.00, 59.40),  # A
+    32: (18.01, 59.40),  # B: the limit changes here, between junctions
+    33: (18.02, 59.40),  # C
+    34: (18.03, 59.40),  # D
+    35: (18.03, 59.45),  # E, across a ferry from D
+    36: (18.04, 59.40),  # F, on a road with no limit in NVDB
+}
+LIMIT_WAYS = (
+    # A–B: 70 eastbound, 50 westbound, a deviating limit westbound at some times.
+    (
+        41,
+        [31, 32],
+        {
+            "lm:hastighet_fram": "70",
+            "lm:hastighet_bak": "50",
+            "lm:hastighet_bak_villkor": "yes",
+            "maxspeed": "50",
+        },
+    ),
+    # B–C: 30 both ways, but banned to through traffic: walking pace for routing.
+    (42, [32, 33], {"lm:hastighet_fram": "30", "lm:hastighet_bak": "30", "maxspeed": "5"}),
+    # C–D: speed rows that disagree eastbound, walking pace westbound.
+    (
+        43,
+        [33, 34],
+        {"lm:hastighet_fram": "konflikt", "lm:hastighet_bak": "gångfart", "maxspeed": "5"},
+    ),
+    (44, [34, 35], {"lm:farja": "yes"}),
+    (45, [34, 36], {}),  # no speed row
+)
+
+
+def write_limits(d, posted=True):
+    d.mkdir()
+    with osmium.SimpleWriter(str(d / cg.NODE_FILE)):
+        pass
+    with osmium.SimpleWriter(str(d / cg.WAY_FILE)) as w:
+        for i, xy in L.items():
+            w.add_node(osmium.osm.mutable.Node(id=i, location=xy))
+        for wid, nodes, extra in LIMIT_WAYS:
+            tags = {"lm:net": "bil", "lm:klass": "5", **extra}
+            if not posted:
+                tags = {k: v for k, v in tags.items() if not k.startswith("lm:hastighet")}
+            w.add_way(osmium.osm.mutable.Way(id=wid, nodes=nodes, tags=tags))
+
+
+def read_limits(d):
+    b = np.fromfile(d / cg.LIMITS, np.uint8)
+    magic, version, M, crc = np.frombuffer(b[:16], np.uint32)
+    assert magic == cg.LIMITS_MAGIC and version == cg.LIMITS_VERSION
+    assert len(b) == 16 + 2 * M
+    return {"crc": int(crc), "limit": b[16 : 16 + M], "info": b[16 + M :]}
+
+
+@pytest.fixture(scope="module")
+def limits(tmp_path_factory):
+    d = tmp_path_factory.mktemp("limits")
+    write_limits(d / "convert")
+    detail = cg.write(cg.build(cg.read([d / "convert"])), d / "out", {"built": "2026-12-16"})
+    return read_files(d / "out"), read_limits(d / "out"), detail, d / "out"
+
+
+def _arc(f, a, b):
+    """The arc from node near point a to node near point b."""
+    lat, lon = f["lat"] / 1e6, f["lon"] / 1e6
+
+    def node(p):
+        return int(np.argmin((lon - L[p][0]) ** 2 + (lat - L[p][1]) ** 2))
+
+    u, v = node(a), node(b)
+    (arc,) = [e for e in range(f["first"][u], f["first"][u + 1]) if f["head"][e] == v]
+    return arc
+
+
+def test_posted_limits_follow_the_direction_of_travel(limits):
+    f, lim, _, _ = limits
+    east, west = _arc(f, 31, 32), _arc(f, 32, 31)
+    assert (lim["limit"][east], lim["info"][east]) == (70, 0)
+    assert (lim["limit"][west], lim["info"][west]) == (50, cg.LIMIT_CONDITIONAL)
+
+
+def test_a_limit_change_between_junctions_is_a_node(limits):
+    f, lim, _, _ = limits
+    assert lim["limit"][_arc(f, 31, 32)] == 70
+    assert lim["limit"][_arc(f, 32, 33)] == 30  # from B, which only the change makes a node
+
+
+def test_a_routing_penalty_keeps_the_posted_limit(limits):
+    f, lim, _, _ = limits
+    arc = _arc(f, 32, 33)
+    assert lim["limit"][arc] == 30
+    assert f["time"][arc] == 4970  # 566 m at 5 km/h × 0.82 in deciseconds; at 30 it is 828
+
+
+def test_no_numeric_limit_says_why(limits):
+    f, lim, detail, _ = limits
+    for a, b, info in (
+        (33, 34, cg.LIMIT_CONFLICT),
+        (34, 33, cg.LIMIT_WALKING),
+        (34, 35, 0),  # ferry
+        (34, 36, 0),  # no speed row
+    ):
+        arc = _arc(f, a, b)
+        assert (lim["limit"][arc], lim["info"][arc]) == (0, info)
+    assert detail["limit_missing_arcs"] == 4  # the ferry and the road without, both ways
+    assert detail["limit_conflict_arcs"] == detail["limit_walking_arcs"] == 1
+    assert detail["limit_conditional_arcs"] == 1
+
+
+def test_posted_limits_leave_the_graph_unchanged(limits, tmp_path):
+    """Routing reads `maxspeed` only: without the posted tags the graph is the same, byte
+    for byte, and the limits file is tied to it by its checksum."""
+    f, lim, _, out = limits
+    write_limits(tmp_path / "convert", posted=False)
+    cg.write(cg.build(cg.read([tmp_path / "convert"])), tmp_path / "out", {"built": "2026-12-16"})
+    assert (tmp_path / "out" / cg.GRAPH).read_bytes() == (out / cg.GRAPH).read_bytes()
+    assert (tmp_path / "out" / cg.SHAPE).read_bytes() == (out / cg.SHAPE).read_bytes()
+    assert not read_limits(tmp_path / "out")["limit"].any()
+    import zlib
+
+    assert lim["crc"] == zlib.crc32((out / cg.GRAPH).read_bytes())
+
+
+def test_posted_limit_values():
+    assert cg.posted_limit("110", False) == (110, 0)
+    assert cg.posted_limit("30", True) == (30, cg.LIMIT_CONDITIONAL)
+    assert cg.posted_limit("gångfart", False) == (0, cg.LIMIT_WALKING)
+    assert cg.posted_limit("varierande", True) == (0, cg.LIMIT_VARIABLE | cg.LIMIT_CONDITIONAL)
+    assert cg.posted_limit("konflikt", False) == (0, cg.LIMIT_CONFLICT)
+    assert cg.posted_limit(None, False) == (0, 0)
+    assert cg.posted_limit("999", False) == (0, 0)

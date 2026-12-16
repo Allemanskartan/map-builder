@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Posted speed limits for the website** (#200). The car graph has a new file, `car-limits.bin`,
+  with the signed limit for each arc's direction of travel. It is separate from the routing time,
+  so walking-pace penalties and default speeds do not show up as signs. Info bits mark conditional
+  limits, walking pace, variable limits and rows that disagree. The file is tied to
+  `car-graph.bin` by a CRC-32 in `car-graph.json`. `car-graph.bin` and `car-shape.bin` keep
+  version 1, and routes and times are unchanged. The roadnet tags the limit per direction
+  (`lm:hastighet_fram|bak`, `…_villkor`, tag schema 12). [docs/car-graph.md](docs/car-graph.md#posted-limits)
+  describes the contract. Conditional limits need a new `nvdb extract`.
 - **Corrections for known NVDB errors** (#199). `nvdb_corrections` lists NVDB rows that contradict
   the local traffic regulation, and the road network drops them when it reads an extract. The
   first entry is the through-traffic ban on Sandavägen (road 872) in Upplands Väsby: NVDB says all

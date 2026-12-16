@@ -36,6 +36,7 @@ so the graph of several regions is several networks with no road between them.
 | Shape points after simplification (5 m) | 4,489,896 |
 | `car-graph.bin` | 84 MB, 27 MB with Brotli |
 | `car-shape.bin` | 23 MB, 15 MB with Brotli |
+| `car-limits.bin`, 2026-12-16 (#200) | 11.8 MB, 0.49 MB with Brotli |
 
 - **Nodes** are the points where a way ends or meets another way. Points that only shape a road are
   not nodes. The nodes are stored in Morton (Z-order) order, so that nearby nodes sit close
@@ -81,6 +82,8 @@ so the graph of several regions is several networks with no road between them.
 - **Ramps** (#202). Arcs on a way that NVDB marks with the link role *Gren* of a road number
   (`lm:ramp=yes`, #143) carry the *ramp* flag, so the site can tell an exit or a fork from a bend in
   the road. See [Ramps](#ramps) below.
+- **Posted limits** (#200). The signed speed limit in each arc's direction of travel, kept apart
+  from the time, in `car-limits.bin`. See [Posted limits](#posted-limits) below.
 - **Shape.** The road between two nodes, simplified with Douglas–Peucker at 5 m, so the route line
   follows the bends. The full shape was 36.6 M points, 68–105 MB with Brotli. The site works out
   distance from the shape: the error from simplifying is well under 1 %.
@@ -114,8 +117,8 @@ A reader ignores bits it does not know, so the roundabout and ramp flags needed 
 older site reads a new graph as before, and a newer site reads an older graph (no bit 3 or 4) as one
 without roundabouts or ramps and falls back to its turn arrows. This holds for a graph saved for
 offline use too: a site that finds a saved graph without bit 4 routes on it and gives no ramp
-instructions until a newer graph is saved. Data that does not fit in the flags, such as posted
-speeds per direction (#200), needs a new array and so a new version.
+instructions until a newer graph is saved. Data that does not fit in the flags needs a new array:
+either a new version of this file or, like the posted limits, a file of its own.
 
 ### `car-shape.bin`
 
@@ -133,6 +136,19 @@ the first point from the arc's tail node. Each value is zigzag encoded (`(v << 1
 written as LEB128. An arc with the *twin* flag has no bytes of its own. Its shape is that of the
 arc from its head to its tail (there is only one), read backwards.
 
+### `car-limits.bin`
+
+| Field | Type | Count |
+|---|---|---|
+| magic `AKCL` (`0x4C434B41`) | `uint32` | 1 |
+| version, 1 | `uint32` | 1 |
+| M arcs | `uint32` | 1 |
+| CRC-32 of `car-graph.bin` (zlib, as in gzip and PNG) | `uint32` | 1 |
+| posted limit in km/h, 0 = no numeric limit | `uint8` | M |
+| info bits | `uint8` | M |
+
+Arc `i` here is arc `i` of `car-graph.bin`. See [Posted limits](#posted-limits).
+
 ### `car-graph.json`
 
 ```json
@@ -140,10 +156,12 @@ arc from its head to its tail (there is only one), read backwards.
  "version": 1,
  "built": "2026-12-11",
  "sources": {"nvdb": ["2026-11-17"]},
- "files": {"car-graph.bin": 84024252, "car-shape.bin": 23139334},
+ "files": {"car-graph.bin": 86658951, "car-shape.bin": 23180548, "car-limits.bin": 11759414},
  "counts": {"nodes": 2685432, "arcs": 5754024, "edges": 2974133, "bans": 1603, "km": 645832},
  "speed": {"class_factor": [0.95, "…"], "default_kmh": 50, "ferry": [{"from_km": 0, "kmh": 12, "wait_min": 10}, "…"]},
- "shape_tolerance_m": 5.0
+ "shape_tolerance_m": 5.0,
+ "limits": {"version": 1, "graph_crc32": 4037296667, "unit": "km/h",
+            "info": {"conditional": 1, "walking": 2, "variable": 4, "conflict": 8}}
 }
 ```
 
@@ -278,6 +296,86 @@ The public C4 route of [device-testing.md](device-testing.md), Täby C → Arnin
 the website: *Håll höger* onto the E18 entrance from the local road, *Kör ut på motorvägen*, then
 *Avfart höger* at Arninge and *Håll vänster* where the exit ramp forks. C5 the other way gives *Kör
 ut på motorvägen*, *Avfart höger* and *Håll höger*.
+
+## Posted limits
+
+`car-limits.bin` gives the speed limit that is signed for each arc's direction of travel, so the
+site can show a speed sign while it guides (#200). It is not the speed the graph routes on. The
+time of an arc uses `maxspeed`, which is the lower limit of the two directions and walking pace on
+roads banned to through traffic, pedestrian streets and walking-pace zones. The posted limit comes
+from NVDB's *Hastighetsgräns* (`Högsta tillåtna hastighet` and its direction) alone, so such a road
+keeps the limit on its signs. Default speeds, class factors, ferry speeds and access penalties play
+no part.
+
+**Where it changes.** A way ends wherever its tags change, and a way's end is a node, so a limit
+changes only at a node: also between junctions, where the node has only the road in and the road
+out. Every arc has one limit per direction. To find where the sign changes on a route, compare the
+limit of each arc with the one before.
+
+**Direction.** NVDB's `Med` is along the link sequence, `Mot` against it and `Med och mot` both.
+The convert stage writes the limit along the way (`lm:hastighet_fram`) and against it
+(`lm:hastighet_bak`), and an arc takes the one of its direction. An arc borrowing its twin's shape
+still has its own limit.
+
+**Values.** The limit is in km/h, 1–255. 0 means there is no numeric limit to show; the info bits
+say why:
+
+| Bit | Name | Meaning | Limit |
+|---|---|---|---|
+| 1 | `conditional` | NVDB has a deviating limit on the same stretch (*Avvikande hastighet*), mostly a lower one in school terms or at certain hours, more rarely for certain vehicles. The times are not in the file | the general limit |
+| 2 | `walking` | `gångfart`: walking pace, with no number | 0 |
+| 4 | `variable` | `varierande`: set by variable message signs | 0 |
+| 8 | `conflict` | speed rows for the direction disagree | 0 |
+| — | none set | no speed row: a ferry, or a road NVDB has no limit for | 0 |
+
+Show no sign where the limit is 0. Where `conditional` is set, the signed limit can be lower at the
+time of driving: show the general limit with a note, or no sign. A road with no speed row has a
+limit in law (50 in a built-up area, 70 outside it) but no sign to show, so it is 0 too.
+
+**Source.** NVDB, on the date of the extract in `sources.nvdb` of `car-graph.json`.
+Conditional limits need an extract made after #200; an older one reads as none conditional.
+
+**Compatibility.** The format of `car-graph.bin` and `car-shape.bin` does not change, and their
+version stays 1. Where the posted limit changes but the routing speed does not, the road now ends a
+way and gains a node. Each arc's time is rounded to 0.1 s, so a route across such a node can take
+0.1 s more or less. In north Stockholm (2026-12-16), the build gained 23 nodes and 35 arcs on
+141,934 nodes. Of 8,526 routes between random nodes, 8,514 took the same time and the rest differed
+by 0.1 s. A site that does not know the file never loads it.
+A site that does:
+
+- loads `car-limits.bin` with the graph and saves it with the graph for offline use;
+- uses it only if the magic and version match and its CRC-32 equals `limits.graph_crc32` of the
+  same `car-graph.json` and M equals the graph's arc count. Otherwise, and when the file is
+  missing (a graph saved before #200), it shows no signs and routes as before.
+
+```js
+const b = await (await fetch("car-limits.bin")).arrayBuffer();
+const [magic, version, m, crc] = new Uint32Array(b, 0, 4);
+const ok = magic === 0x4c434b41 && version === 1 && m === arcCount && crc === meta.limits.graph_crc32;
+const limit = ok ? new Uint8Array(b, 16, m) : null;
+const info = ok ? new Uint8Array(b, 16 + m, m) : null;
+// The sign for arc a: limit[a] km/h, none when limit[a] === 0.
+const sign = (a) => (limit && limit[a] ? { kmh: limit[a], conditional: (info[a] & 1) !== 0 } : null);
+```
+
+The site checks the CRC against the JSON rather than hashing the 84 MB graph itself.
+
+On Sweden, 2026-12-16 (extract `sverige8` of the NVDB delivery of 2026-11-17), of 5,879,699 arcs:
+
+| | Arcs |
+|---|---:|
+| With a numeric limit | 5,867,933 |
+| … of which `conditional` | 18,862 |
+| `walking` | 11,121 |
+| `conflict` | 18 |
+| `variable` | 0 |
+| No speed row (ferries and a few roads) | 627 |
+
+70 km/h is the most common limit (3.6 M arcs), then 50, 30 and 40. `car-limits.bin` is 11.8 MB, or
+0.49 MB with Brotli, and takes 11.8 MB in memory as two `Uint8Array`s. The graph of that build had
+2,810,734 nodes and 5,879,699 arcs, more than on 2026-12-11, mostly because of the barrier pieces of
+#201 and the new extract. `car-graph.bin` was 86.7 MB, 27.7 MB with Brotli.
+Everything is in the static files, so the lookup works offline and sends nothing anywhere.
 
 ## Routing on it
 

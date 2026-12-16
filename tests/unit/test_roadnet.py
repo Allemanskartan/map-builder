@@ -719,3 +719,90 @@ def convert_point(lon, lat):
 
     t = Transformer.from_crs(4326, 3006, always_xy=True)
     return shapely.Point(*t.transform(lon, lat))
+
+
+# Posted limits per direction (#200).
+
+
+def test_posted_limits_per_direction_apart_from_the_routing_speed():
+    n = net(
+        [link("s", "a", "b", (0, 0), (100, 0))],
+        [
+            ("s", 0, 1, "net", "", "bilnät"),
+            ("s", 0, 0.5, "speed", "Med och mot", "50"),
+            ("s", 0.5, 1, "speed", "Med", "70"),
+            ("s", 0.5, 1, "speed", "Mot", "60"),
+            ("s", 0.5, 1, "speedcond", "Mot", "30"),
+            ("s", 0, 1, "throughban", "Med och mot", "motordrivna fordon"),
+        ],
+    )
+    r = roadnet.build(n)
+    got = [
+        {k: v for k, v in w.tags.items() if k.startswith("lm:hastighet") or k == "maxspeed"}
+        for w in r.ways
+    ]
+    assert got == [
+        {"maxspeed": "5", "lm:hastighet_fram": "50", "lm:hastighet_bak": "50"},
+        {
+            "maxspeed": "5",
+            "lm:hastighet_fram": "70",
+            "lm:hastighet_bak": "60",
+            "lm:hastighet_bak_villkor": "yes",
+        },
+    ]
+
+
+def test_posted_limits_that_disagree_or_are_missing():
+    n = net(
+        [link("s", "a", "b", (0, 0), (100, 0))],
+        [
+            ("s", 0, 1, "net", "", "bilnät"),
+            ("s", 0, 1, "speed", "Med", "50"),
+            ("s", 0, 1, "speed", "Med och mot", "70"),  # overlaps the 50 along the way
+        ],
+    )
+    (w,) = roadnet.build(n).ways
+    assert w.tags["lm:hastighet_fram"] == "konflikt"
+    assert w.tags["lm:hastighet_bak"] == "70"
+    (w,) = roadnet.build(
+        net([link("s", "a", "b", (0, 0), (100, 0))], [("s", 0, 1, "net", "", "bilnät")])
+    ).ways
+    assert not any(k.startswith("lm:hastighet") for k in w.tags)
+
+
+def test_extract_reads_deviating_speed_limits(tmp_path):
+    import shutil
+    import sqlite3
+
+    county = tmp_path / "county.gpkg"
+    shutil.copy(FIXTURE, county)
+    layer = nvdb_network.KINDS["speedcond"][0]
+    column = nvdb_network.KINDS["speedcond"][1]
+    with sqlite3.connect(county) as c:
+        c.execute(f'ALTER TABLE "{layer}" ADD COLUMN "{column}" TEXT')
+        seq, m0, m1, d, v = c.execute(
+            f"SELECT ELEMENT_ID, START_MEASURE, END_MEASURE, DIRECTION, Hogsta_tillatna_hastighet "
+            f'FROM "{layer}" WHERE VALID_TO IS NULL OR VALID_TO > 20261117 LIMIT 1'
+        ).fetchone()
+        c.execute(f'UPDATE "{layer}" SET "{column}" = ? WHERE ELEMENT_ID = ?', ("30", seq))
+    out = tmp_path / "net.gpkg"
+    nvdb_network.copy_network(county, out, view=20261117)
+    with sqlite3.connect(out) as c:
+        kinds = {
+            k: (vv, dd)
+            for k, dd, vv in c.execute(
+                "SELECT kind, dir, value FROM net_extent WHERE seq = ? AND m0 = ? AND m1 = ? "
+                "AND kind IN ('speed', 'speedcond')",
+                (seq, m0, m1),
+            )
+        }
+    assert kinds == {"speed": (v, d), "speedcond": ("30", d)}
+
+
+def test_filegdb_deviating_limit_is_the_conditional_column():
+    layer, prefix, codes = nvdb_network.GDB_KINDS["speedcond"]
+    fields = ["OBJECTID", "Hogst_225", "Hogst_432_795", "DIRECTION"]
+    assert layer == nvdb_network.GDB_KINDS["speed"][0]
+    assert nvdb_network._field(fields, prefix) == "Hogst_432_795"
+    assert nvdb_network._field(fields, nvdb_network.GDB_KINDS["speed"][1]) == "Hogst_225"
+    assert codes[30] == "30" and "speedcond" in nvdb_network.GDB_DIRECTED

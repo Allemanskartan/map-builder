@@ -10,7 +10,10 @@ nodes (EPSG:3006), ways with `lm:*` tags and turn restrictions.
 - Forbidden direction `Med` (along the sequence) → `oneway=-1`, `Mot` → `oneway=yes`.
 - Speed: the lowest limit over both directions; walking pace (`gångfart`) is 5 km/h, and so
   is the speed on pedestrian streets, walking-pace zones and roads banned to through
-  traffic (#141).
+  traffic (#141). That is a routing speed; the posted limit of each direction of travel is
+  kept apart in `lm:hastighet_fram` (along the way) and `lm:hastighet_bak` (against it), with
+  `lm:hastighet_<side>_villkor=yes` where NVDB has a deviating limit at certain times or for
+  certain vehicles (#200).
 - Traffic bans on all vehicles or all motor vehicles in both directions close the way
   (`lm:stangd=fordon|motorfordon`, #140); a ban on all vehicles in one direction is a
   one-way street.
@@ -31,7 +34,8 @@ nodes (EPSG:3006), ways with `lm:*` tags and turn restrictions.
   drops a restriction whose type does not match the angle (#105).
 
 Tags (`docs/tag-schema.md`): `lm:l=nvdb_vag`, `lm:net=bil|cykel|gang`, `oneway`,
-`maxspeed`, `lm:klass` (functional road class 0–9), `lm:motorvag=motorvag|motortrafikled`,
+`maxspeed`, `lm:hastighet_fram|bak[_villkor]`, `lm:klass` (functional road class 0–9),
+`lm:motorvag=motorvag|motortrafikled`,
 `name`, `ref`, `junction=roundabout`, `lm:ramp=yes`, `lm:stangd=fordon|motorfordon`,
 `lm:hinder=<barrier type>`, `lm:farja=yes`,
 `lm:bro=<Konstruktion>`, `lm:kommun`, `lm:lan` (municipality and county, for the device's
@@ -115,6 +119,19 @@ def _speed(values) -> int | None:
     return min(kmh) if kmh else None
 
 
+ALONG, AGAINST = ("Med", "Med och mot"), ("Mot", "Med och mot")
+
+
+def _posted(values, directions) -> str | None:
+    """The posted limit in one direction of travel (#200): the value of the speed rows that
+    apply to it (km/h, `gångfart` or `varierande`), `konflikt` where they disagree, or None
+    where there is no row."""
+    found = {str(v) for d, v in values if d in directions}
+    if not found:
+        return None
+    return found.pop() if len(found) == 1 else "konflikt"
+
+
 def _tags(net: Network, seq: str, m: float) -> dict[str, str] | None:
     nets = {v for _, v in net.at(seq, m, "net")}
     if not nets:
@@ -130,6 +147,15 @@ def _tags(net: Network, seq: str, m: float) -> dict[str, str] | None:
         speed = min(speed or WALKING_PACE, WALKING_PACE)
     if speed:
         t["maxspeed"] = str(speed)
+    # The posted limit per direction, apart from the routing speed above (#200).
+    posted = net.at(seq, m, "speed")
+    cond = net.at(seq, m, "speedcond")
+    for side, directions in (("fram", ALONG), ("bak", AGAINST)):
+        value = _posted(posted, directions)
+        if value:
+            t[f"lm:hastighet_{side}"] = value
+        if any(d in directions for d, _ in cond):
+            t[f"lm:hastighet_{side}_villkor"] = "yes"
     closed = _closed(net.at(seq, m, "trafficban"))
     if closed:
         t["lm:stangd"] = closed
