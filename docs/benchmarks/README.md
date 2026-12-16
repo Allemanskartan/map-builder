@@ -7,6 +7,29 @@ Peak memory: reports up to v0.7.0 give `max_rss_mb` (`ru_maxrss`), which macOS l
 memory pressure. Later reports give `peak_mb`, the peak physical footprint on macOS (see
 `peak_memory` in the report). Do not compare the two directly.
 
+## 2026-12-16 – Sweden v0.11.0
+
+Built from `e02089f` (release branch: `main` at `73f3b17` plus the version number) with
+`--layout layout/sweden` and ten workers. Inputs: Topografi 50 LM2026:173692 (2026-10-16), NVDB
+2026-11-17 in a new extract `sverige8` (barriers, ramps and conditional speed limits; 10 min,
+1.6 GB), Topografi 250 LM2026:174947 and grid 50+ LM2026:176630.
+[Build report](2026-12-16-build-sweden-v0.11.0.json). Source paths shortened.
+
+| | v0.10.0 rehearsal | v0.11.0 |
+|---|---:|---:|
+| Total | 2,199 s | 1,914 s |
+| Conversion | 1,113 s, 22,185 MB | 1,074 s, 23,724 MB |
+| Base map | 2,520,055,808 bytes, 514 tiles | 2,526,740,480 bytes, 514 tiles |
+| Roads / one-way / turn restrictions | 1,859,494 / 41,611 / 1,694 | 1,983,986 / 41,870 / 1,694 |
+| NVDB ways in the conversion | 3,604,049 | 3,730,584 |
+| Routing islands | 5,647 | 5,647 |
+| Region files | 2,424,126,235 bytes | 2,430,909,212 bytes |
+
+The extra roads are mostly the short pieces either side of road barriers (#201) and ways that end
+where only the posted limit changes (#200). `delivery verify` passed. `delivery compare` against
+the v0.9.0 delivery found no change above 5 %. The Sweden car graph from the same extract
+(`dist/web-200`, 2026-12-16) is described in [car-graph.md](../car-graph.md#posted-limits).
+
 ## 2026-12-13 – Sweden v0.10.0 rehearsal (#194)
 
 Built from an archive of `1555421`. The tag `292bc9c` differs only in the

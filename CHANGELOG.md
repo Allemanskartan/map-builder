@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+## v0.11.0 – 2026-12-16
+
+"Reproducible map deliveries". A Garmin and web delivery can now be inventoried, verified and
+compared with an accepted one, and the car network follows NVDB more closely: road barriers
+close roads to cars, a known NVDB error is corrected, and the web car graph gets roundabout and
+ramp flags and posted speed limits. Built for all of Sweden from Topografi 50 LM2026:173692
+(2026-10-16) and NVDB 2026-11-17 (extract `sverige8`) and verified: 2.53 GB in 514 tiles,
+1,983,986 roads, 41,870 one-way, 1,694 turn restrictions, 5,647 routing islands as in v0.9.0. The
+12 region files are 2.43 GB together. The delivery manifest verified every file. Against the v0.9.0
+delivery no metric changed by more than 5 %; the road network has 3.5 % more ways, mostly the
+short pieces around barriers. The conversion footprint was 23.7 GB, still above the 8 GB target.
+**A new `nvdb extract` is needed**
+(docs/data-refresh.md, step 3): an extract made before this release has no barriers, ramps or
+conditional speed limits.
+
+- **Delivery manifest** (#191, #192). `allemanskartan delivery create` writes `delivery.json` for
+  one or more build reports: builder version, commit, source deliveries, regions, products, and
+  every file with its size and SHA-256. `delivery verify` reads the files again and checks them.
+  `delivery compare` reports metrics that changed by more than 5 % against an accepted delivery.
+  See [docs/delivery.md](docs/delivery.md).
+- **Static product architecture** (#193). [ADR-0013](docs/adr/0013-static-map-products.md)
+  records which products are static files, who owns them and which routing inputs they share.
+- **Delivery rehearsal** (#194). [docs/data-refresh.md](docs/data-refresh.md) builds the web
+  targets together and sets the Garmin version before the build. The full Sweden rehearsal of
+  v0.10.0 is recorded in [docs/benchmarks](docs/benchmarks/README.md), including the 22 GB
+  conversion footprint, which is still above the 8 GB target.
 - **Posted speed limits for the website** (#200). The car graph has a new file, `car-limits.bin`,
   with the signed limit for each arc's direction of travel. It is separate from the routing time,
   so walking-pace penalties and default speeds do not show up as signs. Info bits mark conditional
@@ -16,8 +42,7 @@
   motor vehicles, the regulation (RDT 0114 2013:00023) heavy trucks only. Passenger cars no
   longer get walking pace there, in the Garmin map or the web car graph, and car routes stop
   detouring round it. A correction matches the row exactly, so it stops acting once Trafikverket
-  fixes the source. Tag schema 11; no new extract is needed. The build report counts the
-  corrections applied (`nvdb_corrections`).
+  fixes the source. Tag schema 11; no new extract is needed.
 - **Road barriers close the car network** (#201). NVDB's road barriers (`Vaghinder`) are now
   read: a locked gate or boom, a fixed gate or cycle chicane, bollards, concrete or stone
   blocks and track-width barriers close a piece of about 4 m around the barrier to motor
