@@ -218,8 +218,17 @@ Every stage is cached by the checksums of its inputs, so nothing has to be clear
 Raising the version number therefore makes the next build convert again. v0.8.0 was built first and
 got its number in the release commit.
 
-Old stages are never removed. A Sweden build leaves 11–14 GB in `<cache>/stages`, and a web build
-about 4 GB more. `allemanskartan cache clean` removes them after the release. The next build then starts cold.
+A build removes no old stages. A Sweden build leaves 11–14 GB in `<cache>/stages`, and a web build
+about 4 GB more. After the release, remove what the release build no longer uses:
+
+```sh
+allemanskartan cache prune --older-than 7           # lists what would go
+allemanskartan cache prune --older-than 7 --delete
+```
+
+`--max-size GB` also removes the least recently used outputs until the rest fit. Outputs used in
+the last 24 hours always stay, so the release build can be rerun from its cache.
+`allemanskartan cache clean` removes all stages; the next build then starts cold.
 
 ## 6. Build the web tiles
 

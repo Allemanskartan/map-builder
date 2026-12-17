@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Stage-cache pruning** (#195). `allemanskartan cache prune --older-than DAYS` and/or
+  `--max-size GB` lists the cached stage outputs that no build has used for that long, or the
+  least recently used beyond that size, and removes them with `--delete`. A reused output now
+  records its last use. Outputs used in the last 24 hours always stay, the command refuses while a
+  build holds the cache, and folders of unfinished builds go too. `cache info` and `cache clean`
+  now also cover the `foot-graph` and `car-graph` stages, which they missed.
+
 - **Road names for the website** (#212). The car graph has a new file, `car-names.bin`, with the
   name of each arc's road: the street name, or the road number where the road has none and on
   motorways. The site can then name the road a turn leads onto (allemanskartan.se #93). The file

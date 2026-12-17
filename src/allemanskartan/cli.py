@@ -71,6 +71,45 @@ def _products(a: argparse.Namespace) -> list[str] | None:
     return keys
 
 
+def _prune(stages, a: argparse.Namespace) -> int:
+    """`cache prune`: list what the rules remove, and remove it with --delete (#195)."""
+    from datetime import datetime
+
+    from .stage_cache import RECENT_S, CacheBusy
+
+    if a.older_than is None and a.max_size is None:
+        print("cache prune: give --older-than DAYS, --max-size GB or both", file=sys.stderr)
+        return 2
+    with stages.lease():
+        plan = stages.plan_prune(
+            older_than_s=None if a.older_than is None else a.older_than * 86400,
+            max_bytes=None if a.max_size is None else int(a.max_size * 1e9),
+        )
+    for e in plan.remove:
+        used = datetime.fromtimestamp(e.used).strftime("%Y-%m-%d %H:%M")
+        what = "unfinished build" if e.stale else f"last used {used}"
+        print(f"{e.stage}/{e.path.name[:12]}  {e.bytes / 1e6:10.1f} MB  {what}")
+    gb = 1e9
+    verb = "Removing" if a.delete else "Would remove"
+    print(
+        f"{verb} {len(plan.remove)} outputs, {plan.freed / gb:.1f} GB; "
+        f"{len(plan.keep)} stay, {plan.kept / gb:.1f} GB."
+    )
+    if a.max_size is not None and plan.kept > a.max_size * gb:
+        print(f"Outputs used in the last {RECENT_S // 3600} hours stay even above --max-size.")
+    if not a.delete:
+        if plan.remove:
+            print("Nothing was removed. Run again with --delete to remove them.")
+        return 0
+    try:
+        stages.prune(plan)
+    except CacheBusy as e:
+        print(f"cache prune: {e}; try again when it has finished", file=sys.stderr)
+        return 1
+    print(f"Removed → {stages.root}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="allemanskartan", description=__doc__)
     p.add_argument("--version", action="version", version=f"allemanskartan {__version__}")
@@ -110,6 +149,20 @@ def main(argv: list[str] | None = None) -> int:
     cache_actions.add_parser(
         "clean", help="remove build outputs while keeping source data and tools"
     )
+    pr = cache_actions.add_parser(
+        "prune",
+        help="remove old or least recently used build outputs (a dry run without --delete)",
+    )
+    pr.add_argument(
+        "--older-than", type=float, metavar="DAYS", help="outputs not used for this many days"
+    )
+    pr.add_argument(
+        "--max-size",
+        type=float,
+        metavar="GB",
+        help="then the least recently used outputs until the rest fit in this size",
+    )
+    pr.add_argument("--delete", action="store_true", help="remove them (default: only list)")
 
     c = sub.add_parser("convert", help="S1: convert GeoPackages to OSM PBF for a region")
     _add_region_args(c)
@@ -272,6 +325,8 @@ def main(argv: list[str] | None = None) -> int:
         if a.cache_action == "clean":
             stages.clean()
             print(f"Cleaned build stages → {stages.root}")
+        elif a.cache_action == "prune":
+            return _prune(stages, a)
         else:
             with stages.lease():
                 info = stages.info()
