@@ -13,10 +13,15 @@ earlier rule for the same table and object type already took.
 
 Every feature carries `type`, the Garmin type of its row; the MapLibre style selects features
 by it and, for lines, by `t`, the objekttypnr. How they look comes from `web.csv`.
+
+The dark web map (`maplibre-night.json`) is not a second style: it lists, per layer, the paint
+colours that differ, taken from the day colours with the Garmin map's `stylegen.night`, and names
+the dark sprite sheet. A site applies it over the day style.
 """
 
 from __future__ import annotations
 
+import colorsys
 import csv
 import itertools
 import json
@@ -29,12 +34,13 @@ from pathlib import Path
 
 from .convert import ID_STRIDE
 from .overview import SMALL_SCALE, TOWNS
-from .stylegen import HEADER, Rule, load
-from .websymbols import PATTERNS, SPRITE, SYMBOLS, write_sprites
+from .stylegen import HEADER, Rule, load, night
+from .websymbols import NIGHT, PATTERNS, SPRITE, SYMBOLS, write_sprites
 
 MAX_ZOOM = 14
 SCHEMA_FILE = "planetiler.yml"
 STYLE_FILE = "maplibre.json"
+NIGHT_FILE = "maplibre-night.json"
 LOOK_FILE = "web.csv"
 TILES_URL = "pmtiles://vector.pmtiles"
 SOURCE = "allemanskartan"
@@ -1018,6 +1024,81 @@ def style(rules: list[Rule], looks: list[Look], name: str, url: str = TILES_URL)
     }
 
 
+# Night colours of the web map. Areas and text halos turn dark ("fill"), lines and text light
+# ("ink"). A line drawn over a wider band of the same row, in a grey or near-grey colour, is the
+# centre of a road or path: on the light band of the night it turns dark, as the Garmin border does.
+# So does a white line, which is a background.
+NIGHT_ROLES = {
+    "background-color": "fill",
+    "fill-color": "fill",
+    "line-color": "ink",
+    "text-color": "ink",
+    "text-halo-color": "fill",
+}
+NIGHT_CENTRE_CHROMA = 0.2  # max − min of r, g, b
+NIGHT_LIGHT = 0.85  # lightness above which a line is a background
+NIGHT_ZOOM = 13  # where widths are compared
+_COLOUR = re.compile(r"#[0-9A-Fa-f]{6}|rgba\((\d+), (\d+), (\d+), ([\d.]+)\)")
+
+
+def _night_value(value, role: str):
+    """A paint value with every colour in it, also inside expressions, in its night colour."""
+    if isinstance(value, list):
+        return [_night_value(v, role) for v in value]
+    if not isinstance(value, str) or not _COLOUR.fullmatch(value):
+        return value
+    if value.startswith("#"):
+        return night(value.upper(), role)
+    r, g, b, a = _COLOUR.fullmatch(value).groups()
+    dark = night(f"#{int(r):02X}{int(g):02X}{int(b):02X}", role)
+    return f"rgba({int(dark[1:3], 16)}, {int(dark[3:5], 16)}, {int(dark[5:7], 16)}, {a})"
+
+
+def _line_role(colour, width, band) -> str:
+    """The night role of a line colour; `band` is the width of an earlier layer of the same row."""
+    if not isinstance(colour, str) or not colour.startswith("#"):
+        return "ink"
+    r, g, b = (int(colour[i : i + 2], 16) / 255 for i in (1, 3, 5))
+    if colorsys.rgb_to_hls(r, g, b)[1] > NIGHT_LIGHT:
+        return "fill"
+    centre = band is not None and width < band and max(r, g, b) - min(r, g, b) < NIGHT_CENTRE_CHROMA
+    return "fill" if centre else "ink"
+
+
+def night_paint(style: dict) -> dict:
+    """The night colours of a style: `{layer id: {paint property: value}}`."""
+    out: dict = {}
+    widths: dict[str, float] = {}  # the widest earlier line of each row
+    for layer in style["layers"]:
+        paint = layer.get("paint", {})
+        row = re.sub(r"-\d+$", "", layer["id"])
+        changed = {}
+        for key, role in NIGHT_ROLES.items():
+            if key not in paint:
+                continue
+            if key == "line-color":
+                width = paint.get("line-width", 1)
+                width = _at(width, NIGHT_ZOOM) if isinstance(width, list) else width
+                role = _line_role(paint[key], width, widths.get(row))
+                widths[row] = max(widths.get(row, 0), width)
+            value = _night_value(paint[key], role)
+            if value != paint[key]:
+                changed[key] = value
+        if changed:
+            out[layer["id"]] = changed
+    return out
+
+
+def render_night(rules: list[Rule], looks: list[Look], name: str) -> str:
+    """The night colours as JSON, with the dark sprite sheet."""
+    night_file = {
+        "metadata": {"generator": "allemanskartan style generate (stylegen.night)"},
+        "sprite": SPRITE + NIGHT,
+        "paint": night_paint(style(rules, looks, name)),
+    }
+    return json.dumps(night_file, ensure_ascii=False, indent=1) + "\n"
+
+
 def render_style(rules: list[Rule], looks: list[Look], name: str) -> str:
     """The style as JSON. JSON has no comments, so the generated-file note is in metadata."""
     return json.dumps(style(rules, looks, name), ensure_ascii=False, indent=1) + "\n"
@@ -1033,7 +1114,15 @@ def generate(style_dir: Path) -> list[Path]:
     style_file = style_dir / STYLE_FILE
     looks = load_look(style_dir / LOOK_FILE)
     style_file.write_text(render_style(rules, looks, style_dir.name), encoding="utf-8")
-    return [schema_file, style_file, *write_sprites(style_dir)]
+    night_file = style_dir / NIGHT_FILE
+    night_file.write_text(render_night(rules, looks, style_dir.name), encoding="utf-8")
+    return [
+        schema_file,
+        style_file,
+        night_file,
+        *write_sprites(style_dir),
+        *write_sprites(style_dir, night=True),
+    ]
 
 
 def bounds_wgs84(bboxes: list[tuple[float, float, float, float]]) -> tuple[float, ...]:

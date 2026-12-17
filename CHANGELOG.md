@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Dark web map**. `allemanskartan style generate` also writes `styles/topo50/maplibre-night.json`
+  and a dark sprite sheet, `sprite-night*`. The JSON lists, per layer of `maplibre.json`, the paint
+  colours of the dark map. They are taken from the day colours with the same rules as the Garmin
+  night colours (`stylegen.night`, #92): areas and text halos dark, lines and text light. A grey
+  centre line on a road's band and white lines turn dark. The website lays them over the day
+  style for its dark mode (allemanskartan.se). The Garmin files and `maplibre.json` are unchanged.
+
 ## v0.11.1 – 2026-12-17
 
 "Road names". The web car graph gets the name of each road, and the conversion needs a third of

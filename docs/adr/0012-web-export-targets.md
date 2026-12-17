@@ -318,8 +318,10 @@ directory. ADR-0002 still holds: Java is used only as an external tool.
 ## Consequences
 - What is drawn is edited in `mapping.csv`, for both maps. How it looks is edited in
   `mapping.csv` for the device and in `web.csv` for the web. A new `web` type needs a row in
-  `web.csv`; the generator stops without one. Generated files are the schema, `maplibre.json`
-  and the sprite sheet.
+  `web.csv`; the generator stops without one. Generated files are the schema, `maplibre.json`,
+  the sprite sheet, and the dark map's colours and sheet (`maplibre-night.json`, `sprite-night*`).
+  The dark colours are not looked up in the raster map: they follow from the day colours with the
+  Garmin night rules (`stylegen.night`).
 - The build needs Java 21 or newer. CI already sets up Java 21.
 - A web-only build (`--products vector`) is seconds to minutes for a municipality. A full
   `--web` Sweden build adds Planetiler and terrain time on top of the 30-minute Garmin build.

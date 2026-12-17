@@ -786,3 +786,64 @@ def test_large_names_of_nature_come_before_the_villages():
     small, large = _layer("places-0x2800"), _layer("places-0x2800-large")
     size = next(x for x in large["filter"] if x[0] == ">=")
     assert ["!", size] in small["filter"]
+
+
+def test_night_is_up_to_date():
+    text = (TOPO50 / webgen.NIGHT_FILE).read_text(encoding="utf-8")
+    expected = webgen.render_night(stylegen.load(TOPO50 / "mapping.csv"), _looks(), "topo50")
+    assert text == expected, (
+        "styles/topo50/maplibre-night.json is stale – run `allemanskartan style generate`"
+    )
+
+
+def test_night_sprites_are_up_to_date():
+    """The dark sheet has the day sheet's index and its own pixels, compared as in the day test."""
+    for ratio, suffix in ((1, ""), (2, "@2x")):
+        sheet, index = websymbols.sprite_sheet(ratio, night=True)
+        assert index == websymbols.sprite_sheet(ratio)[1]
+        height, width = sheet.shape[:2]
+        name = f"sprite{websymbols.NIGHT}{suffix}"
+        assert json.loads((TOPO50 / f"{name}.json").read_text(encoding="utf-8")) == index
+        data = (TOPO50 / f"{name}.png").read_bytes()
+        assert struct.unpack(">2I", data[16:24]) == (width, height)
+        size = struct.unpack(">I", data[33:37])[0]
+        rows = np.frombuffer(zlib.decompress(data[41 : 41 + size]), np.uint8)
+        stored = rows.reshape(height, width * 4 + 1)[:, 1:].reshape(height, width, 4)
+        assert np.abs(stored.astype(int) - sheet).mean() < 0.05
+
+
+def _lightness(colour: str) -> float:
+    rgb = [int(colour[i : i + 2], 16) for i in (1, 3, 5)]
+    return (max(rgb) + min(rgb)) / 510
+
+
+def test_night_colours_follow_the_garmin_night():
+    """Areas and halos turn dark, lines and text light; a grey centre line over a road's band and a
+    white line turn dark, so the band shows round them."""
+    paint = webgen.night_paint(_style())
+    assert paint["background"]["background-color"] == stylegen.night("#FFFFEA", "fill")
+    assert _lightness(paint["water-0x28"]["fill-color"]) < 0.35
+    band = paint["roads-0x01"]["line-color"]
+    centre = paint["roads-0x01-3"]["line-color"]
+    assert band == stylegen.night(_layer("roads-0x01")["paint"]["line-color"], "ink")
+    assert _lightness(band) > 0.5 > _lightness(centre)
+    assert _lightness(paint["paths-0x10e0c-2"]["line-color"]) < 0.4
+    # A wider line of the same row (railway sleepers) stays light.
+    assert _lightness(paint["roads-0x14-2"]["line-color"]) > 0.5
+    halo = paint["places-0x0400"]["text-halo-color"]
+    assert halo.startswith("#") and _lightness(halo) < 0.4
+    # Every colour in the day style is changed; layer ids and properties exist in it.
+    layers = {layer["id"]: layer for layer in _style()["layers"]}
+    for id_, props in paint.items():
+        assert set(props) <= set(layers[id_]["paint"])
+    coloured = {
+        layer["id"]
+        for layer in _style()["layers"]
+        if any(k in webgen.NIGHT_ROLES for k in layer.get("paint", {}))
+    }
+    assert coloured == set(paint)
+
+
+def test_night_keeps_the_alpha_of_rgba():
+    assert webgen._night_value("rgba(255, 255, 255, 0.7)", "fill") == "rgba(82, 82, 82, 0.7)"
+    assert webgen._night_value(["get", "x"], "ink") == ["get", "x"]
