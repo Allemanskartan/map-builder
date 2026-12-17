@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Dark web map**. `allemanskartan style generate` also writes `styles/topo50/maplibre-night.json`
+  and a dark sprite sheet, `sprite-night*`. The JSON lists, per layer of `maplibre.json`, the paint
+  colours of the dark map. They are taken from the day colours with the same rules as the Garmin
+  night colours (`stylegen.night`, #92): areas and text halos dark, lines and text light. A grey
+  centre line on a road's band and white lines turn dark. The website lays them over the day
+  style for its dark mode (allemanskartan.se). The Garmin files and `maplibre.json` are unchanged.
+
 - **Stage-cache pruning** (#195). `allemanskartan cache prune --older-than DAYS` and/or
   `--max-size GB` lists the cached stage outputs that no build has used for that long, or the
   least recently used beyond that size, and removes them with `--delete`. A reused output now

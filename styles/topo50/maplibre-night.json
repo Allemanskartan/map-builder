@@ -1,0 +1,635 @@
+{
+ "metadata": {
+  "generator": "allemanskartan style generate (stylegen.night)"
+ },
+ "sprite": "sprite-night",
+ "paint": {
+  "background": {
+   "background-color": "#55554A"
+  },
+  "landcover-0x10f0a": {
+   "fill-color": "#525252"
+  },
+  "landcover-0x10f03": {
+   "fill-color": "#55554A"
+  },
+  "landcover-0x52": {
+   "fill-color": "#53534D"
+  },
+  "landcover-0x50": {
+   "fill-color": "#49553B"
+  },
+  "landcover-0x10f01": {
+   "fill-color": "#4D573F"
+  },
+  "landcover-0x10f02": {
+   "fill-color": "#485345"
+  },
+  "landcover-0x4e": {
+   "fill-color": "#55523B"
+  },
+  "landcover-0x10f08": {
+   "fill-color": "#55523B"
+  },
+  "landcover-0x03": {
+   "fill-color": "#524838"
+  },
+  "landcover-0x02": {
+   "fill-color": "#4F4035"
+  },
+  "landcover-0x01": {
+   "fill-color": "#493A2F"
+  },
+  "landcover-0x0c": {
+   "fill-color": "#4E4E4E"
+  },
+  "landcover-0x07": {
+   "fill-color": "#55554A"
+  },
+  "landcover-0x10f05": {
+   "fill-color": "#3D3A40"
+  },
+  "landcover-0x51": {
+   "fill-color": "#1D5764"
+  },
+  "landcover-0x10f04": {
+   "fill-color": "#1D5764"
+  },
+  "water-0x28": {
+   "fill-color": "#325166"
+  },
+  "water-0x3c": {
+   "fill-color": "#325166"
+  },
+  "water-0x48": {
+   "fill-color": "#325166"
+  },
+  "water-0x3f": {
+   "fill-color": "#325166"
+  },
+  "water-0x4d": {
+   "fill-color": "#525252"
+  },
+  "landcover-0x0e": {
+   "fill-color": "#574A3D"
+  },
+  "buildings-0x13": {
+   "fill-color": "#353535"
+  },
+  "contours-0x20-Nej": {
+   "line-color": "#A88C74"
+  },
+  "contours-0x21": {
+   "line-color": "#A88C74"
+  },
+  "contours-0x22-Nej": {
+   "line-color": "#A88C74"
+  },
+  "contours-0x20-Ja": {
+   "line-color": "#2BAAEE"
+  },
+  "contours-0x22-Ja": {
+   "line-color": "#2BAAEE"
+  },
+  "water-0x18": {
+   "line-color": "#2BAAEE"
+  },
+  "water-0x10e17": {
+   "line-color": "#4EB6F1"
+  },
+  "water-0x10d03": {
+   "line-color": "#2BAAEE"
+  },
+  "water-0x10e10": {
+   "line-color": "#4EB6F1"
+  },
+  "water-0x10e11": {
+   "line-color": "#2BAAEE"
+  },
+  "water-0x10e15": {
+   "line-color": "#2BAAEE"
+  },
+  "water-0x10e16": {
+   "line-color": "#2BAAEE"
+  },
+  "landcover-0x10f10-outline": {
+   "line-color": "#AFAFAF"
+  },
+  "landcover-0x10f11-outline": {
+   "line-color": "#AFAFAF"
+  },
+  "landcover-0x10f12-outline": {
+   "line-color": "#AFAFAF"
+  },
+  "landcover-0x10f14-outline": {
+   "line-color": "#AFAFAF"
+  },
+  "landcover-0x07-outline": {
+   "line-color": "#AFAFAF"
+  },
+  "landcover-0x0e-outline": {
+   "line-color": "#CCCCCC"
+  },
+  "structures-0x10e12": {
+   "line-color": "#D9D9D9"
+  },
+  "structures-0x10e14": {
+   "line-color": "#D9D9D9"
+  },
+  "structures-0x10e13": {
+   "line-color": "#BBBBBB"
+  },
+  "structures-0x10e1c": {
+   "line-color": "#BBBBBB"
+  },
+  "boundaries-0x10d01": {
+   "line-color": "#AFAFAF"
+  },
+  "boundaries-0x1d": {
+   "line-color": "#AA80F5"
+  },
+  "boundaries-0x1c": {
+   "line-color": "#AA80F5"
+  },
+  "boundaries-0x10e18": {
+   "line-color": "#BA6BBA"
+  },
+  "boundaries-0x1e": {
+   "line-color": "#BA6BBA"
+  },
+  "boundaries-0x10f13-outline": {
+   "line-color": "#39BCEF"
+  },
+  "boundaries-0x10f13-outline-2": {
+   "line-color": "#6CCEF3"
+  },
+  "boundaries-0x04-5501-outline": {
+   "line-color": "#39BCEF"
+  },
+  "boundaries-0x04-5503-outline": {
+   "line-color": "#39BCEF"
+  },
+  "boundaries-0x04-5503-outline-2": {
+   "line-color": "#6CCEF3"
+  },
+  "boundaries-0x10d04-5602-outline": {
+   "line-color": "#C0608D"
+  },
+  "boundaries-0x10d04-5611-outline": {
+   "line-color": "#C0608D"
+  },
+  "boundaries-0x10d04-5609-outline": {
+   "line-color": "#C0608D"
+  },
+  "boundaries-0x10d04-5610-outline": {
+   "line-color": "#C0608D"
+  },
+  "boundaries-0x10f15-5606-5607-outline": {
+   "line-color": "#BBBBBB"
+  },
+  "boundaries-0x10f15-5604-5605-5608-outline": {
+   "line-color": "#72CC51"
+  },
+  "boundaries-0x10f15-5604-5605-5608-outline-2": {
+   "line-color": "#91D38E"
+  },
+  "boundaries-0x16-outline": {
+   "line-color": "#72CC51"
+  },
+  "boundaries-0x16-outline-2": {
+   "line-color": "#91D38E"
+  },
+  "boundaries-0x10d00": {
+   "line-color": "#72CC51"
+  },
+  "paths-0x0a": {
+   "line-color": "#8D8D8D"
+  },
+  "paths-0x11": {
+   "line-color": "#CE9067"
+  },
+  "paths-0x0d": {
+   "line-color": "#CE9067"
+  },
+  "paths-0x0f-side-not-Ja": {
+   "line-color": "#C0608D"
+  },
+  "paths-0x0f-side-not-Ja-2": {
+   "line-color": "#3D2D36"
+  },
+  "paths-0x0f-side-Ja": {
+   "line-color": "#C0608D"
+  },
+  "paths-0x0e": {
+   "line-color": "#F3F369"
+  },
+  "paths-0x0e-2": {
+   "line-color": "#303030"
+  },
+  "paths-0x16": {
+   "line-color": "#9C9C9C"
+  },
+  "paths-0x10e0b": {
+   "line-color": "#9C9C9C"
+  },
+  "paths-0x10e08": {
+   "line-color": "#9C9C9C"
+  },
+  "paths-0x10e06": {
+   "line-color": "#E9618C"
+  },
+  "paths-0x10e09": {
+   "line-color": "#C0608D"
+  },
+  "paths-0x10e0c": {
+   "line-color": "#C0608D"
+  },
+  "paths-0x10e0c-2": {
+   "line-color": "#525252"
+  },
+  "paths-0x10e0a": {
+   "line-color": "#C0608D"
+  },
+  "paths-0x10e0d": {
+   "line-color": "#C0608D"
+  },
+  "paths-0x10e05-skoter-Ja-side-not-Ja": {
+   "line-color": "#EE9D2B"
+  },
+  "paths-0x10e05-skoter-Ja-side-Ja": {
+   "line-color": "#EE9D2B"
+  },
+  "paths-0x10e05-skoter-Påbjuden-side-not-Ja": {
+   "line-color": "#EE9D2B"
+  },
+  "paths-0x10e05-skoter-Påbjuden-side-Ja": {
+   "line-color": "#EE9D2B"
+  },
+  "paths-0x10-skoter-Ja-side-not-Ja": {
+   "line-color": "#EE9D2B"
+  },
+  "paths-0x10-skoter-Ja-side-Ja": {
+   "line-color": "#EE9D2B"
+  },
+  "paths-0x10-skoter-Påbjuden-side-not-Ja": {
+   "line-color": "#EE9D2B"
+  },
+  "paths-0x10-skoter-Påbjuden-side-Ja": {
+   "line-color": "#EE9D2B"
+  },
+  "paths-0x10e05-rusk-Ja": {
+   "line-color": "#C0608D"
+  },
+  "paths-0x10e05-rusk-not-Ja-side-not-Ja": {
+   "line-color": "#C0608D"
+  },
+  "paths-0x10e05-rusk-not-Ja-side-Ja-skoter-not-Ja-Påbjuden": {
+   "line-color": "#C0608D"
+  },
+  "paths-0x10e05-rusk-not-Ja-side-Ja-skoter-Ja-Påbjuden": {
+   "line-color": "#C0608D"
+  },
+  "paths-0x10-side-not-Ja": {
+   "line-color": "#C0608D"
+  },
+  "paths-0x10-side-Ja": {
+   "line-color": "#C0608D"
+  },
+  "structures-0x10e1b": {
+   "line-color": "#AFAFAF"
+  },
+  "structures-0x10e1a": {
+   "line-color": "#AFAFAF"
+  },
+  "structures-0x10e1a-2": {
+   "line-color": "#AFAFAF"
+  },
+  "roads-0x1b": {
+   "line-color": "#CA755B"
+  },
+  "roads-0x06-1811": {
+   "line-color": "#8D8D8D"
+  },
+  "roads-0x07": {
+   "line-color": "#919191"
+  },
+  "roads-0x06-1810": {
+   "line-color": "#949494"
+  },
+  "roads-0x05": {
+   "line-color": "#949494"
+  },
+  "roads-0x0b": {
+   "line-color": "#E88650"
+  },
+  "roads-0x04-1809": {
+   "line-color": "#D47C63"
+  },
+  "roads-0x04-1805": {
+   "line-color": "#E08964"
+  },
+  "roads-0x03-1804": {
+   "line-color": "#E67555"
+  },
+  "roads-0x03-1803": {
+   "line-color": "#E67555"
+  },
+  "roads-0x02": {
+   "line-color": "#E67555"
+  },
+  "roads-0x01": {
+   "line-color": "#E67555"
+  },
+  "roads-0x02-2": {
+   "line-color": "#E98869"
+  },
+  "roads-0x01-2": {
+   "line-color": "#E98869"
+  },
+  "roads-0x0b-2": {
+   "line-color": "#3F2F27"
+  },
+  "roads-0x04-1805-2": {
+   "line-color": "#9C9C9C"
+  },
+  "roads-0x03-1804-2": {
+   "line-color": "#9C9C9C"
+  },
+  "roads-0x03-1803-2": {
+   "line-color": "#9C9C9C"
+  },
+  "roads-0x02-3": {
+   "line-color": "#303030"
+  },
+  "roads-0x01-3": {
+   "line-color": "#303030"
+  },
+  "roads-0x10e0e": {
+   "line-color": "#9C9C9C"
+  },
+  "roads-0x10e0e-2": {
+   "line-color": "#9C9C9C"
+  },
+  "roads-0x14": {
+   "line-color": "#9C9C9C"
+  },
+  "roads-0x14-2": {
+   "line-color": "#9C9C9C"
+  },
+  "structures-0x10e1f": {
+   "line-color": "#A9A9A9"
+  },
+  "structures-0x10e1e": {
+   "line-color": "#A9A9A9"
+  },
+  "structures-0x10e1d": {
+   "line-color": "#A9A9A9"
+  },
+  "structures-0x29": {
+   "line-color": "#A9A9A9"
+  },
+  "contours-label": {
+   "text-color": "#A88C74",
+   "text-halo-color": "rgba(82, 82, 82, 0.7)"
+  },
+  "roads-label": {
+   "text-color": "#D9D9D9",
+   "text-halo-color": "#525252"
+  },
+  "symbols-height": {
+   "text-color": "#AFAFAF",
+   "text-halo-color": "#525252"
+  },
+  "line-names": {
+   "text-color": [
+    "match",
+    [
+     "coalesce",
+     [
+      "get",
+      "class"
+     ],
+     ""
+    ],
+    "Tätort",
+    "#D9D9D9",
+    "Bebyggelse",
+    "#D9D9D9",
+    "Kyrka",
+    "#D9D9D9",
+    "Hydrografi",
+    "#399EEF",
+    "Skyddad natur",
+    "#80CC6F",
+    "#AFAFAF"
+   ],
+   "text-halo-color": "#525252"
+  },
+  "places-0x2800-tilted": {
+   "text-color": [
+    "match",
+    [
+     "coalesce",
+     [
+      "get",
+      "class"
+     ],
+     ""
+    ],
+    "Tätort",
+    "#D9D9D9",
+    "Bebyggelse",
+    "#D9D9D9",
+    "Kyrka",
+    "#D9D9D9",
+    "Hydrografi",
+    "#399EEF",
+    "Skyddad natur",
+    "#80CC6F",
+    "#AFAFAF"
+   ],
+   "text-halo-color": "#525252"
+  },
+  "places-0x2800": {
+   "text-color": [
+    "match",
+    [
+     "coalesce",
+     [
+      "get",
+      "class"
+     ],
+     ""
+    ],
+    "Tätort",
+    "#D9D9D9",
+    "Bebyggelse",
+    "#D9D9D9",
+    "Kyrka",
+    "#D9D9D9",
+    "Hydrografi",
+    "#399EEF",
+    "Skyddad natur",
+    "#80CC6F",
+    "#AFAFAF"
+   ],
+   "text-halo-color": "#525252"
+  },
+  "places-0x0c00": {
+   "text-color": [
+    "match",
+    [
+     "coalesce",
+     [
+      "get",
+      "class"
+     ],
+     ""
+    ],
+    "Tätort",
+    "#D9D9D9",
+    "Bebyggelse",
+    "#D9D9D9",
+    "Kyrka",
+    "#D9D9D9",
+    "Hydrografi",
+    "#399EEF",
+    "Skyddad natur",
+    "#80CC6F",
+    "#AFAFAF"
+   ],
+   "text-halo-color": "#525252"
+  },
+  "roads-shield": {
+   "text-color": "#D9D9D9"
+  },
+  "roads-shield-e": {
+   "text-color": "#D9D9D9"
+  },
+  "places-0x0a00": {
+   "text-color": [
+    "match",
+    [
+     "coalesce",
+     [
+      "get",
+      "class"
+     ],
+     ""
+    ],
+    "Tätort",
+    "#D9D9D9",
+    "Bebyggelse",
+    "#D9D9D9",
+    "Kyrka",
+    "#D9D9D9",
+    "Hydrografi",
+    "#399EEF",
+    "Skyddad natur",
+    "#80CC6F",
+    "#AFAFAF"
+   ],
+   "text-halo-color": "#525252"
+  },
+  "places-0x2800-large-tilted": {
+   "text-color": [
+    "match",
+    [
+     "coalesce",
+     [
+      "get",
+      "class"
+     ],
+     ""
+    ],
+    "Tätort",
+    "#D9D9D9",
+    "Bebyggelse",
+    "#D9D9D9",
+    "Kyrka",
+    "#D9D9D9",
+    "Hydrografi",
+    "#399EEF",
+    "Skyddad natur",
+    "#80CC6F",
+    "#AFAFAF"
+   ],
+   "text-halo-color": "#525252"
+  },
+  "places-0x2800-large": {
+   "text-color": [
+    "match",
+    [
+     "coalesce",
+     [
+      "get",
+      "class"
+     ],
+     ""
+    ],
+    "Tätort",
+    "#D9D9D9",
+    "Bebyggelse",
+    "#D9D9D9",
+    "Kyrka",
+    "#D9D9D9",
+    "Hydrografi",
+    "#399EEF",
+    "Skyddad natur",
+    "#80CC6F",
+    "#AFAFAF"
+   ],
+   "text-halo-color": "#525252"
+  },
+  "places-0x0800": {
+   "text-color": [
+    "match",
+    [
+     "coalesce",
+     [
+      "get",
+      "class"
+     ],
+     ""
+    ],
+    "Tätort",
+    "#D9D9D9",
+    "Bebyggelse",
+    "#D9D9D9",
+    "Kyrka",
+    "#D9D9D9",
+    "Hydrografi",
+    "#399EEF",
+    "Skyddad natur",
+    "#80CC6F",
+    "#AFAFAF"
+   ],
+   "text-halo-color": "#525252"
+  },
+  "places-0x0400": {
+   "text-color": [
+    "match",
+    [
+     "coalesce",
+     [
+      "get",
+      "class"
+     ],
+     ""
+    ],
+    "Tätort",
+    "#D9D9D9",
+    "Bebyggelse",
+    "#D9D9D9",
+    "Kyrka",
+    "#D9D9D9",
+    "Hydrografi",
+    "#399EEF",
+    "Skyddad natur",
+    "#80CC6F",
+    "#AFAFAF"
+   ],
+   "text-halo-color": "#525252"
+  }
+ }
+}

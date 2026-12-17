@@ -4,6 +4,9 @@ The symbols are redrawn from Karta 1:50 000. For each point type, the raster was
 every point (turned by its `rotation`) and the median taken, which leaves the symbol without its
 surroundings. The shapes below trace that picture, in raster pixels (0.1 mm on paper) from the
 point: x to the right, y down. They are painted in order, so a later shape covers an earlier one.
+
+The dark sheet (`sprite-night`) has the same images in night colours, from the Garmin map's
+`stylegen.night`: patterns as marks, light shapes and road shields as fills, the rest as inks.
 """
 
 from __future__ import annotations
@@ -16,7 +19,11 @@ from pathlib import Path
 
 import numpy as np
 
+from .stylegen import night as night_colour
+
 SPRITE = "sprite"
+NIGHT = "-night"  # the dark sheet: sprite-night.png and so on
+NIGHT_LIGHT = 0.85  # shapes lighter than this are backgrounds and turn dark
 SAMPLES = 4  # antialiasing: samples per pixel and axis
 
 DARK = "#4E4E4E"
@@ -460,6 +467,17 @@ def _rgb(colour: str) -> tuple[int, ...]:
     return tuple(bytes.fromhex(colour[1:]))
 
 
+def _lightness(colour: str) -> float:
+    rgb = _rgb(colour)
+    return (max(rgb) + min(rgb)) / 510
+
+
+def _symbol_night(name: str, colour: str) -> str:
+    """Night colour of a shape: a shield or a light background turns dark, the rest turns light."""
+    role = "fill" if name.startswith("shield") or _lightness(colour) > NIGHT_LIGHT else "ink"
+    return night_colour(colour, role)
+
+
 def _reduce(paint, filled, ratio_height: int, ratio_width: int):
     """Average the samples of each pixel; colours are weighted by coverage."""
     shape = (ratio_height, SAMPLES, ratio_width, SAMPLES)
@@ -470,7 +488,7 @@ def _reduce(paint, filled, ratio_height: int, ratio_width: int):
     return np.concatenate([rgb, alpha[..., None]], 2).round().astype(np.uint8)
 
 
-def symbol(name: str, ratio: int):
+def symbol(name: str, ratio: int, night: bool = False):
     """RGBA pixels of a symbol; the point is in the middle of the image."""
     shapes = SYMBOLS[name]
     half = math.ceil(max(_reach(s) for s in shapes))
@@ -483,14 +501,16 @@ def symbol(name: str, ratio: int):
     paint, filled = np.zeros((*x.shape, 3)), np.zeros(x.shape, bool)
     for shape in shapes:
         hit = _inside(shape, x, y)
-        paint[hit] = _rgb(shape[1])
+        paint[hit] = _rgb(_symbol_night(name, shape[1]) if night else shape[1])
         filled |= hit
     return _reduce(paint, filled, *size)
 
 
-def pattern(name: str, ratio: int):
+def pattern(name: str, ratio: int, night: bool = False):
     """RGBA pixels of one tile of a fill pattern."""
     w, h, colour, how = PATTERNS[name]
+    if night:
+        colour = night_colour(colour, "mark")
     x, y = _grid(0, 0, w, h, ratio)
     if how == "line":
         filled = y < 0.75
@@ -510,10 +530,10 @@ def pattern(name: str, ratio: int):
     return _reduce(paint, filled, h * ratio, w * ratio)
 
 
-def sprite_sheet(ratio: int) -> tuple[np.ndarray, dict]:
-    """All images in rows: RGBA pixels and the MapLibre index."""
-    images = {name: pattern(name, ratio) for name in PATTERNS}
-    images |= {name: symbol(name, ratio) for name in SYMBOLS}
+def sprite_sheet(ratio: int, night: bool = False) -> tuple[np.ndarray, dict]:
+    """All images in rows: RGBA pixels and the MapLibre index; the night sheet has the same."""
+    images = {name: pattern(name, ratio, night) for name in PATTERNS}
+    images |= {name: symbol(name, ratio, night) for name in SYMBOLS}
     width, gap = 256 * ratio, ratio
     index, x, y, row = {}, 0, 0, 0
     for name, image in sorted(images.items(), key=lambda i: (-i[1].shape[0], i[0])):
@@ -545,12 +565,14 @@ def png(rgba: np.ndarray) -> bytes:
     )
 
 
-def write_sprites(dest: Path) -> list[Path]:
-    """Write `sprite.png`/`.json` and the `@2x` pair; MapLibre picks by screen density."""
+def write_sprites(dest: Path, night: bool = False) -> list[Path]:
+    """Write `sprite.png`/`.json` and the `@2x` pair; MapLibre picks by screen density.
+    With `night` the dark sheet, `sprite-night`."""
     out = []
+    name = SPRITE + (NIGHT if night else "")
     for ratio, suffix in ((1, ""), (2, "@2x")):
-        sheet, index = sprite_sheet(ratio)
-        image, meta = dest / f"{SPRITE}{suffix}.png", dest / f"{SPRITE}{suffix}.json"
+        sheet, index = sprite_sheet(ratio, night)
+        image, meta = dest / f"{name}{suffix}.png", dest / f"{name}{suffix}.json"
         image.write_bytes(png(sheet))
         meta.write_text(json.dumps(index, indent=1) + "\n", encoding="utf-8")
         out += [image, meta]
