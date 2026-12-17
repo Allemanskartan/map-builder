@@ -2,13 +2,22 @@
 
 ## Unreleased
 
+## v0.11.1 – 2026-12-17
+
+"Road names". The web car graph gets the name of each road, and the conversion needs a third of
+the memory. No new map: before the version number changed, a Sweden conversion with this code
+gave the same 14 PBF files as v0.11.0, byte for byte (a build now differs only in the version
+it records, such as the PBF `generator` and the map titles). The v0.11.0 Sweden map and region
+files therefore remain current. The car graph built with this code from the same extract
+(`sverige8`) is identical to the one the website has used since 2026-12-17
+(`car-graph/2026-12-17-dc1975ff`), all five files byte for byte; it records no version.
+
 - **Stage-cache pruning** (#195). `allemanskartan cache prune --older-than DAYS` and/or
   `--max-size GB` lists the cached stage outputs that no build has used for that long, or the
   least recently used beyond that size, and removes them with `--delete`. A reused output now
   records its last use. Outputs used in the last 24 hours always stay, the command refuses while a
   build holds the cache, and folders of unfinished builds go too. `cache info` and `cache clean`
   now also cover the `foot-graph` and `car-graph` stages, which they missed.
-
 - **Road names for the website** (#212). The car graph has a new file, `car-names.bin`, with the
   name of each arc's road: the street name, or the road number where the road has none and on
   motorways. The site can then name the road a turn leads onto (allemanskartan.se #93). The file
