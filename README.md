@@ -16,6 +16,8 @@ This repository holds the tool that builds the maps:
 - **Offline:** maps for GPS devices in Garmin's `.img` format, tested on a **Garmin
   Montana 700**. Garmin's format is the only offline format supported for now.
 
+> **v0.11.2** – vector builds include night colours and sprites. Delivery checks cover
+> both styles and all car graph files. The v0.11.0 Garmin map remains current.
 > **v0.11.1** – road names in the web car graph, and a third of the memory for the conversion.
 > Same map as v0.11.0.
 > **v0.11.0** – delivery manifests to verify and compare builds, road barriers that close roads
@@ -450,7 +452,8 @@ de bara nuddar en väg, så att rutter till fots och på cykel inte tar slut str
 Version 0.11.0 stänger vägar för bil vid låsta bommar och andra vägtekniska hinder, och ger
 webbens bilgraf rondeller, ramper och skyltade hastigheter. Varje leverans kan inventeras och
 jämföras med en godkänd. Version 0.11.1 ger bilgrafen vägnamn och bygger kartan med en tredjedel
-av minnet; kartan är densamma som i 0.11.0.
+av minnet. Version 0.11.2 ger webbkartan nattfärger och kontrollerar alla filer i
+bilgrafen och båda kartstilarna. Garmin-kartan är densamma som i 0.11.0.
 Bygget kan också skriva vektor- och terrängtiles och ett sökindex med ort- och gatunamn för en webbkarta (`--web`). Gatunamn, höjdkurvornas siffror och
 POI-symboler kan slås av och på per aktivitetsprofil i enheten. Repot innehåller ingen kartdata utöver små
 testutsnitt. Planen finns i [docs/PLAN.md](docs/PLAN.md), läget och nästa steg i
