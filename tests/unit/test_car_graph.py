@@ -183,8 +183,10 @@ def test_metadata(built):
         cg.GRAPH: detail["graph_bytes"],
         cg.SHAPE: detail["shape_bytes"],
         cg.LIMITS: detail["limits_bytes"],
+        cg.NAMES: detail["names_bytes"],
     }
     assert meta["limits"]["graph_crc32"] == read_limits(out)["crc"]
+    assert meta["names"] == {"version": 1, "graph_crc32": read_names(out)["crc"], "count": 0}
     assert meta["counts"]["nodes"] == 5
 
 
@@ -513,3 +515,101 @@ def test_posted_limit_values():
     assert cg.posted_limit("konflikt", False) == (0, cg.LIMIT_CONFLICT)
     assert cg.posted_limit(None, False) == (0, 0)
     assert cg.posted_limit("999", False) == (0, 0)
+
+
+# Names (#212). A street with a bend (so one direction borrows the other's shape), a road
+# named by its number, a road without a name and a name with odd spacing.
+NM = {
+    51: (18.00, 59.50),  # A
+    52: (18.005, 59.5006),  # shape point between A and B
+    53: (18.01, 59.50),  # B
+    54: (18.02, 59.50),  # C
+    55: (18.01, 59.51),  # D
+}
+NAME_WAYS = (
+    (61, [51, 52, 53], {"name": "Storgatan"}),
+    (62, [53, 54], {"name": "E18", "ref": "E18", "oneway": "yes", "lm:motorvag": "motorvag"}),
+    (63, [53, 55], {}),
+    (64, [55, 54], {"name": " Åsgränd\n  norra "}),
+)
+
+
+def write_names(d, named=True):
+    d.mkdir()
+    with osmium.SimpleWriter(str(d / cg.NODE_FILE)):
+        pass
+    with osmium.SimpleWriter(str(d / cg.WAY_FILE)) as w:
+        for i, xy in NM.items():
+            w.add_node(osmium.osm.mutable.Node(id=i, location=xy))
+        for wid, nodes, extra in NAME_WAYS:
+            tags = {"lm:net": "bil", "lm:klass": "5", "maxspeed": "50", **extra}
+            if not named:
+                tags = {k: v for k, v in tags.items() if k not in ("name", "ref")}
+            w.add_way(osmium.osm.mutable.Way(id=wid, nodes=nodes, tags=tags))
+
+
+def read_names(d):
+    b = np.fromfile(d / cg.NAMES, np.uint8)
+    magic, version, M, crc, L, S = np.frombuffer(b[:24], np.uint32)
+    assert magic == cg.NAMES_MAGIC and version == cg.NAMES_VERSION
+    assert len(b) == 24 + 3 * M + S
+    index = b[24 : 24 + 3 * M].reshape(-1, 3).astype(np.uint32)
+    index = index[:, 0] | index[:, 1] << 8 | index[:, 2] << 16
+    text = bytes(b[24 + 3 * M :]).decode("utf-8")
+    names = text.split("\n") if text else []
+    assert len(names) == L
+    return {"crc": int(crc), "index": index, "names": names}
+
+
+@pytest.fixture(scope="module")
+def named(tmp_path_factory):
+    d = tmp_path_factory.mktemp("names")
+    write_names(d / "convert")
+    detail = cg.write(cg.build(cg.read([d / "convert"])), d / "out", {"built": "2026-12-17"})
+    return read_files(d / "out"), read_names(d / "out"), detail, d / "out"
+
+
+def _name_arc(f, a, b):
+    lat, lon = f["lat"] / 1e6, f["lon"] / 1e6
+
+    def node(p):
+        return int(np.argmin((lon - NM[p][0]) ** 2 + (lat - NM[p][1]) ** 2))
+
+    u, v = node(a), node(b)
+    (arc,) = [e for e in range(f["first"][u], f["first"][u + 1]) if f["head"][e] == v]
+    return arc
+
+
+def test_each_arc_has_its_ways_name(named):
+    f, nm, detail, _ = named
+    assert nm["names"] == ["E18", "Storgatan", "Åsgränd norra"]
+
+    def name(a, b):
+        i = nm["index"][_name_arc(f, a, b)]
+        return nm["names"][i - 1] if i else None
+
+    # Both directions of the bent street, one of them borrowing the other's shape.
+    assert name(51, 53) == name(53, 51) == "Storgatan"
+    twins = [f["flags"][_name_arc(f, *ab)] & cg.TWIN_BIT for ab in ((51, 53), (53, 51))]
+    assert sorted(bool(t) for t in twins) == [False, True]
+    assert name(53, 54) == "E18"  # a motorway is named by its number (#143)
+    assert name(53, 55) is None and name(55, 53) is None
+    assert name(55, 54) == "Åsgränd norra"  # spaces and line breaks collapsed
+    assert detail["names"] == 3 and detail["named_arcs"] == 5
+
+
+def test_names_leave_the_graph_unchanged(named, tmp_path):
+    """Names add no node: without them the graph is the same, byte for byte, and the names
+    file is tied to it by its checksum."""
+    import zlib
+
+    f, nm, _, out = named
+    write_names(tmp_path / "convert", named=False)
+    cg.write(cg.build(cg.read([tmp_path / "convert"])), tmp_path / "out", {"built": "2026-12-17"})
+    assert (tmp_path / "out" / cg.GRAPH).read_bytes() == (out / cg.GRAPH).read_bytes()
+    assert (tmp_path / "out" / cg.SHAPE).read_bytes() == (out / cg.SHAPE).read_bytes()
+    bare = read_names(tmp_path / "out")
+    assert bare["names"] == [] and not bare["index"].any()
+    assert nm["crc"] == zlib.crc32((out / cg.GRAPH).read_bytes())
+    meta = json.loads((out / cg.META).read_text())
+    assert meta["names"] == {"version": 1, "graph_crc32": nm["crc"], "count": 3}
