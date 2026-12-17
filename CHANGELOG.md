@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## v0.11.2 – 2026-12-17
+
+"Delivery quality". This release contains code and styles only. The v0.11.0 Sweden Garmin
+map and region files remain current. The changes since v0.11.1 affect web assets and
+delivery reporting. No new national build or device test was performed.
+
+Verified fresh deliveries for Täby and Hemavan with Topografi 50 LM2026:173692
+(2026-10-16) and NVDB (2026-11-17). Hemavan covered all nine products, including the
+snowmobile overlay and two offline areas. The archived v0.10 Sweden inventory also
+passed verification (#220).
+
 - **Delivery inventory** (#218, #219). Car graph sizes now include posted limits and
   road names, so delivery creation accepts complete graphs. Vector builds ship the
   night paint patch and both night sprite densities alongside the day style. Delivery

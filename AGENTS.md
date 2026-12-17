@@ -109,6 +109,10 @@ Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPa
 
 ## Release status
 
+**v0.11.2** (2026-12-17) – vector builds ship a night paint patch and night sprites (#217,
+#219). Delivery totals include all four car graph binaries (#218). Verified all products
+in Hemavan and retained the v0.11.0 national Garmin files (#220).
+
 **v0.11.1** (2026-12-17): "Road names" – `car-names.bin` in the web car graph (#212), conversion
 peak 23.7 → 8.6 GB with PBFs identical to v0.11.0 apart from the version (#211), `cache prune` (#195). No new map or device
 check: the v0.11.0 Sweden map and region files stay current. The car graph from this version
