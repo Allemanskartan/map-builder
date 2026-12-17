@@ -24,9 +24,12 @@ join nodes of `kommunikation.osm.pbf`), so both give the same roads.
 - **Posted limits.** The signed limit of each arc's direction of travel (`lm:hastighet_fram`
   or `_bak`), kept apart from the routing time, in a file of its own (`car-limits.bin`) tied
   to the graph by a checksum, so the site can show a speed sign (#200).
+- **Names.** The `name` of each arc's way: the street name, or the road number where the road
+  has no street name or is a motorway (#143), in a file of its own (`car-names.bin`) tied to
+  the graph the same way, so the site can say which road a turn leads onto (#212).
 
 Format: docs/car-graph.md. The build writes `car-graph.bin`, `car-shape.bin`,
-`car-limits.bin` and `car-graph.json` to <out>/web/car-graph/.
+`car-limits.bin`, `car-names.bin` and `car-graph.json` to <out>/web/car-graph/.
 """
 
 from __future__ import annotations
@@ -50,6 +53,9 @@ LIMITS_MAGIC = 0x4C434B41  # "AKCL"
 LIMITS_VERSION = 1
 GRAPH, SHAPE, META = "car-graph.bin", "car-shape.bin", "car-graph.json"
 LIMITS = "car-limits.bin"
+NAMES_MAGIC = 0x4E434B41  # "AKCN"
+NAMES_VERSION = 1
+NAMES = "car-names.bin"
 
 # Share of the speed limit a car keeps, by functional road class (lm:klass 0–9).
 CLASS_FACTOR = (0.95, 0.92, 0.9, 0.88, 0.85, 0.82, 0.78, 0.75, 0.7, 0.6)
@@ -93,6 +99,8 @@ class Ways:
     # Posted limit and its info bits (#200), along and against the way.
     limit: array.array = field(default_factory=lambda: array.array("B"))  # 2 per way
     limit_info: array.array = field(default_factory=lambda: array.array("B"))
+    # The way's name (#212), "" for none.
+    name: list[str] = field(default_factory=list)
     # (from way, via node, to way, kind)
     restrictions: list[tuple[int, int, int, str]] = field(default_factory=list)
     closed: int = 0
@@ -145,6 +153,8 @@ class _Reader(osmium.SimpleHandler):
             )
             W.limit.append(kmh)
             W.limit_info.append(info)
+        # A name never holds a line break, which separates the names in car-names.bin.
+        W.name.append(" ".join(t.get("name", "").split()))
 
     def relation(self, r):
         kind = r.tags.get("restriction", "")
@@ -247,6 +257,8 @@ class Graph:
     shape_bytes: np.ndarray  # int64, M: bytes of each arc's shape in `shape`
     shape: np.ndarray  # uint8
     stats: dict
+    name: np.ndarray  # uint32, M: 1 + the index in `names` of the arc's name, 0 = none
+    names: list[str]  # sorted
 
 
 def build(ways: Ways, log: Callable[[str], None] = lambda _: None) -> Graph:
@@ -388,6 +400,12 @@ def build(ways: Ways, log: Callable[[str], None] = lambda _: None) -> Graph:
     limit = np.frombuffer(ways.limit, np.uint8)[side]
     limit_info = np.frombuffer(ways.limit_info, np.uint8)[side]
 
+    # Names (#212): every arc takes its way's, in either direction.
+    names = sorted(set(ways.name) - {""})
+    number = {n: i + 1 for i, n in enumerate(names)}
+    way_name = np.fromiter((number.get(n, 0) for n in ways.name), np.uint32, len(ways.name))
+    name = way_name[ew[edge]]
+
     km = float(length.sum() / 1000)
     on_ring = (wflags[ew] & ROUNDABOUT_BIT) > 0
     ring_arcs = (arc_flags & ROUNDABOUT_BIT) > 0
@@ -415,6 +433,8 @@ def build(ways: Ways, log: Callable[[str], None] = lambda _: None) -> Graph:
         "limit_walking_arcs": int(np.count_nonzero(limit_info & LIMIT_WALKING)),
         "limit_variable_arcs": int(np.count_nonzero(limit_info & LIMIT_VARIABLE)),
         "limit_conflict_arcs": int(np.count_nonzero(limit_info & LIMIT_CONFLICT)),
+        "names": len(names),
+        "named_arcs": int(np.count_nonzero(name)),
         "limit_missing_arcs": int(
             np.count_nonzero((limit == 0) & ((limit_info | LIMIT_CONDITIONAL) == LIMIT_CONDITIONAL))
         ),
@@ -433,6 +453,8 @@ def build(ways: Ways, log: Callable[[str], None] = lambda _: None) -> Graph:
         shape_bytes=shape_bytes,
         shape=shape,
         stats=stats,
+        name=name,
+        names=names,
     )
 
 
@@ -493,11 +515,23 @@ def write(g: Graph, dest: Path, meta: dict) -> dict:
         f.write(np.array([LIMITS_MAGIC, LIMITS_VERSION, M, crc], np.uint32).tobytes())
         f.write(np.ascontiguousarray(g.limit, np.uint8).tobytes())
         f.write(np.ascontiguousarray(g.limit_info, np.uint8).tobytes())
+    if len(g.names) >= 1 << 24:
+        raise ValueError(f"{len(g.names)} names do not fit the 24-bit index of {NAMES}")
+    text = "\n".join(g.names).encode("utf-8")
+    with open(dest / NAMES, "wb") as f:
+        f.write(
+            np.array(
+                [NAMES_MAGIC, NAMES_VERSION, M, crc, len(g.names), len(text)], np.uint32
+            ).tobytes()
+        )
+        f.write(np.ascontiguousarray(g.name, "<u4").view(np.uint8).reshape(-1, 4)[:, :3].tobytes())
+        f.write(text)
     detail = {
         **g.stats,
         "graph_bytes": (dest / GRAPH).stat().st_size,
         "shape_bytes": (dest / SHAPE).stat().st_size,
         "limits_bytes": (dest / LIMITS).stat().st_size,
+        "names_bytes": (dest / NAMES).stat().st_size,
     }
     index = {
         "version": VERSION,
@@ -506,6 +540,7 @@ def write(g: Graph, dest: Path, meta: dict) -> dict:
             GRAPH: detail["graph_bytes"],
             SHAPE: detail["shape_bytes"],
             LIMITS: detail["limits_bytes"],
+            NAMES: detail["names_bytes"],
         },
         "counts": {
             k: g.stats[k]
@@ -535,6 +570,7 @@ def write(g: Graph, dest: Path, meta: dict) -> dict:
                 "conflict": LIMIT_CONFLICT,
             },
         },
+        "names": {"version": NAMES_VERSION, "graph_crc32": crc, "count": len(g.names)},
     }
     (dest / META).write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
     return detail

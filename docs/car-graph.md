@@ -37,6 +37,7 @@ so the graph of several regions is several networks with no road between them.
 | `car-graph.bin` | 84 MB, 27 MB with Brotli |
 | `car-shape.bin` | 23 MB, 15 MB with Brotli |
 | `car-limits.bin`, 2026-12-16 (#200) | 11.8 MB, 0.49 MB with Brotli |
+| `car-names.bin`, 2026-12-17 (#212) | 18.9 MB, 2.3 MB with Brotli |
 
 - **Nodes** are the points where a way ends or meets another way. Points that only shape a road are
   not nodes. The nodes are stored in Morton (Z-order) order, so that nearby nodes sit close
@@ -84,6 +85,7 @@ so the graph of several regions is several networks with no road between them.
   the road. See [Ramps](#ramps) below.
 - **Posted limits** (#200). The signed speed limit in each arc's direction of travel, kept apart
   from the time, in `car-limits.bin`. See [Posted limits](#posted-limits) below.
+- **Names** (#212). The name of each arc's road, in `car-names.bin`. See [Names](#names) below.
 - **Shape.** The road between two nodes, simplified with Douglas–Peucker at 5 m, so the route line
   follows the bends. The full shape was 36.6 M points, 68–105 MB with Brotli. The site works out
   distance from the shape: the error from simplifying is well under 1 %.
@@ -149,6 +151,22 @@ arc from its head to its tail (there is only one), read backwards.
 
 Arc `i` here is arc `i` of `car-graph.bin`. See [Posted limits](#posted-limits).
 
+### `car-names.bin`
+
+| Field | Type | Count |
+|---|---|---|
+| magic `AKCN` (`0x4E434B41`) | `uint32` | 1 |
+| version, 1 | `uint32` | 1 |
+| M arcs | `uint32` | 1 |
+| CRC-32 of `car-graph.bin` | `uint32` | 1 |
+| L names | `uint32` | 1 |
+| S bytes of names | `uint32` | 1 |
+| name of each arc: 0 = none, else 1 … L | `uint24` (3 bytes) | M |
+| the names, UTF-8, sorted by code point, joined by `\n` | bytes | S |
+
+Arc `i` here is arc `i` of `car-graph.bin`; its name is name `index − 1` of the list. See
+[Names](#names).
+
 ### `car-graph.json`
 
 ```json
@@ -161,7 +179,8 @@ Arc `i` here is arc `i` of `car-graph.bin`. See [Posted limits](#posted-limits).
  "speed": {"class_factor": [0.95, "…"], "default_kmh": 50, "ferry": [{"from_km": 0, "kmh": 12, "wait_min": 10}, "…"]},
  "shape_tolerance_m": 5.0,
  "limits": {"version": 1, "graph_crc32": 4037296667, "unit": "km/h",
-            "info": {"conditional": 1, "walking": 2, "variable": 4, "conflict": 8}}
+            "info": {"conditional": 1, "walking": 2, "variable": 4, "conflict": 8}},
+ "names": {"version": 1, "graph_crc32": 4037296667, "count": 79988}
 }
 ```
 
@@ -376,6 +395,48 @@ On Sweden, 2026-12-16 (extract `sverige8` of the NVDB delivery of 2026-11-17), o
 2,810,734 nodes and 5,879,699 arcs, more than on 2026-12-11, mostly because of the barrier pieces of
 #201 and the new extract. `car-graph.bin` was 86.7 MB, 27.7 MB with Brotli.
 Everything is in the static files, so the lookup works offline and sends nothing anywhere.
+
+## Names
+
+`car-names.bin` gives the name of each arc's road, so the site can say which road a turn leads
+onto: *Sväng höger in på Storgatan*, *Kör upp på E18* (allemanskartan.se #93). It is the `name` of
+the way the arc comes from, as on the Garmin map:
+
+- the street name from NVDB's *Gatunamn*, where the road has one;
+- the road number, such as `E18` or `262`, where the road has no street name, and on a motorway
+  or motortrafikled even if it has one, so the road keeps one name through its interchanges
+  (#143);
+- none (0) otherwise: most small roads in the country, and ramps without a street name.
+
+A name that is a road number is the number alone, `E` followed by digits or digits alone, so the
+site can say *väg 262*. Spaces are collapsed and a name has no line break.
+
+**Where it changes.** A way ends wherever its tags change, so a name changes only at a node, like
+the posted limit. Both arcs of a two-way road have the name, also the one that borrows its twin's
+shape. Names add no nodes: without them the graph is the same, byte for byte.
+
+**Compatibility.** Like `car-limits.bin`, the file is optional. A site that does not know it never
+loads it. A site that does uses it only if the magic and version match, M equals the graph's arc
+count and the CRC-32 equals `names.graph_crc32` of the same `car-graph.json`. Otherwise, and when
+the file is missing (a graph saved before #212), it gives instructions without names.
+
+```js
+const b = await (await fetch("car-names.bin")).arrayBuffer();
+const [magic, version, m, crc, count, size] = new Uint32Array(b, 0, 6);
+const ok = magic === 0x4e434b41 && version === 1 && m === arcCount && crc === meta.names.graph_crc32;
+const index = ok ? new Uint8Array(b, 24, 3 * m) : null;
+const names = ok ? new TextDecoder().decode(new Uint8Array(b, 24 + 3 * m, size)).split("\n") : [];
+// The name of arc a, or null.
+const nameOf = (a) => {
+  const i = index ? index[3 * a] | (index[3 * a + 1] << 8) | (index[3 * a + 2] << 16) : 0;
+  return i ? names[i - 1] : null;
+};
+```
+
+On Sweden, 2026-12-17 (extract `sverige8`, the conversion of v0.11.0), 2,592,995 of 5,879,699 arcs
+(44 %) have a name, and there are 79,988 names. The file is 18.9 MB: 17.6 MB of index and 1.2 MB of
+names. With Brotli it is 2.3 MB. In memory the site keeps the index as one `Uint8Array` and the
+names as strings.
 
 ## Routing on it
 

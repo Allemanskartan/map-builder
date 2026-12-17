@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Road names for the website** (#212). The car graph has a new file, `car-names.bin`, with the
+  name of each arc's road: the street name, or the road number where the road has none and on
+  motorways. The site can then name the road a turn leads onto (allemanskartan.se #93). The file
+  is tied to `car-graph.bin` by a CRC-32 in `car-graph.json`. The graph itself and routes are
+  unchanged. On Sweden it is 18.9 MB, 2.3 MB with Brotli.
+  [docs/car-graph.md](docs/car-graph.md#names) describes the contract.
+
 ## v0.11.0 – 2026-12-16
 
 "Reproducible map deliveries". A Garmin and web delivery can now be inventoried, verified and
