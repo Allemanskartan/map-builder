@@ -8,6 +8,12 @@
   is tied to `car-graph.bin` by a CRC-32 in `car-graph.json`. The graph itself and routes are
   unchanged. On Sweden it is 18.9 MB, 2.3 MB with Brotli.
   [docs/car-graph.md](docs/car-graph.md#names) describes the contract.
+- **Conversion memory** (#211). The `kommunikation` job, which reads the NVDB road network and
+  joins the paths to it, peaks at 8.6 GB for all of Sweden instead of 23.7 GB, and the step takes
+  985 s instead of 1,074 s. The output is unchanged: all 14 PBF files are byte for byte the same.
+  The network reader shares repeated values and reads rows one at a time, the road network keeps
+  its node coordinates and way nodes in arrays and shares equal tags, the street-name index keys
+  its duplicate check on a digest, and the NVDB nodes are written a million at a time.
 
 ## v0.11.0 – 2026-12-16
 

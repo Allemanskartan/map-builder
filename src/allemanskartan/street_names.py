@@ -20,6 +20,7 @@ All geometry is in SWEREF 99 TM (EPSG:3006), in metres.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import sqlite3
@@ -202,7 +203,11 @@ class NameIndex:
         lines: list[np.ndarray] = []
         names: list[str] = []
         places: list[tuple[str, str] | None] = []
-        seen: set[tuple[str, bytes]] = set()  # counties overlap at their borders
+        # Counties overlap at their borders. A digest of each line, not its WKB, and the
+        # repeated names and places kept once: Sweden has 900,000 name lines (#211).
+        seen: set[tuple[str, bytes]] = set()
+        shared: dict = {}
+        one = shared.setdefault
         for path in paths:
             available = tables(path)
             for layer in LAYERS:
@@ -221,17 +226,17 @@ class NameIndex:
                 cols = dict(zip(list(meta["fields"]), fields, strict=True))
                 if len(extra) == 2:
                     where = [
-                        (c, r) if c and r else None
+                        one((c, r), (c, r)) if c and r else None
                         for c, r in zip(cols[CITY_FIELD], cols[REGION_FIELD], strict=True)
                     ]
                 else:
                     where = [None] * len(geoms)
                 for geom, name, place in zip(geoms, cols[NAME_FIELD], where, strict=True):
-                    name = (name or "").strip()
+                    name = one(n := (name or "").strip(), n)
                     if geom is None or geom.is_empty or not name:
                         continue
                     for part in shapely.get_parts(geom):
-                        k = (name, part.wkb)
+                        k = (name, hashlib.blake2b(part.wkb, digest_size=16).digest())
                         if part.length > 0 and k not in seen:
                             seen.add(k)
                             lines.append(part)

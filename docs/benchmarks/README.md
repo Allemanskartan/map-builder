@@ -7,6 +7,37 @@ Peak memory: reports up to v0.7.0 give `max_rss_mb` (`ru_maxrss`), which macOS l
 memory pressure. Later reports give `peak_mb`, the peak physical footprint on macOS (see
 `peak_memory` in the report). Do not compare the two directly.
 
+## 2026-12-17 – Conversion memory (#211)
+
+The `kommunikation` job (Topografi 50 paths joined to the NVDB road network, with `nvdb_vagnat`
+as its companion file) held the peak of the conversion: 23.7 GB in v0.11.0 on a 16 GB machine.
+Same inputs as v0.11.0 (`sverige8`), measured on the reference machine.
+
+Footprint after each stage of the job, run on its own for all of Sweden:
+
+| Stage | Before | After |
+|---|---:|---:|
+| Street-name index | 1.7 GB | 1.4 GB |
+| NVDB network read | 12.2 GB | 6.1 GB |
+| Road network built | 19.6 GB | 7.5 GB |
+| Path junctions found (peak) | 19.6 GB | 8.1 GB |
+| NVDB ways written (peak) | 24.3 GB | 8.7 GB |
+
+What took the memory, and the change:
+
+- The network reader kept 15 million extents as tuples of fresh strings and floats in sets,
+  then sorted copies, and fetched all 3.4 million link rows at once. It now reads rows one at a
+  time, keeps each repeated value once and sorts in place.
+- The road network kept 36 million node coordinates in a dict of tuples and the way nodes as
+  lists of Python ints. They are now arrays, and equal tag dicts are shared.
+- Writing the NVDB ways built sets, dicts and coordinate arrays for all 36 million nodes at once.
+  It now uses arrays indexed by node number and handles a million nodes at a time.
+- The street-name index keeps a 16-byte digest per line for its duplicate check, not the WKB.
+
+A full `convert --region sweden --jobs 10`: 985 s (v0.11.0: 1,074 s), `kommunikation` peak
+8,608 MB (23,724 MB). All 14 PBF files are byte for byte the same as the v0.11.0 conversion.
+The next largest job is `mark` at 950 MB. The 8 GB target in PLAN §8 is not quite met.
+
 ## 2026-12-16 – Sweden v0.11.0
 
 Built from `e02089f` (release branch: `main` at `73f3b17` plus the version number) with

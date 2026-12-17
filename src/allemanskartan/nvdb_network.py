@@ -581,7 +581,7 @@ def copy_network_filegdb(src: str, out: Path, view: int | None = None) -> Counts
 # ---------------------------------------------------------------- reading
 
 
-@dataclass
+@dataclass(slots=True)
 class Link:
     seq: str
     m0: float
@@ -611,40 +611,55 @@ class Network:
 
 
 def read(paths: Iterable[Path], bbox) -> Network:
-    """The network inside `bbox` (EPSG:3006) from one or more extracts."""
+    """The network inside `bbox` (EPSG:3006) from one or more extracts.
+
+    All of Sweden has 3.4 million links and 15 million extents, so the rows are read one at a
+    time and their repeated values – sequences, kinds, directions, values, the measures 0 and
+    1 – are kept once (#211).
+    """
     x0, y0, x1, y1 = bbox
     links: dict[tuple, Link] = {}
-    extents: dict[str, set] = {}
+    extents: dict[str, list] = {}
     bans: set = set()
+    shared: dict = {}
+    one = shared.setdefault
     for path in paths:
         with sqlite3.connect(path) as c:
             have = {r[1] for r in c.execute("PRAGMA table_info(net_turnban)")}
             dirs = "from_dir, to_dir" if "from_dir" in have else "NULL, NULL"  # before #127
             ban_cols = f"from_seq, from_m0, from_m1, to_seq, to_m0, to_m1, except_, {dirs}"
-            found = c.execute(
+            found: set[str] = set()
+            for seq, m0, m1, n0, n1, wkb in c.execute(
                 "SELECT seq, m0, m1, n0, n1, wkb FROM net_link "
                 "WHERE maxx >= ? AND minx <= ? AND maxy >= ? AND miny <= ?",
                 (x0, x1, y0, y1),
-            ).fetchall()
-            for seq, m0, m1, n0, n1, wkb in found:
-                links.setdefault((seq, m0, m1), Link(seq, m0, m1, n0, n1, shapely.from_wkb(wkb)))
-            seqs = sorted({f[0] for f in found})
+            ):
+                seq, m0, m1 = one(seq, seq), one(m0, m0), one(m1, m1)
+                found.add(seq)
+                if (seq, m0, m1) not in links:
+                    line = shapely.from_wkb(wkb)
+                    links[seq, m0, m1] = Link(seq, m0, m1, one(n0, n0), one(n1, n1), line)
+            seqs = sorted(found)
+            del found
             for i in range(0, len(seqs), 500):
                 chunk = seqs[i : i + 500]
                 marks = ",".join("?" * len(chunk))
-                for row in c.execute(
+                for seq, *row in c.execute(
                     f"SELECT seq, m0, m1, kind, dir, value FROM net_extent WHERE seq IN ({marks})",
                     chunk,
                 ):
-                    extents.setdefault(row[0], set()).add(row[1:])
+                    extents.setdefault(one(seq, seq), []).append(tuple(one(v, v) for v in row))
                 for row in c.execute(
                     f"SELECT {ban_cols} FROM net_turnban WHERE from_seq IN ({marks})", chunk
                 ):
                     bans.add(row)
+    del shared
+    for rows in extents.values():  # in place: one sequence's rows at a time
+        rows[:] = sorted(set(rows))
     corrected = nvdb_corrections.apply(extents)
     return Network(
         sorted(links.values(), key=lambda link: (link.seq, link.m0)),
-        {k: sorted(v) for k, v in extents.items()},
+        extents,
         sorted(bans, key=lambda b: tuple(-1 if v is None else v for v in b)),
         corrected,
     )

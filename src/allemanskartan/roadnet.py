@@ -45,6 +45,7 @@ address search).
 from __future__ import annotations
 
 import math
+from array import array
 from collections import Counter
 from dataclasses import dataclass, field
 
@@ -90,24 +91,62 @@ CAR_BARRIERS = frozenset(
 )
 
 
-@dataclass
+@dataclass(slots=True)
 class Way:
-    nodes: list[int]
+    nodes: list[int] | array  # an array("q") when built from NVDB (#211)
     tags: dict[str, str]
     seq: str
     m0: float
     m1: float
 
 
+class Coords:
+    """Node coordinates in EPSG:3006 by node number 1, 2, …
+
+    Two float arrays: all of Sweden has tens of millions of nodes, too many for a dict of
+    tuples (#211). `xy[n]` is node n's (x, y); setting the node after the last adds one.
+    """
+
+    __slots__ = ("x", "y")
+
+    def __init__(self) -> None:
+        self.x = array("d")
+        self.y = array("d")
+
+    def __len__(self) -> int:
+        return len(self.x)
+
+    def __getitem__(self, n: int) -> tuple[float, float]:
+        if not 1 <= n <= len(self.x):
+            raise KeyError(n)
+        return (self.x[n - 1], self.y[n - 1])
+
+    def __setitem__(self, n: int, xy) -> None:
+        if n == len(self.x) + 1:
+            self.x.append(float(xy[0]))
+            self.y.append(float(xy[1]))
+        elif 1 <= n <= len(self.x):
+            self.x[n - 1], self.y[n - 1] = float(xy[0]), float(xy[1])
+        else:
+            raise KeyError(n)
+
+    def take(self, nodes) -> np.ndarray:
+        """The coordinates of the given nodes, one row each."""
+        i = np.asarray(nodes, dtype=np.int64).reshape(-1) - 1
+        x = np.frombuffer(self.x, dtype=np.float64) if len(self.x) else np.empty(0)
+        y = np.frombuffer(self.y, dtype=np.float64) if len(self.y) else np.empty(0)
+        return np.column_stack([x[i], y[i]])
+
+
 @dataclass
 class RoadNet:
-    xy: dict[int, tuple[float, float]] = field(default_factory=dict)  # node → EPSG:3006
+    xy: Coords = field(default_factory=Coords)  # node → EPSG:3006
     ways: list[Way] = field(default_factory=list)
     restrictions: list[tuple[int, int, int, dict[str, str]]] = field(default_factory=list)
     stats: Counter = field(default_factory=Counter)
 
     def line(self, way: Way) -> shapely.LineString:
-        return shapely.LineString([self.xy[n] for n in way.nodes])
+        return shapely.LineString(self.xy.take(way.nodes))
 
 
 def _speed(values) -> int | None:
@@ -256,10 +295,16 @@ def build(net: Network) -> RoadNet:
     out = RoadNet()
     node_of: dict[str, int] = {}
     by_seq: dict[str, list[int]] = {}  # seq → way indices
+    # Equal tags are one dict, shared by the ways that have them (#211): no one changes a
+    # way's tags once it is built.
+    known: dict[tuple, dict[str, str]] = {}
+
+    def shared(tags: dict[str, str] | None) -> dict[str, str] | None:
+        return None if tags is None else known.setdefault(tuple(tags.items()), tags)
 
     def new_node(xy) -> int:
         n = len(out.xy) + 1
-        out.xy[n] = (float(xy[0]), float(xy[1]))
+        out.xy[n] = xy
         return n
 
     def nvdb_node(oid: str, xy) -> int:
@@ -296,6 +341,7 @@ def build(net: Network) -> RoadNet:
                 if here:
                     tags = {**tags, "lm:stangd": tags.get("lm:stangd", "motorfordon")}
                     tags["lm:hinder"] = here[0]
+            tags = shared(tags)
             if pieces and pieces[-1][2] == tags and pieces[-1][1] >= p0 - EPS:
                 pieces[-1][1] = p1
             else:
@@ -312,7 +358,7 @@ def build(net: Network) -> RoadNet:
             pc = _piece(coords, (p0 - link.m0) / span, (p1 - link.m0) / span)
             start = prev if prev is not None else new_node(pc[0])
             end = last if end_of_link else new_node(pc[-1])
-            ids = [start, *(new_node(c) for c in pc[1:-1]), end]
+            ids = array("q", [start, *(new_node(c) for c in pc[1:-1]), end])
             out.ways.append(Way(ids, tags, link.seq, p0, p1))
             by_seq.setdefault(link.seq, []).append(len(out.ways) - 1)
             length = float(np.hypot(*np.diff(pc, axis=0).T).sum()) / 1000

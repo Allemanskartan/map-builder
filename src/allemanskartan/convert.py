@@ -218,9 +218,16 @@ class OsmSink:
         self.ways += 1
         return wid
 
-    def node_ids(self, coords: np.ndarray) -> list[int]:
-        """Write untagged nodes; their ids in order."""
-        return self._nodes(coords, closed=False)
+    def node_ids(self, coords: np.ndarray) -> range:
+        """Write untagged nodes; their ids in order (a range: they follow each other)."""
+        first = self.next_node
+        add = self.w.add_node
+        Node = osmium.osm.mutable.Node
+        for i, (x, y) in enumerate(coords.tolist(), first):
+            add(Node(id=i, location=(x, y)))
+        self.next_node += len(coords)
+        self.nodes += len(coords)
+        return range(first, self.next_node)
 
     def way_of(self, nodes: list[int], tags: dict[str, str]) -> int:
         """Write a way over nodes already written."""
@@ -631,8 +638,9 @@ def convert_roadnet(
     keep = np.ones(len(rn.ways), dtype=bool)
     if region.geometry is not None and rn.ways:
         shapely.prepare(region.geometry)
-        lines = np.array([rn.line(w) for w in rn.ways], dtype=object)
-        keep = shapely.intersects(region.geometry, lines)
+        for i in range(0, len(rn.ways), 100_000):  # not all lines at once (#211)
+            lines = np.array([rn.line(w) for w in rn.ways[i : i + 100_000]], dtype=object)
+            keep[i : i + len(lines)] = shapely.intersects(region.geometry, lines)
     joins = junctions is not None and len(junctions.nvdb_keys) > 0
 
     def join_node(xy) -> int:
@@ -640,28 +648,43 @@ def convert_roadnet(
         idx = junctions.shared(network.key(np.asarray(xy)))[0] if junctions is not None else -1
         return shared_base + int(idx) if idx >= 0 else -1
 
-    used = sorted({n for w, k in zip(rn.ways, keep, strict=True) if k for n in w.nodes})
+    # Node numbers are 1 … len(rn.xy): arrays indexed by them, not sets and dicts (#211).
+    mask = np.zeros(len(rn.xy) + 1, dtype=bool)
+    for w, k in zip(rn.ways, keep, strict=True):
+        if k:
+            mask[w.nodes] = True
+    used = np.flatnonzero(mask)
+    del mask
     own = used
-    joined: dict[int, int] = {}  # NVDB node at a join coordinate → kommunikation node
+    osm_node = np.full(len(rn.xy) + 1, -1, dtype=np.int64)  # NVDB node → OSM node id
+    join_ids: set[int] = set()  # kommunikation nodes at join coordinates
+    joined = 0  # NVDB nodes that are one of them
+    step = 1_000_000  # nodes at a time: Sweden has 36 million
     if joins:
-        nk = network.key(np.array([rn.xy[n] for n in used]).reshape(-1, 2))
-        hit = np.isin(nk, junctions.nvdb_keys)
-        for n, h in zip(used, hit, strict=True):
-            if h and (j := join_node(rn.xy[n])) >= 0:
-                joined[n] = j
-        own = [n for n in used if n not in joined]
-    xy = np.array([rn.xy[n] for n in own], dtype=float).reshape(-1, 2)
-    wgs = np.column_stack(tr.transform(xy[:, 0], xy[:, 1])) if len(xy) else xy
+        for c in range(0, len(used), step):
+            part = used[c : c + step]
+            hit = part[np.isin(network.key(rn.xy.take(part)), junctions.nvdb_keys)]
+            for n in hit.tolist():
+                if (j := join_node(rn.xy[n])) >= 0:
+                    osm_node[n] = j
+                    join_ids.add(j)
+                    joined += 1
+        own = used[osm_node[used] < 0]
+    del used
     sink = OsmSink(out, id_base(NVDB_THEME), (lon[0], lat[0], lon[1], lat[1]))
     inserted = connectors = 0
     try:
-        osm_node = {**dict(zip(own, sink.node_ids(wgs), strict=True)), **joined}
-        join_ids = set(joined.values())
+        first = sink.next_node
+        for c in range(0, len(own), step):
+            xy = rn.xy.take(own[c : c + step])
+            sink.node_ids(np.column_stack(tr.transform(xy[:, 0], xy[:, 1])))
+        osm_node[own] = np.arange(first, sink.next_node, dtype=np.int64)
+        del own
         osm_way: dict[int, int] = {}
         for i, (w, k) in enumerate(zip(rn.ways, keep, strict=True)):
             if not k:
                 continue
-            nodes = [osm_node[n] for n in w.nodes]
+            nodes = osm_node[w.nodes].tolist()
             pts = junctions.nvdb_points.get(i) if joins else None
             if pts:
                 nodes, added = _insert_nodes(rn, w, nodes, pts, join_node, join_ids)
@@ -670,7 +693,7 @@ def convert_roadnet(
         written = 0
         for fw, via, tw, tags in rn.restrictions:
             if fw in osm_way and tw in osm_way:
-                members = [("w", osm_way[fw], "from"), ("n", osm_node[via], "via")]
+                members = [("w", osm_way[fw], "from"), ("n", int(osm_node[via]), "via")]
                 sink.relation([*members, ("w", osm_way[tw], "to")], tags)
                 written += 1
         for a, b in junctions.connectors if junctions is not None else ():
@@ -694,7 +717,7 @@ def convert_roadnet(
         "turnbans_written": written,
         "turnbans_unmatched": rn.stats["turnbans_unmatched"],
         "turnbans_wrong_end": rn.stats["turnbans_wrong_end"],  # ways do not meet there (#127)
-        **({"join_nodes": len(joined) + inserted, "connectors": connectors} if joins else {}),
+        **({"join_nodes": joined + inserted, "connectors": connectors} if joins else {}),
     }
     stats.features = len(osm_way)
     stats.layers[roadnet.LAYER] = len(osm_way)
