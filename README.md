@@ -209,8 +209,11 @@ input files. Later builds reuse digests while the file metadata matches, and
 `build-report.json` marks reused stages with `cached: true`.
 
 `allemanskartan cache info` reports the number and size of cached stage outputs.
-`allemanskartan cache clean` removes the stage cache. The unpacked source GeoPackages,
-downloaded tools and maps already written to the output directory are preserved.
+`allemanskartan cache prune --older-than DAYS` lists the outputs no build has used for that many
+days, and `--max-size GB` the least recently used ones beyond that size. Add `--delete` to remove
+them. Outputs used in the last 24 hours stay, and pruning refuses while a build is running.
+`allemanskartan cache clean` removes the whole stage cache. Neither touches the unpacked source
+GeoPackages, downloaded tools or maps already written to the output directory.
 
 ### Build by county or municipality
 
