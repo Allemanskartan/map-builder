@@ -11,7 +11,7 @@ import pytest
 import shapely
 from pyproj import Transformer
 
-from allemanskartan import stylegen, tools, webgen
+from allemanskartan import delivery, stylegen, tools, webgen
 from allemanskartan.build import build
 from allemanskartan.products import PRODUCTS
 from allemanskartan.region import Region, sweden
@@ -59,6 +59,11 @@ def test_vector_archive(vector):
     style = path.with_name("style.json")
     assert report["outputs"]["style"]["file"] == "web/style.json"
     assert json.loads(style.read_text(encoding="utf-8"))["layers"]
+    assert report["outputs"]["style"]["night"] == "web/maplibre-night.json"
+    root = path.parent.parent
+    manifest = delivery.create(root, ["build-report.json"], "a" * 40, "fixture", "2026-10-16")
+    delivery.verify(root, manifest)
+    assert manifest["metrics"]["style.files"] == 10
 
 
 def test_vector_layers_match_the_schema(vector):

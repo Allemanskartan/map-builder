@@ -143,7 +143,9 @@ Check the output and the sidecar `nvdb-names.json`:
 
 `--nvdb-dir` reads every GeoPackage in its folder, so each extract needs its own. An extract made by
 an older version of the tool may lack layers that a newer one reads. The changelog says when a new
-extract is needed.
+extract is needed. Use an extract made with v0.11.0 or later for barriers, ramps and
+conditional speed limits. Check directional speed limits and review the exact matches in
+`nvdb_corrections.py` against the new delivery before accepting routing changes.
 
 ## 4. Dev build
 
@@ -265,7 +267,9 @@ uv run allemanskartan build --region sweden --products vector --jobs 10 \
 ```
 
 The conversion is reused from step 5 if the code and the data are the same. The result is
-`dist/web-refresh/web/vector.pmtiles`, about 4.2 GB.
+`dist/web-refresh/web/vector.pmtiles`, about 4.2 GB. Keep the adjacent `style.json` and
+`maplibre-night.json` together with both densities of the day and night sprite sheets.
+The night JSON supplies paint overrides for the day style.
 
 **Terrain** only if the elevation model or `terrain.py` has changed. Otherwise the website keeps its
 `terrain.pmtiles`.
@@ -292,9 +296,10 @@ uv run allemanskartan build --region sweden --products car-graph --nvdb-dir "$CA
   --out dist/web-refresh
 ```
 
-The result is `dist/web-refresh/web/car-graph/`: `car-graph.bin` (about 84 MB), `car-shape.bin`
-(about 23 MB) and `car-graph.json`. Check that the counts in the JSON are close to the last ones in
-car-graph.md.
+The result is `dist/web-refresh/web/car-graph/`: `car-graph.json` and the four binaries
+`car-graph.bin`, `car-shape.bin`, `car-limits.bin` and `car-names.bin`. Keep all five from the
+same build. Check the counts against [car-graph.md](car-graph.md) and run the
+[delivery inventory and verification](delivery.md) on the complete reports before publication.
 
 `verify` does not read PMTiles yet. Check the archive's header and layers:
 

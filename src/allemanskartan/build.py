@@ -1003,16 +1003,17 @@ def build(
             # The MapLibre style next to the tiles (#146); `pmtiles://vector.pmtiles` is relative.
             style_path = out_dir / WEB_DIR / "style.json"
             style_dir = PRODUCTS["topo50"].style_dir
-            style_path.write_text(
-                webgen.render_style(
-                    stylegen.load(style_dir / "mapping.csv"),
-                    webgen.load_look(style_dir / webgen.LOOK_FILE),
-                    "topo50",
-                ),
-                encoding="utf-8",
-            )
+            rules = stylegen.load(style_dir / "mapping.csv")
+            looks = webgen.load_look(style_dir / webgen.LOOK_FILE)
+            style_path.write_text(webgen.render_style(rules, looks, "topo50"), encoding="utf-8")
+            night_path = dest.parent / webgen.NIGHT_FILE
+            night_path.write_text(webgen.render_night(rules, looks, "topo50"), encoding="utf-8")
             websymbols.write_sprites(dest.parent)
-            outputs["style"] = {"file": f"{WEB_DIR}/{style_path.name}"}
+            websymbols.write_sprites(dest.parent, night=True)
+            outputs["style"] = {
+                "file": f"{WEB_DIR}/{style_path.name}",
+                "night": f"{WEB_DIR}/{night_path.name}",
+            }
             log(f"vector: {dest} ({size / 1e6:.1f} MB) in {steps[-1].seconds}s")
 
         if "terrain" in web_keys:
@@ -1177,14 +1178,16 @@ def build(
             shutil.rmtree(dest, ignore_errors=True)
             shutil.copytree(graph.path / "car-graph", dest)
             detail = steps[-1].detail
+            index = json.loads((dest / car_graph_mod.META).read_text(encoding="utf-8"))
+            size = sum(index["files"].values())
             outputs["car-graph"] = {
                 "dir": f"{WEB_DIR}/{dest.name}",
-                "bytes": detail["graph_bytes"] + detail["shape_bytes"],
+                "bytes": size,
             }
             log(
                 f"car-graph: {dest} ({detail['nodes']} nodes, {detail['arcs']} arcs, "
                 f"{detail['bans']} turn bans, "
-                f"{(detail['graph_bytes'] + detail['shape_bytes']) / 1e6:.1f} MB) "
+                f"{size / 1e6:.1f} MB) "
                 f"in {steps[-1].seconds}s"
             )
 

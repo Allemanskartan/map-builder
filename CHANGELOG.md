@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Delivery inventory** (#218, #219). Car graph sizes now include posted limits and
+  road names, so delivery creation accepts complete graphs. Vector builds ship the
+  night paint patch and both night sprite densities alongside the day style. Delivery
+  checks cover all ten style files and still accept earlier day-only reports.
+
 - **Dark web map**. `allemanskartan style generate` also writes `styles/topo50/maplibre-night.json`
   and a dark sprite sheet, `sprite-night*`. The JSON lists, per layer of `maplibre.json`, the paint
   colours of the dark map. They are taken from the day colours with the same rules as the Garmin

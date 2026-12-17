@@ -34,8 +34,11 @@ deliveries such as the terrain grid and overview products in the release log.
 
 For each product, format is the index version, MapLibre style version,
 PMTiles version or garmin-img. Each file has a relative path, byte count and
-lowercase SHA-256. Include both sprite densities, search pack and all referenced
-files. Product totals include metadata. Use the existing offline manifest,
+lowercase SHA-256. The style report retains `file` for the day style. Optional `night`
+points to the paint patch relative to the report. Inventory both sprite densities
+(JSON and PNG) for each declared style. Older day-only reports still cover five
+files. Include the search pack and all referenced files. The car graph report
+counts every binary in the graph index, excluding the index itself. Product totals include metadata. Use the existing offline manifest,
 search and graph indices for their individual client contracts.
 
 Creation checks references, available declared sizes and existing hashes.

@@ -8,7 +8,7 @@ import osmium
 import pytest
 
 from allemanskartan import convert as convert_mod
-from allemanskartan import tools
+from allemanskartan import delivery, tools
 from allemanskartan.build import build
 from allemanskartan.nvdb_extract import extract
 from allemanskartan.products import PRODUCTS
@@ -78,7 +78,7 @@ def test_build_writes_the_road_network(tmp_path):
     assert s.oneway > 0 and s.restrictions == rn["turnbans_written"]
 
 
-def test_foot_graph_reuses_conversion(tmp_path):
+def test_graph_delivery_reuses_conversion(tmp_path):
     from allemanskartan.foot_check import Network
 
     src = tmp_path / "src"
@@ -93,7 +93,7 @@ def test_foot_graph_reuses_conversion(tmp_path):
             sweden(src),
             out,
             tmp_path / "cache",
-            products=["foot-graph"],
+            products=["foot-graph", "car-graph"],
             jobs=2,
             nvdb_dir=nvdb.parent,
         )
@@ -101,3 +101,10 @@ def test_foot_graph_reuses_conversion(tmp_path):
         assert step["cached"] == cached
         graph = Network(out / "web" / "foot-graph")
         assert len(graph.head) == step["detail"]["arcs"] > 0
+        car = next(s for s in report["steps"] if s["name"] == "car-graph")
+        assert car["cached"] == cached
+        manifest = delivery.create(out, ["build-report.json"], "a" * 40, "fixture", "2026-10-16")
+        delivery.verify(out, manifest)
+        assert manifest["metrics"]["car-graph.files"] == 5
+        binaries = (out / "web/car-graph").glob("*.bin")
+        assert report["outputs"]["car-graph"]["bytes"] == sum(f.stat().st_size for f in binaries)
