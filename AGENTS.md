@@ -109,6 +109,11 @@ Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPa
 
 ## Release status
 
+**v0.11.1** (2026-12-17): "Road names" – `car-names.bin` in the web car graph (#212), conversion
+peak 23.7 → 8.6 GB with PBFs identical to v0.11.0 apart from the version (#211), `cache prune` (#195). No new map or device
+check: the v0.11.0 Sweden map and region files stay current. The car graph from this version
+equals the one live on the site (`car-graph/2026-12-17-dc1975ff`).
+
 **v0.11.0** (2026-12-16): "Reproducible map deliveries" – delivery manifest, verify and compare
 (#191, #192, docs/delivery.md), ADR-0013 (#193), Sweden rehearsal (#194). Car network: NVDB road
 barriers close short pieces to cars (#201), `nvdb_corrections` drops known NVDB errors (#199,
