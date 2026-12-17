@@ -94,9 +94,16 @@ def product(root, folder, key, out, sources):
         path = inside(folder, out["file"])
         files = [record(root, path, out)]
         if key == "style":
-            fmt = load(path)["version"]
+            style = load(path)
+            fmt = style["version"]
+            sheets = [(path.parent, style.get("sprite", "sprite"))]
+            if "night" in out:
+                night = inside(folder, out["night"])
+                files.append(record(root, night))
+                sheets.append((night.parent, load(night)["sprite"]))
             files.extend(
-                record(root, inside(path.parent, "sprite" + suffix + ext))
+                record(root, inside(directory, name + suffix + ext))
+                for directory, name in sheets
                 for suffix in ("", "@2x")
                 for ext in (".png", ".json")
             )

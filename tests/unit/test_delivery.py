@@ -175,3 +175,22 @@ def test_foot_blocks_and_sprites(tree):
     (folder / "sprite@2x.png").unlink()
     with pytest.raises(FileNotFoundError):
         create(tree)
+
+
+def test_night_sprite_integrity(tree):
+    folder = tree / "site"
+    report(folder, {"style": {"file": "style.json", "night": "maplibre-night.json"}})
+    (folder / "style.json").write_text('{"version":8,"sprite":"sprite"}')
+    (folder / "maplibre-night.json").write_text('{"sprite":"sprite-night"}')
+    for sheet in ("sprite", "sprite-night"):
+        for suffix in ("", "@2x"):
+            for ext in (".png", ".json"):
+                (folder / (sheet + suffix + ext)).write_bytes(b"sprite")
+    manifest = create(tree)
+    target = folder / "sprite-night@2x.png"
+    target.write_bytes(b"edited")
+    with pytest.raises(ValueError, match="changed file"):
+        delivery.verify(tree, manifest)
+    target.unlink()
+    with pytest.raises(FileNotFoundError):
+        create(tree)
