@@ -20,27 +20,27 @@ BAN = Correction(
 
 def test_a_correction_drops_only_the_wrong_row():
     extents = {
-        "s": {
-            (0.25, 1.0, "throughban", "Med och mot", "motordrivna fordon"),
+        "s": [
             (0.0, 1.0, "net", "", "bilnät"),
             (0.25, 1.0, "speed", "Med och mot", "30"),
-        }
+            (0.25, 1.0, "throughban", "Med och mot", "motordrivna fordon"),
+        ]
     }
     assert nvdb_corrections.apply(extents, (BAN,)) == [BAN]
-    assert {r[2] for r in extents["s"]} == {"net", "speed"}
+    assert [r[2] for r in extents["s"]] == ["net", "speed"]
 
 
 def test_a_changed_row_is_left_alone():
     """Once NVDB is fixed – or the row changes at all – the correction stops matching."""
-    rows = {
+    rows = [
         (0.25, 1.0, "throughban", "Med och mot", "fordon"),  # other vehicles
         (0.3, 1.0, "throughban", "Med och mot", "motordrivna fordon"),  # other measures
         (0.25, 1.0, "throughban", "Med", "motordrivna fordon"),  # one direction
         (0.25, 1.0, "trafficban", "Med och mot", "motordrivna fordon"),  # not through traffic
-    }
+    ]
     extents = {
-        "s": set(rows),
-        "t": {(0.25, 1.0, "throughban", "Med och mot", "motordrivna fordon")},
+        "s": list(rows),
+        "t": [(0.25, 1.0, "throughban", "Med och mot", "motordrivna fordon")],
     }
     assert nvdb_corrections.apply(extents, (BAN,)) == []
     assert extents["s"] == rows
@@ -48,9 +48,9 @@ def test_a_changed_row_is_left_alone():
 
 
 def test_measures_match_within_the_tolerance():
-    extents = {"s": {(0.25 + 1e-9, 1.0, "throughban", "Med och mot", "motordrivna fordon")}}
+    extents = {"s": [(0.25 + 1e-9, 1.0, "throughban", "Med och mot", "motordrivna fordon")]}
     assert nvdb_corrections.apply(extents, (BAN,)) == [BAN]
-    assert extents["s"] == set()
+    assert extents["s"] == []
 
 
 def test_every_correction_cites_its_issue_and_source():

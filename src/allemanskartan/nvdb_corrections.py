@@ -58,7 +58,7 @@ CORRECTIONS: tuple[Correction, ...] = (
 
 
 def apply(
-    extents: dict[str, set], corrections: tuple[Correction, ...] = CORRECTIONS
+    extents: dict[str, list], corrections: tuple[Correction, ...] = CORRECTIONS
 ) -> list[Correction]:
     """Drop every extent a correction matches, in place; the corrections that matched."""
     used = []
@@ -66,8 +66,8 @@ def apply(
         rows = extents.get(c.seq)
         if not rows:
             continue
-        hit = {row for row in rows if c.matches(c.seq, row)}
-        if hit:
-            rows -= hit
+        keep = [row for row in rows if not c.matches(c.seq, row)]
+        if len(keep) < len(rows):
+            rows[:] = keep
             used.append(c)
     return used
