@@ -601,6 +601,8 @@ class Network:
     # The known NVDB errors (`nvdb_corrections`) that were dropped from `extents` (#199).
     corrected: list[nvdb_corrections.Correction] = field(default_factory=list)
 
+    correction_report: dict = field(default_factory=dict)
+
     def at(self, seq: str, m: float, kind: str) -> list[tuple[str, str]]:
         """(direction, value) of every `kind` extent covering measure m of a sequence."""
         return [
@@ -639,6 +641,10 @@ def read(paths: Iterable[Path], bbox) -> Network:
                 if (seq, m0, m1) not in links:
                     line = shapely.from_wkb(wkb)
                     links[seq, m0, m1] = Link(seq, m0, m1, one(n0, n0), one(n1, n1), line)
+            # A sequence with no remaining attributes still occurred in this selection.
+            for rule in nvdb_corrections.CORRECTIONS:
+                if rule.seq in found:
+                    extents.setdefault(rule.seq, [])
             seqs = sorted(found)
             del found
             for i in range(0, len(seqs), 500):
@@ -656,12 +662,14 @@ def read(paths: Iterable[Path], bbox) -> Network:
     del shared
     for rows in extents.values():  # in place: one sequence's rows at a time
         rows[:] = sorted(set(rows))
-    corrected = nvdb_corrections.apply(extents)
+    report = {}
+    corrected = nvdb_corrections.apply(extents, report=report)
     return Network(
         sorted(links.values(), key=lambda link: (link.seq, link.m0)),
         extents,
         sorted(bans, key=lambda b: tuple(-1 if v is None else v for v in b)),
         corrected,
+        report,
     )
 
 

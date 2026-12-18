@@ -712,6 +712,7 @@ def convert_roadnet(
             km["km_oneway"] += length
     stats.road_network = {
         "ways": len(osm_way),
+        "nvdb_corrections": rn.correction_report,
         **{k: round(v, 1) for k, v in km.items()},
         "turnbans": rn.stats["turnbans"],  # in the region's bbox
         "turnbans_written": written,

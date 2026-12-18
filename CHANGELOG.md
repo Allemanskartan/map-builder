@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **NVDB correction reports** (#223). Build reports and delivery inventories
+  track matches by stable rule ID and region. Delivery comparison flags changed
+  counts and missing matches independently of percentage thresholds. Changes
+  to the correction list invalidate the conversion cache.
+
 ## v0.11.2 – 2026-12-17
 
 "Delivery quality". This release contains code and styles only. The v0.11.0 Sweden Garmin

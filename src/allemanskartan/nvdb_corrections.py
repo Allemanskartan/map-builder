@@ -3,7 +3,7 @@
 Each correction drops one `net_extent` row that contradicts the legal source: the local
 traffic regulation in Transportstyrelsen's register (RDT). A row is matched on sequence,
 kind, direction, value and measures (to `TOLERANCE`), so a delivery where Trafikverket has
-fixed the row – or changed it in any way – no longer matches, and the correction quietly
+fixed the row – or changed it in any way – no longer matches, and the correction
 stops doing anything. Remove an entry once the current delivery no longer has the row.
 
 Corrections are applied by `nvdb_network.read`, so a fix needs no new extract; changing the
@@ -19,6 +19,7 @@ TOLERANCE = 1e-6
 
 @dataclass(frozen=True)
 class Correction:
+    id: str  # stable across source revisions and changes to the matching rule
     seq: str
     m0: float
     m1: float
@@ -43,6 +44,7 @@ class Correction:
 
 CORRECTIONS: tuple[Correction, ...] = (
     Correction(
+        id="sandavagen-throughban",
         seq="1000:90497",
         m0=0.568261182015674,
         m1=1.0,
@@ -58,16 +60,25 @@ CORRECTIONS: tuple[Correction, ...] = (
 
 
 def apply(
-    extents: dict[str, list], corrections: tuple[Correction, ...] = CORRECTIONS
+    extents: dict[str, list],
+    corrections: tuple[Correction, ...] = CORRECTIONS,
+    *,
+    report: dict | None = None,
 ) -> list[Correction]:
-    """Drop every extent a correction matches, in place; the corrections that matched."""
+    """Drop matching rows in place and return the rules used.
+
+    The reader includes empty lists for selected rule sequences with no attributes.
+    Report distinct rows removed after the reader has deduplicated the input.
+    """
     used = []
     for c in corrections:
-        rows = extents.get(c.seq)
-        if not rows:
-            continue
+        rows = extents.get(c.seq, [])
         keep = [row for row in rows if not c.matches(c.seq, row)]
-        if len(keep) < len(rows):
+        count = len(rows) - len(keep)
+        if report is not None:
+            status = "matched" if count else "unmatched" if c.seq in extents else "sequence_absent"
+            report[c.id] = {"issue": c.issue, "status": status, "rows": count}
+        if count:
             rows[:] = keep
             used.append(c)
     return used

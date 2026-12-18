@@ -603,6 +603,7 @@ def build(
                 "street_names",
                 "network",
                 "nvdb_network",
+                "nvdb_corrections",
                 "roadnet",
             ),
         ]

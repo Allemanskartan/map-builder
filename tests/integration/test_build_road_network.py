@@ -106,5 +106,7 @@ def test_graph_delivery_reuses_conversion(tmp_path):
         manifest = delivery.create(out, ["build-report.json"], "a" * 40, "fixture", "2026-10-16")
         delivery.verify(out, manifest)
         assert manifest["metrics"]["car-graph.files"] == 5
+        correction = manifest["nvdb_corrections"]["sweden"]["sandavagen-throughban"]
+        assert correction == {"issue": 199, "status": "sequence_absent", "rows": 0}
         binaries = (out / "web/car-graph").glob("*.bin")
         assert report["outputs"]["car-graph"]["bytes"] == sum(f.stat().st_size for f in binaries)

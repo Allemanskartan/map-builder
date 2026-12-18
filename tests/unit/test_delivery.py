@@ -194,3 +194,36 @@ def test_night_sprite_integrity(tree):
     target.unlink()
     with pytest.raises(FileNotFoundError):
         create(tree)
+
+
+def test_nvdb_corrections_per_region(tree):
+    old = create(tree)
+    matched = {"issue": 199, "status": "matched", "rows": 1}
+    stale = {"issue": 199, "status": "unmatched", "rows": 0}
+    audit = {"first": matched, "second": stale}
+
+    def update(folder, rules):
+        path = tree / folder / "build-report.json"
+        data = json.loads(path.read_text())
+        data["steps"][0]["detail"]["road_network"]["nvdb_corrections"] = rules
+        path.write_text(json.dumps(data))
+
+    for folder in ("device", "site"):
+        update(folder, audit)
+    before = create(tree)
+    assert before["nvdb_corrections"] == {"sweden": audit}
+    assert not delivery.compare(before, before)
+    assert "not reported" in delivery.compare(old, before)[0]
+    swapped = {"first": stale, "second": matched}
+    update("site", swapped)
+    with pytest.raises(ValueError, match="Inconsistent NVDB corrections"):
+        create(tree)
+    update("device", swapped)
+    after = create(tree)
+    assert before["metrics"] == after["metrics"]
+    changes = delivery.compare(before, after, percent=100)
+    assert len(changes) == 2
+    assert "first: matched" in changes[0] and "-> unmatched" in changes[0]
+    assert "second: unmatched" in changes[1] and "-> matched" in changes[1]
+    after["nvdb_corrections"]["sweden"]["second"]["rows"] = 2
+    assert len(delivery.compare(create(tree), after, percent=100)) == 1
