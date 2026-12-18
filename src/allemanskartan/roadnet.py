@@ -144,6 +144,7 @@ class RoadNet:
     ways: list[Way] = field(default_factory=list)
     restrictions: list[tuple[int, int, int, dict[str, str]]] = field(default_factory=list)
     stats: Counter = field(default_factory=Counter)
+    correction_report: dict = field(default_factory=dict)
 
     def line(self, way: Way) -> shapely.LineString:
         return shapely.LineString(self.xy.take(way.nodes))
@@ -292,7 +293,7 @@ def _piece(coords: np.ndarray, f0: float, f1: float) -> np.ndarray:
 
 
 def build(net: Network) -> RoadNet:
-    out = RoadNet()
+    out = RoadNet(correction_report=net.correction_report)
     node_of: dict[str, int] = {}
     by_seq: dict[str, list[int]] = {}  # seq → way indices
     # Equal tags are one dict, shared by the ways that have them (#211): no one changes a

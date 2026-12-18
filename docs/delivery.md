@@ -61,3 +61,24 @@ tiles, converted features, NVDB network statistics, Garmin routing islands,
 search categories and graph counts where available. Hashes identify files
 within a build. Changed bytes alone can reflect timestamps. Compare known
 routes and object classes separately, especially when source structure changes.
+
+## NVDB corrections
+
+Each conversion with an NVDB road network records `detail.road_network.nvdb_corrections`
+in the build report. The inventory carries these entries under
+`nvdb_corrections[region][id]`. Each stable ID identifies one rule across deliveries.
+Keep the ID when updating its match criteria. The issue links back to the reason
+for the correction. Counts refer to distinct extent rows after deduplication
+across extracts, before road splitting and clipping.
+
+| Status | Meaning |
+|---|---|
+| `matched` | The rule removed the indicated number of rows. |
+| `unmatched` | The sequence was present but no row matched the rule. |
+| `sequence_absent` | No link for the sequence was selected in the conversion bounding box. |
+
+Compare flags every change per ID, including counts, even with `--percent 100`.
+It also flags rules added or removed. An older delivery without this field
+has no observations and displays as `not reported`. When two reports cover
+the same conversion, their observations must agree. Never add regional
+counts together as bounding boxes may overlap.

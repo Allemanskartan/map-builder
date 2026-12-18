@@ -144,8 +144,7 @@ Check the output and the sidecar `nvdb-names.json`:
 `--nvdb-dir` reads every GeoPackage in its folder, so each extract needs its own. An extract made by
 an older version of the tool may lack layers that a newer one reads. The changelog says when a new
 extract is needed. Use an extract made with v0.11.0 or later for barriers, ramps and
-conditional speed limits. Check directional speed limits and review the exact matches in
-`nvdb_corrections.py` against the new delivery before accepting routing changes.
+conditional speed limits. Check directional speed limits.
 
 ## 4. Dev build
 
@@ -247,6 +246,14 @@ uv run allemanskartan build --region sweden --jobs 10 \
   --dem-dir "$DEM" --out dist/web-refresh
 uv run python -m allemanskartan.route_check dist/web-refresh/web > dist/web-refresh/routes.json
 ```
+
+Check [NVDB corrections](delivery.md#nvdb-corrections) in the national inventory
+and compare with the accepted delivery. For example, `sandavagen-throughban`
+matched one row on 2026-11-17 (#199). Investigate changed counts, unmatched
+rules and missing sequences against the new extract and cited regulation.
+A missing sequence can mean a new identifier or incomplete coverage.
+Keep the correction until the source change is understood. Check the affected
+routes again after any adjustment.
 
 Review the [routing regression report](route-check.md) before accepting a delivery.
 Check the [walking and cycling blocks](foot-graph.md) whenever Topografi 50,

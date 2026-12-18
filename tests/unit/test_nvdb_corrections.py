@@ -6,6 +6,7 @@ from allemanskartan import nvdb_corrections, nvdb_network, roadnet
 from allemanskartan.nvdb_corrections import CORRECTIONS, Correction
 
 BAN = Correction(
+    id="test-ban",
     seq="s",
     m0=0.25,
     m1=1.0,
@@ -54,6 +55,7 @@ def test_measures_match_within_the_tolerance():
 
 
 def test_every_correction_cites_its_issue_and_source():
+    assert len({c.id for c in CORRECTIONS if c.id}) == len(CORRECTIONS)
     for c in CORRECTIONS:
         assert c.issue > 0
         assert c.source and c.why
@@ -80,3 +82,16 @@ def test_sandavagen_is_not_walking_pace_for_cars(tmp_path):
     r = roadnet.build(net)
     assert {w.tags.get("maxspeed") for w in r.ways} == {"30"}
     assert r.stats["nvdb_corrections"] == 1
+
+
+def test_correction_report_counts_and_scope():
+    report = {}
+    row = (BAN.m0, BAN.m1, BAN.kind, BAN.dir, BAN.value)
+    for extents, status, count in [
+        ({}, "sequence_absent", 0),
+        ({"s": []}, "unmatched", 0),
+        ({"s": [(*row[:-1], "fordon")]}, "unmatched", 0),
+        ({"s": [row, (BAN.m0 + 1e-9, *row[1:])]}, "matched", 2),
+    ]:
+        nvdb_corrections.apply(extents, (BAN,), report=report)
+        assert report == {BAN.id: {"issue": BAN.issue, "status": status, "rows": count}}

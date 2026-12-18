@@ -144,7 +144,7 @@ def create(root, reports, revision, delivery, topografi50):
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("Use the full builder commit SHA")
     sources = {"delivery": delivery, "topografi50": date.fromisoformat(topografi50).isoformat()}
-    products, metrics = {}, {}
+    products, metrics, corrections = {}, {}, {}
     identity = None
     for report in reports:
         path = inside(root, report)
@@ -166,6 +166,12 @@ def create(root, reports, revision, delivery, topografi50):
                 raise ValueError(f"Duplicate product: {key}")
             products[key], values = product(root, path.parent, key, out, sources)
             metrics.update({key + "." + k: v for k, v in values.items()})
+        for step in data["steps"]:
+            if step["name"].startswith("convert:"):
+                region = step["name"].removeprefix("convert:")
+                audit = step["detail"].get("road_network", {}).get("nvdb_corrections")
+                if audit is not None and corrections.setdefault(region, audit) != audit:
+                    raise ValueError(f"Inconsistent NVDB corrections: {region}")
         for key, value in measure(data["steps"]).items():
             if metrics.setdefault(key, value) != value:
                 raise ValueError(f"Inconsistent build metric: {key}")
@@ -178,6 +184,7 @@ def create(root, reports, revision, delivery, topografi50):
         **identity,
         products=products,
         metrics=metrics,
+        **({"nvdb_corrections": corrections} if corrections else {}),
         checks=["declared references", "sizes", "sha256 inventory"],
     )
 
@@ -198,6 +205,12 @@ def verify(root, manifest):
             seen.add(name)
 
 
+def correction_status(entry):
+    if entry is None:
+        return "not reported"
+    return f"{entry['status']} (rows={entry['rows']}, #{entry['issue']})"
+
+
 def compare(old, new, percent=5):
     if not 0 <= percent <= 100:
         raise ValueError("Threshold must be between 0 and 100")
@@ -205,6 +218,15 @@ def compare(old, new, percent=5):
         if old[key] != new[key] or old["version"] != VERSION:
             raise ValueError(f"Incompatible baseline: {key}")
     findings = []
+    previous, current = (m.get("nvdb_corrections", {}) for m in (old, new))
+    for region in sorted(previous.keys() | current.keys()):
+        before, after = previous.get(region, {}), current.get(region, {})
+        for rule in sorted(before.keys() | after.keys()):
+            if before.get(rule) != after.get(rule):
+                findings.append(
+                    f"NVDB {region} {rule}: {correction_status(before.get(rule))} -> "
+                    f"{correction_status(after.get(rule))}"
+                )
     for key in sorted(old["products"].keys() | new["products"].keys()):
         if key not in old["products"] or key not in new["products"]:
             findings.append(f"Product set changed: {key}")
