@@ -5,33 +5,91 @@ in [issue #20](https://github.com/Allemanskartan/map-builder/issues/20).
 
 ## Cartography 221
 
-Pending one Montana 700 session after #68 and #80. See the [four centres,
+Montana 700 session for #221, #68 and #80. See the [four centres,
 colour evidence and desktop comparison](benchmarks/2026-12-18-cartography.md).
-Prepare a combined candidate and a separate control from the same data with
-distinct family and tile IDs. Include Hemavan for the rural #80 control.
-Use the SD card, load the four AK221 waypoints and enable one test map
-at a time. Disable other maps, hillshade and overlays. Use north up and
-day colours on the device. Close waypoint banners before capturing.
 
-1. For A–D capture the candidate at 250 m and 1.2 km, in that order.
-   Keep the scale bar visible. These settings approximate resolutions 23
-   and 21. The screen extent differs from the desktop crops.
-2. At A and B also capture the control at 250 m with the same centre.
-   This gives ten map screenshots. Check Ensta against Tibble, then exposed
-   rock against forest and marshes. At C check the trail and contour contrast,
-   at D the ferry against road 274. Add control shots there only for anomalies.
-   At B also toggle shaded relief, then night colours. Look for distracting
-   texture or a lost trail under the checker and reserve hatching. Restore day
-   colours and disable relief. Capture extra frames only for problems.
-3. On the candidate check Cities and Spell Search for Ensta and a rural
-   settlement near Hemavan. Select the candidate manually in Spell Search
-   and set the search origin nearby. Verify one result per expected place,
-   an unchanged bold town and a thin settlement without a dot. Record
-   the tested type and any search failure. Keep the detailed #80 label-kit
-   checks in the same session.
-4. Save captures locally under `dist/221/montana/`. Record firmware, build
-   revision, screenshot numbers, search results and decisions here before
-   closing #221. If the device is unavailable the desktop results stand alone.
+The closed experiment in PR #231 (7ae6891) used a full-detail city point
+and a separate label. The control was ad96962. Both used the same NVDB,
+DEM and Topografi 250 inputs and these SWEREF 99 TM bounds:
+
+- Täby and Vaxholm: 665000,6583500,696000,6600000
+- Tyresta: 680000,6558400,691400,6570000
+- Hemavan: 500000,7260000,525000,7310000
+
+Local comparison (2026-12-18): all 528 full-detail settlements have one
+`0x0e00` point each. A diagnostic using mkgmap's LBL reader matched each
+point to exactly one city record by tile, subdivision and point number.
+All 1,463 settlement label occurrences across levels 0–4 retain the control's
+name, coordinates and level as `0x2800`. All other point tuples match.
+
+### Device results, 2026-12-18 (Montana 700, firmware 25.70)
+
+AK80 7ae6891 and control ad96962, both labelled 0.11.2. Map selection
+screens 73 and 494 show the switch. BMP numbers below refer to local files.
+
+- Täby 111/118 vs 533. Settlement names turn dark blue at 250 m.
+  Grindtorp has the same 61 × 15 px glyph bounds in both versions.
+  Comparing the red channel below 128 in crops starting at (200,415)
+  and (208,427) from the top left gives 367 identical foreground pixels
+  and zero mismatches. No thinning here. The blue also resembles water text.
+- Tyresta 142/151 vs 551. The new rock pattern reduces the dominance of
+  solid grey. Contours and Sörmlandsleden remain readable, though reserve
+  hatching overlaps the texture. Night 247/260/274/279 retains the trail
+  label and contours. Relief state cannot be inferred from these captures.
+- Sågbäcken 167/175. The dashed trail is traceable across contours at 250 m,
+  less distinct at 1.2 km. Vaxholm 189/195 separates the dashed ferry from
+  solid roads at 250 m. Other dashed routes crowd the overview.
+- 401 shows one “Maisorliden, SWE” result 110 m north. The search mode
+  and source are not visible. No Ensta result screen. At 80 m Maisorliden
+  (408) and Ensta (452) have black labels without an obvious extra city
+  dot. The captures cannot identify which point supplies the black text.
+
+The tester confirmed finding both names through Cities and Spell Search
+without reselecting the search map. The search source may persist across
+Map Manager changes, so these hits cannot establish AK80 indexing on device.
+The palette and general review were accepted (#68 and #221 closed).
+
+The colour change prompted the controlled test below.
+Do not infer both search paths from one results screen.
+
+### Synthetic settlement follow-up (#80, 2026-12-18)
+
+Run `python spikes/10-label-sizes/settlements.py` from the project root.
+Install only `ak80-test.img` and `AK80TEST.gpx` from its out-settlements
+directory on SD. Enable AK80 Typetest alone. Use north up and day mode.
+Capture AK80 TEST 80m at 80 m and AK80 TEST 250m at 250 m and 400 m.
+Each grey tick marks one row. Missing text is evidence. A is the regular
+city, B the label alone, C the 0x0e00 city alone, D the #231 combination,
+E both at every tested level and F the alternative 0x0f00 city alone.
+Compare the common Grindtorp substring. The suffix identifies the site.
+
+Select AK80 Typetest explicitly in Spell Search. Search near the 80 m
+waypoint for D Grindtorp 80 and check Cities there too. The unique name
+distinguishes this source from the Sweden map. Expect one D result in each.
+
+Montana 700 firmware 25.70, build 0d14ffd. Local captures in
+`dist/80/screens`. Screen 28 shows AK80 Typetest enabled.
+
+| Row | 80 m (74/75) | 250 m (97) | 400 m (130) |
+| --- | --- | --- | --- |
+| A, C, E, F | Black | Black | Black |
+| B | Dark blue | Dark blue | Dark blue |
+| D | Black | Dark blue | Dark blue |
+
+All six labels appear once at each scale. With transparent TYP icons the
+isolated 0x0e00 and 0x0f00 points show black text without a visible city dot.
+This differs from the earlier unstyled city kit. D changes colour when its
+city point drops out. E stays black. Compare the word Grindtorp alone in
+74, 97 and 130 after thresholding red < 128 and trimming empty margins.
+All 18 masks match exactly (62 × 16 px, 374 foreground pixels each).
+
+184 lists the test map as a search option. 226 shows D Grindtorp 80 and
+D Grindtorp 250 once each with SWE. 237 opens the 80 site. Only the test
+map contains these names, confirming searchability. The captures do not
+separately establish both Cities browsing and Spell Search for this map.
+
+Decision (#80): retain the existing single city point. PR #231 was closed without merging. The split adds records
+and a scale-dependent colour change without reducing label weight.
 
 ## Release checklist
 
