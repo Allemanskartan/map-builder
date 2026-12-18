@@ -75,9 +75,29 @@ screens 73 and 494 show the switch. BMP numbers below refer to local files.
   (408) and Ensta (452) have black labels without an obvious extra city
   dot. The captures cannot identify which point supplies the black text.
 
-Recommendation: retain the #68 palette. Keep #80 experimental. Isolate
+The tester confirmed finding both names through Cities and Spell Search
+without reselecting the search map. The search source may persist across
+Map Manager changes, so these hits cannot establish AK80 indexing on device.
+The palette and general review were accepted (#68 and #221 closed).
+
+Keep #80 experimental. Isolate
 city-only and label-only points at 80 and 250 m before another rollout.
 Do not infer both search paths from one results screen.
+
+### Synthetic settlement follow-up (#80, pending)
+
+Run `python spikes/10-label-sizes/settlements.py` from the project root.
+Install only `ak80-test.img` and `AK80TEST.gpx` from its out-settlements
+directory on SD. Enable AK80 Typetest alone. Use north up and day mode.
+Capture AK80 TEST 80m at 80 m and AK80 TEST 250m at 250 m and 400 m.
+Each grey tick marks one row. Missing text is evidence. A is the regular
+city, B the label alone, C the 0x0e00 city alone, D the #231 combination,
+E both at every tested level and F the alternative 0x0f00 city alone.
+Compare the common Grindtorp substring. The suffix identifies the site.
+
+Select AK80 Typetest explicitly in Spell Search. Search near the 80 m
+waypoint for D Grindtorp 80 and check Cities there too. The unique name
+distinguishes this source from the Sweden map. Expect one D result in each.
 
 ## Release checklist
 

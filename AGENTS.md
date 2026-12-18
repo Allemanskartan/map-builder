@@ -65,8 +65,9 @@ Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPa
   **not** for `0x65xx`/`0x66xx` POIs → map texts are `0x2800`/city points.
 - For #80, mkgmap r4924 treats `0x0100 <= type < 0x1100` as cities. The dev probe
   pairs `0x0e00` with `0x2800`. LBL references passed. Montana 25.70 showed
-  a colour change without thinner Grindtorp lettering at 250 m. Only Maisorliden has
-  a captured search result. See docs/device-testing.md before promoting the probe.
+  a colour change without thinner Grindtorp lettering at 250 m. Both names were found via
+  Cities and Spell Search, but the source was unverified. Reselect the search map
+  independently of Map Manager. See docs/device-testing.md before promoting the probe.
 - Roads must use standard road types (`0x01`–`0x13`); extended line types were not visible.
 - Contour labels are read as **feet** by the device → label `${ele|conv:m=>ft}`.
 - TYP line widths are fixed pixels, independent of zoom.
