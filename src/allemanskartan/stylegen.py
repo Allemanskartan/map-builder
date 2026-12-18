@@ -532,14 +532,34 @@ def _replace_polygon_levels(rules: list[Rule], resolutions: tuple[int, ...]) -> 
     return result
 
 
+def settlement_labels(rules: list[Rule]) -> list[Rule]:
+    """Montana probe #80. Split settlement search from display only for Garmin."""
+    result = []
+    for r in rules:
+        if r.kind == "point" and r.layer == "textpunkt" and r.type in ("0x0a00", "0x0c00"):
+            # Emit one city before the matching label terminates evaluation.
+            # mkgmap r4924 MapPoint.isCityType uses an exclusive 0x1100 bound.
+            result.append(
+                replace(
+                    r, type="0x0e00", resolution="24", pattern="label", options="continue", web=""
+                )
+            )
+            r = replace(r, type="0x2800", pattern="none", web="")
+        result.append(r)
+    return result
+
+
 def generated_files(
     style_dir: Path,
     family_id: int,
     levels: str = DEFAULT_LEVELS,
     *,
     overview_resolutions: tuple[int, ...] = (),
+    thin_settlements: bool = False,
 ) -> dict[str, str]:
     rules = load(style_dir / "mapping.csv")
+    if thin_settlements:
+        rules = settlement_labels(rules)
     name = style_dir.name
     return {
         "version": "0\n",

@@ -418,6 +418,7 @@ def build(
     dem_dir: Path | None = None,
     layout: Path | None = None,
     admin_index: Path | None = None,
+    thin_settlements: bool = False,
 ) -> dict:
     """Build the products for one region, or several regions combined into one map.
 
@@ -442,6 +443,8 @@ def build(
     }
     if not keys and not web_keys:
         raise BuildError("no products to build")
+    if thin_settlements and (not dev or "topo50" not in keys):
+        raise BuildError("--settlement-labels needs --dev and topo50")
     layout_regions = None
     if layout is not None:
         if "topo50" not in keys or len(regions) != 1 or dev:
@@ -530,6 +533,14 @@ def build(
         if not dem_squares:
             raise BuildError(f"--dem-dir: no grid 50+ squares (<N>_<E>.zip) in {dem_dir}")
     prods = {k: dev_variant(PRODUCTS[k]) if dev else PRODUCTS[k] for k in keys}
+    if thin_settlements:
+        prods["topo50"] = replace(
+            prods["topo50"],
+            family_id=5760,
+            mapid_base=57600001,
+            name="AK80 Ortnamn",
+            output="ak80-ortnamn.img",
+        )
     if nvdb and "topo50" in prods:
         prods["topo50"] = replace(
             prods["topo50"],
@@ -808,7 +819,11 @@ def build(
                 tuple(overview.RESOLUTIONS[scale] for scale in sources) if k == "topo50" else ()
             )
             style_files = stylegen.generated_files(
-                p.style_dir, p.family_id, p.levels, overview_resolutions=resolutions
+                p.style_dir,
+                p.family_id,
+                p.levels,
+                overview_resolutions=resolutions,
+                thin_settlements=thin_settlements and k == "topo50",
             )
 
             k_dem = dem if k == "topo50" else []

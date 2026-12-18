@@ -415,3 +415,13 @@ def test_day_audit_uses_effective_types_and_main_strokes():
     # Motorway includes two border pixels. Railway ticks are wider than the rail.
     assert next(row for row in rows if "| 0x01 | Motorväg |" in row).endswith("| 0.90 | 6.61 | 9 |")
     assert "| 0.33 |" in next(row for row in rows if "| 0x14 | Järnväg |" in row)
+
+
+def test_settlement_probe_requires_dev_topo50(tmp_path):
+    from allemanskartan.build import BuildError, build
+
+    for dev, product in [(False, "topo50"), (True, "skoter")]:
+        with pytest.raises(BuildError, match="needs --dev and topo50"):
+            build(
+                tmp_path, [], tmp_path, tmp_path, products=[product], dev=dev, thin_settlements=True
+            )

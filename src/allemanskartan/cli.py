@@ -176,6 +176,11 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument(
         "--dev", action="store_true", help="development map: own family ids, files lm-dev-*.img"
     )
+    b.add_argument(
+        "--settlement-labels",
+        action="store_true",
+        help="test thin settlement labels and separate city points (--dev topo50 only)",
+    )
     b.add_argument("--gpkg-dir", type=Path, help="GeoPackages (default: <cache>/gpkg)")
     b.add_argument("--topo100-dir", type=Path, help="unpacked Topografi 100 nationwide GeoPackages")
     b.add_argument("--topo250-dir", type=Path, help="unpacked Topografi 250 nationwide GeoPackages")
@@ -377,6 +382,7 @@ def main(argv: list[str] | None = None) -> int:
                 a.java_mem,
                 a.max_nodes,
                 dev=a.dev,
+                thin_settlements=a.settlement_labels,
                 osm=a.osm,
                 topo100_dir=a.topo100_dir,
                 topo250_dir=a.topo250_dir,

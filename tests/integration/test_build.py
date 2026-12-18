@@ -422,3 +422,40 @@ def test_lake_and_terrain_names_are_searchable_pois(built):
     assert pois["0x6500", 0] and pois["0x6600", 0]
     assert not any(level for _, level in pois)
     assert all(labels)
+
+
+def test_settlement_probe(built, data_dir_module, tmp_path):
+    """#80 keeps label placement and emits a single city point at full detail."""
+    fx = "tatort_659_67_00"
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / f"{fx}.gpkg").symlink_to(data_dir_module / f"{fx}.gpkg")
+    out = tmp_path / "out"
+    build(
+        src,
+        sweden(src),
+        out,
+        tmp_path / "cache",
+        products=["topo50"],
+        dev=True,
+        thin_settlements=True,
+        jobs=2,
+        java_mem="1g",
+    )
+
+    def points(path, *, reference=False):
+        for feature in decode(path):
+            p = feature["properties"]
+            if p["kind"] != "point":
+                continue
+            key = p["level"], p["label"], tuple(feature["geometry"]["coordinates"])
+            typ = int(p["type"], 16)
+            if reference and typ in (0x0A00, 0x0C00):
+                if p["level"] == 0:
+                    yield 0x0E00, key
+                typ = 0x2800
+            yield typ, key
+
+    expected = Counter(points(built[fx][0] / PRODUCTS["topo50"].filename, reference=True))
+    assert any(t == 0x0E00 and name == "Ensta" for t, (_, name, _) in expected)
+    assert Counter(points(out / "ak80-ortnamn.img")) == expected
