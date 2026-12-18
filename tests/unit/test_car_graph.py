@@ -613,3 +613,43 @@ def test_names_leave_the_graph_unchanged(named, tmp_path):
     assert nm["crc"] == zlib.crc32((out / cg.GRAPH).read_bytes())
     meta = json.loads((out / cg.META).read_text())
     assert meta["names"] == {"version": 1, "graph_crc32": nm["crc"], "count": 3}
+
+
+def test_regression_reader(built):
+    from allemanskartan.route_check import Car, restricted
+
+    car = Car(built[2])
+    a, b, c, d = (car.snap(lat, lon) for lon, lat in (P[1], P[3], P[4], P[5]))
+    assert 580 < car.route(a, b) < 595
+    assert car.route(a, b) == pytest.approx(car.route(b, a))
+    assert car.route(c, b) is None
+    assert restricted(car, a, d)
+    assert car.route(a, d) is None
+    car.bans.clear()
+    assert not restricted(car, a, d)
+    assert car.route(a, d) is not None
+
+
+def test_route_regression_thresholds():
+    from allemanskartan.route_check import result
+
+    assert result("gate", "car", 100, 110)["passed"]
+    assert not result("gate", "car", 100, 89)["passed"]
+    assert not result("path", "bike", 100, 106)["passed"]
+    assert not result("path", "walk", 100, None)["passed"]
+    assert not result("turn", "car", 100, 100, turn_banned=False)["passed"]
+
+
+def test_route_report_rejects_mixed_dates(tmp_path, monkeypatch):
+    from allemanskartan import route_check
+
+    for key, day in (("car-graph", "2026-11-17"), ("foot-graph", "2026-11-18")):
+        folder = tmp_path / key
+        folder.mkdir()
+        (folder / (key + ".json")).write_text(
+            json.dumps({"sources": {"nvdb": [day], "region": "sweden"}})
+        )
+    monkeypatch.setattr("sys.argv", ["route_check", str(tmp_path)])
+    with pytest.raises(SystemExit) as exc:
+        route_check.main()
+    assert exc.value.code == 2

@@ -245,9 +245,10 @@ uv run allemanskartan build --region sweden --jobs 10 \
   --topo100-dir "$SMALL/topo100/gpkg" --topo250-dir "$SMALL/topo250/gpkg" \
   --topo1m-dir "$SMALL/topo1m/gpkg" --nvdb-dir "$CACHE/nvdb/$NAME" \
   --dem-dir "$DEM" --out dist/web-refresh
-uv run python -m allemanskartan.foot_check dist/web-refresh/web/foot-graph
+uv run python -m allemanskartan.route_check dist/web-refresh/web > dist/web-refresh/routes.json
 ```
 
+Review the [routing regression report](route-check.md) before accepting a delivery.
 Check the [walking and cycling blocks](foot-graph.md) whenever Topografi 50,
 NVDB, access logic or network joins change. Check the car graph on those
 changes too. Both require one national conversion. The two municipalities
