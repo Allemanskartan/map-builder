@@ -381,3 +381,37 @@ def test_route_class_and_speed_can_be_given():
     assert rule.endswith("[0x13 road_class=3 road_speed=6 resolution 20]")
     with pytest.raises(ValueError, match="class 0–4"):
         _rule(type="0x13", options="route class=5").mkgmap_rule()
+
+
+def test_exposed_rock_preserves_the_base_in_both_palettes():
+    from allemanskartan import render
+
+    rules = stylegen.typ_rules(stylegen.load(ROOT / "styles/topo50/mapping.csv"))
+    rock = rules["polygon", "0x10f05"]
+    forest = rules["polygon", "0x50"]
+    leaves = rules["polygon", "0x10f01"]
+    assert leaves.colour == "#E3F7C7"
+    assert rock.pattern == "rock" and not rock.colour2
+    rows = stylegen._pattern(rock.pattern)
+    assert len(rows) == 32 and all(len(row) == 32 and row.count("a") == 16 for row in rows)
+    typ = stylegen.render_typ([rock], 5750)
+    assert '"b c none"' in typ and '"4 c none"' in typ
+    mean = tuple(
+        (a + b) // 2
+        for a, b in zip(render._rgb(rock.colour), render._rgb(forest.colour), strict=True)
+    )
+    assert mean == render._rgb("#C7D9B3")
+    assert render.PALETTE["rock_on_forest"] == ("#C7D9B3",)
+    assert render.PALETTE["deciduous_forest"] == (leaves.colour,)
+
+
+def test_day_audit_uses_effective_types_and_main_strokes():
+    rows = style_docs._audit()
+    for product in PRODUCTS.values():
+        rules = stylegen.typ_rules(stylegen.load(product.style_dir / "mapping.csv"))
+        for (kind, code), rule in rules.items():
+            count = sum(row.startswith(f"| {product.style} | {kind} | {code} |") for row in rows)
+            assert count == int(kind != "point" or rule.pattern != "none")
+    # Motorway includes two border pixels. Railway ticks are wider than the rail.
+    assert next(row for row in rows if "| 0x01 | Motorväg |" in row).endswith("| 0.90 | 6.61 | 9 |")
+    assert "| 0.33 |" in next(row for row in rows if "| 0x14 | Järnväg |" in row)

@@ -23,3 +23,10 @@ on wetland area. Use the preview and the Garmin for separate visual checks.
 
 CI compares the mountain and urban fixture rasters and uploads JSON metrics
 with the existing integration report. The PNGs and map files are local outputs.
+
+Since #68, deciduous forest uses #E3F7C7 in the independent classifier.
+#C7D9B3 identifies exposed rock over coniferous or mixed forest. The
+`rock_on_forest` metric uses the whole rock footprint over that forest
+class, independent of the stipple. Rock on other backgrounds has no
+separate reference class. Older forest scores use the previous palette
+and cannot serve as direct baselines for these classes.

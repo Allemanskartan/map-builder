@@ -192,8 +192,8 @@ Xpm="0 0 2 0"
 Type=0x10f01
 String1=0x04,Lövskog
 Xpm="0 0 2 0"
-"a c #C7D9B3"
-"b c #464F3C"
+"a c #E3F7C7"
+"b c #4D573F"
 [end]
 
 [_polygon]
@@ -299,9 +299,43 @@ Xpm="32 32 4 1"
 [_polygon]
 Type=0x10f05
 String1=0x04,Berg i dagen
-Xpm="0 0 2 0"
-"a c #B4B4B4"
-"b c #414141"
+Xpm="32 32 4 1"
+"a c #BAC4AF"
+"b c none"
+"3 c #697061"
+"4 c none"
+"abababababababababababababababab"
+"babababababababababababababababa"
+"abababababababababababababababab"
+"babababababababababababababababa"
+"abababababababababababababababab"
+"babababababababababababababababa"
+"abababababababababababababababab"
+"babababababababababababababababa"
+"abababababababababababababababab"
+"babababababababababababababababa"
+"abababababababababababababababab"
+"babababababababababababababababa"
+"abababababababababababababababab"
+"babababababababababababababababa"
+"abababababababababababababababab"
+"babababababababababababababababa"
+"abababababababababababababababab"
+"babababababababababababababababa"
+"abababababababababababababababab"
+"babababababababababababababababa"
+"abababababababababababababababab"
+"babababababababababababababababa"
+"abababababababababababababababab"
+"babababababababababababababababa"
+"abababababababababababababababab"
+"babababababababababababababababa"
+"abababababababababababababababab"
+"babababababababababababababababa"
+"abababababababababababababababab"
+"babababababababababababababababa"
+"abababababababababababababababab"
+"babababababababababababababababa"
 [end]
 
 [_polygon]

@@ -20,6 +20,9 @@ day colours on the device. Close waypoint banners before capturing.
    This gives ten map screenshots. Check Ensta against Tibble, then exposed
    rock against forest and marshes. At C check the trail and contour contrast,
    at D the ferry against road 274. Add control shots there only for anomalies.
+   At B also toggle shaded relief, then night colours. Look for distracting
+   texture or a lost trail under the checker and reserve hatching. Restore day
+   colours and disable relief. Capture extra frames only for problems.
 3. On the candidate check Cities and Spell Search for Ensta and a rural
    settlement near Hemavan. Select the candidate manually in Spell Search
    and set the search origin nearby. Verify one result per expected place,
