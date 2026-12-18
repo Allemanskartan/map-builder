@@ -61,8 +61,12 @@ Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPa
 ## Device lessons (Montana 700) – see docs/device-testing.md
 
 - Unicode maps work (Sami á ŋ č Č đ ŧ display correctly).
-- Labels are drawn only for city types (`0x0100`–`0x1100`) and label points (`0x28xx`),
-  **not** for `0x65xx`/`0x66xx` POIs → map texts are `0x2800`/city points.
+- Montana 25.70 (#80): with transparent TYP city icons, `0x0e00` and `0x0f00`
+  display black labels. The `0x2800` label is dark blue with identical glyph weight
+  to `0x0a00` at 80, 250 and 400 m. Pairing it with a full-detail `0x0e00` is
+  searchable but changes colour with zoom. See docs/device-testing.md.
+  Geographic POIs (`0x65xx`/`0x66xx`) alone do not draw names.
+  Reselect the search map independently of Map Manager.
 - Roads must use standard road types (`0x01`–`0x13`); extended line types were not visible.
 - Contour labels are read as **feet** by the device → label `${ele|conv:m=>ft}`.
 - TYP line widths are fixed pixels, independent of zoom.
@@ -77,7 +81,7 @@ Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPa
   over its file on USB connect and on profile switch; a new `.gpf` appears as a new profile
   (2026-11-23, #81).
 - TYP `FontStyle` works on **lines only** (SmallFont is clearly smaller); point labels ignore
-  TYP font size and colour, city types `0x0e00`–`0x1100` get no label, and label colour on
+  TYP font size and colour. Unstyled city types `0x0e00`–`0x1100` lacked labels and colour on
   lines had no visible effect (label kit, 2026-11-22).
 - Terrain shading (#90): only via *Map Sets › Shaded Relief* (profile `ShadedReliefEnabled`
   0/2), day colours only, from any loaded map with a DEM. mkgmap needs one `--dem-dists`
