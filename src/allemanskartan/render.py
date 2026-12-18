@@ -31,7 +31,8 @@ PALETTE = {
     "background": ("#FFFFFF", "#F0F0F0"),
     "water": ("#CBEAFF",),
     "coniferous_mixed_forest": ("#D4EEB7",),
-    "deciduous_forest": ("#C7D9B3",),
+    "deciduous_forest": ("#E3F7C7",),
+    "rock_on_forest": ("#C7D9B3",),
     "mountain_birch_forest": ("#DFF5D9",),
     "open_ground": ("#FFFFEA",),
     "open_mountain": ("#FFFFF2",),
@@ -131,6 +132,11 @@ def _draw(img, rules, level, bounds, transform, size, metres):
     for key in polygons:
         rule = rules[key]
         covered = mask(layers[key])
+        # The reference tint identifies exposed rock only on mixed/coniferous
+        # forest. Score its footprint independently of the TYP stipple (#68).
+        if int(rule.type, 16) == 0x10F05:
+            forest = classes == CLASS_IDS["coniferous_mixed_forest"]
+            classes[covered & forest] = CLASS_IDS["rock_on_forest"]
         classified = covered
         colour = rule.colour
         if rule.pattern not in ("", "solid"):

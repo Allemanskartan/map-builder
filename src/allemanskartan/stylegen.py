@@ -8,7 +8,7 @@ Generated files carry a header and are checked by a test to be up to date.
 Columns: kind (point|line|polygon|drop), layer, t (objekttypnr, empty = any), condition
 (extra mkgmap expression), type, resolution, name (label expression, e.g. ${ele}),
 description, colour, colour2, width,
-pattern (solid|solid-bitmap|dash|dash-long|dot|label|stripe|hatch|hatch-sparse|dots|mottled|
+pattern (solid|solid-bitmap|dash|dash-long|dot|label|stripe|hatch|hatch-sparse|dots|rock|mottled|
 icon|none; for points `label` draws the label without a symbol; for bitmap lines colour2
 fills the gaps),
 order (polygon draw order 1–8), options (`continue`: keep matching later rules, so one feature
@@ -333,6 +333,10 @@ def _pattern(kind: str) -> list[str]:
         return [
             "".join("a" if x % 6 == 0 and y % 6 == 0 else "b" for x in range(32)) for y in range(32)
         ]
+    if kind == "rock":
+        # Half-tone over forest (#68). A lighter ink at half coverage gives
+        # the reference average with less local contrast than 25% dark dots.
+        return ["ab" * 16, "ba" * 16] * 16
     if kind == "mottled":
         # Small, offset patches leave the underlying land-cover colour visible.
         rows = [["b"] * 32 for _ in range(32)]

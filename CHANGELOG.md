@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Garmin forest colours** (#68). Deciduous forest uses the lighter
+  Karta 1:50 000 green. Exposed rock leaves half the underlying surface
+  visible. The generated style table compares TYP entries with measured
+  reference colours and widths. The raster check separates rock over
+  mixed forest from deciduous forest.
+
 - **NVDB correction reports** (#223). Build reports and delivery inventories
   track matches by stable rule ID and region. Delivery comparison flags changed
   counts and missing matches independently of percentage thresholds. Changes
