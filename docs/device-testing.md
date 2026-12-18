@@ -3,6 +3,33 @@
 Pending Montana checks and results from past device tests. The release checklist is tracked
 in [issue #20](https://github.com/Allemanskartan/map-builder/issues/20).
 
+## Cartography 221
+
+Pending one Montana 700 session after #68 and #80. See the [four centres,
+colour evidence and desktop comparison](benchmarks/2026-12-18-cartography.md).
+Prepare a combined candidate and a separate control from the same data with
+distinct family and tile IDs. Include Hemavan for the rural #80 control.
+Use the SD card, load the four AK221 waypoints and enable one test map
+at a time. Disable other maps, hillshade and overlays. Use north up and
+day colours on the device. Close waypoint banners before capturing.
+
+1. For A–D capture the candidate at 250 m and 1.2 km, in that order.
+   Keep the scale bar visible. These settings approximate resolutions 23
+   and 21. The screen extent differs from the desktop crops.
+2. At A and B also capture the control at 250 m with the same centre.
+   This gives ten map screenshots. Check Ensta against Tibble, then exposed
+   rock against forest and marshes. At C check the trail and contour contrast,
+   at D the ferry against road 274. Add control shots there only for anomalies.
+3. On the candidate check Cities and Spell Search for Ensta and a rural
+   settlement near Hemavan. Select the candidate manually in Spell Search
+   and set the search origin nearby. Verify one result per expected place,
+   an unchanged bold town and a thin settlement without a dot. Record
+   the tested type and any search failure. Keep the detailed #80 label-kit
+   checks in the same session.
+4. Save captures locally under `dist/221/montana/`. Record firmware, build
+   revision, screenshot numbers, search results and decisions here before
+   closing #221. If the device is unavailable the desktop results stand alone.
+
 ## Release checklist
 
 Use the same verified `allemanskartan.img` and `allemanskartan-skoter.img` for both
