@@ -5,7 +5,7 @@ in [issue #20](https://github.com/Allemanskartan/map-builder/issues/20).
 
 ## Cartography 221
 
-Pending one Montana 700 session for #221, #68 and #80. See the [four centres,
+Montana 700 session for #221, #68 and #80. See the [four centres,
 colour evidence and desktop comparison](benchmarks/2026-12-18-cartography.md).
 
 Build the candidate on top of #230 with these arguments and the local NVDB,
@@ -52,6 +52,32 @@ Use north up and day colours. Close waypoint banners before capturing.
 4. Save captures locally under `dist/221/montana/`. Record firmware, build
    revision, screenshot numbers, search results and decisions here before
    closing #221. If the device is unavailable the desktop results stand alone.
+
+### Device results, 2026-12-18 (Montana 700, firmware 25.70)
+
+AK80 7ae6891 and control ad96962, both labelled 0.11.2. Map selection
+screens 73 and 494 show the switch. BMP numbers below refer to local files.
+
+- Täby 111/118 vs 533. Settlement names turn dark blue at 250 m.
+  Grindtorp has the same 61 × 15 px glyph bounds in both versions.
+  Comparing the red channel below 128 in crops starting at (200,415)
+  and (208,427) from the top left gives 367 identical foreground pixels
+  and zero mismatches. No thinning here. The blue also resembles water text.
+- Tyresta 142/151 vs 551. The new rock pattern reduces the dominance of
+  solid grey. Contours and Sörmlandsleden remain readable, though reserve
+  hatching overlaps the texture. Night 247/260/274/279 retains the trail
+  label and contours. Relief state cannot be inferred from these captures.
+- Sågbäcken 167/175. The dashed trail is traceable across contours at 250 m,
+  less distinct at 1.2 km. Vaxholm 189/195 separates the dashed ferry from
+  solid roads at 250 m. Other dashed routes crowd the overview.
+- 401 shows one “Maisorliden, SWE” result 110 m north. The search mode
+  and source are not visible. No Ensta result screen. At 80 m Maisorliden
+  (408) and Ensta (452) have black labels without an obvious extra city
+  dot. The captures cannot identify which point supplies the black text.
+
+Recommendation: retain the #68 palette. Keep #80 experimental. Isolate
+city-only and label-only points at 80 and 250 m before another rollout.
+Do not infer both search paths from one results screen.
 
 ## Release checklist
 
