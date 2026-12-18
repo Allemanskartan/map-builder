@@ -120,43 +120,50 @@ class Network:
 
     def route(self, start, end, mode):
         """Return decimetres and arc IDs. Remember the arrival arc at restricted nodes."""
-        root = (start, -1)
-        heap = [(0, root)]
-        best = {root: 0}
-        prev = {}
-        while heap:
-            cost, state = heapq.heappop(heap)
-            if cost != best[state]:
-                continue
-            u, incoming = state
-            if u == end:
-                path = []
-                while state != root:
-                    state, a = prev[state]
-                    path.append(a)
-                return cost, path[::-1]
-            for a in range(self.first[u], self.first[u + 1]):
-                if not self.flags[a] & mode or (incoming, a) in self.bans:
-                    continue
-                v = int(self.head[a])
-                dest = (v, a if mode == 2 and v in self.via else -1)
-                new = cost + int(self.dm[a])
-                if new < best.get(dest, float("inf")):
-                    best[dest] = new
-                    prev[dest] = (state, a)
-                    heapq.heappush(heap, (new, dest))
-        return None
+        return shortest(self, start, end, self.dm, mode)
 
+
+def shortest(graph, start, end, weights, mode=None):
+    """Dijkstra on CSR arcs. Cars use all arcs, bicycles use turn bans and walkers ignore them."""
+    root = (start, -1)
+    heap = [(0, root)]
+    best = {root: 0}
+    prev = {}
+    while heap:
+        cost, state = heapq.heappop(heap)
+        if cost != best[state]:
+            continue
+        u, incoming = state
+        if u == end:
+            path = []
+            while state != root:
+                state, a = prev[state]
+                path.append(a)
+            return cost, path[::-1]
+        for a in range(graph.first[u], graph.first[u + 1]):
+            if (mode and not graph.flags[a] & mode) or (incoming, a) in graph.bans:
+                continue
+            v = int(graph.head[a])
+            dest = (v, a if mode != 1 and v in graph.via else -1)
+            new = cost + int(weights[a])
+            if new < best.get(dest, float("inf")):
+                best[dest] = new
+                prev[dest] = (state, a)
+                heapq.heappush(heap, (new, dest))
+    return None
+
+
+PROBES = [
+    ("Stockholm-Uppsala", (59.330, 18.058), (59.858, 17.646)),
+    ("Taby-Nasbypark", (59.445, 18.071), (59.429105, 18.080183)),
+    ("Uppsala-Ultuna", (59.858, 17.646), (59.819103, 17.650987)),
+    ("Hemavan-Syterstugan", (65.817878, 15.102322), (65.891831, 15.397690)),
+]
 
 if __name__ == "__main__":
     net = Network(Path(sys.argv[1]))
     starts = [r["arc"] for r in net.blocks]
-    for name, p, q in [
-        ("Stockholm-Uppsala", (59.330, 18.058), (59.858, 17.646)),
-        ("Taby-Nasbypark", (59.445, 18.071), (59.429105, 18.080183)),
-        ("Uppsala-Ultuna", (59.858, 17.646), (59.819103, 17.650987)),
-        ("Hemavan-Syterstugan", (65.817878, 15.102322), (65.891831, 15.397690)),
-    ]:
+    for name, p, q in PROBES:
         for mode in [1, 2]:
             a, b = net.snap(*p, mode), net.snap(*q, mode)
             trip = net.route(a, b, mode)
