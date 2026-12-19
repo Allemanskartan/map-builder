@@ -1,6 +1,7 @@
 """Build regional Garmin maps for #234 in a fresh directory."""
 
 import argparse
+import json
 import shutil
 from dataclasses import replace
 from pathlib import Path
@@ -42,6 +43,48 @@ def match(detailed, ranked):
     return selected
 
 
+def spaced(detailed, folder):
+    """Give each higher class 25 km of space, including across the crop edge."""
+    detailed = list(detailed)
+    result = {}
+    seen = []
+    for rank in (8, 7, 6):
+        group = match(detailed, towns(folder, rank))
+        for name, points in group.items():
+            for point in points:
+                if all(point.distance(other) >= 25_000 for other in seen):
+                    result.setdefault(name, []).append(point)
+        seen = [point for points in result.values() for point in points]
+    return result
+
+
+# Independent TYP types so the original road widths survive at resolutions 18+.
+PENS = {
+    "1801": ("0x10e01", "4", "#B8392F"),
+    "1802": ("0x10e01", "4", "#B8392F"),
+    "1803": ("0x10e02", "3", "#CB5538"),
+    "1804": ("0x10e03", "2", "#CD7547"),
+}
+
+
+def refine(rules, forest):
+    for r in adjust(rules, "roads"):
+        if r.layer == "vaglinje1000" and r.t in PENS:
+            code, width, colour = PENS[r.t]
+            r = replace(r, type=code, width=width, colour=colour, pattern="solid")
+        if forest and r.layer == "mark1000" and r.t == "2650":
+            r = replace(
+                r,
+                kind="polygon",
+                type="0x10f09",
+                resolution="16-16",
+                colour="#DCEACC",
+                order="1",
+                pattern="solid",
+            )
+        yield r
+
+
 def promote(source, dest, selected):
     project = Transformer.from_crs(4326, 3006, always_xy=True)
     with osmium.SimpleWriter(str(dest)) as writer:
@@ -54,25 +97,29 @@ def promote(source, dest, selected):
             writer.add(obj)
 
 
-def context(folder, region, dest):
+def context(folder, region, dest, forest=False):
     project = Transformer.from_crs(3006, 4326, always_xy=True)
     extent = shapely.box(*region.bbox)
     sink = convert.OsmSink(
         dest, (len(convert.THEMES) + 2) * convert.ID_STRIDE, project.transform_bounds(*region.bbox)
     )
     try:
-        for lake, _, _ in overview._read(
-            folder / "mark_sverige.gpkg", "mark", region, extent, "objekttypnr=2654"
-        ):
-            if lake.area < 10_000_000:
-                continue
-            cut = shapely.make_valid(lake).simplify(150).intersection(extent)
-            for poly in overview._polygons(cut):
-                wgs = shapely.transform(poly, project.transform, interleaved=False)
-                sink.polygon(
-                    [shapely.get_coordinates(r) for r in shapely.get_rings(wgs)],
-                    {"lm:l": "mark1000", "lm:t": "2654"},
-                )
+        layers = [("2654", 10_000_000, 150)]
+        if forest:
+            layers.append(("2650", 25_000_000, 350))
+        for code, minimum, tolerance in layers:
+            for area, _, _ in overview._read(
+                folder / "mark_sverige.gpkg", "mark", region, extent, f"objekttypnr={code}"
+            ):
+                if area.area < minimum:
+                    continue
+                cut = shapely.make_valid(area).simplify(tolerance).intersection(extent)
+                for poly in overview._polygons(cut):
+                    wgs = shapely.transform(poly, project.transform, interleaved=False)
+                    sink.polygon(
+                        [shapely.get_coordinates(r) for r in shapely.get_rings(wgs)],
+                        {"lm:l": "mark1000", "lm:t": code},
+                    )
         where = """objekttypnr IN (1801,1802,1803) OR
             (objekttypnr=1804 AND (vardvagnummer LIKE 'E%'
                 OR CAST(vardvagnummer AS INTEGER) BETWEEN 1 AND 99))"""
@@ -114,25 +161,33 @@ def variants(args, region, inputs):
     extra = args.out / "250.osm.pbf"
     overview.write_polygons({250: args.topo250 / "mark_sverige.gpkg"}, region, extra, mapped)
     inputs.append(extra)
-    selected = match(towns(args.topo50, 0), towns(args.topo250, 6))
+    detailed = towns(args.topo50, 0)
+    selected = (
+        spaced(detailed, args.topo250)
+        if args.refine_from
+        else match(detailed, towns(args.topo250, 6))
+    )
     print("National matches", len(selected))
     text = next(p for p in inputs if p.name == "text.osm.pbf")
     tagged = args.out / "ranked.osm.pbf"
     promote(text, tagged, selected)
     inputs[inputs.index(text)] = tagged
     one = args.out / "1m.osm.pbf"
-    context(args.topo1m, region, one)
+    context(args.topo1m, region, one, forest=bool(args.refine_from))
     inputs.append(one)
     java = tools.find_java()
     # Split once. Different filenames give mkgmap distinct IDs for identical PBFs.
     shared = args.out / "shared"
-    build.split(java, inputs, shared, base, 6, 1_600_000)
+    layout = args.refine_from / "shared/areas.list" if args.refine_from else None
+    build.split(java, inputs, shared, base, 6, 1_600_000, split_file=layout)
     originals = sorted(shared.glob("*.osm.pbf"))
     if not 0 < len(originals) < 10000:
         raise ValueError(f"Unexpected tile count: {len(originals)}")
     modes = (("control", 5762), ("towns", 5763), ("water", 5764), ("roads", 5765))
     if args.pan:
         modes = (("control", 5766), ("roads", 5767), ("minimal", 5768))
+    if args.refine_from:
+        modes = (("clear", 5769), ("green", 5770))
     for mode, fid in modes:
         print("Building", mode)
         product = replace(
@@ -150,7 +205,11 @@ def variants(args, region, inputs):
         files = stylegen.generated_files(
             base.style_dir, fid, base.levels, overview_resolutions=(18,)
         )
-        changed = list(adjust(rules, mode))
+        if args.refine_from:
+            changed = list(refine(rules, mode == "green"))
+            files[f"typ/{base.style}.txt"] = stylegen.render_typ(changed, fid)
+        else:
+            changed = list(adjust(rules, mode))
         for kind in ("point", "line", "polygon"):
             current = (
                 stylegen._replace_polygon_levels(changed, (18,)) if kind == "polygon" else changed
@@ -166,14 +225,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("topo50", "topo250", "topo1m", "nvdb", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
-    parser.add_argument("--pan", action="store_true", help="Build control, roads and minimal")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--refine-from", type=Path, help="Reuse the source and layout of a pan build"
+    )
+    modes.add_argument("--pan", action="store_true", help="Build control, roads and minimal")
     parser.add_argument("--bbox", required=True)
     args = parser.parse_args()
     region = from_bbox(args.bbox)
     args.out.mkdir(parents=True)
     source = args.out / "source"
-    stats = convert.convert(args.topo50, region, source, 6, nvdb=street_names.sources(args.nvdb))
-    inputs = [source / s.pbf for s in stats if s.nodes]
+    if args.refine_from:
+        source = args.refine_from / "source"
+        report = json.loads((source / "convert-report.json").read_text())
+        if tuple(report["region"]["bbox_3006"]) != tuple(region.bbox):
+            parser.error("Use the original pan bounding box")
+        inputs = [source / t["pbf"] for t in report["themes"] if t["nodes"]]
+    else:
+        stats = convert.convert(
+            args.topo50, region, source, 6, nvdb=street_names.sources(args.nvdb)
+        )
+        inputs = [source / s.pbf for s in stats if s.nodes]
     variants(args, region, inputs)
 
 

@@ -81,3 +81,35 @@ def test_tile_comparison_ignores_only_family_prefix(monkeypatch):
     assert control["0001"] != control["0002"]
     with pytest.raises(ValueError, match="routable"):
         inspect(Path("ak234-roads.img"))
+
+
+def test_spacing_uses_rank_and_distance_not_input_order(monkeypatch):
+    places = [
+        ("small", Point(20000, 0)),
+        ("large", Point(0, 0)),
+        ("peer", Point(10000, 0)),
+        ("middle", Point(5000, 0)),
+        ("far", Point(35000, 0)),
+    ]
+    ranks = [6, 8, 8, 7, 6]
+    spaced = spike["spaced"]
+    monkeypatch.setitem(
+        spaced.__globals__,
+        "towns",
+        lambda folder, minimum: [p for p, r in zip(places, ranks, strict=True) if r >= minimum],
+    )
+    assert set(spaced(places, None)) == {"large", "peer", "far"}
+
+
+def test_refined_types_are_isolated_to_overview():
+    rules = stylegen.load(PRODUCTS["topo50"].style_dir / "mapping.csv")
+    original = stylegen.typ_rules(rules)
+    for forest in (False, True):
+        refined = list(spike["refine"](rules, forest))
+        added = [r for key, r in stylegen.typ_rules(refined).items() if key not in original]
+        assert [r.width for r in added if r.kind == "line"] == ["4", "3", "2"]
+        assert sum(r.kind == "polygon" for r in added) == int(forest)
+        assert all(r.resolution == "16-16" and not r.options and not r.name for r in added)
+        assert [r for r in refined if r.layer == "textpunkt"] == [
+            r for r in spike["adjust"](rules, "roads") if r.layer == "textpunkt"
+        ]
