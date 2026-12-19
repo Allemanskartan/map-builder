@@ -142,3 +142,14 @@ Enable this map alone, north up. Wait 30 seconds and capture at 55, 80, 120, 200
 500 km, with all of Sweden in view where it fits. Expected: complete at every scale until the
 device reaches the empty level. Small holes in forest or lakes are not missing tiles; look for
 straight, stepped edges and for roads that end at one.
+
+### Result, 2026-12-19
+
+**Passed from 25 to 120 km.** Captures in `dist/234/budget-180/device/`: Map Manager 40, 25 km 68,
+55 km 75, 80 km 83, 120 km 94. No stepped gaps and no collapse. At 120 km all of Sweden, and so
+all 180 tiles, is on the screen at once. 200 km and wider were not captured.
+
+Both conditions together solve the wide view for this light map: fewer than about 200 tiles in
+total, and levels with features wider than resolution 16. Not tested: the same layout with
+national detail, whose tiles are far heavier (about 10 MB of RGN each on average), and
+redraw times.
