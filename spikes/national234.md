@@ -57,3 +57,22 @@ Waypoints T1-T5 and routes R1-R2 are in `dist/234/national180/AK234-sverige-test
 3. T4, where three tiles meet south of Uppsala, at 120 m, 800 m and 3 km: no seam or gap.
 4. Calculate R1 Täby-Uppsala and R2 Täby-Gävle by car: they cross tile edges.
 5. Search for a town and a street.
+
+### Result, 2026-12-19
+
+28 captures in `dist/234/national180/device/`. The operator's impression: very promising. No
+redraw times or comparison with *Allemanskartan* were reported.
+
+- **Overview: complete at 25, 55, 80 and 120 km** (125, 131, 139, 150), no stepped gaps and no
+  collapse. The views are centred on Enköping, so the far north is outside the 120 km view and
+  not all 178 tiles were on the screen. 200 km was not captured.
+- **No town names or dots at 55, 80 and 120 km.** The 88 towns are in levels 6 and 7, and *Wide 180
+  L12* showed names at those scales. The captures were taken 6-10 s apart, and a 3 km
+  capture of Stockholm (210) also lacks all names while a later one (230) has them. So the names are
+  probably drawn late, not missing. To be checked by waiting 30 s.
+- **Detail** at 120 m, 800 m, 3 km and 8 km in Stockholm, Ronneby (largest tile) and Hemavan:
+  complete, no blank areas.
+- **Tile corner south of Uppsala** at 120 m, 800 m, 3 km and 8 km: no seam.
+- **Routes:** Täby-Uppsala 68.18 km, 48:39 along E4 (the #241 map gave 68.19 km, 48:37). Täby-Gävle
+  169.95 km, 1:41:37 along E4, across several tile edges.
+- **Search:** a street in Täby was found and shown in the right place. Town search not captured.
