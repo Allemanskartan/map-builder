@@ -76,3 +76,12 @@ and panning felt good, the best so far at wide zooms. No redraw times were measu
 - **Routes:** Täby-Uppsala 68.18 km, 48:39 along E4 (the #241 map gave 68.19 km, 48:37). Täby-Gävle
   169.95 km, 1:41:37 along E4, across several tile edges.
 - **Search:** a street in Täby was found and shown in the right place. Town search not captured.
+
+### Second check, 2026-12-19
+
+Captures 85 (55 km), 124 (120 km) and 143 (200 km) in `dist/234/national180/device2/`.
+
+- **Complete with all of Sweden, and so all 178 tiles, in view** at 120 and 200 km.
+- **Town names and dots are drawn** at all three scales. The first captures were taken too early.
+- The choice of names is odd: Varberg, Nybro and Finspång at 120 km, but not Stockholm, Göteborg or
+  Malmö. All 88 towns have the same type, so the device chooses. That is #240, not the tile layout.
