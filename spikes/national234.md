@@ -60,8 +60,8 @@ Waypoints T1-T5 and routes R1-R2 are in `dist/234/national180/AK234-sverige-test
 
 ### Result, 2026-12-19
 
-28 captures in `dist/234/national180/device/`. The operator's impression: very promising. No
-redraw times or comparison with *Allemanskartan* were reported.
+28 captures in `dist/234/national180/device/`. The operator reports that zooming
+and panning felt good, the best so far at wide zooms. No redraw times were measured.
 
 - **Overview: complete at 25, 55, 80 and 120 km** (125, 131, 139, 150), no stepped gaps and no
   collapse. The views are centred on Enköping, so the far north is outside the 120 km view and
