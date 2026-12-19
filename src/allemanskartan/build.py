@@ -24,6 +24,7 @@ import osmium
 from . import (
     __version__,
     foot_graph,
+    garmin_overview,
     memory,
     nvdb_network,
     offline,
@@ -455,10 +456,18 @@ def build(
     for scale, source in sources.items():
         if not source.is_file():
             raise BuildError(f"Topografi {scale}: missing {source}")
+    green = topo1m_dir is not None and "topo50" in keys and topo250_dir is not None
     if topo1m_dir is not None:
-        if "vector" not in web_keys:
-            raise BuildError("--topo1m-dir requires vector in --products")
-        for file in overview.small_scale_files(topo1m_dir):
+        if "vector" not in web_keys and not green:
+            raise BuildError("--topo1m-dir requires vector or topo50 with --topo250-dir")
+        if green:
+            for folder in (gpkg_dir, topo250_dir):
+                if not (folder / "text_sverige.gpkg").is_file():
+                    raise BuildError(f"Garmin overview needs {folder / 'text_sverige.gpkg'}")
+            green_files = [
+                topo1m_dir / f"{theme}_sverige.gpkg" for theme in ("mark", "kommunikation")
+            ]
+        for file in overview.small_scale_files(topo1m_dir) if "vector" in web_keys else green_files:
             if not file.is_file():
                 raise BuildError(f"Topografi 1M: missing {file}")
     mapped = {}
@@ -550,6 +559,7 @@ def build(
         raise BuildError("java not found – install Java 21+ or set ALLEMANSKARTAN_JAVA")
     build_id = "+".join(r.id for r in regions) + ("-dev" if dev else "")
     build_id += "".join(f"-topo{scale}" for scale in sources)
+    build_id += "-green" if green else ""
     build_id += "-nvdb" if nvdb else ""
     build_id += "-dem" if dem_squares else ""
     stage_cache = StageCache(cache)
@@ -672,6 +682,23 @@ def build(
             for reg in regions
         ]
 
+        ranked = None
+
+        def green_stage(dest, reg, text):
+            nonlocal ranked
+            t0 = time.monotonic()
+            count = garmin_overview.context(topo1m_dir, reg, dest / "context.osm.pbf", forest=True)
+            selected = 0
+            if text is not None:
+                if ranked is None:
+                    ranked = garmin_overview.spaced(garmin_overview.towns(gpkg_dir, 0), topo250_dir)
+                selected = garmin_overview.promote(text, dest / "text.osm.pbf", ranked)
+            return Step(
+                "green",
+                round(time.monotonic() - t0, 2),
+                detail={"objects": count, "towns": selected},
+            )
+
         osm_trails = None
 
         def extract_stage(dest, product, reg, source):
@@ -772,6 +799,26 @@ def build(
                     else:
                         inputs, input_keys = extra, [extract.key]
 
+                if green and k == "topo50" and lm:
+                    text = next((p for p in inputs if p.name == "text.osm.pbf"), None)
+                    extra = run(
+                        "extract",
+                        [
+                            "green",
+                            lm.key,
+                            overview_key(reg),
+                            implementation("garmin_overview"),
+                            [stage_cache.fingerprint(f) for f in green_files],
+                        ],
+                        lambda dest, reg=reg, text=text: green_stage(dest, reg, text),
+                        f"green:{reg.id}",
+                    )
+                    if text is not None:
+                        inputs[inputs.index(text)] = extra.path / "text.osm.pbf"
+                    if extra.record["detail"]["objects"]:
+                        inputs.append(extra.path / "context.osm.pbf")
+                    input_keys.append(extra.key)
+
                 if not inputs:
                     continue
                 mapid = p.mapid_base + i * 1000
@@ -808,7 +855,11 @@ def build(
                 tuple(overview.RESOLUTIONS[scale] for scale in sources) if k == "topo50" else ()
             )
             style_files = stylegen.generated_files(
-                p.style_dir, p.family_id, p.levels, overview_resolutions=resolutions
+                p.style_dir,
+                p.family_id,
+                p.levels,
+                overview_resolutions=resolutions,
+                green=green and k == "topo50",
             )
 
             k_dem = dem if k == "topo50" else []
@@ -1222,6 +1273,8 @@ def build(
             report["nvdb_without_places"] = nvdb_without_places
     if sources:
         report["overview_sources"] = {str(scale): str(path) for scale, path in sources.items()}
+    if green:
+        report["garmin_overview"] = "green"
     if topo1m_dir is not None:
         report["topo1m_source"] = str(topo1m_dir)
     (out_dir / "build-report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")

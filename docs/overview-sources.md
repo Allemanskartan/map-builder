@@ -9,15 +9,37 @@ the displayed level. The scale-bar labels below are approximate.
 | 21–24 | Topografi 50 |
 | 20 (around 2 km on the Montana 700) | Topografi 100 when supplied, otherwise Topografi 50 |
 | 18 (next overview level) | Topografi 250 when supplied, otherwise Topografi 50 |
-| 16 (widest overview) | Existing Topografi 50 rules |
+| 16 (widest overview) | Green with 250 and 1M, otherwise Topografi 50 |
 
-Keep roads, trails, contours, place-search entries and other point features from
-Topografi 50. Use Lantmäteriet's generalized polygons as a replacement at each
+Keep the original routing and place-search entries. Use Lantmäteriet's generalized polygons as a replacement at each
 selected level. Topografi 100 retains separate firm and wet wetland classes and
 mountain birch forest. Topografi 250 has a single wetland class and uses a coarser
 selection of wetlands. Both have a single built-up class.
 [Topografi 100 mark classes](https://geotorget.lantmateriet.se/dokumentation/GEODOK/54/latest/informationsinnehall/tema-mark.html)
 · [Topografi 250 mark classes](https://geotorget.lantmateriet.se/dokumentation/GEODOK/56/latest/informationsinnehall/tema-mark.html)
+
+## Green at resolution 16
+
+Use Min Karta as the reference for overview feature selection. The Montana
+700 switched to level 6 between 14 and 16 km during the [regional trial](../spikes/overview234.md).
+Supplying both 250 and 1M enables Green for `topo50`. The two inputs are
+independent of the optional Topografi 100 polygons. The web keeps its own
+rules and receives the original converted text.
+
+- From Topografi 1M select water features of at least 10 km² and forest
+  features of at least 25 km² before clipping, simplified at 150 and 350 m
+  respectively. Keep the existing sea and park polygons.
+- Draw 1M road classes 1801–1803 and class 1804 for European routes and
+  numbers 1–99 as unnamed, non-routing lines. The extra style in
+  `styles/topo50/overview/mapping.csv` uses separate line types of widths
+  4, 3 and 2. At closer levels keep the original road data and widths.
+- Match Topografi 250 towns in classes 8, 7 and 6 to exactly one same-name
+  Topografi 50 town within 6 km nationally. Keep peers. Suppress lower
+  ranks within 25 km of a retained higher rank. Mark only the existing
+  Topografi 50 nodes with `lm:overview=yes` in a Garmin-only copy of the
+  text PBF. This leaves the shared conversion schema unchanged.
+- Track device label placement in [#240](https://github.com/Allemanskartan/map-builder/issues/240).
+  A point can be encoded but have no visible label.
 
 ## Comparison builds
 

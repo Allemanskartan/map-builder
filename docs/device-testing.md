@@ -180,6 +180,13 @@ orientation and include the scale bar in the screenshots. Use the pause menu to
 capture the screens and keep the BMPs from `Garmin/scrn/` locally. Record the map
 build, device firmware, scale and result here when a check is complete.
 
+- [ ] **National Green overview** ([#234](https://github.com/Allemanskartan/map-builder/issues/234)).
+  Disable regional test maps. Compare redraw at 14 → 16 → 25 → 50 km near
+  Enköping (59.658521, 16.952218) and Tärnaby. Capture 16, 25 and 50 km.
+  Check road continuity, lakes and forest seams. Check 8 km on the way back.
+  Record panning separately. Check Cities and Spell Search with the national
+  map explicitly selected. The regional test favoured Green with no noticeable
+  slowdown compared with Clear. [Results](https://github.com/Allemanskartan/map-builder/issues/234#issuecomment-7868147463).
 - [ ] **Retest overview label priority after the next label build**
   ([issue #16](https://github.com/Allemanskartan/map-builder/issues/16)). Recheck
   Stor-Laisan at **8 km** and Vallentunasjön at **2 km** and **8 km**.

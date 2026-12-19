@@ -532,14 +532,30 @@ def _replace_polygon_levels(rules: list[Rule], resolutions: tuple[int, ...]) -> 
     return result
 
 
+def _green_rules(rules: list[Rule], style_dir: Path) -> list[Rule]:
+    """Restrict the original detail rules before adding the independent overview."""
+    result = []
+    for r in rules:
+        if r.layer == "textpunkt" and r.type in ("0x0400", "0x0800"):
+            result.append(replace(r, condition=r.condition + " & lm:overview=yes", resolution="15"))
+            r = replace(r, resolution="18")
+        if r.layer == "vaglinje" and r.t in ("1801", "1802"):
+            r = replace(r, resolution="18")
+        result.append(r)
+    return result + load(style_dir / "overview/mapping.csv")
+
+
 def generated_files(
     style_dir: Path,
     family_id: int,
     levels: str = DEFAULT_LEVELS,
     *,
     overview_resolutions: tuple[int, ...] = (),
+    green: bool = False,
 ) -> dict[str, str]:
     rules = load(style_dir / "mapping.csv")
+    if green:
+        rules = _green_rules(rules, style_dir)
     name = style_dir.name
     return {
         "version": "0\n",

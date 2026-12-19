@@ -113,3 +113,18 @@ def test_refined_types_are_isolated_to_overview():
         assert [r for r in refined if r.layer == "textpunkt"] == [
             r for r in spike["adjust"](rules, "roads") if r.layer == "textpunkt"
         ]
+
+
+def test_green_style_matches_the_montana_prototype():
+    product = PRODUCTS["topo50"]
+    rules = stylegen.load(product.style_dir / "mapping.csv")
+    prototype = list(spike["refine"](rules, True))
+    generated = stylegen.generated_files(
+        product.style_dir, product.family_id, product.levels, overview_resolutions=(18,), green=True
+    )
+    for kind in ("point", "line", "polygon"):
+        expected = (
+            stylegen._replace_polygon_levels(prototype, (18,)) if kind == "polygon" else prototype
+        )
+        assert generated[kind + "s"] == stylegen.render_rules(expected, kind)
+    assert generated["typ/topo50.txt"] == stylegen.render_typ(prototype, product.family_id)
