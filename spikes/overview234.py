@@ -1,4 +1,4 @@
-"""Build four regional Garmin maps for #234 in a fresh directory."""
+"""Build regional Garmin maps for #234 in a fresh directory."""
 
 import argparse
 import shutil
@@ -89,6 +89,9 @@ def context(folder, region, dest):
 
 def adjust(rules, mode):
     for r in rules:
+        # Keep the ranked towns as pan targets, but no styled lines or areas.
+        if mode == "minimal" and r.kind in ("polygon", "line") and r.resolution in ("14", "16"):
+            r = replace(r, resolution="18")
         if mode != "control" and r.layer == "textpunkt" and r.type in ("0x0400", "0x0800"):
             yield replace(r, condition=r.condition + " & lm:overview=yes", resolution="15")
             r = replace(r, resolution="18")
@@ -121,7 +124,16 @@ def variants(args, region, inputs):
     context(args.topo1m, region, one)
     inputs.append(one)
     java = tools.find_java()
-    for fid, mode in enumerate(("control", "towns", "water", "roads"), 5762):
+    # Split once. Different filenames give mkgmap distinct IDs for identical PBFs.
+    shared = args.out / "shared"
+    build.split(java, inputs, shared, base, 6, 1_600_000)
+    originals = sorted(shared.glob("*.osm.pbf"))
+    if not 0 < len(originals) < 10000:
+        raise ValueError(f"Unexpected tile count: {len(originals)}")
+    modes = (("control", 5762), ("towns", 5763), ("water", 5764), ("roads", 5765))
+    if args.pan:
+        modes = (("control", 5766), ("roads", 5767), ("minimal", 5768))
+    for mode, fid in modes:
         print("Building", mode)
         product = replace(
             base,
@@ -131,7 +143,10 @@ def variants(args, region, inputs):
             sources=f"{base.sources}, {street_names.COPYRIGHT}",
         )
         work = args.out / mode
-        build.split(java, inputs, work / "tiles", product, 6, 1_600_000)
+        tile_dir = work / "tiles"
+        tile_dir.mkdir(parents=True)
+        for i, original in enumerate(originals):
+            (tile_dir / f"{product.mapid_base + i}.osm.pbf").hardlink_to(original)
         files = stylegen.generated_files(
             base.style_dir, fid, base.levels, overview_resolutions=(18,)
         )
@@ -151,6 +166,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("topo50", "topo250", "topo1m", "nvdb", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--pan", action="store_true", help="Build control, roads and minimal")
     parser.add_argument("--bbox", required=True)
     args = parser.parse_args()
     region = from_bbox(args.bbox)
