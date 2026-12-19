@@ -49,7 +49,11 @@ Against the #241 map:
 
 Enable *AK234 Sweden* alone; it replaces *Allemanskartan* during the test.
 
-1. 55, 80, 120 and 200 km, north up, all of Sweden in view where it fits: no stepped gaps.
-2. Pan and zoom at 120 m, 800 m, 3 km, 12 km and 25 km, in Stockholm and in the mountains.
-   Compare the redraw time with *Allemanskartan*: the tiles are three times as large.
-3. Search for a town and a street. Calculate a car route Täby–Uppsala and one across several tiles.
+Waypoints T1-T5 and routes R1-R2 are in `dist/234/national180/AK234-sverige-test.gpx` (on the card).
+
+1. T1 Enköping at 25, 55, 80, 120 and 200 km, north up: no stepped gaps.
+2. T2 Stockholm, T3 Ronneby (the largest tile, 13.7 MB) and T5 Hemavan: pan and zoom at 120 m,
+   800 m, 3 km and 12 km. Compare the redraw time with *Allemanskartan*.
+3. T4, where three tiles meet south of Uppsala, at 120 m, 800 m and 3 km: no seam or gap.
+4. Calculate R1 Täby-Uppsala and R2 Täby-Gävle by car: they cross tile edges.
+5. Search for a town and a street.
