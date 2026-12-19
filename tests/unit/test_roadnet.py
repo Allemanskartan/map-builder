@@ -527,12 +527,13 @@ def _gate(kind="låst grind eller bom", m=0.4, net_type="bilnät"):
     )
 
 
-def test_a_locked_gate_closes_a_short_piece_to_cars():
+@pytest.mark.parametrize("kind", ["låst grind eller bom", "spårviddshinder", "stenhinder"])
+def test_a_barrier_closes_a_short_piece_to_cars(kind):
     """#201: a locked gate on Hagbyvägen, Täby, was routed through by car."""
-    r = roadnet.build(_gate())
+    r = roadnet.build(_gate(kind))
     before, gate, after = r.ways
     assert gate.tags["lm:stangd"] == "motorfordon"  # walking and cycling pass
-    assert gate.tags["lm:hinder"] == "låst grind eller bom"
+    assert gate.tags["lm:hinder"] == kind
     assert r.line(gate).length == pytest.approx(2 * roadnet.MIN_PIECE_M)
     assert r.line(gate).interpolate(0.5, normalized=True).x == pytest.approx(40)
     assert "lm:stangd" not in before.tags and "lm:stangd" not in after.tags
@@ -546,8 +547,9 @@ def test_barriers_that_do_not_stop_cars_leave_the_road_open(kind):
     assert "lm:stangd" not in way.tags and "lm:hinder" not in way.tags
 
 
-def test_a_barrier_off_the_car_network_changes_nothing():
-    (way,) = roadnet.build(_gate(net_type="cykelnät")).ways
+@pytest.mark.parametrize("kind", ["låst grind eller bom", "stenhinder"])
+def test_a_barrier_off_the_car_network_changes_nothing(kind):
+    (way,) = roadnet.build(_gate(kind, net_type="cykelnät")).ways
     assert "lm:stangd" not in way.tags
 
 
@@ -625,11 +627,11 @@ def test_filegdb_barriers_are_decoded(tmp_path):
         gdb,
         geometry=None,
         field_data=[
-            np.array(["16565:569", "16565:569", "16565:569"], dtype=object),
-            np.array([0.403, 0.5, 0.6]),
-            np.full(3, 99991231, dtype=np.int32),
-            np.array([4, 2, 7], dtype=np.int32),  # 7 is not in the delivery's domain
-            np.full(3, np.nan),
+            np.full(5, "16565:569", dtype=object),
+            np.array([0.403, 0.5, 0.6, 0.7, 0.8]),
+            np.full(5, 99991231, dtype=np.int32),
+            np.array([4, 2, 6, 7, 999], dtype=np.int32),  # unknown codes stay excluded
+            np.full(5, np.nan),
         ],
         fields=["ROUTE_ID", "MEASURE", "TO_DATE", "Hinde_72", "Passe_73"],
         layer=nvdb_network.GDB_BARRIER_LAYER,
@@ -645,6 +647,8 @@ def test_filegdb_barriers_are_decoded(tmp_path):
     assert got == [
         ("16565:569", 0.403, "låst grind eller bom"),
         ("16565:569", 0.5, "eftergivlig grind"),
+        ("16565:569", 0.6, "spårviddshinder"),
+        ("16565:569", 0.7, "stenhinder"),
     ]
 
 

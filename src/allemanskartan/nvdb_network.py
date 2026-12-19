@@ -396,9 +396,9 @@ GDB_THROUGH = "Galle_453"
 GDB_ROADNUMBER = ("Europ_16", "ISHOST", "ROLE")
 GDB_ROLE = {1: "Normal", 2: "Syskon fram", 3: "Syskon bak", 4: "Gren"}
 GDB_TURNBAN_LAYER = "TNE_FT_ForbjudenSvang_1"
-# Road barriers (#201): Hinde_<n> coded by tne_d_414_1. The delivery of 2026-11-17 also has
-# codes 6 and 7, which that domain does not list (the GeoPackage words stenhinder and
-# spårviddshinder are likely); unknown codes are left out.
+# Hinde_<n> uses tne_d_414_1. Codes 6 and 7 are absent from the domain
+# list but verified against GeoPackage events at identical link measures
+# (Värmland, November/December 2026, see docs/data-refresh.md).
 GDB_BARRIER_LAYER = "TNE_FT_Vaghinder_1"
 GDB_BARRIER = {
     1: "pollare",
@@ -406,6 +406,8 @@ GDB_BARRIER = {
     3: "ej öppningsbar grind eller cykelfålla",
     4: "låst grind eller bom",
     5: "betonghinder",
+    6: "spårviddshinder",
+    7: "stenhinder",
     99: "övrigt",
 }
 # Time rules: start/end date, day type, start/end day, hour, minute.
