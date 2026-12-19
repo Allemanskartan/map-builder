@@ -1,0 +1,55 @@
+# National map with 178 tiles (#234)
+
+*AK234 Sweden* (family 5845) is the ordinary Sweden map with two changes, both taken from the
+Montana results in `budget234.md`:
+
+1. **178 tiles instead of 514.** The device draws about 200 tiles at most, so all of Sweden can be
+   in view at once.
+2. **One more level, `7:14`**, with the content of level 6. mkgmap's empty top level moves from
+   resolution 15 to 13. mkgmap allows 8 levels and production has 7, so resolution 12, which
+   *Wide 180 L12* also had, does not fit without giving up a detail level.
+
+Levels 0–6, style, routing and DEM distances are those of production. Production code is untouched.
+
+## Layout
+
+`layout234.py` writes `layout234/`. It keeps the 12 offline regions and gives each tile at most
+13.5 MB of RGN (the format ends at 16 MB). The size is estimated from the RGN of each production
+tile, shared out by splitter's node count per grid cell.
+
+A first layout shared it out evenly by area and failed: mkgmap stopped at tile 58450086 with an RGN
+over 16 MB. The node counts give 17.2 MB for that tile, the largest in that layout.
+
+`densities-out.txt` comes from splitter on the same inputs as the build, without `--split-file`
+and with `--stop-after=split --max-nodes=1600000` (40 s).
+
+## Build and compare
+
+```sh
+uv run python spikes/national234.py build --nvdb-dir "$NVDB" --dem-dir "$DEM" \
+  --topo250-dir "$T250" --topo1m-dir "$T1M" --out dist/234/national180/sweden
+uv run python spikes/national234.py compare dist/234/sweden/allemanskartan.img \
+  dist/234/national180/sweden/ak234-sweden.img
+```
+
+Build: split 222 s, compile 685 s. 2,451,898,368 bytes, SHA-256
+`be69792bfa3283dd5a0de20f4e33331ad19baf1348f741008b6f8ae3de25c0e4`.
+
+Against the #241 map:
+
+- Identical: 1,925 towns, 363,542 names, 1,694 turn restrictions, types at every level 0–6.
+- Fewer roads (1,967,646 against 1,983,981), one-way roads and route centres. Expected, since
+  fewer tile edges cut roads in two, but not checked road by road.
+- One point fewer at level 0 (2,735,164). Not traced.
+- Line length and polygon area per type and level are within 0.5 %, except line `0x10e19`:
+  7 % longer at levels 1–4. `compare` therefore exits 1. Both maps have it in the same places
+  (nothing more than 0.01° apart), so it is the cutting at tile edges that differs.
+
+## Montana test
+
+Enable *AK234 Sweden* alone; it replaces *Allemanskartan* during the test.
+
+1. 55, 80, 120 and 200 km, north up, all of Sweden in view where it fits: no stepped gaps.
+2. Pan and zoom at 120 m, 800 m, 3 km, 12 km and 25 km, in Stockholm and in the mountains.
+   Compare the redraw time with *Allemanskartan*: the tiles are three times as large.
+3. Search for a town and a street. Calculate a car route Täby–Uppsala and one across several tiles.
