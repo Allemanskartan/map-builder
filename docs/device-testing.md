@@ -142,6 +142,37 @@ Copy this record for each candidate.
 | Four statuses, brightness and lighting | |
 | Screenshot files and follow-up issues | |
 
+## 2026-12-19 – Sweden v0.12.0 release check
+
+Montana 700, firmware 25.70, build 86b5315 on SD. Startup about 25 seconds,
+normal for the tester. Local reference set: 42 BMPs under `dist/v012/montana/`.
+Numbers below are filenames without the extension, in scale order. AK80 flags
+are old waypoints and can obscure labels independently of map selection.
+
+| Scene | Scale and frame |
+|---|---|
+| Base map active | 70 |
+| Ensta | 80, 120, 180, 250, 400, 600, 800 m → 85, 93, 100, 105, 110, 115, 118. 1, 1.5, 2, 3, 5, 8 km → 122, 128, 135, 142, 148, 153 |
+| Syterstugan | 80, 120, 180, 250, 400, 800 m → 177, 183, 186, 189, 195, 206. 1.2, 2, 4, 8 km → 212, 216, 224, 228 |
+| Falun | 80, 120, 180, 250, 400, 800 m → 244, 248, 255, 258, 261, 268. 1.2, 2, 4, 8 km → 275, 277, 285, 289 |
+| Eastern Sweden | 25 km → 374 |
+| Search and attribution | 445 shows one Vallentuna, SWE. 465 credits Lantmäteriet and Trafikverket (NVDB). |
+| Both 0.12.0 maps active | 486 |
+| Overlay | 511 at 250 m, then 532, 550 and 566 at 200 m |
+
+Street names are clear at 120 m in both towns. Syter shows dense contours
+and reserve hatching around 1.2 km, then fewer landmarks at 4–8 km. E12
+remains visible. Compare 189 and 511 for the trail with and without the overlay.
+The dashed grey restriction north of the hut, solid red route and red square,
+solid orange route and dashed light orange branch southwest of F are visible.
+The final branch has less contrast against the wetland pattern. Lighting,
+search method and exact redraw times cannot be verified from stills.
+
+No release-blocking regression observed. The tester reports longstanding slow
+loading and panning from about 25 km. Frame 374 shows many green town dots
+and no visible Stockholm or Uppsala name. Track timing and legibility separately
+in [#234](https://github.com/Allemanskartan/map-builder/issues/234).
+
 ## Pending Montana checks
 
 Enable one test map at a time. For each comparison, keep the same map centre and

@@ -7,6 +7,27 @@ Peak memory: reports up to v0.7.0 give `max_rss_mb` (`ru_maxrss`), which macOS l
 memory pressure. Later reports give `peak_mb`, the peak physical footprint on macOS (see
 `peak_memory` in the report). Do not compare the two directly.
 
+## 2026-12-18 – Sweden v0.12.0
+
+Built from main at 86b531585d991a15bcf40ddeb6c107ce1335bcde, ten workers,
+layout/sweden. Same inputs as Garmin v0.11.0 (LM2026:173692, 2026-10-16,
+NVDB 2026-11-17 sverige8, LM2026:174947 and grid LM2026:176630).
+Web also used LM2026:174946 and LM2026:181367. No December refresh inputs.
+
+Garmin took 1,898 s. Conversion took 898 s with a 7,895 MB peak, down
+from 1,074 s and 23,724 MB in v0.11.0. Decoded 514 tiles, 1,983,986 roads,
+41,870 one-way and 1,694 restrictions. 5,647 routing islands. The overlay has
+5,512 lines and 748 points. Twelve offline areas. The Garmin comparison only
+flagged the newly reported Sandavägen correction, matched once.
+
+Web reused the conversion and took 2,299 s. Vector coverage matches v0.10
+at 658,309 addressed tiles, z0–14 and 11 layers. Search includes 652,558 names.
+All nine products verified and all 23 routing cases passed. The v0.10
+comparison flags car graph changes (barriers, ramp, roundabout, speed and name
+metadata), day/night styles and correction reporting. See the [Montana check](../device-testing.md#2026-12-19--sweden-v0120-release-check).
+
+[Garmin report](2026-12-18-build-sweden-v0.12.0-garmin.json) · [Web report](2026-12-18-build-sweden-v0.12.0-site.json)
+
 ## 2026-12-17 – Conversion memory (#211)
 
 The `kommunikation` job (Topografi 50 paths joined to the NVDB road network, with `nvdb_vagnat`

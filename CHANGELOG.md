@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## v0.12.0 – 2026-12-19
+
+Cartography and routing quality. National Garmin and web products built from
+`86b5315` with Topografi 50 LM2026:173692 (2026-10-16) and NVDB (2026-11-17).
+The December downloads are separate. This release distributes code and styles only.
+
+All nine products verified, including 12 offline regions. Montana 700 startup
+was about 25 seconds. The existing delay when panning at 25 km and beyond is
+tracked in #234. Settlement labels remain unchanged after the device comparison (#80).
+
+- **Route checks** (#222). All 23 national cases passed for driving, walking
+  and cycling.
+
 - **Garmin forest colours** (#68). Deciduous forest uses the lighter
   Karta 1:50 000 green. Exposed rock leaves half the underlying surface
   visible. The generated style table compares TYP entries with measured
