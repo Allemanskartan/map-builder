@@ -20,6 +20,8 @@ runs:
   so their objects, which are still in the split tiles, fall through to nothing.
 - **Ids.** Family 5833, tiles 58330001–58330514, name *AK243 Detail 18*. The last four
   digits are the production tile number, so tile 57500234 is 58330234 here.
+  **#244 reserves 5833 for its background variant.** Remove this map from the card before
+  that one is tested.
 
 The split tiles are those of the #241 build, read from the stage cache and linked under the
 new numbers. `--reuse-only` stops the build instead of converting or splitting again.
