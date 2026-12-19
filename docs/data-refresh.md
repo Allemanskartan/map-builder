@@ -236,9 +236,11 @@ A large drop in any of them means that something in the data has changed.
 
 `--layout` also writes the 12 region files for download to `dist/sweden-refresh/offline`, with the
 snowmobile overlay and `manifest.json` (README, *Region files for download*). With the layout
-the base map has 514 tiles and 2.52 GB, and the region files 2.42 GB together (2026-12-05). If
-mkgmap stops because a tile is too large, the new delivery has outgrown the layout: compute a
-new one with `allemanskartan layout` and say on the download page that the regions have moved.
+the base map has 178 tiles and 2.45 GB (2026-12-19). Keep it under about 200 tiles: the
+Montana 700 draws no more than that in one view (#234). If mkgmap stops because a tile is too
+large, the new delivery has outgrown the layout: compute the tiles again from the sizes in the
+last base map (README, *Region files for download*). If the region bounds in `regions.json` change,
+say on the download page that the regions have moved.
 
 ### What is built again
 

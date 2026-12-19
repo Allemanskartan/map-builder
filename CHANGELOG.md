@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Complete overview on the Montana 700** (#234). Zoomed out, the map lost tiles at 50 km and
+  nearly all of them from 60 km. The fixed layout now has 178 tiles instead of 514, because the
+  device draws about 200 at most, and the overview from Topografi 250 and 1M is also drawn at
+  resolution 14. All of Sweden is visible at 120 and 200 km. The 12 regions keep their bounds, but all
+  tile numbers change: replace every installed region file, do not mix them with older ones.
+  `allemanskartan layout --base` lays out tiles by their size in a built map.
+
 ## v0.12.0 – 2026-12-19
 
 Cartography and routing quality. National Garmin and web products built from

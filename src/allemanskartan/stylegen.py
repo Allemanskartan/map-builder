@@ -52,6 +52,10 @@ from . import network
 HEADER = "# GENERATED from mapping.csv by `allemanskartan style generate` – do not edit.\n"
 KINDS = ("point", "line", "polygon")
 DEFAULT_LEVELS = "0:24, 1:23, 2:22, 3:21, 4:20, 5:18, 6:16"
+# The Montana 700 loses the map from 60 km if it ends at resolution 16 (#234). With the Green
+# overview the same content is also drawn at 14. mkgmap allows no more than 8 levels.
+WIDEST = 14
+GREEN_LEVELS = f"{DEFAULT_LEVELS}, 7:{WIDEST}"
 
 
 @dataclass(frozen=True)
@@ -542,7 +546,15 @@ def _green_rules(rules: list[Rule], style_dir: Path) -> list[Rule]:
         if r.layer == "vaglinje" and r.t in ("1801", "1802"):
             r = replace(r, resolution="18")
         result.append(r)
-    return result + load(style_dir / "overview/mapping.csv")
+    return [_widen(r) for r in result + load(style_dir / "overview/mapping.csv")]
+
+
+def _widen(rule: Rule) -> Rule:
+    """What is drawn at resolution 16 is also drawn at the widest level."""
+    start, _, end = rule.resolution.partition("-")
+    if rule.kind == "drop" or int(start) > 16:
+        return rule
+    return replace(rule, resolution=f"{WIDEST}-{end}" if end else str(WIDEST))
 
 
 def generated_files(

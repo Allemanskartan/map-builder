@@ -415,3 +415,12 @@ def test_day_audit_uses_effective_types_and_main_strokes():
     # Motorway includes two border pixels. Railway ticks are wider than the rail.
     assert next(row for row in rows if "| 0x01 | Motorväg |" in row).endswith("| 0.90 | 6.61 | 9 |")
     assert "| 0.33 |" in next(row for row in rows if "| 0x14 | Järnväg |" in row)
+
+
+def test_green_adds_a_wider_level_with_the_content_of_level_six():
+    assert stylegen.GREEN_LEVELS.count(":") == 8  # mkgmap's maximum
+    product = PRODUCTS["topo50"]
+    rules = stylegen.load(product.style_dir / "mapping.csv")
+    for rule in stylegen._green_rules(rules, product.style_dir):
+        start = int(rule.resolution.split("-")[0]) if rule.kind != "drop" else 24
+        assert start == 14 or start > 16, rule

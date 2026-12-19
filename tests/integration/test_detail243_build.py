@@ -90,7 +90,7 @@ def test_detail_map_ends_at_18_and_leaves_the_ordinary_build_alone(tmp_path):
     before, rows = spike["measure"](base), spike["tables"](base)
     assert {t for _, t in before["counts"][6]} >= spike["OVERVIEW_TYPES"] - {"0x10e01", "0x10e02"}
     (levels,) = [r["levels"] for r in rows if "levels" in r]
-    assert [x[:3] for x in levels[:2]] == [[7, 15, True], [6, 16, False]]
+    assert [x[:3] for x in levels[:2]] == [[8, 13, True], [7, 14, False]]
     assert spike["problems"](rows, before)
 
     found, rows = spike["measure"](img), spike["tables"](img)

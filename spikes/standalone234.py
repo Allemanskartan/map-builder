@@ -16,7 +16,7 @@ from allemanskartan.products import PRODUCTS
 from allemanskartan.region import sweden
 from allemanskartan.verify import decode
 
-LAYOUT = Path(__file__).resolve().parents[1] / "layout/sweden"
+LAYOUT = Path(__file__).with_name("layout514")  # the layout of v0.9-v0.12
 LEVELS = "0:24, 1:18, 2:16"
 
 

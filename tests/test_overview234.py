@@ -118,7 +118,8 @@ def test_refined_types_are_isolated_to_overview():
 def test_green_style_matches_the_montana_prototype():
     product = PRODUCTS["topo50"]
     rules = stylegen.load(product.style_dir / "mapping.csv")
-    prototype = list(spike["refine"](rules, True))
+    # Since the trial the overview is also drawn at resolution 14.
+    prototype = [stylegen._widen(r) for r in spike["refine"](rules, True)]
     generated = stylegen.generated_files(
         product.style_dir, product.family_id, product.levels, overview_resolutions=(18,), green=True
     )

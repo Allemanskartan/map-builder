@@ -96,7 +96,7 @@ def test_official_polygons_replace_only_the_selected_levels(tmp_path, scales):
     assert named == {level: ["Topografi 50 town"] for level in range(7)}
 
 
-def test_green_uses_existing_town_and_only_adds_context_at_level_six(tmp_path):
+def test_green_uses_existing_town_and_only_adds_context_at_the_widest_levels(tmp_path):
     if not tools.find_java():
         pytest.skip("java not found")
     from shapely.geometry import LineString
@@ -158,10 +158,10 @@ def test_green_uses_existing_town_and_only_adds_context_at_level_six(tmp_path):
 
     report, features = run(coarse)
     assert report["garmin_overview"] == "green"
-    assert sorted(p["level"] for p in features if p["label"] == "Teststad") == list(range(7))
+    assert sorted(p["level"] for p in features if p["label"] == "Teststad") == list(range(8))
     for code in ("0x10e03", "0x10f09"):
-        assert {p["level"] for p in features if p["type"] == code} == {6}
-    assert not any(p.get("road") for p in features if p["level"] == 6)
+        assert {p["level"] for p in features if p["type"] == code} == {6, 7}
+    assert not any(p.get("road") for p in features if p["level"] >= 6)
     report, fallback = run(None)
     assert "garmin_overview" not in report
     assert sorted(p["level"] for p in fallback if p["label"] == "Teststad") == list(range(6))

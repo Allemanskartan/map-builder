@@ -1,5 +1,9 @@
 # National map with 178 tiles (#234)
 
+> The level and the layout are now part of the ordinary build (`layout/sweden`,
+> `stylegen.GREEN_LEVELS`). The scripts and `layout234/` described here were removed afterwards;
+> they are in commit a59977f. The former layout of 514 tiles is kept in `layout514/` for the spikes.
+
 *AK234 Sweden* (family 5845) is the ordinary Sweden map with two changes, both taken from the
 Montana results in `budget234.md`:
 
