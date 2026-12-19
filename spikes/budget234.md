@@ -73,3 +73,22 @@ There are two separate limits.
 
 Next: a Wide 300 with one more level with features, for example `3:14`, to see whether the
 map then stays complete from 60 km. If so, try a national layout of about 300 tiles or fewer.
+
+## Wide 300 with a level at resolution 14
+
+*AK234 Wide 300 L14* (family 5843, 2453504 bytes, SHA-256
+`26c96a0b54d8ee0008174a325f016dfe1d60f26d54fc0c41ca5a2f8966b9f333`) is Wide 300 with level
+`3:14` added. Same input, tiles, types and 88 towns; mkgmap drops the smallest shapes at level 3.
+mkgmap's empty top level moves from resolution 15 to 13.
+
+```sh
+uv run python spikes/budget234.py --deep --inputs dist/234/wide2 --out dist/234/budget-l14
+```
+
+Enable this map alone, north up at Enköping. Wait 30 seconds and capture at 55, 60, 80, 120 and
+200 km, and note the first scale where it collapses to one tile, if any.
+
+- Complete from 60 km: the missing level caused the collapse.
+- Collapse at a wider scale: the same happens when the device reaches the new empty level.
+- Stepped gaps instead: this is the tile limit, with up to 300 tiles in view.
+- Collapse at 60 km as before: the level table is not the cause.
