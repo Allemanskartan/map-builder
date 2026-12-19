@@ -182,7 +182,7 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument(
         "--topo1m-dir",
         type=Path,
-        help="unpacked Topografi 1M nationwide GeoPackages, for the web tiles at zoom 0-7",
+        help="Topografi 1M for Garmin overview (with --topo250-dir) and web zooms 0-7",
     )
     b.add_argument(
         "--nvdb-dir",

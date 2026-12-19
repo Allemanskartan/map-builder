@@ -1,0 +1,8 @@
+kind,layer,t,condition,type,resolution,name,description,colour,colour2,width,pattern,order,options,web
+# Garmin-only Topografi 1M additions at resolution 16. Water reuses the existing lake type.
+polygon,mark1000,2654,,0x3c,16-16,,Vattenyta,#CBEAFF,,,solid,3,,
+polygon,mark1000,2650,,0x10f09,16-16,,Skog,#DCEACC,,,solid,1,,
+line,vaglinje1000,1801,,0x10e01,16-16,,Motorväg,#B8392F,,4,solid,,,
+line,vaglinje1000,1802,,0x10e01,16-16,,Motortrafikled,#B8392F,,4,solid,,,
+line,vaglinje1000,1803,,0x10e02,16-16,,Mötesfri väg,#CB5538,,3,solid,,,
+line,vaglinje1000,1804,,0x10e03,16-16,,Landsväg,#CD7547,,2,solid,,,

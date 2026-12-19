@@ -108,18 +108,12 @@ uv run pytest
    The product is free (CC0).
 3. Download the delivery. You get one zip per theme (`hojd_sverige.zip`, `mark_sverige.zip`, …)
    and `uttag.json` — about 5.4 GB zipped, 15.3 GB unpacked for all of Sweden.
-4. Recommended for the overview zoom levels: order **Topografi 250 Nedladdning, vektor**,
-   area *Sverige*, GeoPackage (also free, CC0). Only its `mark_sverige.zip` is used. Unpack
-   it into a folder of its own:
-
-   ```bash
-   mkdir -p "/path/to/topografi250/gpkg"
-   unzip -j "/path/to/LM…:… - Topografi 250 Nedladdning, vektor/mark_sverige.zip" '*.gpkg' \
-     -d "/path/to/topografi250/gpkg"
-   ```
-
-   Without it the map still builds, but large areas at the 8 km zoom show the dark
-   background colour ([device test](docs/device-testing.md#täby-overview-retest)).
+4. For the release overview, order **Topografi 250** and **Topografi 1M**
+   (Nedladdning, vektor, Sverige, GeoPackage, CC0). Unpack them separately
+   on local storage as in the [refresh runbook](docs/data-refresh.md).
+   Garmin uses `mark` and `text` from 250 and `mark` and `kommunikation` from 1M.
+   Without 250, large areas at 8 km can show the dark background colour
+   ([device test](docs/device-testing.md#täby-overview-retest)).
 5. Optional, for **street names**: Trafikverket's road database **NVDB** (CC0). Create a
    free account at [Lastkajen](https://www.trafikverket.se/lastkajen) and open *Färdiga
    datapaket → 1. Väg → Länsfiler NVDB-data*. Download the **GeoPackage** file of each
@@ -158,7 +152,7 @@ uv run allemanskartan unpack "/path/to/LM2026:173692 - Topografi 50 Nedladdning,
 
 # S1–S3: build the maps for a region. The release map (≈ 35 min, about 2.5 GB, 16 GB RAM):
 uv run allemanskartan build --region sweden --topo250-dir "/path/to/topografi250/gpkg" \
-  --nvdb-dir "/path/to/nvdb" --dem-dir "/path/to/grid50+" --out dist/
+  --topo1m-dir "/path/to/topografi1m/gpkg" --nvdb-dir "/path/to/nvdb" --dem-dir "/path/to/grid50+" --out dist/
 # smaller regions
 uv run allemanskartan build --bbox 500000,7250000,550000,7310000 --out dist/   # SWEREF 99 TM
 uv run allemanskartan build --bbox-wgs84 14.5,65.4,16.0,65.9 --out dist/
@@ -201,8 +195,10 @@ uv run allemanskartan build --municipality Storuman --dev --dem-dir "/path/to/gr
 
 Topografi 100 replaces land cover, water surfaces and wetlands at resolution 20.
 Topografi 250 replaces them at resolution 18. Each option works independently.
-If omitted, the corresponding level uses Topografi 50. Names, roads and trails
-continue to come from Topografi 50. See the [overview source plan](docs/overview-sources.md).
+If omitted, the corresponding level uses Topografi 50. With both
+`--topo250-dir` and `--topo1m-dir`, the widest Garmin overview uses generalized
+forests, water and major roads from 1M and ranks existing towns using 250.
+Without 1M the previous overview remains available. See the [overview source plan](docs/overview-sources.md).
 
 ### Rebuild after editing a style
 
@@ -394,7 +390,7 @@ Maps built with the default products (`allemanskartan.img`, `allemanskartan-skot
 data, so you may copy, give away or sell them. This is our reading of the licences, not
 legal advice.
 
-- **Data.** Topografi 50 and 250, Markhöjdmodell grid 50+ (Lantmäteriet) and NVDB
+- **Data.** Topografi 50, 250 and 1M, Markhöjdmodell grid 50+ (Lantmäteriet) and NVDB
   (Trafikverket) are CC0: no permission, attribution or share-alike needed. Keep the source
   notice that the maps carry ("Lantmäteriet, Trafikverket (NVDB)") and state the delivery
   dates (in `build-report.json`) so users know how current the map is.
@@ -436,7 +432,7 @@ ifrån och vilken enhet kartorna provas på. Garmin och Montana är varumärken 
 Ltd. eller dess dotterbolag.*
 
 Data hämtas gratis från Geotorget (se ovan): Topografi 50 och, för översiktsnivåerna,
-Topografi 250. Gatunamn kan läggas till från Trafikverkets NVDB (Lastkajen, CC0) med
+Topografi 250 och 1M. Gatunamn kan läggas till från Trafikverkets NVDB (Lastkajen, CC0) med
 `--nvdb-dir`, efter `allemanskartan nvdb extract` på länsfilerna. Hela Sverige med gatunamn
 byggs på cirka 35 minuter till en karta på 2,5 GB. Med `--dem-dir` och Markhöjdmodell grid 50+
 får kartan terrängskuggning, och gator går att söka fram under *Vart? › Adresser*. Kartan har

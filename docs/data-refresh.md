@@ -118,6 +118,8 @@ What the build reads from them:
 | Topografi 100 | `mark` | web z8–9; the device's 2 km level (optional, not in the release map) | no land cover at z8–9 |
 | Topografi 250 | `mark` | the device's 8 km level | large areas show the dark background |
 | Topografi 250 | `text`, `hojd`, `kommunikation` | web z4–11: towns, names, contours, heights, trails | **no warning** for a missing file; that content is just gone |
+| Topografi 250 | `text` | Garmin overview town ranks with 1M | required for Green |
+| Topografi 1M | `mark`, `kommunikation` | Garmin forest, water and major roads at resolution 16 | omit the flag for the previous overview |
 | Topografi 1M | `mark`, `text`, roads, railways, borders, rivers | web z0–7 | the web map is empty below z8 |
 
 ## 3. Extract NVDB
@@ -211,10 +213,14 @@ record the full SHA. Build the release map from code on `main`.
 
 ```bash
 uv run allemanskartan build --region sweden --jobs 10 --topo250-dir "$SMALL/topo250/gpkg" \
+  --topo1m-dir "$SMALL/topo1m/gpkg" \
   --nvdb-dir "$CACHE/nvdb/$NAME" --dem-dir "$DEM" --layout layout/sweden \
   --out dist/sweden-refresh 2>&1 | tee dist/sweden-refresh.log
 uv run allemanskartan verify dist/sweden-refresh/allemanskartan.img dist/sweden-refresh/allemanskartan-skoter.img
 ```
+
+Check that `garmin_overview` is `green` in the build report and review the
+`green:sweden` object and town counts after any source update.
 
 Compare with the last build in [docs/benchmarks](benchmarks/README.md):
 
@@ -242,7 +248,7 @@ Every stage is cached by the checksums of its inputs, so nothing has to be clear
 |---|---|
 | Topografi 50 or NVDB | everything except `dem` and `terrain` |
 | Topografi 100 or 250 | the overview extracts, and then the device map and the tiles that use them |
-| Topografi 1M | its extract and `vector` |
+| Topografi 1M | web extract and `vector`, plus Garmin overview and base map for changes to land or roads |
 | The tool's version number or the conversion code | the conversion (about 17 min) and what follows |
 | Only a style | split and compile of that map, or `vector` |
 
