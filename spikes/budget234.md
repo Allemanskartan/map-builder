@@ -92,3 +92,31 @@ Enable this map alone, north up at Enköping. Wait 30 seconds and capture at 55,
 - Collapse at a wider scale: the same happens when the device reaches the new empty level.
 - Stepped gaps instead: this is the tile limit, with up to 300 tiles in view.
 - Collapse at 60 km as before: the level table is not the cause.
+
+### Result, 2026-12-19
+
+Captures in `dist/234/budget-l14/device/`: Map Manager 36, 50 km 71, 55 km 76, 60 km 80/81/99,
+70 km 88, 80 km 116. 120 and 200 km were not captured.
+
+- **The added level removes the collapse.** The map is drawn at 60, 70 and 80 km, where every map
+  ending at resolution 16 was reduced to tile 1. So the cause was the level table, and the #241 map
+  presumably needs a wider level too.
+- **The tile limit is about 200.** Registered on 35–50 town dots per capture, the highest tile drawn
+  at 70 and 80 km, and in the last 60 km capture, is 199 of 300. Everything after it in the
+  tile order is blank. The edge is the same in repeated captures. At 55 km drawing ends at
+  tile 211, with several lower numbers out of view. This agrees with the earlier maps: about
+  183 tiles complete, about 269 with gaps.
+- Tile 1 is blank on the west coast from 60 km. Not explained.
+
+The device seems to take tiles in number order until about 200 are used. Whether other enabled
+maps share the limit is not tested.
+
+### What this means for a national layout
+
+Sweden must fit in fewer than about 200 tiles, with a level wider than resolution 16. Estimated
+from the #241 subfiles, merging by tile count is not enough: at 180 tiles 25 of them would
+have more than 16 MB in RGN, which its 3-byte offsets cannot address. The total is 1,874 MB,
+so 180 tiles balanced by size would average 10.4 MB. That is feasible on paper, not built.
+
+Next, still cheap: a light map with about 180 tiles and levels at 14 and 12, checked from 60 km to
+the widest zoom. A national build only after that, since copying it takes about 43 minutes.
