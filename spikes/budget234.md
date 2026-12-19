@@ -47,3 +47,29 @@ with Wide 100 if Wide 200 has gaps. Capture Map Manager once per map.
 A result that follows the number of tiles in view supports a tile limit. If the maps fail at
 the same zoom whatever their tile count, look elsewhere. These maps are light, so a detail
 map may meet another limit earlier.
+
+## Montana 700 result, 2026-12-19
+
+Captures stay local in `dist/234/budget/device/`. Wide 200 was identified from the order of the
+captures; Map Manager was captured for Wide 300 (65) and Wide 100 (191) only.
+
+| Map | 50 km | 55 km | 60 km | 80 km | 120 km |
+| --- | --- | --- | --- | --- | --- |
+| Wide 300 | complete (90) | complete (126) | collapsed (121) | collapsed (104) | collapsed (111) |
+| Wide 200 | complete (156) | complete (168) | collapsed (172) | collapsed (160) | collapsed (164) |
+| Wide 100 | complete (206) | complete (220) | collapsed (212) | collapsed (215) | not captured |
+
+There are two separate limits.
+
+1. **Tiles.** Wide 300 is complete with about 183 tiles in view at 55 km. Wide 514 had gaps with
+   about 269 at 50 km. The limit for these light maps is therefore between about 183 and 269
+   tiles in view, if the number of tiles decides. A detail map may meet a limit earlier.
+2. **Zoom.** From 60 km all three maps are reduced to the same patch by Falkenberg and Helsingborg.
+   It is tile number 1 (54.84–57.35° N, 7.43–12.70° E) in each of them. Wide 100 fails with
+   fewer tiles in view than Wide 300 shows at 55 km, so this is not the tile limit.
+   A likely cause is the level table: all maps end at resolution 16, above which mkgmap
+   adds one empty level at 15. The device seems to change to that level between 55 and 60 km.
+   Not proven. The #241 map and Wide 12 end in the same way; neither was captured at 60 km.
+
+Next: a Wide 300 with one more level with features, for example `3:14`, to see whether the
+map then stays complete from 60 km. If so, try a national layout of about 300 tiles or fewer.
