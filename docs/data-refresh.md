@@ -54,7 +54,7 @@ you downloaded Topografi 50: the website shows it.
 - Take the **GeoPackage** file of all 21 counties. The nationwide *Sverigefiler utvalda NVDB-data*
   have no street names.
 - **Check the size of each zip.** On 2026-11-17 the GeoPackage zip for **Dalarna** was 589 bytes and
-  empty. Take the FileGDB file for such a county; it has the same content.
+  empty. Check the FileGDB alternative and compare its layers before using it.
 - Download all counties on the same day, so that the roads meet at the county borders.
 
 **Afterwards**, note the download date and anything odd in a `README.txt` in the folder. On macOS,
@@ -133,6 +133,36 @@ FILES=("$NVDB"/*GeoPackage*.zip "$NVDB"/nvdb_dalarnas_lan_FileGDB*.zip)
 echo ${#FILES[@]}                        # must be 21
 uv run allemanskartan nvdb extract "${FILES[@]}" --out "$CACHE/nvdb/$NAME/nvdb-names.gpkg"
 ```
+
+### December 2026 county selection
+
+For the 2026-12-18 download, use Dalarna GeoPackage and Värmland FileGDB.
+Värmland GeoPackage has a network but lacks `NVDB_DK_O_37_Vaghinder`.
+The FileGDB has no explicit *Betraktelsedatum*. Keep its date unconfirmed.
+Select 20 GeoPackages plus one FileGDB, excluding AppleDouble files and
+the duplicate county. With the decoded Lastkajen filenames in zsh:
+
+```zsh
+NVDB="$DATA/NVDB 2026-12-18 - Lastkajen"
+FILES=("$NVDB"/V*rmlands_*_FileGDB.zip)
+for file in "$NVDB"/*_GeoPackage.zip; do
+  [[ ${file%_GeoPackage.zip} == ${FILES[1]%_FileGDB.zip} ]] || FILES+=("$file")
+done
+print -l -- "${FILES[@]}"
+```
+
+Check for 21 distinct counties before passing this list to the extract command
+with a new output directory. Recreate any earlier Värmland extract made with
+v0.12.0. Its FileGDB reader skipped barrier codes 6 and 7.
+
+The 2026-12-18 FileGDB and 2026-11-17 GeoPackage had 2,439 unique exact
+matches among 2,440 barriers by link sequence and measure. All seven events
+missing from the FileGDB domain list matched: code 6 was one
+`spårviddshinder`, code 7 six `stenhinder`. A local link check closed six
+short pieces to motor vehicles. The seventh event was on the cycle network.
+The unmatched position was a separate code 4 event.
+
+### Extract checks
 
 Check the output and the sidecar `nvdb-names.json`:
 
