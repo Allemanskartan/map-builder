@@ -119,3 +119,56 @@ the polygon unions per level in EPSG:3006.
 Other decoded detail features and per-tile routing counts matched. The cause
 of the polygon differences is unresolved. Use the kit to compare level 6
 only. Investigate repeatability before promoting a production change.
+
+## After the first Montana run
+
+The device switches between 14 and 16 km. The roads variant restored Mälaren
+and regional connections but the thick roads dominated at 25–50 km. Several
+major town names were missing even with all roads removed. The operator found
+zoom-out redraws faster on roads and minimal, with acceptable panning on all
+three. No timings were recorded. [Test report](https://github.com/Allemanskartan/map-builder/issues/234#issuecomment-7867830420).
+
+### Second comparison
+
+Reuse the previous pan directory, matching source deliveries and bounds.
+This uses its converted Topografi 50 and NVDB data and its splitter layout.
+Use a fresh output directory. The prior roads map stays on the SD card.
+
+```sh
+uv run python spikes/overview234.py --refine-from dist/pan234 \
+  --topo50 "$T50" --topo250 "$T250" --topo1m "$T1M" --nvdb "$NVDB" \
+  --bbox 480000,6500000,740000,6730000 --out dist/refined234
+uv run python spikes/check234.py --refine-from dist/pan234 dist/refined234
+```
+
+- AK234 clear (5769) uses three independent extended line types with widths
+  4, 3 and 2, from motorways to ordinary main roads. Compare visibility on
+  the Montana, which can suppress extended types even when encoded.
+- AK234 green (5770) adds a muted forest tint from Topografi 1M forest
+  features of at least 25 km² before clipping, simplified at 350 m. It leaves
+  the automatic Garmin background untouched.
+- Both use the same national town selection. Process ranks 8, 7 and 6 in
+  descending order. Hide a lower rank within 25 km of any retained higher
+  rank at level 6 only. Keep peers and the original searchable town points.
+  This reduces competing symbols without controlling Garmin label placement.
+
+### Device test
+
+Use the same AK234 A waypoint. Enable one test map at a time. Capture clear
+and green at 16, 25 and 50 km, north up. Compare the 14 → 16 → 25 km redraw
+with roads and note missing roads, forest seams and label visibility around
+Stockholm, Västerås, Eskilstuna and Uppsala. If the GPS arrow covers Stockholm,
+record that as inconclusive. The 50 km view includes the regional boundary.
+
+### Second build results
+
+The visual reference is roads. For strict detail verification the reference is
+control, which carries the original style. Both new maps matched all 6,812,673
+decoded level 0–5 features and routing counts on all 56 control tiles. Both
+differ from roads on tile 0036 as described above. This does not establish
+why the earlier polygon discrepancies occurred.
+
+At level 6 both have 25 town points (down from 47), 91 lake pieces and
+269 road segments (62 / 83 / 124 by pen, up from 222 segments in roads).
+No overview lines have NET references. Green adds 208 forest pieces. Counts
+alone cannot confirm line visibility, label placement or redraw speed.

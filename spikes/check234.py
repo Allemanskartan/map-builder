@@ -42,7 +42,8 @@ def inspect(path):
             # The original motorway rules can retain NET references (E4/E20).
             # Only the replacement geometry and minimal control must lack these.
             if props.get("road") and (
-                path.stem in ("ak234-roads", "ak234-minimal") or props["type"] not in ("0x1", "0x2")
+                path.stem in ("ak234-roads", "ak234-minimal", "ak234-clear", "ak234-green")
+                or props["type"] not in ("0x1", "0x2")
             ):
                 raise ValueError(f"{path}: unexpected routable overview line")
         else:
@@ -58,10 +59,18 @@ def inspect(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--pan", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--pan", action="store_true")
+    group.add_argument(
+        "--refine-from", type=Path, help="Compare clear and green against pan control"
+    )
     args = parser.parse_args()
-    baseline, _ = inspect(args.folder / "ak234-control.img")
-    modes = ("roads", "minimal") if args.pan else ("towns", "water", "roads")
+    if args.refine_from:
+        baseline, _ = inspect(args.refine_from / "ak234-control.img")
+        modes = ("clear", "green")
+    else:
+        baseline, _ = inspect(args.folder / "ak234-control.img")
+        modes = ("roads", "minimal") if args.pan else ("towns", "water", "roads")
     differences = {}
     for mode in modes:
         detail, counts = inspect(args.folder / f"ak234-{mode}.img")
