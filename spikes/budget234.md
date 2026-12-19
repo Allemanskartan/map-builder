@@ -82,7 +82,7 @@ map then stays complete from 60 km. If so, try a national layout of about 300 ti
 mkgmap's empty top level moves from resolution 15 to 13.
 
 ```sh
-uv run python spikes/budget234.py --deep --inputs dist/234/wide2 --out dist/234/budget-l14
+uv run python spikes/budget234.py --deep 5843 --inputs dist/234/wide2 --out dist/234/budget-l14
 ```
 
 Enable this map alone, north up at Enköping. Wait 30 seconds and capture at 55, 60, 80, 120 and
@@ -120,3 +120,25 @@ so 180 tiles balanced by size would average 10.4 MB. That is feasible on paper, 
 
 Next, still cheap: a light map with about 180 tiles and levels at 14 and 12, checked from 60 km to
 the widest zoom. A national build only after that, since copying it takes about 43 minutes.
+
+## 180 tiles with levels at resolution 14 and 12
+
+*AK234 Wide 180 L12* (family 5844, 1554432 bytes, SHA-256
+`46784b6b2b37ca7247bb4f4d4409867e29566580dba22a085f5f1cf4dd7ef521`) stays under the limit of about
+200 tiles with all of Sweden in view. Levels `3:14` and `4:12` have the same types and 88
+towns; mkgmap's empty top level is at 11.
+
+mkgmap normally drops polygons smaller than 8 pixels. At resolution 12 that removed three
+quarters of the forest and almost half of the sea, which would look like missing tiles. This
+map is compiled with `--min-size-polygon=0`, and level 4 then keeps 93 % of the sea and 90 % of
+the forest area of level 2, but half of the lake area. A national map needs a better
+solution: geometry generalized for that scale.
+
+```sh
+uv run python spikes/budget234.py --deep 5844 --inputs dist/234/wide2 --out dist/234/budget-180
+```
+
+Enable this map alone, north up. Wait 30 seconds and capture at 55, 80, 120, 200, 300 and
+500 km, with all of Sweden in view where it fits. Expected: complete at every scale until the
+device reaches the empty level. Small holes in forest or lakes are not missing tiles; look for
+straight, stepped edges and for roads that end at one.

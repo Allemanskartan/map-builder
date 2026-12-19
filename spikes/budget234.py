@@ -18,9 +18,11 @@ from allemanskartan.products import PRODUCTS
 from allemanskartan.verify import decode
 
 wide = runpy.run_path(str(Path(__file__).with_name("standalone234.py")))
+RUN_TOOL = build.run_tool
 STEP = 2048  # splitter's tile grid in map units
 SIZES = {5840: 100, 5841: 200, 5842: 300}
-DEEP = 5843  # Wide 300 with the same content also at resolution 14
+# Maps with the same content also at wider levels: tiles and those resolutions.
+DEEP = {5843: (300, (14,)), 5844: (180, (14, 12))}
 
 
 def halves(rect, centres):
@@ -62,19 +64,20 @@ def labels(img):
     )
 
 
-def styles(product, deep):
-    """The Wide style, with `deep` also one level wider out. Returns the files and levels."""
+def styles(product, deep=()):
+    """The Wide style, with the resolutions in `deep` as wider levels. Returns files and levels."""
     files, levels = wide["styles"](product), wide["LEVELS"]
     if deep:
         for name in ("points", "lines", "polygons"):
-            files[name] = files[name].replace("resolution 16-16", "resolution 14-16")
-        files["options"] = files["options"].replace(levels, f"{levels}, 3:14")
-        levels = f"{levels}, 3:14"
+            files[name] = files[name].replace("resolution 16-16", f"resolution {min(deep)}-16")
+        wider = levels + "".join(f", {n}:{res}" for n, res in enumerate(deep, 3))
+        files["options"] = files["options"].replace(levels, wider)
+        levels = wider
     return files, levels
 
 
-def check_deep(img, towns):
-    """Every type and town of level 2 must also be at level 3, and nothing closer in."""
+def check_deep(img, towns, deep):
+    """Every type and town of level 2 must also be at the wider levels, and nothing closer in."""
     types, names, tiles = defaultdict(Counter), defaultdict(Counter), set()
     for f in decode(img):
         p = f["properties"]
@@ -83,19 +86,28 @@ def check_deep(img, towns):
         if p["kind"] == "point":
             names[p["level"]][p["label"]] += 1
     print(img, len(tiles), dict(types))
-    if set(types) != {2, 3} or types[2].keys() != types[3].keys():
-        raise ValueError(f"{img}: levels differ: {dict(types)}")
-    if not names[2] == names[3] == towns:
-        raise ValueError(f"{img}: towns differ between levels")
+    if set(types) != set(range(2, 3 + len(deep))):
+        raise ValueError(f"{img}: levels {sorted(types)}")
+    for level in types:
+        if types[level].keys() != types[2].keys() or names[level] != towns:
+            raise ValueError(f"{img}: level {level} lacks types or towns: {types[level]}")
     return len(tiles)
 
 
+def keep_small_shapes(cmd, log):
+    """mkgmap drops polygons below 8 pixels: half the sea and most forest at resolution 12."""
+    if "--gmapsupp" in cmd:
+        at = cmd.index("-jar") + 2
+        cmd = [*cmd[:at], "--min-size-polygon=0", *cmd[at:]]
+    return RUN_TOOL(cmd, log)
+
+
 def make(args, fid, count, towns, java):
-    deep = fid == DEEP
+    deep = DEEP.get(fid, (count, ()))[1]
     bounds = layout(wide["LAYOUT"], count)
     product = replace(
         PRODUCTS["topo50"],
-        name=f"AK234 Wide {count}" + (" L14" if deep else ""),
+        name=f"AK234 Wide {count}" + "".join(f" L{res}" for res in deep[-1:]),
         family_id=fid,
         mapid_base=fid * 10000 + 1,
         transparent=True,
@@ -117,10 +129,10 @@ def make(args, fid, count, towns, java):
     tiles = sorted((work / "tiles").glob("*.osm.pbf"))
     build._write_style(work / "style", style)
     build.compile_img(java, tiles, work / "style", work / "img", product, 2, "2g")
-    img = args.out / f"ak234-wide-{count}{'-l14' if deep else ''}.img"
+    img = args.out / f"ak234-wide-{count}{''.join(f'-l{res}' for res in deep[-1:])}.img"
     shutil.copyfile(work / "img/gmapsupp.img", img)
     # Tiles over open water or Finland have no features, so count the compiled ones as well.
-    drawn = (check_deep if deep else wide["check"])(img, towns)
+    drawn = check_deep(img, towns, deep) if deep else wide["check"](img, towns)
     if len(list((work / "img").glob(f"{fid}????.img"))) != count or drawn < count - 2:
         raise ValueError(f"{img}: tile count changed")
     return {
@@ -137,15 +149,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--inputs", type=Path, required=True, help="output of standalone234.py")
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--deep", action="store_true", help="only Wide 300 with level 3:14")
+    parser.add_argument(
+        "--deep", type=int, choices=DEEP, help="only this family, with wider levels"
+    )
     args = parser.parse_args()
     args.out.mkdir(parents=True)
     towns = labels(args.inputs / "ak234-wide-12.img")
     java = tools.find_java()
+    if args.deep and 12 in DEEP[args.deep][1]:
+        build.run_tool = keep_small_shapes
     with ThreadPoolExecutor(3) as pool:
         made = list(
             pool.map(
-                lambda s: make(args, *s, towns, java), ({DEEP: 300} if args.deep else SIZES).items()
+                lambda s: make(args, *s, towns, java),
+                ({args.deep: DEEP[args.deep][0]} if args.deep else SIZES).items(),
             )
         )
     (args.out / "maps.json").write_text(json.dumps(made, indent=1) + "\n")
