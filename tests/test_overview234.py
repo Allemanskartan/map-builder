@@ -24,6 +24,7 @@ def test_overview_variants():
     assert list(adjust(rules, "control")) == rules
     for mode, layers in [
         ("towns", set()),
+        ("minimal", set()),
         ("water", {"mark1000"}),
         ("roads", {"mark1000", "vaglinje1000"}),
     ]:
@@ -34,3 +35,49 @@ def test_overview_variants():
         cities = [r for r in changed if r.layer == "textpunkt" and r.type == "0x0400"]
         assert [r.resolution for r in cities] == ["15", "18"]
         assert cities[0].condition == cities[1].condition + " & lm:overview=yes"
+
+
+def test_minimal_hides_only_overview_geometry():
+    rules = stylegen.load(PRODUCTS["topo50"].style_dir / "mapping.csv")
+    towns = list(spike["adjust"](rules, "towns"))
+    minimal = list(spike["adjust"](rules, "minimal"))
+    for before, after in zip(towns, minimal, strict=True):
+        if before.kind in ("polygon", "line") and before.resolution in ("14", "16"):
+            assert after.resolution == "18"
+        else:
+            assert before == after
+
+
+def test_tile_comparison_ignores_only_family_prefix(monkeypatch):
+    import pytest
+
+    inspect = runpy.run_path(str(Path(__file__).parents[1] / "spikes/check234.py"))["inspect"]
+
+    def fake_decode(path, tiles):
+        assert tiles
+        prefix = "5766" if path.stem == "ak234-control" else "5767"
+        for number in ("0001", "0002"):
+            tile = prefix + number
+            yield {"type": "Feature", "properties": {"tile": tile, "level": 0, "label": number}}
+            yield {
+                "type": "Feature",
+                "properties": {
+                    "tile": tile,
+                    "level": 6,
+                    "kind": "line",
+                    "type": "0x1",
+                    "road": path.stem != "ak234-minimal",
+                },
+            }
+            yield {
+                "type": "Tile",
+                "properties": {"tile": tile, "route_centres": 1, "restrictions": 0},
+            }
+
+    monkeypatch.setitem(inspect.__globals__, "decode", fake_decode)
+    control, _ = inspect(Path("ak234-control.img"))
+    minimal, _ = inspect(Path("ak234-minimal.img"))
+    assert control == minimal
+    assert control["0001"] != control["0002"]
+    with pytest.raises(ValueError, match="routable"):
+        inspect(Path("ak234-roads.img"))
