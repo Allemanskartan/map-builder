@@ -76,10 +76,26 @@ Background (`0x4b`) is present at levels 0–5 and sea (`0x28`) at all of them.
 **The empty top level.** mkgmap always adds one level without features above the widest
 one, here at resolution 17. All 514 tiles therefore still list something wider than 18,
 with one empty area each. The production map has the same at 15. Whether the Montana
-counts such tiles at 50 km is exactly what the device test shows. If the gaps remain, this
-level and the choice between active maps are the next things to isolate.
+draws nothing, or its next level, when a tile has no data for the scale is what the device
+test below shows: it draws the next level.
 
-## Device test (done in #234)
+## Montana 700 result, 2026-12-19
+
+**Failed at 50 km.** With only *AK243 Detail 18* and *AK234 Wide 12* enabled (capture 54),
+the device did not leave the wide view to Wide 12. Captures 187, 200 and 206 at 50 km show
+level 5 (resolution 18) of this map, drawn with its thick roads and a symbol for every town,
+and large stepped gaps where Wide 12 is not drawn either. The operator reports heavy lag.
+
+- Registered against `layout/sweden/areas.list`, drawing ends around production tiles
+  218–234. The #241 map ended around 216–234.
+- Level 5 has about 174,000 features nationwide against about 7,500 at the removed level 6,
+  23 times as many. This probably explains the lag; it was not timed.
+- Not assessed: 8–25 km, 80 km, Hemavan, search and routing.
+
+So keep level 6:16 in the production map. A likely reading is that the 514 tiles use up a
+drawing budget before Wide 12 is reached. The limit itself is not measured.
+
+## Device test steps
 
 The map has its own family and tile numbers, so it can lie on the card next to the others.
 
@@ -91,6 +107,3 @@ The map has its own family and tile numbers, so it can lie on the card next to t
 3. Select *AK243 Detail 18* as the search map before checking Cities or a route.
 
 Rollback: enable *Allemanskartan*, disable the two test maps, then delete their files.
-
-Limits: not tested on a device, and no speed or coverage gain is claimed. Alone, this map has
-nothing to draw wider than its last level; use it with Wide 12.
