@@ -181,6 +181,10 @@ def compile_img(
         "--gmapsupp",
         f"--max-jobs={jobs}",
     ]
+    if product.levels == stylegen.GREEN_LEVELS:
+        # mkgmap drops polygons under 8 pixels, which leaves holes in sea and forest at the
+        # widest level (#234).
+        cmd.append("--polygon-size-limits=24:8,15:0")
     if product.transparent:
         cmd += ["--transparent", f"--draw-priority={product.draw_priority}"]
     else:
@@ -854,6 +858,8 @@ def build(
             resolutions = (
                 tuple(overview.RESOLUTIONS[scale] for scale in sources) if k == "topo50" else ()
             )
+            if green and p.levels == stylegen.DEFAULT_LEVELS:
+                p = replace(p, levels=stylegen.GREEN_LEVELS)
             style_files = stylegen.generated_files(
                 p.style_dir,
                 p.family_id,

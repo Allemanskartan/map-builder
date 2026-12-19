@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -77,6 +78,43 @@ def test_make_layout_writes_matching_files(tmp_path, grid):
     for r in regions:
         lon0, lat0, lon1, lat1 = r["bounds"]
         assert lon0 < lon1 and lat0 < lat1
+
+
+def write_img(path, sizes):
+    """Only the directory of an .img: an RGN entry per tile, with a second part for each."""
+    entries = [b"\1" + b" " * 11 + bytes(500)]
+    for name, size in sizes.items():
+        for part in (0, 1):
+            head = b"\1" + str(name).encode() + b"RGN" + (0 if part else size).to_bytes(4, "little")
+            entries.append((head + part.to_bytes(2, "little")).ljust(512, b"\0"))
+    path.write_bytes(bytes(0x400) + b"".join(entries) + bytes(512))
+
+
+def test_layout_by_size_keeps_the_regions_and_limits_the_bytes(tmp_path, grid):
+    write_densities(tmp_path / "d.txt", grid)
+    out = tmp_path / "layout"
+    before = make_layout(tmp_path / "d.txt", out, 3, 1_000_000, 57500001)
+    old = offline.read_areas(out)
+    sizes = {n: 1_000_000 + 400_000 * (n % 3) for n in old}
+    write_img(tmp_path / "base.img", sizes)
+    assert offline.rgn_bytes(tmp_path / "base.img") == sizes
+    lay = Layout(*read_densities(tmp_path / "d.txt"))
+    weighed = offline.weigh(lay, out, sizes)
+    assert weighed.grid.sum() == pytest.approx(sum(sizes.values()), rel=0.01)
+    after = make_layout(
+        tmp_path / "d.txt", out, 3, 1_000_000, 57500001, sizes=sizes, max_rgn=4_000_000
+    )
+    assert [r["bounds"] for r in after["regions"]] == [r["bounds"] for r in before["regions"]]
+    assert after["max_rgn"] == 4_000_000 and len(read_regions(out)) == 3
+    new = offline.read_areas(out)
+    assert len(new) < len(old)
+    with pytest.raises(ValueError, match="not built with"):
+        offline.weigh(lay, out, sizes)
+
+
+def test_sweden_layout_stays_within_the_montanas_tile_limit():
+    tiles = offline.read_areas(Path(__file__).parents[2] / "layout/sweden")
+    assert len(tiles) <= 190  # the Montana 700 stops after about 200 (#234)
 
 
 def test_read_regions_rejects_a_mismatch(tmp_path, grid):

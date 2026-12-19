@@ -15,7 +15,7 @@ range of tile IDs. Keep the production assignments in
 
 Regional builds of the same product share its IDs. Install only one build of each product at a
 time. The region files of an offline-map layout (`build --layout`) are the exception: they are
-tiles of one Sweden build, numbered 57500001–57500514 across the regions, so any of them can be
+tiles of one Sweden build, numbered 57500001–57500178 across the regions, so any of them can be
 installed together, but not with a Sweden file, which uses the same numbers. The development
 outputs use separate IDs and can coexist with their production equivalents.
 

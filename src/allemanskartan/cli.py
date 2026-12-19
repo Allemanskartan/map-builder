@@ -224,6 +224,12 @@ def main(argv: list[str] | None = None) -> int:
     lay.add_argument("densities", type=Path, help="densities-out.txt from a Sweden split")
     lay.add_argument("--regions", type=int, default=12, help="number of regions (default 12)")
     lay.add_argument("--max-nodes", type=int, default=1_600_000, help="nodes per tile at most")
+    lay.add_argument(
+        "--base",
+        type=Path,
+        help="base map built with the layout now in --out: limit the tiles by their size in it"
+        " instead of --max-nodes",
+    )
     lay.add_argument("--out", type=Path, default=Path("layout/sweden"), help="layout folder")
 
     s = sub.add_parser(
@@ -395,7 +401,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "layout":
         import json
 
-        from .offline import make_layout
+        from .offline import make_layout, rgn_bytes
         from .products import PRODUCTS
 
         old = a.out / "regions.json"
@@ -405,7 +411,13 @@ def main(argv: list[str] | None = None) -> int:
             else {}
         )
         result = make_layout(
-            a.densities, a.out, a.regions, a.max_nodes, PRODUCTS["topo50"].mapid_base, names
+            a.densities,
+            a.out,
+            a.regions,
+            a.max_nodes,
+            PRODUCTS["topo50"].mapid_base,
+            names,
+            sizes=rgn_bytes(a.base) if a.base else None,
         )
         tiles = sum(len(r["tiles"]) for r in result["regions"])
         print(f"{len(result['regions'])} regions, {tiles} tiles → {a.out}")

@@ -258,11 +258,13 @@ uv run allemanskartan build --region sweden --layout layout/sweden --out dist/sw
 
 The layout is computed once from the `densities-out.txt` of an ordinary Sweden split and kept
 in the repository, so the regions stay put from one delivery to the next. Compute it again
-only if a tile grows too large for mkgmap; the regions then move:
+only if a tile grows too large for mkgmap. `--base` is the last base map built with the layout in
+`--out`; its tile sizes keep the new tiles few (the Montana 700 draws about 200) and within
+mkgmap's limit. The regions follow the densities and can move if the data has changed much:
 
 ```bash
 uv run allemanskartan layout ~/.cache/allemanskartan/stages/split/<key>/tiles/densities-out.txt \
-  --regions 12 --out layout/sweden
+  --base dist/sweden/allemanskartan.img --regions 12 --out layout/sweden
 ```
 
 ### Add the optional OpenStreetMap snowmobile supplement

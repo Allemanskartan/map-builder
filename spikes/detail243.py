@@ -304,7 +304,7 @@ def main():
     b.add_argument("--gpkg-dir", type=Path, default=cache / "gpkg")
     for name in ("topo250-dir", "topo1m-dir", "nvdb-dir", "dem-dir", "out"):
         b.add_argument(f"--{name}", type=Path, required=True)
-    b.add_argument("--layout", type=Path, default=Path(__file__).parents[1] / "layout/sweden")
+    b.add_argument("--layout", type=Path, default=Path(__file__).with_name("layout514"))
     b.add_argument("--jobs", type=int, help="as in the #241 build, to reuse its tiles")
     b.add_argument("--reuse-only", action="store_true", help="stop if the tiles are not cached")
     c = sub.add_parser("check")

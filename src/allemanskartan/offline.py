@@ -7,6 +7,10 @@ crosses a region edge. A region file is then mkgmap's `gmapsupp` step over its o
 The layout is computed once from splitter's `densities-out.txt` (node counts per grid cell)
 and kept in the repository (`layout/`), so the regions stay the same from one delivery to
 the next. splitter takes the tiles through `--split-file`.
+
+The Montana 700 draws about 200 tiles at most (#234), and mkgmap ends a tile's RGN subfile at
+16 MB. With the sizes from a built map the tiles are therefore laid out by RGN bytes, which
+needs fewer tiles than node counts do.
 """
 
 from __future__ import annotations
@@ -29,6 +33,7 @@ CELL = 1 << SHIFT  # Garmin map units per grid cell (about 0.044°)
 ORIGIN_X = -(1 << 23) >> SHIFT
 ORIGIN_Y = -1935
 MAP_UNIT = 360 / 2**24  # degrees per map unit
+MAX_RGN = 13_500_000  # leaves room for new data below mkgmap's limit of 16,777,215 bytes
 
 Rect = tuple[int, int, int, int]  # y0, y1, x0, x1 in grid cells, end exclusive
 
@@ -174,6 +179,34 @@ class Layout:
         return self.tiles(a, max_nodes) + self.tiles(b, max_nodes)
 
 
+def rgn_bytes(img: Path) -> dict[int, int]:
+    """Tile number → size of its RGN subfile, from the directory of a Garmin .img."""
+    sizes = {}
+    with img.open("rb") as f:
+        f.seek(0x400)
+        while (entry := f.read(512)) and entry[0] == 1:
+            name, part = entry[1:9].decode("latin-1"), int.from_bytes(entry[16:18], "little")
+            if entry[9:12] == b"RGN" and part == 0 and name.isdigit():
+                sizes[int(name)] = int.from_bytes(entry[12:16], "little")
+    if not sizes:
+        raise ValueError(f"{img}: no map tiles")
+    return sizes
+
+
+def weigh(lay: Layout, layout_dir: Path, sizes: dict[int, int]) -> Layout:
+    """Bytes instead of nodes: the size of each tile in layout_dir, shared out by nodes."""
+    grid = np.zeros(lay.grid.shape)
+    tiles = read_areas(layout_dir)
+    if tiles.keys() != sizes.keys():
+        raise ValueError(f"the map was not built with the tiles of {layout_dir}")
+    for n, (lat0, lon0, lat1, lon1) in tiles.items():
+        y0, y1 = (max(v // CELL - lay.y0 - ORIGIN_Y, 0) for v in (lat0, lat1))
+        x0, x1 = (max(v // CELL - lay.x0 - ORIGIN_X, 0) for v in (lon0, lon1))
+        part = lay.grid[y0:y1, x0:x1]
+        grid[y0:y1, x0:x1] = part * (sizes[n] / max(part.sum(), 1))
+    return Layout(grid.astype(np.int64), lay.x0, lay.y0)
+
+
 def make_layout(
     densities: Path,
     out_dir: Path,
@@ -181,19 +214,26 @@ def make_layout(
     max_nodes: int,
     mapid: int,
     names: dict[str, str] | None = None,
+    sizes: dict[int, int] | None = None,
+    max_rgn: int = MAX_RGN,
 ) -> dict:
-    """Write `areas.list` (splitter --split-file) and `regions.json` to out_dir."""
+    """Write `areas.list` (splitter --split-file) and `regions.json` to out_dir.
+
+    With `sizes`, from a map built with the layout now in out_dir, a tile holds at most
+    max_rgn bytes of RGN instead of max_nodes nodes. The regions do not depend on it.
+    """
     grid, x0, y0 = read_densities(densities)
     lay = Layout(grid, x0, y0)
     whole: Rect = (0, grid.shape[0], 0, grid.shape[1])
     rects = lay.regions(whole, regions)
+    content, limit = (weigh(lay, out_dir, sizes), max_rgn) if sizes else (lay, max_nodes)
     out_dir.mkdir(parents=True, exist_ok=True)
     lines = ["# Tiles for splitter --split-file, written by `allemanskartan layout`", "#"]
     entries = []
     next_id = mapid
     for n, rect in enumerate(rects, 1):
         ids = []
-        for tile in lay.tiles(rect, max_nodes):
+        for tile in content.tiles(rect, limit):
             a, b, c, d = lay.units(tile)
             lines.append(f"{next_id}: {a},{b} to {c},{d}")
             lines.append(
@@ -213,7 +253,11 @@ def make_layout(
             }
         )
     (out_dir / "areas.list").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    layout = {"max_nodes": max_nodes, "resolution": RESOLUTION, "regions": entries}
+    layout = {
+        "max_rgn" if sizes else "max_nodes": limit,
+        "resolution": RESOLUTION,
+        "regions": entries,
+    }
     (out_dir / "regions.json").write_text(
         json.dumps(layout, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
     )
@@ -223,14 +267,17 @@ def make_layout(
 AREA_LINE = re.compile(r"^(\d{8}):\s*(-?\d+),(-?\d+)\s+to\s+(-?\d+),(-?\d+)\s*$")
 
 
+def read_areas(layout_dir: Path) -> dict[int, tuple[int, int, int, int]]:
+    """Tile number → min lat, min lon, max lat, max lon in map units, from `areas.list`."""
+    lines = (layout_dir / "areas.list").read_text(encoding="utf-8").splitlines()
+    found = [list(map(int, m.groups())) for line in lines if (m := AREA_LINE.match(line))]
+    return {n: tuple(rect) for n, *rect in found}
+
+
 def read_regions(layout_dir: Path) -> list[dict]:
     """The regions of a layout, with the tile numbers checked against `areas.list`."""
     data = json.loads((layout_dir / "regions.json").read_text(encoding="utf-8"))
-    listed = {
-        int(m.group(1))
-        for line in (layout_dir / "areas.list").read_text(encoding="utf-8").splitlines()
-        if (m := AREA_LINE.match(line))
-    }
+    listed = read_areas(layout_dir).keys()
     used = [t for r in data["regions"] for t in r["tiles"]]
     if len(used) != len(set(used)) or set(used) != listed:
         raise ValueError(f"{layout_dir}: regions.json and areas.list disagree on the tiles")
