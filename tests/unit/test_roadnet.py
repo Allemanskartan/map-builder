@@ -1,6 +1,8 @@
 """NVDB road network: extract tables and routable ways (#112)."""
 
 import heapq
+import shutil
+import sqlite3
 from pathlib import Path
 
 import numpy as np
@@ -145,6 +147,28 @@ def test_fixture_extract_and_build(tmp_path):
     assert all(b[7] in (1, 2) and b[8] in (1, 2) for b in n.turnbans)  # directions kept
     lines = [r.line(w) for w in r.ways]
     assert all(g.length > 0 for g in lines)
+
+
+def test_the_geometry_column_can_have_another_name(tmp_path):
+    # Lastkajen named it geom on 2026-11-17 and SHAPE on 2026-12-18 (#224).
+    county = tmp_path / "county.gpkg"
+    shutil.copyfile(FIXTURE, county)
+    layer = nvdb_network.LINK_LAYER
+    with sqlite3.connect(county) as c:
+        # Renaming a column checks the R-tree triggers, which need SpatiaLite functions.
+        for (name,) in c.execute("SELECT name FROM sqlite_master WHERE type='trigger'").fetchall():
+            c.execute(f'DROP TRIGGER "{name}"')
+        c.execute(f'ALTER TABLE "{layer}" RENAME COLUMN geom TO SHAPE')
+        c.execute(
+            "UPDATE gpkg_geometry_columns SET column_name = 'SHAPE' WHERE table_name = ?", (layer,)
+        )
+    rows = []
+    for source in (FIXTURE, county):
+        out = tmp_path / f"{len(rows)}.gpkg"
+        nvdb_network.copy_network(source, out)
+        with sqlite3.connect(out) as c:
+            rows.append(c.execute("SELECT * FROM net_link ORDER BY seq, m0").fetchall())
+    assert rows[0] and rows[0] == rows[1]
 
 
 def test_pieces_with_the_same_tags_are_joined():

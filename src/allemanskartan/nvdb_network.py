@@ -153,9 +153,13 @@ def copy_network(src: Path, out: Path, view: int | None = None) -> Counts:
         tables = {r[0] for r in c.execute("SELECT table_name FROM gpkg_contents")}
         if LINK_LAYER not in tables:
             return counts  # no routing network in this file (e.g. a names-only fixture)
+        # The delivery chooses the name: geom on 2026-11-17, SHAPE on 2026-12-18 (#224).
+        (geom,) = c.execute(
+            "SELECT column_name FROM gpkg_geometry_columns WHERE table_name = ?", (LINK_LAYER,)
+        ).fetchone()
         links = c.execute(
             f"SELECT LINKSEQUENCE_OID, START_MEASURE, END_MEASURE, START_NODE_OID, "
-            f'END_NODE_OID, VALID_TO, geom FROM "{LINK_LAYER}"'
+            f'END_NODE_OID, VALID_TO, "{geom}" FROM "{LINK_LAYER}"'
         ).fetchall()
     rows = []
     for seq, ms, me, n0, n1, valid_to, blob in links:
