@@ -2,7 +2,9 @@
 
 > The level and the layout are now part of the ordinary build (`layout/sweden`,
 > `stylegen.GREEN_LEVELS`). The scripts and `layout234/` described here were removed afterwards;
-> they are in commit a59977f. The former layout of 514 tiles is kept in `layout514/` for the spikes.
+> they are in commit a59977f. A fresh clone lacks it, since the branch was squashed into `main`:
+> run `git fetch origin pull/248/head`, then `git show a59977f:spikes/national234.py`.
+> The former layout of 514 tiles is kept in `layout514/` for the spikes.
 
 *AK234 Sweden* (family 5845) is the ordinary Sweden map with two changes, both taken from the
 Montana results in `budget234.md`:
