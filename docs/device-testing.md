@@ -181,13 +181,19 @@ orientation and include the scale bar in the screenshots. Use the pause menu to
 capture the screens and keep the BMPs from `Garmin/scrn/` locally. Record the map
 build, device firmware, scale and result here when a check is complete.
 
-- [ ] **National Green overview** ([#234](https://github.com/Allemanskartan/map-builder/issues/234)).
-  Disable regional test maps. Compare redraw at 14 → 16 → 25 → 50 km near
-  Enköping (59.658521, 16.952218) and Tärnaby. Capture 16, 25 and 50 km.
-  Check road continuity, lakes and forest seams. Check 8 km on the way back.
-  Record panning separately. Check Cities and Spell Search with the national
-  map explicitly selected. The regional test favoured Green with no noticeable
-  slowdown compared with Clear. [Results](https://github.com/Allemanskartan/map-builder/issues/234#issuecomment-7868147463).
+The [178-sheet national overview](../spikes/national234.md) passed #234.
+Repeat these checks on the actual candidate using the SD card (#224).
+
+- [ ] **National map alone.** Check detail near Täby, redraw at 25 and 50 km
+  near Enköping and national coverage at 120 and 200 km. Pan and zoom back in.
+  Check address search and the snowmobile overlay near Syterstugan.
+- [ ] **Two adjacent regions.** Follow the [upgrade procedure](data-refresh.md#regional-upgrade).
+  Remove the national map from the test installation. Pick endpoints on opposite
+  sides of a boundary from the current manifest. Try Örebro to Arboga via E18/E20
+  (regions 03 and 06, boundary at 15.644531° E). Record the regions and endpoints.
+  Check continuous roads, city search on each side with the correct search map
+  and a calculated driving route crossing the boundary. Save screenshots.
+
 - [ ] **Retest overview label priority after the next label build**
   ([issue #16](https://github.com/Allemanskartan/map-builder/issues/16)). Recheck
   Stor-Laisan at **8 km** and Vallentunasjön at **2 km** and **8 km**.

@@ -502,6 +502,29 @@ uv run python scripts/web_outside.py "$SMALL/topo1m/gpkg" "$SMALL/topo100/gpkg" 
 5. **Clean up** when the map and the website are accepted: `gpkg-old`, the old NVDB extract, the old
    stages and old files in `dist/`. Keep the deliveries.
 
+### Regional upgrade
+
+The switch from 514 to 178 sheets in #248 changes sheet IDs even where region
+names and boundaries stay the same. Publish the regional files, overlay and
+manifest from one verified build together. Check the release version and
+checksums before replacing installed files.
+
+1. List installed Allemanskartan files on both internal storage and SD. Back up
+   the complete old set off the device. Leave unrelated maps and user data alone.
+2. With the device off or in USB storage mode, replace all installed regional
+   files as a set. Remove obsolete copies from the installation. Use either
+   the national map or the regional set. Install the matching overlay if needed.
+3. Eject safely, restart and check the version in Map Manager. Select the new
+   map separately in Spell Search. Test routing across a region boundary.
+   On failure, restore the complete previous set from backup.
+
+**Suggested download page notice**
+
+> Replace all installed Allemanskartan regions together when upgrading from
+> v0.12.0 or earlier. Mixing old and new regions can leave gaps or overlapping
+> maps. Back up your maps first. Choose either the national map or regions
+> from the same release.
+
 ## The 2027.05 structure
 
 Lantmäteriet changes the structure of Topografi 50 and 100 on 2027-05-04. The tool reads both
