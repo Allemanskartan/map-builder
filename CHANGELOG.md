@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## v1.0.0-rc.1 (internal candidate)
+
+The Python package and Garmin map names use `1.0.0rc1`. Replace all installed
+regional files together. See the [upgrade procedure](docs/data-refresh.md#regional-upgrade).
+
+- **NVDB refresh** (#249). Read the geometry column from GeoPackage metadata
+  so both November (geom) and December (SHAPE) deliveries work.
+- **Production checks** (#224, #250). The December trial covered Garmin and web
+  products on the previous version number. Candidate verification is pending.
+  The Värmland FileGDB includes road barriers but lacks some road numbers.
+
 - **Complete overview on the Montana 700** (#234). Zoomed out, the map lost tiles at 50 km and
   nearly all of them from 60 km. The fixed layout now has 178 tiles instead of 514, because the
   device draws about 200 at most, and the overview from Topografi 250 and 1M is also drawn at
