@@ -82,7 +82,8 @@ subsidiaries.*
 - Python ≥ 3.12 and [uv](https://docs.astral.sh/uv/)
 - Java ≥ 21 (for mkgmap, splitter and Planetiler)
 - GDAL command line tools – only for `scripts/make_fixtures.py`
-- ~20 GB free local disk for the unpacked data cache (all of Sweden)
+- ~80 GB free local disk to build all of Sweden (the unpacked data alone is ~15 GB); a few
+  counties need much less
 
 On macOS:
 
@@ -118,8 +119,9 @@ uv run pytest
    free account at [Lastkajen](https://www.trafikverket.se/lastkajen) and open *Färdiga
    datapaket → 1. Väg → Länsfiler NVDB-data*. Download the **GeoPackage** file of each
    county you build (`<Län>_geopackage.zip`; all 21 for Sweden). The FileGDB file of a county
-   has the same content and also works; for **Dalarnas län** take the FileGDB file, since its
-   GeoPackage zip on Lastkajen holds no data (2026-11). The nationwide *Sverigefiler utvalda
+   also works. Take it when the county's GeoPackage is incomplete, which varies between
+   downloads: **Dalarna** in 2026-11 and **Värmland** in 2026-12
+   ([which and why](docs/data-refresh.md#3-extract-nvdb)). The nationwide *Sverigefiler utvalda
    NVDB-data* have **no** street names. A county file is 0.2–2.2 GB unpacked with about 124 layers; keep only the
    street names and the road network in one GeoPackage, without unpacking the zips yourself:
 

@@ -152,7 +152,8 @@ the other themes. The result is part of the convert stage, cached per region and
 ### Preparing NVDB for a build
 
 Lastkajen offers street names only in the county packages (*Länsfiler NVDB-data*, one
-GeoPackage and one FileGDB zip per county with the same content); the nationwide
+GeoPackage and one FileGDB zip per county, mostly with the same content, see the
+[county selection](data-refresh.md#3-extract-nvdb)); the nationwide
 *Sverigefiler utvalda NVDB-data* have only functional class, speed limit, surface, width,
 road authority and the road network. `allemanskartan nvdb extract` reads the county zips one at
 a time – GeoPackage zips are unpacked to a temp file, FileGDB zips are read in place

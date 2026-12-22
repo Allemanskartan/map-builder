@@ -16,7 +16,18 @@ uv run allemanskartan delivery verify dist/current
 uv run allemanskartan delivery compare dist/accepted/delivery.json dist/current/delivery.json
 ```
 
-The root holds delivery.json and the two subdirectories in this example.
+With the folders of the [data refresh](data-refresh.md), the root is `dist`:
+
+```sh
+uv run allemanskartan delivery create dist \
+  sweden-refresh/build-report.json web-refresh/build-report.json \
+  --revision "$revision" --delivery LM2026:190207 --topografi50 2026-12-18
+uv run allemanskartan delivery verify dist
+```
+
+This writes `dist/delivery.json`. Copy it to the folder of the accepted build before the next one.
+
+The root holds delivery.json and the two subdirectories in both examples.
 Reports and product files are relative to that root. For a single build,
 give its output directory as root and just build-report.json. Creation
 atomically replaces delivery.json after all supplied reports have been read.

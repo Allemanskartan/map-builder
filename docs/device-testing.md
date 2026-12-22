@@ -112,9 +112,10 @@ Use the same verified `allemanskartan.img` and `allemanskartan-skoter.img` for b
   The search-map setting is independent of **Map Manager**. Record which method
   worked and roughly how long it took.
 - [ ] For a build with `--nvdb-dir`: at **120 m** or closer, check that streets carry NVDB
-  names in **Täby / Ensta** and in **Falun centrum** (60.6065, 15.6355; Dalarna is read from
-  the FileGDB) and that names follow the street where it changes name. At **250 m**, only
-  the larger named roads should be labelled
+  names in **Täby / Ensta** and in the centre of a town in the county read from the FileGDB:
+  **Karlstad** (59.3793, 13.5036) for the 2026-12-18 download, **Falun** (60.6065, 15.6355) for
+  2026-11-17 ([county selection](data-refresh.md#3-extract-nvdb)). Check that names follow the
+  street where it changes name. At **250 m**, only the larger named roads should be labelled
   ([earlier result](#2026-11-21--street-names-from-nvdb-issue-60)). In **Map Manager →
   Allemanskartan → map info**, check that the copyright lists **Trafikverket (NVDB)** next to
   Lantmäteriet.
@@ -137,7 +138,7 @@ Copy this record for each candidate.
 | Täby redraw and legibility at 250 m, 2 km, 8 km | |
 | Hemavan/Syter redraw and legibility at 250 m, 2 km, 8 km | |
 | Vallentuna search using Allemanskartan | |
-| NVDB street names in Täby and Falun; Trafikverket in map info | |
+| NVDB street names in Täby and the FileGDB county; Trafikverket in map info | |
 | Overlay toggle and 1836 marker | |
 | Four statuses, brightness and lighting | |
 | Screenshot files and follow-up issues | |

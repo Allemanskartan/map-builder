@@ -2,11 +2,13 @@
 
 From new deliveries of Topografi 50 and NVDB to a release map for the device and new tiles for
 the website (#128). Written 2026-12-04 from the deliveries and builds of November and December
-2026. The December rehearsal (#194) reuses the existing source deliveries. The first
-refresh with fresh inputs, device acceptance and publication is still pending (#128).
+2026. The production trial of 2026-12-22 (#224) followed steps 2–6 with fresh inputs. Device
+acceptance and publication of such a refresh are still pending (#128).
 
 Plan for about 90 minutes of computer time, plus the downloads, the check on the device and the
-upload. The builds need a Mac with 16 GB RAM and about 80 GB of free disk.
+upload. The builds need a Mac with 16 GB RAM and about 80 GB of free local disk, besides the
+deliveries. The trial used about 55 GB: 39 GB of cache, 6.5 GB for the smaller scales and 9.5 GB of
+output.
 
 | Step | Time (Apple M5, 16 GB) |
 |---|---|
@@ -57,14 +59,21 @@ you downloaded Topografi 50: the website shows it.
   empty. Check the FileGDB alternative and compare its layers before using it.
 - Download all counties on the same day, so that the roads meet at the county borders.
 
+**Over a slow connection to the share**, copy the NVDB zips (10 GB) and the numbered zips of the
+elevation model (1.6 GB) to a local disk first, and point `NVDB` and `DEM` there. At 2–4 MB/s even
+listing a folder can take minutes. The elevation model's `metadata/` folder is not needed.
+
 **Afterwards**, note the download date and anything odd in a `README.txt` in the folder. On macOS,
 ignore the `._*` files that appear on a network share; the tool does.
 
 ## 2. Unpack
 
-Set the paths once. Quote them: the names have spaces, commas and colons.
+Set the paths once. Quote them: the names have spaces, commas and colons. The order numbers and
+dates below are those of the first deliveries; use your own. `pipefail` makes a failed build fail
+also when its output goes through `tee`.
 
 ```bash
+set -o pipefail
 DATA="/path/to/deliveries"
 CACHE=~/.cache/allemanskartan
 T50="$DATA/LM2026:173692 - Topografi 50 Nedladdning, vektor"
@@ -75,6 +84,21 @@ DEM="$DATA/LM2026:176630 - Markhöjdmodell Nedladdning, grid 50+"
 NVDB="$DATA/NVDB 2026-11-17 - Lastkajen"
 SMALL=~/allemanskartan-data/2026-11      # a local folder for the smaller scales
 ```
+
+**For a trial or a release candidate, build in a cache of its own.** Nothing is then reused from
+earlier builds, and their cache stays as it is. Set the variable in every shell you use, and skip
+the `mv` below:
+
+```bash
+export ALLEMANSKARTAN_CACHE=~/allemanskartan-trial/cache
+CACHE="$ALLEMANSKARTAN_CACHE"
+mkdir -p "$CACHE"
+cp ~/.cache/allemanskartan/admin-index.zip "$CACHE/"   # or download it, see README
+uv run allemanskartan tools fetch
+```
+
+[SCB's boundaries](../README.md#build-by-county-or-municipality) in `admin-index.zip` are needed for
+the dev build and the search index.
 
 **Topografi 50** goes to `<cache>/gpkg`, where the build looks for it. Move the old files away
 first. `unpack` replaces files with the same name but never removes any, and the build reads every
@@ -97,7 +121,39 @@ uv run python scripts/new_object_types.py
 
 It should end with `0 object types without a row`. Give each new type a row in
 `styles/topo50/mapping.csv` (or a `drop` row with a reason), add it to
-[data-inventory.md](data-inventory.md) and run `allemanskartan style generate`.
+[data-inventory.md](data-inventory.md) and run `allemanskartan style generate`. The script reads
+Topografi 50 only. For the other scales, the build prints `… has unmapped object type …` (step 4).
+
+**Compare with the old delivery.** The number of objects alone can mislead. In December 2026 the
+power lines went from 13,220 to 9,144 objects, but only from 47,519 to 47,026 km: most of the
+missing objects were duplicates. The transformer points went from 2,581 to 3,755, at 1,788 and
+1,789 distinct positions. This lists objects, distinct geometries, length and area per object type
+for one theme:
+
+```bash
+uv run python - "$CACHE/gpkg-old/ledningar_sverige.gpkg" "$CACHE/gpkg/ledningar_sverige.gpkg" <<'E'
+import sys, numpy as np, pyogrio, shapely
+for layer, _ in pyogrio.list_layers(sys.argv[2]):
+    if "objekttyp" not in pyogrio.read_info(sys.argv[2], layer=layer)["fields"]:
+        continue
+    totals = []
+    for path in sys.argv[1:]:
+        _, _, wkb, (kind,) = pyogrio.raw.read(path, layer=layer, columns=["objekttyp"])
+        shape, found = shapely.from_wkb(wkb), {}
+        for k in set(kind):
+            s = shape[kind == k]
+            found[k] = (f"{len(s)} objects, {len(np.unique(shapely.to_wkb(s)))} distinct, "
+                        f"{shapely.length(s).sum() / 1e3:.1f} km, {shapely.area(s).sum() / 1e6:.1f} km2")
+        totals.append(found)
+    for k in sorted(totals[0].keys() | totals[1].keys()):
+        print(layer, k, *("\n   " + t.get(k, "none") for t in totals))
+E
+```
+
+With a cache of its own, the old files are in `~/.cache/allemanskartan/gpkg`. Most themes take
+seconds. `mark` takes a minute and 8 GB of memory, so run it alone; `hojd` is larger still and has
+not been tried. Explain a change of more than a few percent in length, area or distinct positions
+before building.
 
 **Topografi 100, 250 and 1M** each need a folder of their own. `--cache` sets where `unpack` writes:
 
@@ -119,43 +175,49 @@ What the build reads from them:
 | Topografi 250 | `mark` | the device's 8 km level | large areas show the dark background |
 | Topografi 250 | `text`, `hojd`, `kommunikation` | web z4–11: towns, names, contours, heights, trails | **no warning** for a missing file; that content is just gone |
 | Topografi 250 | `text` | Garmin overview town ranks with 1M | required for Green |
-| Topografi 1M | `mark`, `kommunikation` | Garmin forest, water and major roads at resolution 16 | omit the flag for the previous overview |
+| Topografi 1M | `mark`, `kommunikation` | Garmin forest, water and major roads at resolutions 16 and 14 | omit the flag for the previous overview |
 | Topografi 1M | `mark`, `text`, roads, railways, borders, rivers | web z0–7 | the web map is empty below z8 |
 
 ## 3. Extract NVDB
 
 The extract keeps the street names and the road network of all counties in one file (2.3 GB).
 
+**Use the GeoPackage of every county, except where it is incomplete.** Which county that is changes
+from one download to the next:
+
+| Download | FileGDB for | Why |
+|---|---|---|
+| 2026-11-17 | Dalarna | the GeoPackage zip was empty |
+| 2026-12-18 | Värmland | the GeoPackage has a network but no barriers (`NVDB_DK_O_37_Vaghinder`) |
+
 **List the files, do not pass the folder** if it holds a county in both formats: the folder would
-give that county twice.
+give that county twice. For the 2026-12-18 download, in bash or zsh:
 
 ```bash
-NAME=sverige-2026-11-17                  # a new folder for every extract
-FILES=("$NVDB"/*GeoPackage*.zip "$NVDB"/nvdb_dalarnas_lan_FileGDB*.zip)
-echo ${#FILES[@]}                        # must be 21
+NVDB="$DATA/NVDB 2026-12-18 - Lastkajen"
+NAME=sverige-2026-12-18                  # a new folder for every extract
+FILES=("$NVDB"/V*rmlands_*_FileGDB.zip)
+for file in "$NVDB"/*_GeoPackage.zip; do
+  case "${file##*/}" in V*rmlands_*) ;; *) FILES+=("$file") ;; esac
+done
+printf '%s\n' "${FILES[@]}"              # 21 lines, every county once
 uv run allemanskartan nvdb extract "${FILES[@]}" --out "$CACHE/nvdb/$NAME/nvdb-names.gpkg"
 ```
 
-### December 2026 county selection
+The GeoPackages of 2026-12-18 name the geometry column `SHAPE` instead of `geom`. Without
+[#249](https://github.com/Allemanskartan/map-builder/pull/249) the extract stops with
+`no such column: geom`.
 
-For the 2026-12-18 download, use Dalarna GeoPackage and Värmland FileGDB.
-Värmland GeoPackage has a network but lacks `NVDB_DK_O_37_Vaghinder`.
+### Värmland's FileGDB, December 2026
+
 The FileGDB has no explicit *Betraktelsedatum*. Keep its date unconfirmed.
-Select 20 GeoPackages plus one FileGDB, excluding AppleDouble files and
-the duplicate county. With the decoded Lastkajen filenames in zsh:
-
-```zsh
-NVDB="$DATA/NVDB 2026-12-18 - Lastkajen"
-FILES=("$NVDB"/V*rmlands_*_FileGDB.zip)
-for file in "$NVDB"/*_GeoPackage.zip; do
-  [[ ${file%_GeoPackage.zip} == ${FILES[1]%_FileGDB.zip} ]] || FILES+=("$file")
-done
-print -l -- "${FILES[@]}"
-```
-
-Check for 21 distinct counties before passing this list to the extract command
-with a new output directory. Recreate any earlier Värmland extract made with
+Recreate any earlier Värmland extract made with
 v0.12.0. Its FileGDB reader skipped barrier codes 6 and 7.
+
+The two formats do not hold the same. The FileGDB has 2,440 barriers and the GeoPackage none, but
+the FileGDB has road numbers on 4,808 km against 5,003 km, and 10 road numbers are missing
+altogether. The FileGDB was chosen because without the barriers, cars are routed through closed
+roads. The cost is that some roads lack their number.
 
 The 2026-12-18 FileGDB and 2026-11-17 GeoPackage had 2,439 unique exact
 matches among 2,440 barriers by link sequence and measure. All seven events
@@ -171,7 +233,23 @@ Check the output and the sidecar `nvdb-names.json`:
 - Every county has a line, with both name layers and `network … links`. *no routing network* means
   that cars cannot be routed there.
 - All counties have the same *Betraktelsedatum*. FileGDB files have none.
-- The number of names is close to the last one: 898,273 lines from 21 files (2026-11-17).
+- The number of names is close to the last one: 898,901 lines and 3,415,996 links from 21 files
+  (2026-12-15), 898,273 and 3,412,353 (2026-11-17).
+- Every kind of attribute is there in about the same number. A layer that has been renamed or left
+  out shows only here. Compare with the last extract:
+
+  ```bash
+  OLD="$HOME/.cache/allemanskartan/nvdb/<last extract>/nvdb-names.gpkg"
+  sqlite3 -readonly "$CACHE/nvdb/$NAME/nvdb-names.gpkg" "attach 'file:$OLD?mode=ro' as old" \
+    "select kind, o.n, w.n, round(100.0 * w.n / o.n - 100, 1) || ' %'
+     from (select kind, count(*) n from old.net_extent group by 1) o
+     full join (select kind, count(*) n from main.net_extent group by 1) w using (kind)"
+  ```
+
+  From November to December all kinds were within 1 %, except `motortrafikled` (919 → 1,095, all of
+  it in Blekinge, a change in the source).
+- No single county has lost anything. The national sums hide that: compare `links` and `extents` per
+  file under `network` in the two sidecars.
 
 `--nvdb-dir` reads every GeoPackage in its folder, so each extract needs its own. An extract made by
 an older version of the tool may lack layers that a newer one reads. The changelog says when a new
@@ -201,8 +279,8 @@ Municipality names need SCB's boundaries in `<cache>/admin-index.zip`
 | `missing spatial index` | A damaged or changed GeoPackage. Download it again. |
 | `vector: no --topo…-dir` | A folder is missing on the command line. |
 
-Compare the report with the last one: the number of features per theme should change by a few
-percent at most.
+Compare the report with the last one. If the number of features in a theme has changed by more than
+a few percent, look it up in the comparison of the sources in step 2.
 
 ## 5. Build the device map
 
@@ -224,15 +302,17 @@ Check that `garmin_overview` is `green` in the build report and review the
 
 Compare with the last build in [docs/benchmarks](benchmarks/README.md):
 
-| | v0.8.0 | v0.9.0 (with `--layout`) |
+| | v0.12.0 (514 tiles) | Trial 2026-12-22 (178 tiles, #224) |
 |---|---:|---:|
-| Base map | 2.49 GB, 434 tiles (the limit is 3.5 GB) | 2.52 GB, 514 tiles |
-| Roads / one-way / turn restrictions | 1,846,744 / 41,455 / 1,695 | 1,859,494 / 41,611 / 1,694 |
-| Road length with an NVDB name | 40.4 % | 40.4 % |
-| NVDB joins | 456,838 crossings, 179,740 connectors | 383,954 crossings, 204,916 touches, 186,431 connectors |
-| Routing islands (`compile` in the report) | 10,424 | 5,647 |
+| Data: Topografi 50 / NVDB | 2026-10-16 / 2026-11-17 | 2026-12-18 / 2026-12-15 |
+| Base map (the limit is 3.5 GB) | 2.53 GB | 2.45 GB |
+| Roads / one-way / turn restrictions | 1,983,986 / 41,870 / 1,694 | 1,967,740 / 41,625 / 1,697 |
+| Distinct labels | – | 353,710 |
+| Snowmobile overlay | 5,512 lines, 748 points | 5,514 lines, 748 points |
+| Routing islands (`compile` in the report) | 5,647 | 5,755 |
 
-A large drop in any of them means that something in the data has changed.
+Fewer tiles cut fewer roads in two, so compare the number of roads only between maps with the same
+layout. A large drop in any of the others means that something in the data has changed.
 
 `--layout` also writes the 12 region files for download to `dist/sweden-refresh/offline`, with the
 snowmobile overlay and `manifest.json` (README, *Region files for download*). With the layout
@@ -241,6 +321,27 @@ Montana 700 draws no more than that in one view (#234). If mkgmap stops because 
 large, the new delivery has outgrown the layout: compute the tiles again from the sizes in the
 last base map (README, *Region files for download*). If the region bounds in `regions.json` change,
 say on the download page that the regions have moved.
+
+Check that every tile is in exactly one region file, and how close the largest is to the limit
+(it was 13,691,244 of 16,777,215 bytes on 2026-12-22):
+
+```bash
+uv run python - dist/sweden-refresh <<'E'
+import sys
+from collections import Counter
+from pathlib import Path
+from allemanskartan.offline import rgn_bytes
+out = Path(sys.argv[1])
+base = rgn_bytes(out / "allemanskartan.img")
+regions = [rgn_bytes(p) for p in out.glob("offline/*.img") if "skoter" not in p.name]
+count = Counter(tile for r in regions for tile in r)
+print(len(base), "tiles,", len(regions), "regions, largest RGN", max(base.values()), "of", 2**24 - 1)
+print("not in exactly one region:", [t for t in base.keys() | count.keys() if count[t] != 1 or t not in base])
+print("other size in the region:", [t for r in regions for t in r if r[t] != base.get(t)])
+E
+```
+
+Expect 178 tiles, 12 regions and two empty lists. The check compares sizes, not contents.
 
 ### What is built again
 
@@ -359,7 +460,10 @@ print([l['id'] for l in i['metadata']['vector_layers']])"
 ```
 
 Expect z0–14, bounds around 7.5–26.0° E and 54.8–69.2° N, about 658,300 tiles and 11 layers. Then
-look at the map on the website's local page, at every zoom from 4 to 14:
+look at the map on the website's local page, at every zoom from 4 to 14. That needs a clone of the
+website repository (allemanskartan.se, private) and Node: put `vector.pmtiles` in `public/dev-data/`,
+set `PUBLIC_VECTOR_URL=/dev-data/vector.pmtiles` in `.env.development.local` and run `npm run dev`
+(its README, *Development* and *The map*). Look at:
 
 - **Cities, coast and mountains**, for example Stockholm and Mälaren, Göteborg, Siljan, Skåne, Gotland
   and Kebnekaise. Names and contours should show at z8–11.
@@ -386,7 +490,9 @@ uv run python scripts/web_outside.py "$SMALL/topo1m/gpkg" "$SMALL/topo100/gpkg" 
    notes state the **delivery dates**:
    - Topografi 50: delivery number and data date. The date is `last_change` in the GeoPackage:
      `sqlite3 "$CACHE/gpkg/mark_sverige.gpkg" "select max(last_change) from gpkg_contents"`.
-   - NVDB: `nvdb.betraktelsedatum` in `build-report.json`.
+     It says when the delivery was made; the newest objects in it can be days older.
+   - NVDB: `nvdb.betraktelsedatum` in `build-report.json`, not the day of the download. The files
+     downloaded on 2026-12-18 have 2026-12-15. Counties read from a FileGDB are under `nvdb.undated`.
 
    A release holds code and styles only, **never map data**.
 4. **Website.** Upload the tiles with `npm run publish-data` in the website repository and change the
