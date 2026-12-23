@@ -2,23 +2,26 @@
 
 ## Unreleased
 
-## v1.0.0-rc.1 (internal candidate)
+## v1.0.0 (in preparation)
 
-The Python package and Garmin map names use `1.0.0rc1`. Replace all installed
-regional files together. See the [upgrade procedure](docs/data-refresh.md#regional-upgrade).
+**Upgrade all installed Garmin regions together.** The 12 regions keep their
+bounds and filenames, but all sheet numbers change. Mixing versions can cause
+gaps or overlaps. Follow the [upgrade procedure](docs/data-refresh.md#regional-upgrade).
 
-- **NVDB refresh** (#249). Read the geometry column from GeoPackage metadata
-  so both November (geom) and December (SHAPE) deliveries work.
-- **Production checks** (#224, #250). The December trial covered Garmin and web
-  products on the previous version number. Candidate verification is pending.
-  The Värmland FileGDB includes road barriers but lacks some road numbers.
+- **National overview** (#234). The fixed layout uses 178 sheets instead of 514.
+  Topografi 250 and 1M supply an additional overview at resolution 14. The
+  Montana 700 displayed Sweden at 120 and 200 km. The layout command accepts
+  `--base` to size sheets using a built map.
+- **NVDB** (#249). Read the geometry column name from GeoPackage metadata
+  to support both November and December deliveries.
+- **Repeatable production** (#128, #224). The refresh guide covers county
+  selection, isolated builds, regional checks and comparisons of web products.
 
-- **Complete overview on the Montana 700** (#234). Zoomed out, the map lost tiles at 50 km and
-  nearly all of them from 60 km. The fixed layout now has 178 tiles instead of 514, because the
-  device draws about 200 at most, and the overview from Topografi 250 and 1M is also drawn at
-  resolution 14. All of Sweden is visible at 120 and 200 km. The 12 regions keep their bounds, but all
-  tile numbers change: replace every installed region file, do not mix them with older ones.
-  `allemanskartan layout --base` lays out tiles by their size in a built map.
+The candidate passed [Montana tests](docs/device-testing.md) including
+Örebro–Arboga across regions 03 and 06, and local browser acceptance.
+Reference deliveries were Topografi 50 LM2026:190207 (2026-12-18) and
+NVDB (2026-12-15 except undated Värmland FileGDB, which lacks some road
+numbers). The repository and release contain code and styles only.
 
 ## v0.12.0 – 2026-12-19
 

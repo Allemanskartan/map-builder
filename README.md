@@ -16,6 +16,10 @@ This repository holds the tool that builds the maps:
 - **Offline:** maps for GPS devices in Garmin's `.img` format, tested on a **Garmin
   Montana 700**. Garmin's format is the only offline format supported for now.
 
+> **v1.0.0** – 178 sheets for a complete national overview on Montana 700.
+> [Replace all installed regions together](docs/data-refresh.md#regional-upgrade)
+> when upgrading. Older files use different sheet numbers.
+>
 > **v0.12.0** – revised Garmin forest and rock colours, NVDB correction reports and
 > [23 route checks](docs/route-check.md). National Garmin and web builds verified.
 > **v0.11.2** – vector builds include night colours and sprites. Delivery checks cover
@@ -457,6 +461,9 @@ jämföras med en godkänd. Version 0.11.1 ger bilgrafen vägnamn och bygger kar
 av minnet. Version 0.11.2 ger webbkartan nattfärger och kontrollerar alla filer i
 bilgrafen och båda kartstilarna. Version 0.12.0 justerar färgerna för lövskog och berg i Garmin,
 redovisar NVDB-korrigeringar och kontrollerar 23 rutter för bil, gång och cykel.
+Version 1.0.0 använder 178 kartblad för att visa hela Sverige vid utzoomning.
+**Byt alla installerade regionkartor samtidigt.** Äldre regionfiler har samma
+filnamn men andra kartbladsnummer. Blandade versioner kan ge luckor eller överlapp.
 Bygget kan också skriva vektor- och terrängtiles och ett sökindex med ort- och gatunamn för en webbkarta (`--web`). Gatunamn, höjdkurvornas siffror och
 POI-symboler kan slås av och på per aktivitetsprofil i enheten. Repot innehåller ingen kartdata utöver små
 testutsnitt. Planen finns i [docs/PLAN.md](docs/PLAN.md), läget och nästa steg i

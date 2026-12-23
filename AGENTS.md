@@ -113,9 +113,13 @@ Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPa
 
 ## Release status
 
+**v1.0.0** – preparing the final build. RC a609de9 passed national and regional
+Montana tests and local web acceptance (#224). Compare the final delivery with
+that RC before tagging. Website deployment is separate.
+
 **v0.12.0** (2026-12-19) – national Garmin and web products built from 86b5315.
 All 23 route checks passed. Montana 700 results and zoom references in docs/device-testing.md.
-Slow overview panning from 25 km remains open (#234). December refresh inputs were excluded.
+The overview issue was addressed in #234. December refresh inputs were excluded.
 
 **v0.11.2** (2026-12-17) – vector builds ship a night paint patch and night sprites (#217,
 #219). Delivery totals include all four car graph binaries (#218). Verified all products
