@@ -2,8 +2,9 @@
 
 From new deliveries of Topografi 50 and NVDB to a release map for the device and new tiles for
 the website (#128). Written 2026-12-04 from the deliveries and builds of November and December
-2026. The production trial of 2026-12-22 (#224) followed steps 2–6 with fresh inputs. Device
-acceptance and publication of such a refresh are still pending (#128).
+2026. The production trial of 2026-12-22 (#224) followed steps 2–6 with fresh inputs. The
+[Montana tests](device-testing.md#2026-12-23--montana-700-v100-rc1-acceptance) passed on
+2026-12-23. Record publication separately.
 
 Plan for about 90 minutes of computer time, plus the downloads, the check on the device and the
 upload. The builds need a Mac with 16 GB RAM and about 80 GB of free local disk, besides the
@@ -402,6 +403,30 @@ in step 4 cannot test connectivity across independently converted regions.
 Compare route reachability, distances and block counts with the
 [reference probes](benchmarks/2026-12-13-foot-v1.md).
 
+For the December 2026 delivery (#224, `a609de9`), the car graph had
+2,813,475 nodes and 5,885,237 arcs. All 23 route checks and eight foot graph
+probes passed. Stockholm C to Uppsala C used six walking blocks (71.1942 km)
+and five cycling blocks (71.5976 km). Use these values for that delivery.
+Block counts can change even when distances barely move.
+
+**Compare two complete local web builds.** Verify each [delivery](delivery.md)
+first. Point `ACCEPTED` at the previous delivery root. Run this before
+opening the website. It requires no website checkout or network access.
+
+```bash
+old="${ACCEPTED:?Set ACCEPTED to the previous delivery root}/web-refresh/web"
+new=dist/web-refresh/web
+diff -qr "$old" "$new"
+```
+
+Exit 0 means every file matches byte for byte, including both PMTiles archives.
+Exit 1 lists differences for review. A higher exit code indicates an error.
+For the trial and RC only `foot-graph/foot-graph.json` differed. Inspect it with
+`diff -u "$old/foot-graph/foot-graph.json" "$new/foot-graph/foot-graph.json"`.
+Only the conversion key changed. For changed archives compare zoom coverage,
+layers and tile counts below, then inspect affected locations in both builds.
+The browser check still requires the private website checkout.
+
 For partial rebuilds use the commands below with distinct output folders
 if you need to keep multiple reports.
 
@@ -445,7 +470,7 @@ uv run allemanskartan build --region sweden --products car-graph --nvdb-dir "$CA
 
 The result is `dist/web-refresh/web/car-graph/`: `car-graph.json` and the four binaries
 `car-graph.bin`, `car-shape.bin`, `car-limits.bin` and `car-names.bin`. Keep all five from the
-same build. Check the counts against [car-graph.md](car-graph.md) and run the
+same build. Check the counts against the delivery reference above and run the
 [delivery inventory and verification](delivery.md) on the complete reports before publication.
 
 `verify` does not read PMTiles yet. Check the archive's header and layers:
