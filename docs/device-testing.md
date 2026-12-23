@@ -143,6 +143,43 @@ Copy this record for each candidate.
 | Four statuses, brightness and lighting | |
 | Screenshot files and follow-up issues | |
 
+## 2026-12-23 – Montana 700 v1.0.0-rc.1 acceptance
+
+Both SD card tests passed on `a609de9`. The operator approved the results.
+Screenshot numbers refer to local BMPs. Firmware and exact timings were not recorded.
+Both routes in A and the route in B were calculated previews, without a road trip.
+
+### A – National map and snowmobile overlay
+
+[National test report](https://github.com/Allemanskartan/map-builder/issues/224#issuecomment-8004783776).
+Both files matched the delivery hashes. Map Manager showed 1.0.0rc1 (44–53).
+Ensta and Karlstad showed street names at 120 m (94, 143). Enköping at
+25, 50, 120 and 200 km (175–232) showed no obvious missing Swedish sheets.
+Shaded relief was on for early views and off for the overlay checks near
+Syterstugan (332–374). All four styles and the red square were visible.
+Vallentuna was found (420, 423). Both E4 routes from Täby calculated
+(439–456), 68.18 km to Uppsala and 169.95 km to Gävle.
+
+### B – Regional search and routing
+
+[Regional test report](https://github.com/Allemanskartan/map-builder/issues/224#issuecomment-8005320013).
+The two files matched the SHA-256 values in `offline/manifest.json`.
+The national map and overlay were removed. This tested switching coverage.
+Upgrading an older regional installation still requires the
+[full replacement procedure](data-refresh.md#regional-upgrade).
+
+| Check | Evidence | Result |
+|---|---|---|
+| Map selection | 47 | Map Manager showed regions 03 and 06 separately, both enabled. |
+| City detail | 74, 150 | Örebro and Arboga rendered at 250 m. |
+| E18/E20 near 59.37867° N, 15.644531° E | 93, 113, 121, 136 | No visible road or terrain gap at 250 m, 500 m or 2 km. |
+| Cities | 197, 215, 228 | Select Map offered one Allemanskartan 1.0.0rc1 entry. Both cities were found. |
+| Driving | 242, 244 | Örebro to Arboga via E18/E20, 43.25 km, estimated 31 min 7 s. The southeast corner outside coverage is in region 05. |
+
+To repeat, use just two route points, Örebro (59.275007, 15.208911) and
+Arboga (59.393741, 15.839823). Inspect the crossing separately so no
+intermediate point forces the route.
+
 ## 2026-12-19 – Sweden v0.12.0 release check
 
 Montana 700, firmware 25.70, build 86b5315 on SD. Startup about 25 seconds,
@@ -180,19 +217,6 @@ Enable one test map at a time. For each comparison, keep the same map centre and
 orientation and include the scale bar in the screenshots. Use the pause menu to
 capture the screens and keep the BMPs from `Garmin/scrn/` locally. Record the map
 build, device firmware, scale and result here when a check is complete.
-
-The [178-sheet national overview](../spikes/national234.md) passed #234.
-Repeat these checks on the actual candidate using the SD card (#224).
-
-- [ ] **National map alone.** Check detail near Täby, redraw at 25 and 50 km
-  near Enköping and national coverage at 120 and 200 km. Pan and zoom back in.
-  Check address search and the snowmobile overlay near Syterstugan.
-- [ ] **Two adjacent regions.** Follow the [upgrade procedure](data-refresh.md#regional-upgrade).
-  Remove the national map from the test installation. Pick endpoints on opposite
-  sides of a boundary from the current manifest. Try Örebro to Arboga via E18/E20
-  (regions 03 and 06, boundary at 15.644531° E). Record the regions and endpoints.
-  Check continuous roads, city search on each side with the correct search map
-  and a calculated driving route crossing the boundary. Save screenshots.
 
 - [ ] **Retest overview label priority after the next label build**
   ([issue #16](https://github.com/Allemanskartan/map-builder/issues/16)). Recheck

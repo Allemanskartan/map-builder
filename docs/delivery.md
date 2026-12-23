@@ -62,7 +62,10 @@ graph and device checks and keep the manifest outside public release assets.
 
 Compare the same region and mode. Product and format changes, missing or new
 metrics, any change from zero and absolute relative changes above 5% trigger
-review. Override with `--percent 0` for repeated identical inputs. The 5%
+review. Override with `--percent 0` when repeating a build with identical inputs and
+the same tool version. Moving from 0.12.0 to 1.0.0rc1 added two bytes to the
+version string in the offline manifest, enough to flag `offline.bytes` at zero
+tolerance. The 5%
 default is a triage choice, not a cartographic tolerance. Compare returns 0
 for no findings, 1 for review, 2 for invalid input or incompatible coverage.
 It compares metadata only. Verify each delivery separately before comparing.
@@ -70,8 +73,11 @@ It compares metadata only. Verify each delivery separately before comparing.
 Metrics include output sizes and counts, individual region sizes, addressed
 tiles, converted features, NVDB network statistics, Garmin routing islands,
 search categories and graph counts where available. Hashes identify files
-within a build. Changed bytes alone can reflect timestamps. Compare known
-routes and object classes separately, especially when source structure changes.
+within a build. A copied file must match its own manifest. Across Garmin
+builds, timestamps and parallel mkgmap compilation can change IMG hashes.
+In #224 the trial and RC differed in object ordering on 37 of 178 sheets.
+Compare sheet IDs, sizes, per-level counts from `verify`, object classes
+and route probes. Investigate unexplained differences even if counts match.
 
 ## NVDB corrections
 
