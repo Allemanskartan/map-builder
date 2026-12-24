@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## v1.0.0 (in preparation)
+## v1.0.0 – 2026-12-24
 
 **Upgrade all installed Garmin regions together.** The 12 regions keep their
 bounds and filenames, but all sheet numbers change. Mixing versions can cause
@@ -17,8 +17,11 @@ gaps or overlaps. Follow the [upgrade procedure](docs/data-refresh.md#regional-u
 - **Repeatable production** (#128, #224). The refresh guide covers county
   selection, isolated builds, regional checks and comparisons of web products.
 
-The candidate passed [Montana tests](docs/device-testing.md) including
-Örebro–Arboga across regions 03 and 06, and local browser acceptance.
+National Garmin and web products built from `74a52e3`. All nine products verified
+and all 23 route checks passed ([benchmark](docs/benchmarks/README.md#2026-12-23--sweden-v100)).
+The candidate `a609de9` passed [Montana tests](docs/device-testing.md) including
+Örebro–Arboga across regions 03 and 06, and local browser acceptance. The final
+build has the same map content. Its files were not tested on the device or website.
 Reference deliveries were Topografi 50 LM2026:190207 (2026-12-18) and
 NVDB (2026-12-15 except undated Värmland FileGDB, which lacks some road
 numbers). The repository and release contain code and styles only.

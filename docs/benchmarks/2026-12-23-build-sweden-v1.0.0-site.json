@@ -1,0 +1,288 @@
+{
+ "allemanskartan": "1.0.0",
+ "regions": [
+  {
+   "id": "sweden",
+   "bbox_3006": [
+    200000.0,
+    6090000.0,
+    940000.0,
+    7680000.0
+   ]
+  }
+ ],
+ "dev": false,
+ "tools": {
+  "mkgmap": "r4924",
+  "splitter": "r654",
+  "planetiler": "v0.10.2"
+ },
+ "java": "/opt/homebrew/opt/openjdk/bin/java",
+ "jobs": 10,
+ "peak_memory": "phys_footprint",
+ "seconds": 2110.11,
+ "steps": [
+  {
+   "name": "convert:sweden",
+   "seconds": 0,
+   "peak_mb": null,
+   "detail": {
+    "features": 22307854,
+    "pbf": [
+     "administrativindelning.osm.pbf",
+     "anlaggningsomrade.osm.pbf",
+     "byggnadsverk.osm.pbf",
+     "hojd.osm.pbf",
+     "hydrografi.osm.pbf",
+     "kommunikation.osm.pbf",
+     "kulturhistorisklamning.osm.pbf",
+     "ledningar.osm.pbf",
+     "mark.osm.pbf",
+     "militartomrade.osm.pbf",
+     "naturvard.osm.pbf",
+     "norrapolcirkeln.osm.pbf",
+     "text.osm.pbf",
+     "nvdb_vagnat.osm.pbf"
+    ],
+    "street_names": {
+     "nvdb_lines": 897771,
+     "segments": 1819884,
+     "km": 622158.5,
+     "named_share": 0.4035,
+     "split_segments": 26815,
+     "ambiguous_segments": 18857,
+     "named_share_by_class": {
+      "1801": 0.1096,
+      "1802": 0.0774,
+      "1803": 0.1498,
+      "1804": 0.1713,
+      "1805": 0.1841,
+      "1806": 0.3652,
+      "1807": 0.3983,
+      "1808": 0.8332,
+      "1809": 0.9494,
+      "1810": 0.9784,
+      "1811": 0.8817
+     }
+    },
+    "junctions": {
+     "inserted": 41114,
+     "snapped": 13821,
+     "separated": 0,
+     "nodes": 1731771,
+     "nvdb": {
+      "crossings": 381691,
+      "touches": 205576,
+      "grade_separated": 2272,
+      "connectors": 185498,
+      "paths_doubled_lines": 102876,
+      "roads_fallback_lines": 77,
+      "roads_replaced_lines": 1833284,
+      "paths_doubled_km": 19865.7,
+      "roads_fallback_km": 28.7,
+      "roads_replaced_km": 627945.4
+     },
+     "duplicates": 13924
+    },
+    "road_network": {
+     "ways": 3734757,
+     "nvdb_corrections": {
+      "sandavagen-throughban": {
+       "issue": 199,
+       "status": "matched",
+       "rows": 1
+      }
+     },
+     "km_bil": 650875.7,
+     "km_cykel": 28861.5,
+     "km_gang": 8802.0,
+     "km_oneway": 17487.8,
+     "turnbans": 2122,
+     "turnbans_written": 2054,
+     "turnbans_unmatched": 68,
+     "turnbans_wrong_end": 0,
+     "join_nodes": 731984,
+     "connectors": 185498
+    }
+   },
+   "cached": true
+  },
+  {
+   "name": "extract:topo50:sweden",
+   "seconds": 176.06,
+   "peak_mb": 0.0,
+   "detail": {
+    "objects": 1933596
+   },
+   "cached": false
+  },
+  {
+   "name": "extract:topo1m:sweden",
+   "seconds": 3.68,
+   "peak_mb": null,
+   "detail": {
+    "objects": 44963
+   },
+   "cached": false
+  },
+  {
+   "name": "extract:topo250:sweden",
+   "seconds": 10.41,
+   "peak_mb": null,
+   "detail": {
+    "objects": 208586
+   },
+   "cached": false
+  },
+  {
+   "name": "vector",
+   "seconds": 1238.36,
+   "peak_mb": 4437.7,
+   "detail": {
+    "bytes": 4188559948,
+    "planetiler_seconds": 331.11
+   },
+   "cached": false
+  },
+  {
+   "name": "terrain",
+   "seconds": 553.2,
+   "peak_mb": null,
+   "detail": {
+    "tiles": 9849,
+    "unique": 9603,
+    "entries": 9724,
+    "leaves": true,
+    "bytes": 344303331,
+    "max_zoom": 11,
+    "encoding": "mapbox",
+    "format": "webp"
+   },
+   "cached": false
+  },
+  {
+   "name": "search",
+   "seconds": 25.2,
+   "peak_mb": null,
+   "detail": {
+    "hits": 652751,
+    "keys": 710844,
+    "kinds": {
+     "anlaggning": 585,
+     "gata": 170966,
+     "kultur": 880,
+     "kyrka": 1829,
+     "natur": 2410,
+     "ort": 150062,
+     "tatort": 1937,
+     "terrang": 146455,
+     "vag": 74309,
+     "vatten": 103318
+    },
+    "files": 6920,
+    "bytes": 39101954,
+    "largest_file": 63924,
+    "pack_bytes": 39177718
+   },
+   "cached": false
+  },
+  {
+   "name": "foot-graph",
+   "seconds": 53.75,
+   "peak_mb": null,
+   "detail": {
+    "nodes": 4871864,
+    "arcs": 13527832,
+    "edges": 6763916,
+    "bans": 1659,
+    "exempt": 51,
+    "unmatched_or_inaccessible": 344,
+    "km": 858852,
+    "graph_bytes": 247870652,
+    "shape_bytes": 29994597
+   },
+   "cached": false
+  },
+  {
+   "name": "car-graph",
+   "seconds": 45.81,
+   "peak_mb": null,
+   "detail": {
+    "ways": 3055840,
+    "closed_ways": 72626,
+    "nodes": 2813475,
+    "arcs": 5885237,
+    "edges": 3039783,
+    "km": 645807,
+    "restrictions": 2054,
+    "restrictions_unmatched": 107,
+    "restrictions_moot": 341,
+    "bans": 1605,
+    "ferry_lines": 72,
+    "roundabout_ways": 20402,
+    "roundabout_arcs": 20579,
+    "roundabout_two_way": 174,
+    "ramp_ways": 26558,
+    "ramp_arcs": 31394,
+    "shape_points": 4469882,
+    "limit_arcs": 5873352,
+    "limit_conditional_arcs": 18880,
+    "limit_walking_arcs": 11203,
+    "limit_variable_arcs": 0,
+    "limit_conflict_arcs": 17,
+    "names": 80012,
+    "named_arcs": 2594460,
+    "limit_missing_arcs": 665,
+    "graph_bytes": 86741701,
+    "shape_bytes": 23192023,
+    "limits_bytes": 11770490,
+    "names_bytes": 18885366
+   },
+   "cached": false
+  }
+ ],
+ "outputs": {
+  "vector": {
+   "file": "web/vector.pmtiles",
+   "bytes": 4188559948
+  },
+  "style": {
+   "file": "web/style.json",
+   "night": "web/maplibre-night.json"
+  },
+  "terrain": {
+   "file": "web/terrain.pmtiles",
+   "bytes": 344303331
+  },
+  "search": {
+   "dir": "web/search",
+   "files": 6920,
+   "bytes": 39101954
+  },
+  "foot-graph": {
+   "dir": "web/foot-graph",
+   "bytes": 277865249
+  },
+  "car-graph": {
+   "dir": "web/car-graph",
+   "bytes": 140589580
+  }
+ },
+ "dem_source": "src/dem",
+ "nvdb_sources": [
+  "cache/nvdb/sverige-2026-12-18/nvdb-names.gpkg"
+ ],
+ "nvdb": {
+  "betraktelsedatum": [
+   "2026-12-15"
+  ],
+  "undated": [
+   "V\u00e4rmlands_l\u00e4n_FileGDB.zip"
+  ]
+ },
+ "overview_sources": {
+  "100": "small/topo100/gpkg/mark_sverige.gpkg",
+  "250": "small/topo250/gpkg/mark_sverige.gpkg"
+ },
+ "topo1m_source": "small/topo1m/gpkg"
+}

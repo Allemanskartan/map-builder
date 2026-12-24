@@ -113,9 +113,10 @@ Data cache: `$ALLEMANSKARTAN_CACHE` or `~/.cache/allemanskartan` (unpacked GeoPa
 
 ## Release status
 
-**v1.0.0** – preparing the final build. RC a609de9 passed national and regional
-Montana tests and local web acceptance (#224). Compare the final delivery with
-that RC before tagging. Website deployment is separate.
+**v1.0.0** (2026-12-24) – national Garmin and web products built from 74a52e3 with the
+December 2026 deliveries. 178 sheets, 12 regions, all 23 route checks passed. Same map
+content as RC a609de9, which passed national and regional Montana tests and local web
+acceptance (#224). Tagged and released on GitHub. Map files and website are published separately.
 
 **v0.12.0** (2026-12-19) – national Garmin and web products built from 86b5315.
 All 23 route checks passed. Montana 700 results and zoom references in docs/device-testing.md.
