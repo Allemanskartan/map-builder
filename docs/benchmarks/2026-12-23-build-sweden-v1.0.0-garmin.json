@@ -1,0 +1,304 @@
+{
+ "allemanskartan": "1.0.0",
+ "regions": [
+  {
+   "id": "sweden",
+   "bbox_3006": [
+    200000.0,
+    6090000.0,
+    940000.0,
+    7680000.0
+   ]
+  }
+ ],
+ "dev": false,
+ "tools": {
+  "mkgmap": "r4924",
+  "splitter": "r654",
+  "planetiler": "v0.10.2"
+ },
+ "java": "/opt/homebrew/opt/openjdk/bin/java",
+ "jobs": 10,
+ "peak_memory": "phys_footprint",
+ "seconds": 2021.59,
+ "steps": [
+  {
+   "name": "convert:sweden",
+   "seconds": 900.02,
+   "peak_mb": 8020.9,
+   "detail": {
+    "features": 22307854,
+    "pbf": [
+     "administrativindelning.osm.pbf",
+     "anlaggningsomrade.osm.pbf",
+     "byggnadsverk.osm.pbf",
+     "hojd.osm.pbf",
+     "hydrografi.osm.pbf",
+     "kommunikation.osm.pbf",
+     "kulturhistorisklamning.osm.pbf",
+     "ledningar.osm.pbf",
+     "mark.osm.pbf",
+     "militartomrade.osm.pbf",
+     "naturvard.osm.pbf",
+     "norrapolcirkeln.osm.pbf",
+     "text.osm.pbf",
+     "nvdb_vagnat.osm.pbf"
+    ],
+    "street_names": {
+     "nvdb_lines": 897771,
+     "segments": 1819884,
+     "km": 622158.5,
+     "named_share": 0.4035,
+     "split_segments": 26815,
+     "ambiguous_segments": 18857,
+     "named_share_by_class": {
+      "1801": 0.1096,
+      "1802": 0.0774,
+      "1803": 0.1498,
+      "1804": 0.1713,
+      "1805": 0.1841,
+      "1806": 0.3652,
+      "1807": 0.3983,
+      "1808": 0.8332,
+      "1809": 0.9494,
+      "1810": 0.9784,
+      "1811": 0.8817
+     }
+    },
+    "junctions": {
+     "inserted": 41114,
+     "snapped": 13821,
+     "separated": 0,
+     "nodes": 1731771,
+     "nvdb": {
+      "crossings": 381691,
+      "touches": 205576,
+      "grade_separated": 2272,
+      "connectors": 185498,
+      "paths_doubled_lines": 102876,
+      "roads_fallback_lines": 77,
+      "roads_replaced_lines": 1833284,
+      "paths_doubled_km": 19865.7,
+      "roads_fallback_km": 28.7,
+      "roads_replaced_km": 627945.4
+     },
+     "duplicates": 13924
+    },
+    "road_network": {
+     "ways": 3734757,
+     "nvdb_corrections": {
+      "sandavagen-throughban": {
+       "issue": 199,
+       "status": "matched",
+       "rows": 1
+      }
+     },
+     "km_bil": 650875.7,
+     "km_cykel": 28861.5,
+     "km_gang": 8802.0,
+     "km_oneway": 17487.8,
+     "turnbans": 2122,
+     "turnbans_written": 2054,
+     "turnbans_unmatched": 68,
+     "turnbans_wrong_end": 0,
+     "join_nodes": 731984,
+     "connectors": 185498
+    }
+   },
+   "cached": false
+  },
+  {
+   "name": "dem",
+   "seconds": 84.42,
+   "peak_mb": null,
+   "detail": {
+    "tiles": 132
+   },
+   "cached": false
+  },
+  {
+   "name": "extract:topo50:sweden",
+   "seconds": 23.64,
+   "peak_mb": 0.0,
+   "detail": {
+    "objects": 157518
+   },
+   "cached": false
+  },
+  {
+   "name": "green:sweden",
+   "seconds": 2.48,
+   "peak_mb": 0.0,
+   "detail": {
+    "objects": 4861,
+    "towns": 88
+   },
+   "cached": false
+  },
+  {
+   "name": "split:topo50:sweden",
+   "seconds": 231.23,
+   "peak_mb": 2947.0,
+   "detail": {
+    "tiles": 178
+   },
+   "cached": false
+  },
+  {
+   "name": "compile:topo50",
+   "seconds": 607.99,
+   "peak_mb": 4826.2,
+   "detail": {
+    "bytes": 2452226048,
+    "routing_islands": {
+     "count": 5755,
+     "km": 6553.2,
+     "largest_m": [
+      91217,
+      87307,
+      87294
+     ]
+    },
+    "restrictions_ignored": {
+     "to way is wrong direction in oneway": 256,
+     "from way is wrong direction in oneway": 50,
+     "to way is not accessible for restricted vehicles": 30,
+     "from way is not accessible for restricted vehicles": 20
+    }
+   },
+   "cached": false
+  },
+  {
+   "name": "offline:topo50",
+   "seconds": 108.9,
+   "peak_mb": null,
+   "detail": {
+    "regions": [
+     {
+      "id": "01",
+      "file": "allemanskartan-01-skane-halland-och-vastra-smaland.img",
+      "tiles": 14
+     },
+     {
+      "id": "02",
+      "file": "allemanskartan-02-goteborg-vastergotland-och-jonkoping.img",
+      "tiles": 15
+     },
+     {
+      "id": "03",
+      "file": "allemanskartan-03-vanern-varmland-och-narke.img",
+      "tiles": 14
+     },
+     {
+      "id": "04",
+      "file": "allemanskartan-04-norra-varmland-och-dalarna.img",
+      "tiles": 14
+     },
+     {
+      "id": "05",
+      "file": "allemanskartan-05-ostergotland-kalmar-och-gotland.img",
+      "tiles": 14
+     },
+     {
+      "id": "06",
+      "file": "allemanskartan-06-stockholm-uppsala-och-malardalen.img",
+      "tiles": 14
+     },
+     {
+      "id": "07",
+      "file": "allemanskartan-07-harjedalen-och-halsingland.img",
+      "tiles": 16
+     },
+     {
+      "id": "08",
+      "file": "allemanskartan-08-jamtland.img",
+      "tiles": 15
+     },
+     {
+      "id": "09",
+      "file": "allemanskartan-09-sundsvall-hoga-kusten-och-umea.img",
+      "tiles": 14
+     },
+     {
+      "id": "10",
+      "file": "allemanskartan-10-lapplandsfjallen-hemavan-sarek.img",
+      "tiles": 18
+     },
+     {
+      "id": "11",
+      "file": "allemanskartan-11-skelleftea-pitea-och-lulea.img",
+      "tiles": 15
+     },
+     {
+      "id": "12",
+      "file": "allemanskartan-12-kiruna-gallivare-och-tornedalen.img",
+      "tiles": 15
+     }
+    ]
+   },
+   "cached": false
+  },
+  {
+   "name": "extract:skoter:sweden",
+   "seconds": 1.82,
+   "peak_mb": 0.0,
+   "detail": {
+    "objects": 10575
+   },
+   "cached": false
+  },
+  {
+   "name": "split:skoter:sweden",
+   "seconds": 0.47,
+   "peak_mb": 330.0,
+   "detail": {
+    "tiles": 1
+   },
+   "cached": false
+  },
+  {
+   "name": "compile:skoter",
+   "seconds": 0.96,
+   "peak_mb": 206.6,
+   "detail": {
+    "bytes": 902656
+   },
+   "cached": false
+  }
+ ],
+ "outputs": {
+  "topo50": {
+   "file": "allemanskartan.img",
+   "bytes": 2452226048,
+   "family_id": 5750,
+   "tiles": 178
+  },
+  "skoter": {
+   "file": "allemanskartan-skoter.img",
+   "bytes": 902656,
+   "family_id": 5751,
+   "tiles": 1
+  },
+  "offline": {
+   "folder": "offline",
+   "areas": 12
+  }
+ },
+ "dem_source": "src/dem",
+ "nvdb_sources": [
+  "cache/nvdb/sverige-2026-12-18/nvdb-names.gpkg"
+ ],
+ "nvdb": {
+  "betraktelsedatum": [
+   "2026-12-15"
+  ],
+  "undated": [
+   "V\u00e4rmlands_l\u00e4n_FileGDB.zip"
+  ]
+ },
+ "overview_sources": {
+  "250": "small/topo250/gpkg/mark_sverige.gpkg"
+ },
+ "garmin_overview": "green",
+ "topo1m_source": "small/topo1m/gpkg"
+}

@@ -7,6 +7,44 @@ Peak memory: reports up to v0.7.0 give `max_rss_mb` (`ru_maxrss`), which macOS l
 memory pressure. Later reports give `peak_mb`, the peak physical footprint on macOS (see
 `peak_memory` in the report). Do not compare the two directly.
 
+## 2026-12-23 – Sweden v1.0.0
+
+Final build from `74a52e346c4ce462c887ca73b4d39327ec8f6295` (tag `v1.0.0`) with ten workers and
+`layout/sweden`. Inputs, unpacked in advance on the internal SSD: Topografi 50, 100, 250 and 1M
+LM2026:190207–190210 (2026-12-18), NVDB 2026-12-15 (Värmland from an undated FileGDB) and
+grid 50+ LM2026:176630.
+
+| | v0.12.0 | v1.0.0 |
+|---|---:|---:|
+| Garmin build | 1,898 s | 2,022 s |
+| Conversion | 898 s, 7,895 MB peak | 900 s, 8,021 MB peak |
+| Compile, base map | 569 s, 4,681 MB peak | 608 s, 4,826 MB peak |
+| Base map | 2,526,740,480 bytes | 2,452,226,048 bytes |
+| Tiles | 514 | 178 |
+| Roads / one-way / turn restrictions | 1,983,986 / 41,870 / 1,694 | 1,967,740 / 41,625 / 1,697 |
+| Routing islands | 5,647 | 5,755 |
+| Web build, conversion reused | 2,299 s | 2,110 s |
+| Search names | 652,558 | 652,751 |
+
+The inputs, tile layout and overview levels all changed, so the differences have no single cause.
+Fewer tiles cut fewer roads in two, which lowers the road count.
+
+`verify` passed for both maps. The overlay has 5,514 lines and 748 points. The largest RGN is
+13,691,244 bytes, 18.4 % below the limit. Each tile is in exactly one of the 12 regions and
+byte-identical to the national map. The vector archive has 658,309 addressed tiles, z0–14 and
+11 layers. All nine products verified, all 23 route checks passed and `delivery compare` against
+the accepted RC (`a609de9`) flagged no changes.
+
+Merging the vector input used about 27 GB of swap on the 16 GB machine, and free disk fell to
+12 GB. The report's peak for that step, 4,438 MB, does not show this. The Garmin build was slower
+than the RC (27 min). The cause was not investigated.
+
+The Montana and browser tests were done on the RC, not on these files. See the
+[device record](../device-testing.md#2026-12-23--montana-700-v100-rc1-acceptance) and the
+[full build report](https://github.com/Allemanskartan/map-builder/issues/224#issuecomment-8008727003).
+
+[Garmin report](2026-12-23-build-sweden-v1.0.0-garmin.json) · [Web report](2026-12-23-build-sweden-v1.0.0-site.json)
+
 ## 2026-12-18 – Sweden v0.12.0
 
 Built from main at 86b531585d991a15bcf40ddeb6c107ce1335bcde, ten workers,
